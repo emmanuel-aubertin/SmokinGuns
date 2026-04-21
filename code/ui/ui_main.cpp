@@ -96,7 +96,7 @@ static const char *teamArenaGameTypes[] = {
 static int const numTeamArenaGameTypes = ARRAY_LEN( teamArenaGameTypes );
 
 
-static char* netnames[] = {
+static const char* netnames[] = {
 	"???",
 	"UDP",
 	"UDP6"

@@ -576,7 +576,7 @@ typedef struct {
 	int				realtime;
 	int				cursorx;
 	int				cursory;
-	glconfig_t		glconfig;
+	WindowConfig		glconfig;
 	qboolean		debug;
 	qhandle_t		whiteShader;
 	qhandle_t		menuBackShader;
@@ -911,6 +911,7 @@ void UI_SPSkillMenu_Cache( void );
 //
 // ui_syscalls.c
 //
+#if 0
 void			trap_Print( const char *string );
 void			trap_Error(const char *string) __attribute__((noreturn));
 int				trap_Milliseconds( void );
@@ -991,6 +992,7 @@ void			trap_CIN_DrawCinematic (int handle);
 void			trap_CIN_SetExtents (int handle, int x, int y, int w, int h);
 int				trap_RealTime(qtime_t *qtime);
 void			trap_R_RemapShader( const char *oldShader, const char *newShader, const char *timeOffset );
+#endif
 
 //
 // ui_addbots.c

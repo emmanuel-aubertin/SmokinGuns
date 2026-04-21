@@ -138,6 +138,7 @@ typedef enum {
 	UI_FLOOR,
 	UI_CEIL
 } uiImport_t;
+#endif
 
 typedef enum {
 	UIMENU_NONE,
@@ -148,7 +149,6 @@ typedef enum {
 	UIMENU_TEAM,
 	UIMENU_POSTGAME
 } uiMenuCommand_t;
-#endif
 
 #define SORT_HOST			0
 #define SORT_MAP			1

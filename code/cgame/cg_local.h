@@ -1793,10 +1793,6 @@ void CG_CheckChangedPredictableEvents( playerState_t *ps );
 //
 
 #include "shared/client/cg_api.h"
-inline int trap_R_RegisterShader(const char* s) { return trap_R_RegisterShader(s, RSF_DEFAULT); }
-inline int trap_R_RegisterShaderNoMip(const char* s) { return trap_R_RegisterShader(s, RSF_NOMIP); }
-inline void trap_R_SetColor(const vec4_t c) { trap_R_SetColor( c ? Color::Adapt(c) : Color::White); }
-inline void trap_R_AddLightToScene( const vec3_t org, float intensity, float r, float g, float b ) { /*DAEMON_TODO*/ }
 inline bool trap_Key_IsDown(int k) {
 	std::vector<Keyboard::Key> v{ Keyboard::Key::FromLegacyInt(k) }; // DAEMON_TODO really?
 	return trap_Key_KeysDown(v)[0];
@@ -1824,12 +1820,8 @@ inline int trap_CM_MarkFragments(int numPoints, const vec3_t* points,
 	std::copy_n(out[0].second.begin(), out[0].second.size(), fragmentBuffer);
 	return out[0].second.size();
 }
-// DAEMON_TODO this is already different in unv vs sg initial commits
-inline int	trap_R_LerpTag( orientation_t *tag, clipHandle_t mod, int startFrame, int endFrame,float frac, const char *tagName ) { return 0; }
 
 inline int trap_MemoryRemaining() { return 1 << 30; }
-#define trap_Print Log::Notice
-#define trap_Error Sys::Drop
 inline void trap_Args( char *buf, int len ) { Q_strncpyz( buf, trap_Args().ConcatArgs(1).c_str(), len ); }
 
 // DAEMON_TODO disable shadow plane

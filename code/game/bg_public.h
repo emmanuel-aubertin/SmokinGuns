@@ -1332,6 +1332,9 @@ extern	vmCvar_t	cg_maxMoney;
 
 // shared trap call shims...
 
+#define trap_Print Log::Notice
+#define trap_Error Sys::Drop
+
 #include "common/cm/cm_public.h"
 #define trap_CM_LoadMap CM_LoadMap
 #define trap_CM_TempBoxModel(mins,maxs) CM_TempBoxModel(mins,maxs,false)
