@@ -443,7 +443,7 @@ static void PM_SetMovementDir( void ) {
 		} else if ( pm->cmd.rightmove < 0 && pm->cmd.forwardmove > 0 ) {
 			pm->ps->movementDir = 1;
 		} else if ( pm->cmd.rightmove < 0 && pm->cmd.forwardmove == 0 ) {
-			if(!( pm->cmd.buttons & BUTTON_WALKING ))
+			if(!( usercmdButtonPressed(pm->cmd.buttons, BTN_WALKING) ))
 				pm->ps->movementDir = 0; // we now have a slide anim
 			else
 				pm->ps->movementDir = 2;
@@ -454,7 +454,7 @@ static void PM_SetMovementDir( void ) {
 		} else if ( pm->cmd.rightmove > 0 && pm->cmd.forwardmove < 0 ) {
 			pm->ps->movementDir = 5;
 		} else if ( pm->cmd.rightmove > 0 && pm->cmd.forwardmove == 0 ) {
-			if(!( pm->cmd.buttons & BUTTON_WALKING ))
+			if(!( usercmdButtonPressed(pm->cmd.buttons, BTN_WALKING) ))
 				pm->ps->movementDir = 0;// we now have a slide anim
 			else
 				pm->ps->movementDir = 6;
@@ -1144,7 +1144,7 @@ static void PM_CrashLand( void ) {
 			PM_AddEvent( PM_FootstepForSurface() );
 		} else {
 			// Allow for moving down stairs silently
-			if ( !(pm->cmd.buttons & BUTTON_WALKING)
+			if ( !(usercmdButtonPressed(pm->cmd.buttons, BTN_WALKING))
 				&& !(pm->ps->pm_flags & PMF_DUCKED) )
 				PM_AddEvent( PM_FootstepForSurface() );
 		}
@@ -1540,7 +1540,7 @@ static void PM_Footsteps( void ) {
 		// ducked characters never play footsteps
 	/*
 	} else 	if ( pm->ps->pm_flags & PMF_BACKWARDS_RUN ) {
-		if ( !( pm->cmd.buttons & BUTTON_WALKING ) ) {
+		if ( !( usercmdButtonPressed(pm->cmd.buttons, BTN_WALKING) ) ) {
 			bobmove = 0.4;	// faster speeds bob faster
 			footstep = qtrue;
 		} else {
@@ -1549,7 +1549,7 @@ static void PM_Footsteps( void ) {
 		PM_ContinueLegsAnim( LEGS_BACK );
 	*/
 	} else {
-		if ( !( pm->cmd.buttons & BUTTON_WALKING ) ) {
+		if ( !( usercmdButtonPressed(pm->cmd.buttons, BTN_WALKING) ) ) {
 			bobmove = 0.4f;	// faster speeds bob faster
 			if ( pm->ps->pm_flags & PMF_BACKWARDS_RUN ) {
 				PM_ContinueLegsAnim( LEGS_RUN_BACK );
@@ -2298,7 +2298,7 @@ static void PM_WeaponAction( int *weapon, int *weaponTime, int *weaponstate, qbo
 		}
 
 		if (delay && (*weaponTime <= delay)
-			&& (pm->cmd.buttons & BUTTON_RELOAD)
+			&& (usercmdButtonPressed(pm->cmd.buttons, BTN_RELOAD))
 			&& pm->ps->ammo[ammo] != bg_weaponlist[*weapon].clipAmmo
 			&& pm->ps->ammo[bg_weaponlist[*weapon].clip]){
 			*weaponTime = 0;
@@ -2333,14 +2333,14 @@ static void PM_WeaponAction( int *weapon, int *weaponTime, int *weaponstate, qbo
 		return;
 	}
 
-	if((pm->cmd.buttons & BUTTON_RELOAD) && bg_weaponlist[*weapon].clip) {
+	if((usercmdButtonPressed(pm->cmd.buttons, BTN_RELOAD)) && bg_weaponlist[*weapon].clip) {
 
 		if(pm->ps->weapon2) {
-			if((pm->cmd.buttons & BUTTON_ATTACK) && !weapon2) {
+			if((usercmdButtonPressed(pm->cmd.buttons, BTN_ATTACK)) && !weapon2) {
 				if(PM_ReloadStart(qfalse, weaponTime, weaponstate)){
 					return;
 				}
-			} else if((pm->cmd.buttons & BUTTON_ALT_ATTACK) && weapon2) {
+			} else if((usercmdButtonPressed(pm->cmd.buttons, BTN_ALT_ATTACK)) && weapon2) {
 
 				if(PM_ReloadStart(qtrue, weaponTime, weaponstate)){
 					return;
@@ -2374,7 +2374,7 @@ static void PM_WeaponAction( int *weapon, int *weaponTime, int *weaponstate, qbo
 	}
 
 	// check for getting the scope on the weapon
-	if ( pm->cmd.buttons & BUTTON_USE_HOLDABLE && !(pm->ps->oldbuttons & BUTTON_USE_HOLDABLE) &&
+	if ( usercmdButtonPressed(pm->cmd.buttons, BTN_USE_HOLDABLE) && !(usercmdButtonPressed(pm->ps->oldbuttons, BTN_USE_HOLDABLE)) &&
 		pm->ps->weapon == WP_SHARPS) {
 		if(pm->ps->powerups[PW_SCOPE]){
 			if(pm->ps->powerups[PW_SCOPE]==1)
@@ -2442,7 +2442,7 @@ static void PM_WeaponAction( int *weapon, int *weaponTime, int *weaponstate, qbo
 	}
 
 	// weapons which don't have an >active< alternative fire mode
-	if(pm->cmd.buttons & BUTTON_ALT_ATTACK){
+	if(usercmdButtonPressed(pm->cmd.buttons, BTN_ALT_ATTACK)){
 		switch(*weapon){
 		case WP_KNIFE:
 		case WP_WINCHESTER66:
@@ -2452,21 +2452,21 @@ static void PM_WeaponAction( int *weapon, int *weaponTime, int *weaponstate, qbo
 		case WP_DYNAMITE:
 		case WP_MOLOTOV:
 		case WP_GATLING:
-			pm->cmd.buttons &= ~BUTTON_ALT_ATTACK;
+			usercmdReleaseButton(pm->cmd.buttons, BTN_ALT_ATTACK);
 			break;
 		}
 	}
 
 	// check for fire
-	if ( ((! (pm->cmd.buttons & BUTTON_ATTACK) &&
-		! (pm->cmd.buttons & BUTTON_ALT_ATTACK)) ||
-		(pm->cmd.buttons & BUTTON_RELOAD)) || pm->ps->weapon2) {
+	if ( ((! (usercmdButtonPressed(pm->cmd.buttons, BTN_ATTACK)) &&
+		! (usercmdButtonPressed(pm->cmd.buttons, BTN_ALT_ATTACK))) ||
+		(usercmdButtonPressed(pm->cmd.buttons, BTN_RELOAD))) || pm->ps->weapon2) {
 
-		if(pm->cmd.buttons & BUTTON_RELOAD){
+		if(usercmdButtonPressed(pm->cmd.buttons, BTN_RELOAD)){
 			PM_WeaponIdle(weapon, weaponTime, weaponstate, weapon2);
 			return;
-		} else if(weapon2 && (pm->cmd.buttons & BUTTON_ALT_ATTACK)){
-		} else if (pm->ps->weapon2 && !weapon2 && (pm->cmd.buttons & BUTTON_ATTACK)) {
+		} else if(weapon2 && (usercmdButtonPressed(pm->cmd.buttons, BTN_ALT_ATTACK))){
+		} else if (pm->ps->weapon2 && !weapon2 && (usercmdButtonPressed(pm->cmd.buttons, BTN_ATTACK))) {
 		} else {
 			PM_WeaponIdle(weapon, weaponTime, weaponstate, weapon2);
 			return;
@@ -2476,14 +2476,14 @@ static void PM_WeaponAction( int *weapon, int *weaponTime, int *weaponstate, qbo
 	// check if weapon == pistol AND if button is still pressed
 	if( bg_weaponlist[*weapon].wp_sort == WPS_PISTOL) {
 
-		if((pm->cmd.buttons & BUTTON_ATTACK) && (pm->ps->oldbuttons & BUTTON_ATTACK) &&
+		if((usercmdButtonPressed(pm->cmd.buttons, BTN_ATTACK)) && (usercmdButtonPressed(pm->ps->oldbuttons, BTN_ATTACK)) &&
 			((pm->ps->weapon2 && !weapon2) || !pm->ps->weapon2)){
 
 			PM_WeaponIdle(weapon, weaponTime, weaponstate, weapon2);
 			return;
 		}
 
-		if((pm->cmd.buttons & BUTTON_ALT_ATTACK) && (pm->ps->oldbuttons & BUTTON_ALT_ATTACK) &&
+		if((usercmdButtonPressed(pm->cmd.buttons, BTN_ALT_ATTACK)) && (usercmdButtonPressed(pm->ps->oldbuttons, BTN_ALT_ATTACK)) &&
 			((pm->ps->weapon2 && weapon2) || !pm->ps->weapon2)){
 
 			PM_WeaponIdle(weapon, weaponTime, weaponstate, weapon2);
@@ -2493,13 +2493,13 @@ static void PM_WeaponAction( int *weapon, int *weaponTime, int *weaponstate, qbo
 
 	// prevent +attack-button from being pressed when in wp_choose mode
 	if((pm->ps->stats[STAT_FLAGS] & SF_WP_CHOOSE) &&
-		    ((pm->cmd.buttons & BUTTON_ATTACK) || (pm->cmd.buttons & BUTTON_ALT_ATTACK))) {
+		    ((usercmdButtonPressed(pm->cmd.buttons, BTN_ATTACK)) || (usercmdButtonPressed(pm->cmd.buttons, BTN_ALT_ATTACK)))) {
 		return;
 	}
 
 	// build gatling up if STAT_GATLING_MODE not 1
 	if(*weapon == WP_GATLING && !pm->ps->stats[STAT_GATLING_MODE]){
-		if(pm->ps->oldbuttons & BUTTON_ATTACK)
+		if(usercmdButtonPressed(pm->ps->oldbuttons, BTN_ATTACK))
 			return;
 
 		// Tequila: Don't build a gatling if it is not in the inventory
@@ -2575,7 +2575,7 @@ static void PM_WeaponAction( int *weapon, int *weaponTime, int *weaponstate, qbo
 	// check for out of ammo
 	if (!pm->ps->ammo[*weapon] ||
 		((*weapon == WP_REMINGTON_GAUGE || *weapon == WP_SAWEDOFF) &&
-		pm->ps->ammo[*weapon] < 2 && (pm->cmd.buttons & BUTTON_ALT_ATTACK))) {
+		pm->ps->ammo[*weapon] < 2 && (usercmdButtonPressed(pm->cmd.buttons, BTN_ALT_ATTACK)))) {
 
 		if (*weapon != WP_DYNAMITE && *weapon != WP_NONE) {
 			PM_AddEvent( EV_NOAMMO_CLIP );
@@ -2595,7 +2595,7 @@ static void PM_WeaponAction( int *weapon, int *weaponTime, int *weaponstate, qbo
 	}
 
 	//shotguns do use two shells for double-shot
-	if((pm->cmd.buttons & BUTTON_ALT_ATTACK) && (*weapon == WP_REMINGTON_GAUGE ||
+	if((usercmdButtonPressed(pm->cmd.buttons, BTN_ALT_ATTACK)) && (*weapon == WP_REMINGTON_GAUGE ||
 		*weapon == WP_SAWEDOFF))
 		pm->ps->ammo[ *weapon ]--;
 
@@ -2610,7 +2610,7 @@ static void PM_WeaponAction( int *weapon, int *weaponTime, int *weaponstate, qbo
 		pm->ps->stats[STAT_DELAY_TIME] = bg_weaponlist[*weapon].count;
 
 	// fire weapon
-	if((pm->cmd.buttons & BUTTON_ALT_ATTACK || (*weapon == WP_KNIFE &&
+	if((usercmdButtonPressed(pm->cmd.buttons, BTN_ALT_ATTACK) || (*weapon == WP_KNIFE &&
 		pm->ps->stats[STAT_WP_MODE])) && !pm->ps->weapon2){
 
 		PM_FireWeapon(WP_ANIM_ALT_FIRE, weapon2, qtrue, qfalse);
@@ -2675,9 +2675,9 @@ static void PM_Weapon( void ) {
 
 	//new weapon choose system
 	if(pm->ps->stats[STAT_FLAGS] & SF_WP_CHOOSE) {
-		if((!(pm->cmd.buttons & BUTTON_ATTACK) && (pm->ps->oldbuttons & BUTTON_ATTACK))
-			    || (!(pm->cmd.buttons & BUTTON_ALT_ATTACK) && (pm->ps->oldbuttons & BUTTON_ALT_ATTACK))
-			    || pm->cmd.buttons & BUTTON_CHOOSE_CANCEL) {
+		if((!(usercmdButtonPressed(pm->cmd.buttons, BTN_ATTACK)) && (usercmdButtonPressed(pm->ps->oldbuttons, BTN_ATTACK)))
+			    || (!(usercmdButtonPressed(pm->cmd.buttons, BTN_ALT_ATTACK)) && (usercmdButtonPressed(pm->ps->oldbuttons, BTN_ALT_ATTACK)))
+			    || usercmdButtonPressed(pm->cmd.buttons, BTN_CHOOSE_CANCEL)) {
 			pm->ps->stats[STAT_FLAGS] &= ~SF_WP_CHOOSE;
 		}
 	}
@@ -2750,7 +2750,7 @@ static void PM_Weapon( void ) {
 //	ADDITIONAL WEAPON FUNCTIONS
 //
 	//check for passive fire mode change
-	if(pm->cmd.buttons & BUTTON_ALT_ATTACK){
+	if(usercmdButtonPressed(pm->cmd.buttons, BTN_ALT_ATTACK)){
 		switch(pm->ps->weapon){
 		case WP_KNIFE:
 			if(pm->ps->weaponTime > 0)
@@ -2772,7 +2772,7 @@ static void PM_Weapon( void ) {
 			}
 			break;
 		case WP_SHARPS:
-			if(pm->ps->powerups[PW_SCOPE] != 2 || (pm->ps->oldbuttons & BUTTON_ALT_ATTACK) ||
+			if(pm->ps->powerups[PW_SCOPE] != 2 || (usercmdButtonPressed(pm->ps->oldbuttons, BTN_ALT_ATTACK)) ||
 				(pm->ps->weaponTime > 0 && pm->ps->stats[STAT_WP_MODE] != -3))
 				break;
 
@@ -2907,7 +2907,7 @@ PM_Animate
 */
 
 static void PM_Animate( void ) {
-	if ( pm->cmd.buttons & BUTTON_GESTURE ) {
+	if ( usercmdButtonPressed(pm->cmd.buttons, BTN_GESTURE) ) {
 		if ( pm->ps->torsoTimer == 0 ) {
 			if(bg_weaponlist[pm->ps->weapon].wp_sort == WPS_PISTOL)
 				PM_StartTorsoAnim( TORSO_TAUNT_PISTOL );
@@ -3265,21 +3265,21 @@ void PmoveSingle (pmove_t *pmove) {
 	// make sure walking button is clear if they are running, to avoid
 	// proxy no-footsteps cheats
 	if ( abs( pm->cmd.forwardmove ) > 64 || abs( pm->cmd.rightmove ) > 64 ) {
-		pm->cmd.buttons &= ~BUTTON_WALKING;
+		usercmdReleaseButton(pm->cmd.buttons, BTN_WALKING);
 	}
 
 	// set the talk balloon flag
-	if ( pm->cmd.buttons & BUTTON_TALK ) {
+	if ( usercmdButtonPressed(pm->cmd.buttons, BTN_TALK) ) {
 		pm->ps->eFlags |= EF_TALK;
 		// set the buy balloon flag, instead.
 		// EF_BUY is evaluated before EF_TALK
 		// in ./code/cgame/cg_players.c:CG_PlayerSprites(), so it's OK.
 		//
-		// BUTTON_TALK should be set indirectly by a previous
+		// BTN_TALK should be set indirectly by a previous
 		// trap_Key_SetCatcher() call.
 		// This will prevent any explicit "+button8" console command,
 		// instead of "wq_buy".
-		if ( pm->cmd.buttons & BUTTON_BUYMENU ) {
+		if ( usercmdButtonPressed(pm->cmd.buttons, BTN_BUYMENU) ) {
 			pm->ps->eFlags |= EF_BUY;
 		} else {
 			pm->ps->eFlags &= ~EF_BUY;
@@ -3290,7 +3290,7 @@ void PmoveSingle (pmove_t *pmove) {
 
 	// set the firing flag for continuous beam weapons
 	if ( !(pm->ps->pm_flags & PMF_RESPAWNED) && pm->ps->pm_type != PM_INTERMISSION && pm->ps->pm_type != PM_NOCLIP
-		&& (( pm->cmd.buttons & BUTTON_ATTACK ) || ( pm->cmd.buttons & BUTTON_ALT_ATTACK ))
+		&& (( usercmdButtonPressed(pm->cmd.buttons, BTN_ATTACK) ) || ( usercmdButtonPressed(pm->cmd.buttons, BTN_ALT_ATTACK) ))
 		&& pm->ps->ammo[ pm->ps->weapon ] && pm->ps->weaponstate == WEAPON_FIRING) {
 		pm->ps->eFlags |= EF_FIRING;
 	} else {
@@ -3304,27 +3304,28 @@ void PmoveSingle (pmove_t *pmove) {
 	}
 
 	// Smokin' Guns
-	if ( pm->cmd.buttons & BUTTON_CHOOSE_CANCEL ) {
+	if ( usercmdButtonPressed(pm->cmd.buttons, BTN_CHOOSE_CANCEL) ) {
 		pm->ps->stats[STAT_FLAGS] &= ~SF_WP_CHOOSE;
 	}
 
-	if ( pm->cmd.buttons & BUTTON_CHOOSE_MODE && !(pm->ps->oldbuttons & BUTTON_CHOOSE_MODE) ) {
+	if ( usercmdButtonPressed(pm->cmd.buttons, BTN_CHOOSE_MODE) && !(usercmdButtonPressed(pm->ps->oldbuttons, BTN_CHOOSE_MODE)) ) {
 		pm->ps->stats[STAT_FLAGS] |= SF_WP_CHOOSE;
 	}
 
 	// clear the respawned flag if attack and use are cleared
 	if ( pm->ps->stats[STAT_HEALTH] > 0 &&
-		!( pm->cmd.buttons & (BUTTON_ATTACK | BUTTON_USE_HOLDABLE) ) ) {
+		!( usercmdButtonPressed(pm->cmd.buttons, BTN_ATTACK) || usercmdButtonPressed(pm->cmd.buttons, BTN_USE_HOLDABLE) ) ) {
 		pm->ps->pm_flags &= ~PMF_RESPAWNED;
 	}
 
 	// if talk button is down, dissallow all other input
 	// this is to prevent any possible intercept proxy from
 	// adding fake talk balloons
-	if ( pmove->cmd.buttons & BUTTON_TALK ) {
+	if ( usercmdButtonPressed(pmove->cmd.buttons, BTN_TALK) ) {
 		// keep the talk button set tho for when the cmd.serverTime > 66 msec
 		// and the same cmd is used multiple times in Pmove
-		pmove->cmd.buttons = BUTTON_TALK;
+		usercmdClearButtons(pmove->cmd.buttons);
+		usercmdPressButton(pmove->cmd.buttons, BTN_TALK);
 		pmove->cmd.forwardmove = 0;
 		pmove->cmd.rightmove = 0;
 		pmove->cmd.upmove = 0;

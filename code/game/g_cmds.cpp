@@ -2037,8 +2037,8 @@ void Cmd_DropWeapon_f( gentity_t *ent, int weapon ) {
 	client = ent->client;
 	ucmd = &ent->client->pers.cmd;
 
-	if( (ucmd->buttons & BUTTON_ATTACK) ||
-		(ucmd->buttons & BUTTON_ALT_ATTACK) ||
+	if( (usercmdButtonPressed(ucmd->buttons, BTN_ATTACK)) ||
+		(usercmdButtonPressed(ucmd->buttons, BTN_ALT_ATTACK)) ||
 		(client->ps.eFlags & EF_RELOAD))
 		return;
 

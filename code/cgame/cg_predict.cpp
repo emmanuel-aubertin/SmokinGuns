@@ -1087,7 +1087,7 @@ void CG_PredictPlayerState( void ) {
 	moved = qfalse;
 	for ( cmdNum = current - CMD_BACKUP + 1 ; cmdNum <= current ; cmdNum++ ) {
 
-		cg_pmove.ps->oldbuttons = cg_pmove.cmd.buttons;
+		usercmdCopyButtons( cg_pmove.ps->oldbuttons, cg_pmove.cmd.buttons );
 
 		// get the command
 		trap_GetUserCmd( cmdNum, &cg_pmove.cmd );
@@ -1185,7 +1185,7 @@ void CG_PredictPlayerState( void ) {
 			cg_pmove.cmd.rightmove = 0;
 			cg_pmove.cmd.upmove = 0;
 			cg_pmove.cmd.weapon = WP_NONE;
-			cg_pmove.cmd.buttons = 0;
+			usercmdClearButtons(cg_pmove.cmd.buttons);
 			cg_pmove.ps->weapon = WP_NONE;
 			cg_pmove.ps->weapon2 = WP_NONE;
 			cg_pmove.xyspeed = 0;
@@ -1200,7 +1200,7 @@ void CG_PredictPlayerState( void ) {
 			cg_pmove.cmd.forwardmove = 0;
 			cg_pmove.cmd.rightmove = 0;
 			cg_pmove.cmd.upmove = 0;
-			cg_pmove.cmd.buttons = 0;
+			usercmdClearButtons(cg_pmove.cmd.buttons);
 			cg_pmove.xyspeed = 0;
 		}
 
@@ -1214,7 +1214,7 @@ void CG_PredictPlayerState( void ) {
 
 		// if player is able to change to the spectators in duel mode remove the attack button
 		if(cgs.gametype == GT_DUEL && cg_pmove.ps->stats[STAT_FLAGS] & SF_DU_WON)
-			cg_pmove.cmd.buttons &= ~BUTTON_ATTACK;
+			usercmdReleaseButton(cg_pmove.cmd.buttons, BTN_ATTACK);
 
 		if(cg_pmove.ps->stats[STAT_GATLING_MODE]){
 			cg_pmove.ps->speed = 0;

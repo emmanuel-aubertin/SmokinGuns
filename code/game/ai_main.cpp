@@ -793,33 +793,33 @@ void BotInputToUserCommand(bot_state_t *bs, bot_input_t *bi, usercmd_t *ucmd, in
 		bi->actionflags &= ~ACTION_DELAYEDJUMP;
 	}
 	//set the buttons
-	if (bi->actionflags & ACTION_RESPAWN) ucmd->buttons = BUTTON_ATTACK;
-	if (bi->actionflags & ACTION_ATTACK) ucmd->buttons |= BUTTON_ATTACK;
-	if (bs->flags & BFL_ATTACK) ucmd->buttons |= BUTTON_ATTACK;
-	if (bs->flags & BFL_ATTACK2) ucmd->buttons |= BUTTON_ALT_ATTACK;
+	if (bi->actionflags & ACTION_RESPAWN) usercmdPressButton(ucmd->buttons, BTN_ATTACK);
+	if (bi->actionflags & ACTION_ATTACK) usercmdPressButton(ucmd->buttons, BTN_ATTACK);
+	if (bs->flags & BFL_ATTACK) usercmdPressButton(ucmd->buttons, BTN_ATTACK);
+	if (bs->flags & BFL_ATTACK2) usercmdPressButton(ucmd->buttons, BTN_ALT_ATTACK);
 
-	if (bi->actionflags & ACTION_TALK) ucmd->buttons |= BUTTON_TALK;
-	if (bi->actionflags & ACTION_GESTURE) ucmd->buttons |= BUTTON_GESTURE;
-	if (bi->actionflags & ACTION_USE) ucmd->buttons |= BUTTON_USE_HOLDABLE;
-	if (bi->actionflags & ACTION_WALK) ucmd->buttons |= BUTTON_WALKING;
+	if (bi->actionflags & ACTION_TALK) usercmdPressButton(ucmd->buttons, BTN_TALK);
+	if (bi->actionflags & ACTION_GESTURE) usercmdPressButton(ucmd->buttons, BTN_GESTURE);
+	if (bi->actionflags & ACTION_USE) usercmdPressButton(ucmd->buttons, BTN_USE_HOLDABLE);
+	if (bi->actionflags & ACTION_WALK) usercmdPressButton(ucmd->buttons, BTN_WALKING);
 
 	// reloading
 	if (bs->flags & BFL_RELOAD){
-		ucmd->buttons |= BUTTON_RELOAD;
+		usercmdPressButton(ucmd->buttons, BTN_RELOAD);
 
 		if(bs->cur_ps.weapon2)
-			ucmd->buttons |= BUTTON_ATTACK;
+			usercmdPressButton(ucmd->buttons, BTN_ATTACK);
 	}
 
 	if (bs->flags & BFL_RELOAD2){
-		ucmd->buttons |= BUTTON_RELOAD;
+		usercmdPressButton(ucmd->buttons, BTN_RELOAD);
 
 		if(bs->cur_ps.weapon2)
-			ucmd->buttons |= BUTTON_ALT_ATTACK;
+			usercmdPressButton(ucmd->buttons, BTN_ALT_ATTACK);
 	}
 
 	if(bs->flags & BFL_ACT_BUTTON){
-		ucmd->buttons |= BUTTON_ACTIVATE;
+		usercmdPressButton(ucmd->buttons, BTN_ACTIVATE);
 	}
 
 	//
@@ -904,7 +904,7 @@ void BotUpdateInput(bot_state_t *bs, int time, int elapsed_time) {
 	trap_EA_GetInput(bs->client, (float) time / 1000, &bi);
 	//respawn hack
 	if (bi.actionflags & ACTION_RESPAWN) {
-		if (bs->lastucmd.buttons & BUTTON_ATTACK) bi.actionflags &= ~(ACTION_RESPAWN|ACTION_ATTACK);
+		if (usercmdButtonPressed(bs->lastucmd.buttons, BTN_ATTACK)) bi.actionflags &= ~(ACTION_RESPAWN|ACTION_ATTACK);
 	}
 	//convert the bot input to a usercmd
 	BotInputToUserCommand(bs, &bi, &bs->lastucmd, bs->cur_ps.delta_angles, time);
@@ -1400,7 +1400,7 @@ int BotAIStartFrame(int time) {
 			botstates[i]->lastucmd.forwardmove = 0;
 			botstates[i]->lastucmd.rightmove = 0;
 			botstates[i]->lastucmd.upmove = 0;
-			botstates[i]->lastucmd.buttons = 0;
+			usercmdClearButtons(botstates[i]->lastucmd.buttons);
 			botstates[i]->lastucmd.serverTime = time;
 			trap_BotUserCommand(botstates[i]->client, &botstates[i]->lastucmd);
 		}

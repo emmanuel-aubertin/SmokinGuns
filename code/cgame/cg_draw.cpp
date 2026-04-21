@@ -2647,7 +2647,7 @@ void CG_CloseBuyMenu(void){
 	trap_Key_SetCatcher(0);
 
 	// Notify the server we close the buy menu.
-	// The "client" engine code will reset BUTTON_BUYMENU to usercmd_t.buttons .
+	// The "client" engine code will reset BTN_BUYMENU to usercmd_t.buttons .
 	trap_SendConsoleCommand( "-button8" );
 }
 
@@ -3060,9 +3060,9 @@ static void CheckWeaponChange(void){
 		if (delay & 1) {
 			cmdNum = trap_GetCurrentCmdNumber();
 			trap_GetUserCmd(cmdNum, &cmd);
-			if (cmd.buttons & BUTTON_CHOOSE_MODE) {
+			if (usercmdButtonPressed(cmd.buttons, BTN_CHOOSE_MODE)) {
 				trap_SendConsoleCommand("-button14");
-				//CG_Printf("CheckWeaponChange: BUTTON_CHOOSE_MODE FIX (delay=%d)\n", delay);
+				//CG_Printf("CheckWeaponChange: BTN_CHOOSE_MODE FIX (delay=%d)\n", delay);
 			}
 		}
 		delay++;
@@ -3103,7 +3103,7 @@ static void CheckWeaponChange(void){
 		if(trap_Key_IsDown(K_ESCAPE)) {
 			cg.markedweapon = 0;
 			trap_Cvar_Set("cl_menu", "0");
-			// signal BUTTON_CHOOSE_CANCEL to the server
+			// signal BTN_CHOOSE_CANCEL to the server
 			trap_SendConsoleCommand("+button13; wait; -button13");
 		}
 

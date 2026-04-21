@@ -421,7 +421,7 @@ static void Gatling_Think( gentity_t *self) {
 		self->r.contents = CONTENTS_CORPSE;
 
 		//pick gatling up
-		if(client->buttons & BUTTON_ALT_ATTACK && !(self->mapparttime & BUTTON_ALT_ATTACK)){
+		if(usercmdButtonPressed(client->buttons, BTN_ALT_ATTACK) && !(usercmdButtonPressed(self->mapparttime, BTN_ALT_ATTACK))){
 			// don't dismantle if player already has a special weapon
 			if(BG_FindPlayerWeapon(WP_WINCHESTER66, WP_GATLING, &client->ps) ||
 				(client->ps.stats[STAT_FLAGS] & SF_GAT_CARRY)){

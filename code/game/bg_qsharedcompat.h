@@ -161,7 +161,7 @@ typedef struct playerState_s {
 	// not communicated over the net at all
 	int			ping;			// server to game info for scoreboard
 #ifdef SMOKINGUNS_MOD	// Only used by SG mod
-	int			oldbuttons;
+	byte oldbuttons[ USERCMD_BUTTONS / 8 ];
 #endif
 	int			pmove_framecount;
 #ifndef SMOKINGUNS_MOD	// Not used by SG mod

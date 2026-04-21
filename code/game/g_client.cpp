@@ -1963,7 +1963,7 @@ void ClientSpawn(gentity_t *ent) {
 
 	client->respawnTime = level.time;
 	client->inactivityTime = level.time + g_inactivity.integer * 1000;
-	client->latched_buttons = 0;
+	usercmdClearButtons(client->latched_buttons);
 
 	// set default animations
 	client->ps.torsoAnim = TORSO_PISTOL_STAND;

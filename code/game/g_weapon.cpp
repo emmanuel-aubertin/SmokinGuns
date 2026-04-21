@@ -180,7 +180,7 @@ qboolean CheckKnifeAttack( gentity_t *ent ) {
 	// disable knife action.
 	// The same applies to any "talk action"
 	// (say, say_team, opening console and buy choosing action)
-	if (ucmd->buttons & (BUTTON_RELOAD | BUTTON_TALK))
+	if (usercmdButtonPressed(ucmd->buttons, BTN_RELOAD) || usercmdButtonPressed(ucmd->buttons, BTN_TALK))
 		return qfalse;
 
 #define BOX 20

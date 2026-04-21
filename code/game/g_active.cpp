@@ -305,8 +305,8 @@ void G_TouchTriggers( gentity_t *ent ) {
 
 		} else if(hit->s.eType == ET_TURRET){
 
-			if(!(ent->client->buttons & BUTTON_ACTIVATE) ||
-				(ent->client->oldbuttons & BUTTON_ACTIVATE))
+			if(!(usercmdButtonPressed(ent->client->buttons, BTN_ACTIVATE)) ||
+				(usercmdButtonPressed(ent->client->oldbuttons, BTN_ACTIVATE)))
 				continue;
 
 			//turret is already being used
@@ -351,8 +351,8 @@ void G_TouchTriggers( gentity_t *ent ) {
 			if(!hit->use)
 				continue;
 
-			if((!(ent->client->buttons & BUTTON_ACTIVATE) ||
-				(ent->client->oldbuttons & BUTTON_ACTIVATE)) &&
+			if((!(usercmdButtonPressed(ent->client->buttons, BTN_ACTIVATE)) ||
+				(usercmdButtonPressed(ent->client->oldbuttons, BTN_ACTIVATE))) &&
 
 				(!(ent->r.svFlags & SVF_BOT) ||
 				(hit->moverState != MOVER_POS1 && hit->moverState != MOVER_POS2) ) ) //  bots dont need to press down activate, but sometimes they need to close doors in order to re-open them outwards
@@ -585,8 +585,8 @@ void SpectatorThink( gentity_t *ent, usercmd_t *ucmd ) {
 		}
 	}
 
-	client->oldbuttons = client->buttons;
-	client->buttons = ucmd->buttons;
+	usercmdCopyButtons(client->oldbuttons, client->buttons);
+	usercmdCopyButtons(client->buttons, ucmd->buttons);
 
 	// chasecam may lead to bugs in dll-builds
 	// attack button cycles through spectators
@@ -597,10 +597,10 @@ void SpectatorThink( gentity_t *ent, usercmd_t *ucmd ) {
 			ent->client->sess.spectatorState != SPECTATOR_FOLLOW) {
 			ChaseCam_Start(ent, 1);
 		}
-		if (( client->buttons & BUTTON_ATTACK ) && ! ( client->oldbuttons & BUTTON_ATTACK )) {
+		if (( usercmdButtonPressed(client->buttons, BTN_ATTACK) ) && ! ( usercmdButtonPressed(client->oldbuttons, BTN_ATTACK) )) {
 			ChaseCam_Start(ent, 1);
 		}
-		if (( client->buttons & BUTTON_ALT_ATTACK ) && ! ( client->oldbuttons & BUTTON_ALT_ATTACK )) {
+		if (( usercmdButtonPressed(client->buttons, BTN_ALT_ATTACK) ) && ! ( usercmdButtonPressed(client->oldbuttons, BTN_ALT_ATTACK) )) {
 			ChaseCam_Start(ent, -1);
 		}
 		if (ucmd->upmove > 0 && !(client->oldupmove > 0)) {
@@ -618,13 +618,13 @@ void SpectatorThink( gentity_t *ent, usercmd_t *ucmd ) {
 
 	} else {
 
-		if ( (client->buttons & BUTTON_ATTACK) && ! (client->oldbuttons & BUTTON_ATTACK)
+		if ( (usercmdButtonPressed(client->buttons, BTN_ATTACK)) && ! (usercmdButtonPressed(client->oldbuttons, BTN_ATTACK))
 			    && !(g_gametype.integer == GT_DUEL && !client->realspec) ) {
 			ChaseCam_Start(ent, 1);
 		}
 
 
-		if (( client->buttons & BUTTON_ALT_ATTACK ) && ! ( client->oldbuttons & BUTTON_ALT_ATTACK ) &&
+		if (( usercmdButtonPressed(client->buttons, BTN_ALT_ATTACK) ) && ! ( usercmdButtonPressed(client->oldbuttons, BTN_ALT_ATTACK) ) &&
 			du_nextroundstart < level.time) {
 
 			// in duel mode, this switches through the mapparts
@@ -702,7 +702,7 @@ qboolean ClientInactivityTimer( gclient_t *client ) {
 	} else if ( client->pers.cmd.forwardmove ||
 		client->pers.cmd.rightmove ||
 		client->pers.cmd.upmove ||
-		(client->pers.cmd.buttons & BUTTON_ATTACK) ) {
+		(usercmdButtonPressed(client->pers.cmd.buttons, BTN_ATTACK)) ) {
 		client->inactivityTime = level.time + g_inactivity.integer * 1000;
 		client->inactivityWarning = qfalse;
 	} else if ( !client->pers.localClient ) {
@@ -750,9 +750,11 @@ void ClientIntermissionThink( gclient_t *client ) {
 	// the level will exit when everyone wants to or after timeouts
 
 	// swap and latch button actions
-	client->oldbuttons = client->buttons;
-	client->buttons = client->pers.cmd.buttons;
-	if ( client->buttons & ( BUTTON_ATTACK | BUTTON_USE_HOLDABLE ) & ( client->oldbuttons ^ client->buttons ) ) {
+	usercmdCopyButtons(client->oldbuttons, client->buttons);
+	usercmdCopyButtons(client->buttons, client->pers.cmd.buttons);
+
+	if ( ( usercmdButtonPressed(client->buttons, BTN_ATTACK) && !usercmdButtonPressed(client->oldbuttons, BTN_ATTACK) )
+			|| ( usercmdButtonPressed(client->buttons, BTN_USE_HOLDABLE) && !usercmdButtonPressed(client->oldbuttons, BTN_USE_HOLDABLE) ) ) {
 		// this used to be an ^1 but once a player says ready, it should stick
 		client->readyToExit = 1;
 	}
@@ -1113,7 +1115,7 @@ void ClientThink_real( gentity_t *ent ) {
 
 	// check for the hit-scan gauntlet, don't let the action
 	// go through as an attack unless it actually hits something
-	if ( ent->client->ps.weapon == WP_KNIFE && ( ucmd->buttons & BUTTON_ATTACK )
+	if ( ent->client->ps.weapon == WP_KNIFE && ( usercmdButtonPressed(ucmd->buttons, BTN_ATTACK) )
 		&& !ent->client->ps.stats[STAT_WP_MODE] &&
 		ent->client->ps.weaponTime - (ucmd->serverTime - ent->client->ps.commandTime) <= 0) {
 
@@ -1122,7 +1124,7 @@ void ClientThink_real( gentity_t *ent ) {
 
 	if ( ent->flags & FL_FORCE_GESTURE ) {
 		ent->flags &= ~FL_FORCE_GESTURE;
-		ent->client->pers.cmd.buttons |= BUTTON_GESTURE;
+		usercmdPressButton(ent->client->pers.cmd.buttons, BTN_GESTURE);
 	}
 
 	//count down pain acceleration counter
@@ -1140,7 +1142,7 @@ void ClientThink_real( gentity_t *ent ) {
 
 	pm.ps = &client->ps;
 	pm.cmd = *ucmd;
-	pm.ps->oldbuttons = client->buttons;
+	usercmdCopyButtons(pm.ps->oldbuttons, client->buttons);
 
 	if ( pm.ps->pm_type == PM_DEAD ) {
 		pm.tracemask = MASK_PLAYERSOLID & ~CONTENTS_BODY;
@@ -1171,7 +1173,7 @@ void ClientThink_real( gentity_t *ent ) {
 		pm.cmd.rightmove = 0;
 		pm.cmd.upmove = 0;
 		pm.cmd.weapon = WP_NONE;
-		pm.cmd.buttons = 0;
+		usercmdClearButtons(pm.cmd.buttons);
 		pm.ps->weapon = WP_NONE;
 		pm.ps->weapon2 = WP_NONE;
 		pm.xyspeed = 0;
@@ -1186,7 +1188,7 @@ void ClientThink_real( gentity_t *ent ) {
 		pm.cmd.forwardmove = 0;
 		pm.cmd.rightmove = 0;
 		pm.cmd.upmove = 0;
-		pm.cmd.buttons = 0;
+		usercmdClearButtons(pm.cmd.buttons);
 		pm.xyspeed = 0;
 		
 		VectorClear(ent->s.pos.trDelta);
@@ -1202,7 +1204,7 @@ void ClientThink_real( gentity_t *ent ) {
 
 	// if player is able to change to the spectators in duel mode remove the attack button
 	if(g_gametype.integer == GT_DUEL && pm.ps->stats[STAT_FLAGS] & SF_DU_WON)
-		pm.cmd.buttons &= ~BUTTON_ATTACK;
+		usercmdReleaseButton(pm.cmd.buttons, BTN_ATTACK);
 
 	if(pm.ps->stats[STAT_GATLING_MODE]){
 		pm.ps->speed = 0;
@@ -1306,7 +1308,7 @@ void ClientThink_real( gentity_t *ent ) {
 			} else if (ent->health) {
 				// Disable weapon usage during Telefrag case
 				pm.cmd.weapon = WP_NONE;
-				pm.cmd.buttons = 0;
+				usercmdClearButtons(pm.cmd.buttons);
 				pm.ps->weapon = WP_NONE;
 				pm.ps->weapon2 = WP_NONE;
 			}
@@ -1336,9 +1338,9 @@ void ClientThink_real( gentity_t *ent ) {
 	}
 
 	// swap and latch button actions
-	client->oldbuttons = client->buttons;
-	client->buttons = ucmd->buttons;
-	client->latched_buttons |= client->buttons & ~client->oldbuttons;
+	usercmdCopyButtons(client->oldbuttons, client->buttons);
+	usercmdCopyButtons(client->buttons, ucmd->buttons);
+	usercmdLatchButtons(client->latched_buttons, client->buttons, client->oldbuttons);
 
 	// check for respawning
 	if ( client->ps.stats[STAT_HEALTH] <= 0 ) {
@@ -1361,7 +1363,7 @@ void ClientThink_real( gentity_t *ent ) {
 
 				ClientRespawn( ent );
 			}// pressing attack or use is the normal respawn method
-			else if ( ucmd->buttons & ( BUTTON_ATTACK | BUTTON_USE_HOLDABLE ) ) {
+			else if ( usercmdButtonPressed(ucmd->buttons, BTN_ATTACK) || usercmdButtonPressed(ucmd->buttons, BTN_HOLDABLE) ) {
 
 				if ( g_gametype.integer >= GT_RTP ) {
 						if (client->sess.sessionTeam == TEAM_BLUE)
@@ -1386,7 +1388,7 @@ void ClientThink_real( gentity_t *ent ) {
 	ClientTimerActions( ent, msec );
 
 	// if client is a duel winner and wants to join the spectators
-	if(g_gametype.integer == GT_DUEL && (ucmd->buttons & BUTTON_ATTACK) &&
+	if(g_gametype.integer == GT_DUEL && (usercmdButtonPressed(ucmd->buttons, BTN_ATTACK)) &&
 		(client->ps.stats[STAT_FLAGS] & SF_DU_WON)){
 		ent->client->specwatch = qtrue;
 		ent->client->player_died = qfalse;
