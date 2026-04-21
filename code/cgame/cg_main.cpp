@@ -32,7 +32,7 @@ displayContextDef_t cgDC;
 
 int forceModelModificationCount = -1;
 
-void CG_Init( int serverMessageNum, int clientNum );
+void CG_Init( int serverMessageNum, int clientNum, const GameStateCSs &gamestate, const WindowConfig &glconf );
 void CG_Shutdown( void );
 
 
@@ -59,9 +59,7 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 
 			case CG_INIT:
 				IPC::HandleMsg<CGameInitMsg>(VM::rootChannel, std::move(reader), [] (int serverMessageNum, int clientNum, const WindowConfig& windowConfig, const GameStateCSs& gamestate) {
-					CG_Init(serverMessageNum, clientNum);
-					// DAEMON_TODO use windowconfig
-					cgs.gameState = gamestate;
+					CG_Init(serverMessageNum, clientNum, gamestate, windowConfig);
 					cmdBuffer.TryFlush();
 				});
 				break;
@@ -2220,7 +2218,7 @@ Called after every level change or subsystem restart
 Will perform callbacks to make the loading info screen update.
 =================
 */
-void CG_Init( int serverMessageNum, int clientNum ) {
+void CG_Init( int serverMessageNum, int clientNum, const GameStateCSs &gamestate, const WindowConfig &glconf ) {
 	const char	*s;
 	char		name[64], name2[64];
 
@@ -2234,6 +2232,7 @@ void CG_Init( int serverMessageNum, int clientNum ) {
 	memset( cg_items, 0, sizeof(cg_items) );
 
 	cg.clientNum = clientNum;
+	cgs.gameState = gamestate;
 
 	cgs.processedSnapshotNum = serverMessageNum;
 
@@ -2264,7 +2263,7 @@ void CG_Init( int serverMessageNum, int clientNum ) {
 	// old servers
 
 	// get the rendering configuration from the client system
-	trap_GetGlconfig( &cgs.glconfig );
+	cgs.glconfig = glconf;
 	cgs.screenXScale = cgs.glconfig.vidWidth / 640.0;
 	cgs.screenYScale = cgs.glconfig.vidHeight / 480.0;
 

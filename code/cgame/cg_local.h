@@ -1189,7 +1189,7 @@ typedef struct {
 // all clients to begin playing instantly
 typedef struct {
 	GameStateCSs		gameState;			// gamestate from server
-	glconfig_t		glconfig;			// rendering configuration
+	WindowConfig		glconfig;			// rendering configuration
 	float			screenXScale;		// derived from glconfig
 	float			screenYScale;
 	float			screenXBias;
