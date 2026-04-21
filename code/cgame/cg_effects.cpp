@@ -69,10 +69,10 @@ void CG_BubbleTrail( vec3_t start, vec3_t end, float spacing ) {
 		re->rotation = 0;
 		re->radius = 3;
 		re->customShader = cgs.media.waterBubbleShader;
-		re->shaderRGBA[0] = 0xff;
-		re->shaderRGBA[1] = 0xff;
-		re->shaderRGBA[2] = 0xff;
-		re->shaderRGBA[3] = 0xff;
+		re->shaderRGBA.ToArray()[0] = 0xff;
+		re->shaderRGBA.ToArray()[1] = 0xff;
+		re->shaderRGBA.ToArray()[2] = 0xff;
+		re->shaderRGBA.ToArray()[3] = 0xff;
 
 		le->color[3] = 1.0;
 
@@ -140,10 +140,10 @@ localEntity_t *CG_SmokePuff( const vec3_t p, const vec3_t vel,
 	VectorCopy( p, re->origin );
 	re->customShader = hShader;
 
-	re->shaderRGBA[0] = le->color[0] * 0xff;
-	re->shaderRGBA[1] = le->color[1] * 0xff;
-	re->shaderRGBA[2] = le->color[2] * 0xff;
-	re->shaderRGBA[3] = 0xff;
+	re->shaderRGBA.ToArray()[0] = le->color[0] * 0xff;
+	re->shaderRGBA.ToArray()[1] = le->color[1] * 0xff;
+	re->shaderRGBA.ToArray()[2] = le->color[2] * 0xff;
+	re->shaderRGBA.ToArray()[3] = 0xff;
 
 	re->reType = refEntityType_t::RT_SPRITE;
 	re->radius = le->radius;

@@ -764,10 +764,10 @@ static void CG_Flare( centity_t *cent ){
 				ent2.radius = s1->time;
 
 			ent2.rotation = cg.refdefViewAngles[YAW];
-			ent2.shaderRGBA[0] = 255*s1->angles2[0];
-			ent2.shaderRGBA[1] = 255*s1->angles2[1];
-			ent2.shaderRGBA[2] = 255*s1->angles2[2];
-			ent2.shaderRGBA[3] = 255*s1->angles[0];
+			ent2.shaderRGBA.ToArray()[0] = 255*s1->angles2[0];
+			ent2.shaderRGBA.ToArray()[1] = 255*s1->angles2[1];
+			ent2.shaderRGBA.ToArray()[2] = 255*s1->angles2[2];
+			ent2.shaderRGBA.ToArray()[3] = 255*s1->angles[0];
 			trap_R_AddRefEntityToScene( &ent2 );
 		}
 	}

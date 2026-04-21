@@ -721,10 +721,10 @@ static void CG_DamageBlendBlob( void ) {
 
 	ent.radius = cg.damageValue * 3;
 	ent.customShader = cgs.media.viewBloodShader;
-	ent.shaderRGBA[0] = 255;
-	ent.shaderRGBA[1] = 255;
-	ent.shaderRGBA[2] = 255;
-	ent.shaderRGBA[3] = 200 * ( 1.0 - ((float)t / maxTime) );
+	ent.shaderRGBA.ToArray()[0] = 255;
+	ent.shaderRGBA.ToArray()[1] = 255;
+	ent.shaderRGBA.ToArray()[2] = 255;
+	ent.shaderRGBA.ToArray()[3] = 200 * ( 1.0 - ((float)t / maxTime) );
 	trap_R_AddRefEntityToScene( &ent );
 }
 

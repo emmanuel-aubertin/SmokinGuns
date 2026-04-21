@@ -1643,10 +1643,10 @@ static void CG_PlayerFloatSprite( centity_t *cent, qhandle_t shader ) {
 	ent.customShader = shader;
 	ent.radius = 10;
 	ent.renderfx = rf;
-	ent.shaderRGBA[0] = 255;
-	ent.shaderRGBA[1] = 255;
-	ent.shaderRGBA[2] = 255;
-	ent.shaderRGBA[3] = 255;
+	ent.shaderRGBA.ToArray()[0] = 255;
+	ent.shaderRGBA.ToArray()[1] = 255;
+	ent.shaderRGBA.ToArray()[2] = 255;
+	ent.shaderRGBA.ToArray()[3] = 255;
 	trap_R_AddRefEntityToScene( &ent );
 }
 
@@ -2904,7 +2904,7 @@ void CG_Player( centity_t *cent ) {
 		fire.customShader = cgs.media.wqfx_fire;
 		fire.radius = 8*factor;
 		fire.renderfx = renderfx;
-		fire.shaderRGBA[3] = factor * 255;
+		fire.shaderRGBA.ToArray()[3] = factor * 255;
 
 		// on the legs...
 		AnglesToAxis( vec3_origin, fire.axis );
