@@ -1,0 +1,118 @@
+
+cmake_minimum_required(VERSION 3.12)
+project(smokinguns C CXX)
+
+set(DAEMON_DIR "" CACHE STRING "Daemon engine source dir")
+
+add_subdirectory("${DAEMON_DIR}" daemon_build)
+include(DaemonGame)
+
+option(BUILD_CGAME "Build client-side gamelogic" 1)
+option(BUILD_SGAME "Build server-side gamelogic" 1)
+
+
+#####################
+# Gamelogic modules #
+#####################
+
+if (BUILD_SGAME)
+    set(SGAMELIST
+        code/game/ai_chat.cpp
+        code/game/ai_chat.h
+        code/game/ai_cmd.cpp
+        code/game/ai_cmd.h
+        code/game/ai_dmnet.cpp
+        code/game/ai_dmnet.h
+        code/game/ai_dmq3.cpp
+        code/game/ai_dmq3.h
+        code/game/ai_main.cpp
+        code/game/ai_main.h
+        code/game/ai_team.cpp
+        code/game/ai_team.h
+        code/game/ai_vcmd.cpp
+        code/game/ai_vcmd.h
+        # code/game/bg_lib.cpp
+        code/game/bg_lib.h
+        code/game/bg_local.h
+        code/game/bg_misc.cpp
+        code/game/bg_pmove.cpp
+        code/game/bg_public.h
+        code/game/bg_slidemove.cpp
+        code/game/chars.h
+        code/game/g_active.cpp
+        code/game/g_bot.cpp
+        code/game/g_client.cpp
+        code/game/g_cmds.cpp
+        code/game/g_combat.cpp
+        code/game/g_hit.cpp
+        code/game/g_items.cpp
+        code/game/g_local.h
+        code/game/g_main.cpp
+        code/game/g_mem.cpp
+        code/game/g_misc.cpp
+        code/game/g_missile.cpp
+        code/game/g_mover.cpp
+        code/game/g_public.h
+        code/game/g_session.cpp
+        code/game/g_sg_utils.cpp
+        code/game/g_spawn.cpp
+        code/game/g_svcmds.cpp
+        # code/game/g_syscalls.asm
+        # code/game/g_syscalls.cpp
+        code/game/g_target.cpp
+        code/game/g_team.cpp
+        code/game/g_team.h
+        code/game/g_trigger.cpp
+        code/game/g_unlagged.cpp
+        code/game/g_utils.cpp
+        code/game/g_weapon.cpp
+        code/game/inv.h
+        code/game/match.h
+        code/game/syn.h
+    )
+
+    GAMEMODULE(NAME sgame
+        DEFINITIONS
+            SMOKINGUNS
+            Q3_VM
+        FILES
+            ${SGAMELIST}
+    )
+
+endif()
+
+if (BUILD_CGAME)
+    set(CGAMELIST
+        code/cgame/cg_consolecmds.cpp
+        code/cgame/cg_draw.cpp
+        code/cgame/cg_drawtools.cpp
+        code/cgame/cg_effects.cpp
+        code/cgame/cg_ents.cpp
+        code/cgame/cg_event.cpp
+        code/cgame/cg_info.cpp
+        code/cgame/cg_local.h
+        code/cgame/cg_localents.cpp
+        code/cgame/cg_main.cpp
+        code/cgame/cg_marks.cpp
+        code/cgame/cg_newdraw.cpp
+        code/cgame/cg_players.cpp
+        code/cgame/cg_playerstate.cpp
+        code/cgame/cg_predict.cpp
+        code/cgame/cg_public.h
+        code/cgame/cg_servercmds.cpp
+        code/cgame/cg_sg_utils.cpp
+        code/cgame/cg_snapshot.cpp
+        # code/cgame/cg_syscalls.asm
+        # code/cgame/cg_syscalls.cpp
+        code/cgame/cg_unlagged.cpp
+        code/cgame/cg_view.cpp
+        code/cgame/cg_weapons.cpp
+    )
+    GAMEMODULE(NAME cgame
+        DEFINITIONS
+            SMOKINGUNS
+            Q3_VM
+        FILES
+            ${CGAMELIST}
+    )
+endif()

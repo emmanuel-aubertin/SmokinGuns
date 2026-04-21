@@ -25,8 +25,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define __UI_SHARED_H
 
 
-#include "../qcommon/q_shared.h"
-#include "../renderercommon/tr_types.h"
+#include "engine/qcommon/q_shared.h"
+#include "engine/renderer/tr_types.h"
 #include "../client/keycodes.h"
 
 #include "../../ui/menudef.h"

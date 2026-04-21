@@ -26,7 +26,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 // by Spoon
 
 #include "g_local.h"
-#include "../qcommon/q_shared.h"
+#include "engine/qcommon/q_shared.h"
 
 /*
 =================
