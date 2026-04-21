@@ -167,3 +167,11 @@ typedef struct playerState_s {
 #endif
 	int			entityEventSequence;
 } playerState_t;
+
+inline void MatrixMultiply( const float a[ 3 ][ 3 ], const float b[ 3 ][ 3 ], float c[ 3 ][ 3 ] ) {
+	AxisMultiply( a, b, c );
+}
+
+inline void COM_StripExtension(const char *in, char *out, int destsize) {
+	COM_StripExtension3( in, out, destsize );
+}
