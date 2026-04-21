@@ -27,8 +27,9 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "engine/qcommon/q_shared.h"
 #include "engine/renderer/tr_types.h"
+#include "../game/bg_qsharedcompat.h"
 #include "ui_public.h"
-#include "../client/keycodes.h"
+#include "engine/client/keycodes.h"
 #include "../game/bg_public.h"
 #include "ui_shared.h"
 

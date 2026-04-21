@@ -1,3 +1,6 @@
+#ifndef QSHAREDCOMPAT_H_
+#define QSHAREDCOMPAT_H_
+
 #define QDECL
 
 #define Com_Memset memset
@@ -307,3 +310,5 @@ inline char *Q_CleanStr( char *string ) {
 
 	return string;
 }
+
+#endif //QSHAREDCOMPAT_H_

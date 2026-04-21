@@ -36,6 +36,7 @@ typedef struct {
 	char			messageString[MAX_STRING_CHARS];
 } uiClientState_t;
 
+#if 0
 typedef enum {
 	UI_ERROR,
 	UI_PRINT,
@@ -147,6 +148,7 @@ typedef enum {
 	UIMENU_TEAM,
 	UIMENU_POSTGAME
 } uiMenuCommand_t;
+#endif
 
 #define SORT_HOST			0
 #define SORT_MAP			1
@@ -154,6 +156,7 @@ typedef enum {
 #define SORT_GAME			3
 #define SORT_PING			4
 
+#if 0
 typedef enum {
 	UI_GETAPIVERSION = 0,	// system reserved
 
@@ -188,5 +191,6 @@ typedef enum {
 // overlayed over whatever the cgame has drawn.
 // a GetClientState syscall will be made to get the current strings
 } uiExport_t;
+#endif
 
 #endif

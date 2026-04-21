@@ -131,6 +131,17 @@ if (BUILD_CGAME)
         code/cgame/cg_unlagged.cpp
         code/cgame/cg_view.cpp
         code/cgame/cg_weapons.cpp
+        code/ui/ui_atoms.cpp
+        code/ui/ui_gameinfo.cpp
+        code/ui/ui_local.h
+        code/ui/ui_main.cpp
+        code/ui/ui_players.cpp
+        code/ui/ui_public.h
+        code/ui/ui_shared.cpp
+        code/ui/ui_shared.h
+        # code/ui/ui_syscalls.asm
+        # code/ui/ui_syscalls.c
+
     )
     GAMEMODULE(NAME cgame
         DEFINITIONS
