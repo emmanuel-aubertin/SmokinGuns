@@ -1921,7 +1921,11 @@ static void CG_DrawCrosshair3D(void)
 
 	memset(&ent, 0, sizeof(ent));
 	ent.reType = refEntityType_t::RT_SPRITE;
-	ent.renderfx = RF_DEPTHHACK | RF_CROSSHAIR;
+	ent.renderfx = RF_DEPTHHACK 
+#ifdef DAEMON_TODO
+		| RF_CROSSHAIR
+#endif
+	;
 
 	VectorCopy(trace.endpos, ent.origin);
 

@@ -1801,6 +1801,28 @@ inline bool trap_Key_IsDown(int k) {
 	std::vector<Keyboard::Key> v{ Keyboard::Key::FromLegacyInt(k) }; // DAEMON_TODO really?
 	return trap_Key_KeysDown(v)[0];
 }
+inline bool trap_GetSnapshot(int num, snapshot_t *out) {
+	ipcSnapshot_t ipcSnapshot;
+	bool succ = trap_GetSnapshot(num, &ipcSnapshot);
+	if (succ) {
+		*static_cast<snapshotBase_t *>( out ) = std::move( ipcSnapshot.b );
+		memcpy( &out->ps, &ipcSnapshot.ps, sizeof( out->ps ) );
+	}
+	return succ;
+}
+inline int trap_CM_MarkFragments(int numPoints, const vec3_t* points,
+	const vec3_t projection,
+	int maxPoints, vec3_t pointBuffer,
+	int maxFragments, markFragment_t* fragmentBuffer) {
+	markMsgInput_t msg;
+	msg.first.assign(points, points + numPoints);
+	VectorCopy(projection, msg.second);
+	std::vector<markMsgOutput_t> out;
+	trap_CM_BatchMarkFragments(maxPoints, maxFragments, {msg}, out);
+	memcpy(pointBuffer, out[0].first.data(), out[0].first.size() * sizeof vec3_t);
+	std::copy_n(out[0].second.begin(), out[0].second.size(), fragmentBuffer);
+	return out[0].second.size();
+}
 
 inline int trap_MemoryRemaining() { return 1 << 30; }
 #define trap_Print Log::Notice

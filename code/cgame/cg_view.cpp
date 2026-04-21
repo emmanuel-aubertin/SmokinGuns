@@ -926,7 +926,7 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 	}
 
 	// let the client system know what our weapon and zoom settings are
-	trap_SetUserCmdValue( cg.weaponSelect, cg.zoomSensitivity );
+	trap_SetUserCmdValue( cg.weaponSelect, 0, cg.zoomSensitivity );
 	// WP_SEC_PISTOL 's special value has been transmitted.
 	// Restore cg.weaponSelect
 	if (cg.weaponSelect == WP_SEC_PISTOL)

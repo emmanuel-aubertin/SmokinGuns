@@ -1287,10 +1287,12 @@ void CG_SetupFrustum( void ) {
 	float	xs, xc;
 	float	ang;
 
+#ifdef DAEMON_TODO
 	if (sa_engine_inuse) {
 		trap_R_GetFrustumPlane( cg_frustum );
 		return;
 	}
+#endif
 
 	ang = cg.refdef.fov_x / 180 * M_PI * 0.5f;
 	xs = sin( ang );
@@ -1335,8 +1337,10 @@ static int CG_CullPointAndRadius(vec3_t pt, float radius) {
 	cplane_t	*frust;
 	qboolean mightBeClipped = qfalse;
 
+#ifdef DAEMON_TODO
 	if (sa_engine_inuse)
 		return trap_R_CullPointAndRadius( pt, radius );
+#endif
 
 	// check against frustum planes
 	for (i = 0 ; i < 4 ; i++)	{
@@ -1372,8 +1376,10 @@ static int CG_CullBoundingBox(vec3_t box_vertex[8]) {
 	int			anyBack;
 	int			front, back;
 
+#ifdef DAEMON_TODO
 	if (sa_engine_inuse)
 		return trap_R_CullBoundingBox( box_vertex );
+#endif
 
 	// check against frustum planes
 	anyBack = 0;
