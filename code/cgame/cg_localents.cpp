@@ -491,7 +491,7 @@ void CG_AddFragment( localEntity_t *le ) {
 
 	if(le->pos.trType == trType_t::TR_STATIONARY && (le->leFlags & LEF_BREAKS) &&
 		le->startTime <= cg.time)
-		le->pos.trType = trType_t::TR_GRAVITY_LOW2;
+		le->pos.trType = TR_GRAVITY_LOW2;
 
 	if ( le->pos.trType == trType_t::TR_STATIONARY && le->refEntity.reType != refEntityType_t::RT_SPRITE) {
 		// sink into the ground if near the removal time

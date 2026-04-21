@@ -173,6 +173,9 @@ typedef struct playerState_s {
 	int			entityEventSequence;
 } playerState_t;
 
+#define TR_GRAVITY_LOW ((trType_t)6)
+#define TR_GRAVITY_LOW2 ((trType_t)7)
+
 enum buttonNumber_e
 {
 	BTN_ATTACK = 0,

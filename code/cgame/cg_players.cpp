@@ -2718,7 +2718,7 @@ void CG_Player( centity_t *cent ) {
 			// gravity
 			VectorCopy(legs.origin, tr.trBase);
 			tr.trTime = cent->fallTime;
-			tr.trType = trType_t::TR_GRAVITY_LOW2;
+			tr.trType = TR_GRAVITY_LOW2;
 			BG_EvaluateTrajectory(&tr, cg.time, pos);
 
 			// check if we're in solid

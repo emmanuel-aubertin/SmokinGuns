@@ -173,7 +173,7 @@ localEntity_t *CG_LaunchSpriteParticle( vec3_t origin, vec3_t dir,
 	re->reType = refEntityType_t::RT_SPRITE;
 	re->radius = 3;
 
-	le->pos.trType = trType_t::TR_GRAVITY_LOW2;
+	le->pos.trType = TR_GRAVITY_LOW2;
 	VectorCopy(origin, le->pos.trBase );
 	le->pos.trTime = cg.time;
 	le->leFlags = LEF_TUMBLE;
@@ -563,7 +563,7 @@ localEntity_t *CG_CreateSparkTrail( vec3_t origin, vec3_t dir){
 	re->reType = refEntityType_t::RT_SPRITE;
 	re->radius = 1;
 
-	le->pos.trType = trType_t::TR_GRAVITY_LOW2;
+	le->pos.trType = TR_GRAVITY_LOW2;
 	le->pos.trTime = cg.time;
 	le->leFlags = LEF_TUMBLE;
 	le->leFlags |= LEF_SPARKS;
