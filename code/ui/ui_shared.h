@@ -344,7 +344,7 @@ typedef struct {
 	void (*drawTextWithCursor)(float x, float y, float scale, vec4_t color, const char *text, int cursorPos, char cursor, int limit, int style);
 	void (*setOverstrikeMode)(qboolean b);
 	qboolean (*getOverstrikeMode)( void );
-	void (*startLocalSound)( sfxHandle_t sfx, int channelNum );
+	void (*startLocalSound)( sfxHandle_t sfx, soundChannel_t channelNum );
 	qboolean (*ownerDrawHandleKey)(int ownerDraw, int flags, float *special, int key);
 	int (*feederCount)(float feederID);
 	const char *(*feederItemText)(float feederID, int index, int column, qhandle_t *handle);

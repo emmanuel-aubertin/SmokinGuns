@@ -196,10 +196,68 @@ enum buttonNumber_e
 										// not to fire the gun
 };
 
+#define GLYPH_START 0
+#define GLYPH_END 255
+#define GLYPH_CHARSTART 32
+#define GLYPH_CHAREND 127
+#define GLYPHS_PER_FONT GLYPH_END - GLYPH_START + 1
+typedef struct {
+  int height;       // number of scan lines
+  int top;          // top of glyph in buffer
+  int bottom;       // bottom of glyph in buffer
+  int pitch;        // width for copying
+  int xSkip;        // x adjustment
+  int imageWidth;   // width of actual image
+  int imageHeight;  // height of actual image
+  float s;          // x offset in image where glyph starts
+  float t;          // y offset in image where glyph starts
+  float s2;
+  float t2;
+  qhandle_t glyph;  // handle to the shader with the glyph
+  char shaderName[32];
+} glyphInfo_t;
+
+typedef struct {
+  glyphInfo_t glyphs [GLYPHS_PER_FONT];
+  float glyphScale;
+  char name[MAX_QPATH];
+} fontInfo_t;
+
+#define PROP_GAP_WIDTH			3
+#define PROP_SPACE_WIDTH		8
+#define PROP_HEIGHT				24
+#define PROP_SMALL_SIZE_SCALE	0.75
+
+#define UI_LEFT			0x00000000	// default
+#define UI_CENTER		0x00000001
+#define UI_RIGHT		0x00000002
+#define UI_FORMATMASK	0x00000007
+#define UI_SMALLFONT	0x00000010
+#define UI_BIGFONT		0x00000020	// default
+#define UI_GIANTFONT	0x00000040
+#define UI_DROPSHADOW	0x00000800
+#define UI_BLINK		0x00001000
+#define UI_INVERSE		0x00002000
+#define UI_PULSE		0x00004000
+
 inline void MatrixMultiply( const float a[ 3 ][ 3 ], const float b[ 3 ][ 3 ], float c[ 3 ][ 3 ] ) {
 	AxisMultiply( a, b, c );
 }
 
 inline void COM_StripExtension(const char *in, char *out, int destsize) {
 	COM_StripExtension3( in, out, destsize );
+}
+
+inline void AnglesNormalize180 (vec3_t angles){
+        int i;
+
+        for(i=0;i<3;i++){
+                angles[i] = AngleNormalize360( angles[i]);
+                if (angles[i] > 180.0){
+                        angles[i] -= 360.0;
+                }
+                if (angles[i] < -180.0){
+                        angles[i] += 360.0;
+                }
+        }
 }

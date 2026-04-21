@@ -1795,6 +1795,10 @@ inline int trap_R_RegisterShader(const char* s) { return trap_R_RegisterShader(s
 inline int trap_R_RegisterShaderNoMip(const char* s) { return trap_R_RegisterShader(s, RSF_NOMIP); }
 inline void trap_R_SetColor(const vec4_t c) { trap_R_SetColor( c ? Color::Adapt(c) : Color::White); }
 inline void trap_R_AddLightToScene( const vec3_t org, float intensity, float r, float g, float b ) { /*DAEMON_TODO*/ }
+inline bool trap_Key_IsDown(int k) {
+	std::vector<Keyboard::Key> v{ Keyboard::Key::FromLegacyInt(k) }; // DAEMON_TODO really?
+	return trap_Key_KeysDown(v)[0];
+}
 
 inline int trap_MemoryRemaining() { return 1 << 30; }
 #define trap_Print Log::Notice
@@ -2028,11 +2032,13 @@ qboolean	trap_getCameraInfo(int time, vec3_t *origin, vec3_t *angles);
 qboolean	trap_GetEntityToken( char *buffer, int bufferSize );
 #endif
 
+#if 0
 int			trap_R_CullBoundingBox( vec3_t box_vertex[8] );
 int			trap_R_CullPointAndRadius( vec3_t pt, float radius );
 int			trap_R_GetFrustumPlane( cplane_t frustum[4] );
 
 void	trap_GetEnv( const char *name, char *buffer, int bufsize );
+#endif
 
 //anims
 void CG_RunLerpFrame( clientInfo_t *ci, lerpFrame_t *lf, int newAnimation, float speedScale, int weapon);
