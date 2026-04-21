@@ -83,7 +83,7 @@ shaderInfo_t shaderInfo[MAX_BRUSHSIDES];
 int	texInfoNum;
 int	shaderInfoNum;
 
-qboolean Keyword( char *key, char *token, const char* filename){
+qboolean Keyword( char *key, const char *token, const char* filename){
 	if(Q_stricmp(key, token)){
 		trap_Print( va( S_COLOR_RED "no \"%s\" in %s\n", key, filename ) );
 		return qfalse;
@@ -105,8 +105,8 @@ qboolean CG_ParseMusicFile(void){
 	int	len, i;//, j;
 	fileHandle_t f;
 	char buf[MAX_TEXINFOFILE];
-	char **p, *ptr;
-	char *token;
+	const char **p, *ptr;
+	const char *token;
 
 	len = trap_FS_FOpenFile( "music/music.cfg", &f, fsMode_t::FS_READ );
 
@@ -174,8 +174,8 @@ qboolean CG_ParseTexFile(const char *filename){
 	int	len, i;//, j;
 	fileHandle_t f;
 	char buf[MAX_TEXINFOFILE];
-	char **p, *ptr;
-	char *token;
+	const char **p, *ptr;
+	const char *token;
 
 	len = trap_FS_FOpenFile( filename, &f, fsMode_t::FS_READ );
 	if ( !f ) {
@@ -279,10 +279,10 @@ models/wq3_players/wq_male1/animation.cfg, etc
 ======================
 */
 static qboolean	CG_ParseAnimationFile( const char *filename, clientInfo_t *ci ) {
-	char		*text_p, *prev;
+	const char		*text_p, *prev;
 	int			len;
 	int			i;
-	char		*token;
+	const char		*token;
 	float		fps;
 	int			skip;
 	char		text[20000];

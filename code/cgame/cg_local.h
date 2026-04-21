@@ -2009,7 +2009,7 @@ void BuildHitModel(hit_data_t *data, vec3_t origin,
 qboolean CG_CheckPlayerVisible(vec3_t view, vec3_t player);
 void CG_PlayReloadSound(int weapon, centity_t *cent, qboolean sec);
 localEntity_t *CG_AddSmokeParticle(vec3_t origin, int radius, int randomradius, int lifetime,
-								   int boost, int wind, vec3_t winddir);
+								   int boost, int wind, const vec3_t winddir);
 void CG_DeleteRoundEntities( void );
 
 typedef enum {

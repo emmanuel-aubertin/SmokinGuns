@@ -1475,7 +1475,7 @@ void CG_PlayMusic( void ) {
 			return;
 		} else {
 			// read and parse name of custom wav file
-			char *s = (char *)CG_ConfigString( CS_MUSIC );
+			const char *s = CG_ConfigString( CS_MUSIC );
 			Q_strncpyz( parm1, COM_Parse( &s ), sizeof( parm1 ) );
 			Q_strncpyz( parm2, COM_Parse( &s ), sizeof( parm2 ) );
 			cg.custommusic_started = qtrue;
@@ -1777,7 +1777,7 @@ void CG_ParseMenu(const char *menuFile) {
 	trap_PC_FreeSource(handle);
 }
 
-qboolean CG_Load_Menu(char **p) {
+qboolean CG_Load_Menu(const char **p) {
 	const char *token;
 
 	token = COM_ParseExt(p, qtrue);
@@ -1807,7 +1807,7 @@ qboolean CG_Load_Menu(char **p) {
 
 void CG_LoadMenus(const char *menuFile) {
 	const char	*token;
-	char *p;
+	const char *p;
 	int	len, start;
 	fileHandle_t	f;
 	static char buf[MAX_MENUDEFFILE];

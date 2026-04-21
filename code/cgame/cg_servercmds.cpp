@@ -124,8 +124,8 @@ and whenever the server updates any serverinfo flagged cvars
 */
 void CG_ParseServerinfo( void ) {
 	const char	*info;
-	char	*mapname;
-	char	*s;
+	const char	*mapname;
+	const char	*s;
 
 	info = CG_ConfigString( CS_SERVERINFO );
 	cgs.gametype = atoi( Info_ValueForKey( info, "g_gametype" ) );
@@ -217,7 +217,7 @@ void CG_ShaderStateChanged(void) {
 	char newShader[MAX_QPATH];
 	char timeOffset[16];
 	const char *o;
-	char *n,*t;
+	const char *n,*t;
 
 	o = CG_ConfigString( CS_SHADERSTATE );
 	while (o && *o) {

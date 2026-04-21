@@ -1183,7 +1183,7 @@ void BG_CopyLerpFrame(lerpFrame_t *org, lerpFrame_t *targ){
 }
 
 localEntity_t *CG_AddSmokeParticle(vec3_t origin, int radius, int randomradius, int lifetime,
-								   int boost, int wind, vec3_t winddir){
+								   int boost, int wind, const vec3_t winddir){
 	localEntity_t	*le;
 	refEntity_t		*re;
 
