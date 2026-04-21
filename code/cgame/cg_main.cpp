@@ -24,6 +24,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 //
 // cg_main.c -- initialization and primary entry point for cgame
 #include "cg_local.h"
+#include "engine/client/cg_msgdef.h"
 
 #include "../ui/ui_shared.h"
 // display context for new ui stuff
@@ -31,7 +32,7 @@ displayContextDef_t cgDC;
 
 int forceModelModificationCount = -1;
 
-void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum );
+void CG_Init( int serverMessageNum, int clientNum );
 void CG_Shutdown( void );
 
 
@@ -43,40 +44,117 @@ This is the only way control passes into the module.
 This must be the very first function compiled into the .q3vm file
 ================
 */
-Q_EXPORT intptr_t vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9, int arg10, int arg11  ) {
+void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
+	int major = id >> 16;
+	int minor = id & 0xffff;
+	if (major == VM::QVM) {
+		switch (minor) {
+			case CG_STATIC_INIT:
+				IPC::HandleMsg<CGameStaticInitMsg>(VM::rootChannel, std::move(reader), [] (int milliseconds) {
+					VM::InitializeProxies(milliseconds);
+					FS::Initialize();
+					cmdBuffer.Init();
+				});
+				break;
 
-	switch ( command ) {
-	case CG_INIT:
-		CG_Init( arg0, arg1, arg2 );
-		return 0;
-	case CG_SHUTDOWN:
-		CG_Shutdown();
-		return 0;
-	case CG_CONSOLE_COMMAND:
-		return CG_ConsoleCommand();
-	case CG_DRAW_ACTIVE_FRAME:
-		CG_DrawActiveFrame( arg0, arg1, arg2 );
-		return 0;
-	case CG_CROSSHAIR_PLAYER:
-		return CG_CrosshairPlayer();
-	case CG_LAST_ATTACKER:
-		return CG_LastAttacker();
-	case CG_KEY_EVENT:
-		CG_KeyEvent(arg0, arg1);
-		return 0;
-	case CG_MOUSE_EVENT:
-		cgDC.cursorx = cgs.cursorX;
-		cgDC.cursory = cgs.cursorY;
-		CG_MouseEvent(arg0, arg1);
-		return 0;
-	case CG_EVENT_HANDLING:
-		CG_EventHandling(arg0);
-		return 0;
-	default:
-		CG_Error( "vmMain: unknown command %i", command );
-		break;
+			case CG_INIT:
+				IPC::HandleMsg<CGameInitMsg>(VM::rootChannel, std::move(reader), [] (int serverMessageNum, int clientNum, const WindowConfig& windowConfig, const GameStateCSs& gamestate) {
+					CG_Init(serverMessageNum, clientNum);
+					// DAEMON_TODO use windowconfig, gamestate
+					cmdBuffer.TryFlush();
+				});
+				break;
+
+			case CG_SHUTDOWN:
+				IPC::HandleMsg<CGameShutdownMsg>(VM::rootChannel, std::move(reader), [] {
+					CG_Shutdown();
+				});
+				break;
+
+			case CG_DRAW_ACTIVE_FRAME:
+				IPC::HandleMsg<CGameDrawActiveFrameMsg>(VM::rootChannel, std::move(reader), [] (int serverTime, bool demoPlayback) {
+					CG_DrawActiveFrame(serverTime, stereoview, demoPlayback);
+					cmdBuffer.TryFlush();
+				});
+				break;
+#ifdef DAEMON_TODO
+		case CG_CROSSHAIR_PLAYER:
+			return CG_CrosshairPlayer();
+		case CG_LAST_ATTACKER:
+			return CG_LastAttacker();
+#endif
+			case CG_KEY_DOWN_EVENT:
+				IPC::HandleMsg<CGameKeyDownEventMsg>(VM::rootChannel, std::move(reader), [] (Keyboard::Key key, bool /*repeat*/, bool& consumed) {
+					// DAEMON_TODO does AsLegacyInt really work?
+					CG_KeyEvent(key.AsLegacyInt(), true);
+					consumed = false;
+					cmdBuffer.TryFlush();
+				});
+				break;
+
+			case CG_KEY_UP_EVENT:
+				IPC::HandleMsg<CGameKeyUpEventMsg>(VM::rootChannel, std::move(reader), [] (Keyboard::Key key) {
+					CG_KeyEvent(key.AsLegacyInt(), false);
+					cmdBuffer.TryFlush();
+				});
+				break;
+
+			case CG_MOUSE_EVENT:
+			cgDC.cursorx = cgs.cursorX;
+			cgDC.cursory = cgs.cursorY;
+				IPC::HandleMsg<CGameMouseEventMsg>(VM::rootChannel, std::move(reader), [] (int dx, int dy) {
+
+					CG_MouseEvent(dx, dy);
+					cmdBuffer.TryFlush();
+				});
+				break;
+
+#ifdef DAEMON_TODO
+		case CG_EVENT_HANDLING:
+			CG_EventHandling(arg0);
+			return 0;
+#endif
+
+			case CG_ROCKET_VM_INIT:
+				IPC::HandleMsg<CGameRocketInitMsg>(VM::rootChannel, std::move(reader), [] (const WindowConfig& windowConfig) {
+				});
+				break;
+
+			case CG_ROCKET_FRAME:
+				IPC::HandleMsg<CGameRocketFrameMsg>(VM::rootChannel, std::move(reader), [] (cgClientState_t cs) {
+				});
+				break;
+			case CG_MOUSE_POS_EVENT:
+				IPC::HandleMsg<CGameMousePosEventMsg>(VM::rootChannel, std::move(reader), [] (int x, int y) {
+					// DAEMON_TODO?
+				});
+				break;
+
+			case CG_CHARACTER_INPUT_EVENT:
+				IPC::HandleMsg<CGameCharacterInputMsg>(VM::rootChannel, std::move(reader), [] (int c) {
+					// DAEMON_TODO?
+				});
+				break;
+
+			case CG_CONSOLE_LINE:
+				IPC::HandleMsg<CGameConsoleLineMsg>(VM::rootChannel, std::move(reader), [](std::string str) {
+				});
+				break;
+
+			case CG_FOCUS_EVENT:
+				IPC::HandleMsg<CGameFocusEventMsg>(VM::rootChannel, std::move(reader), [] (bool focus) {
+				});
+				break;
+
+		default:
+			CG_Error( "vmMain: unknown command %i", minor );
+			break;
+		}
+	} else if (major < VM::LAST_COMMON_SYSCALL) {
+		VM::HandleCommonSyscall(major, minor, std::move(reader), VM::rootChannel);
+	} else {
+		Sys::Drop("unhandled VM major syscall number %i", major);
 	}
-	return -1;
 }
 
 
@@ -2133,7 +2211,7 @@ Called after every level change or subsystem restart
 Will perform callbacks to make the loading info screen update.
 =================
 */
-void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
+void CG_Init( int serverMessageNum, int clientNum ) {
 	const char	*s;
 	char		name[64], name2[64];
 
