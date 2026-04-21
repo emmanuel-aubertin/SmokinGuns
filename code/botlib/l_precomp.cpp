@@ -54,12 +54,13 @@ typedef enum {qfalse, qtrue}	qboolean;
 
 #ifdef BOTLIB
 #include "engine/qcommon/q_shared.h"
+#include "../game/bg_qsharedcompat.h"
 #include "botlib.h"
 #include "be_interface.h"
 #include "l_memory.h"
 #include "l_script.h"
 #include "l_precomp.h"
-#include "l_log.h"
+//#include "l_log.h"
 #endif //BOTLIB
 
 #ifdef MEQCC
@@ -92,11 +93,13 @@ typedef enum {qfalse, qtrue}	qboolean;
 #include "l_utils.h"
 #endif //QUAKE
 
+#define operator operator_
+
 //#define DEBUG_EVAL
 
 #define MAX_DEFINEPARMS			128
 
-#define DEFINEHASHING			1
+//#define DEFINEHASHING			1
 
 //directive name with parse function
 typedef struct directive_s

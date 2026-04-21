@@ -50,11 +50,12 @@ typedef enum {qfalse, qtrue}	qboolean;
 #ifdef BOTLIB
 //include files for usage in the bot library
 #include "engine/qcommon/q_shared.h"
+#include "../game/bg_qsharedcompat.h"
 #include "botlib.h"
 #include "be_interface.h"
 #include "l_script.h"
 #include "l_memory.h"
-#include "l_log.h"
+//#include "l_log.h"
 #include "l_libvar.h"
 #endif //BOTLIB
 
@@ -1338,7 +1339,7 @@ script_t *LoadScriptFile(const char *filename)
 		Com_sprintf(pathname, sizeof(pathname), "%s/%s", basefolder, filename);
 	else
 		Com_sprintf(pathname, sizeof(pathname), "%s", filename);
-	length = botimport.FS_FOpenFile( pathname, &fp, FS_READ );
+	length = botimport.FS_FOpenFile( pathname, &fp, fsMode_t::FS_READ );
 	if (!fp) return NULL;
 #else
 	fp = fopen(filename, "rb");

@@ -25,6 +25,12 @@ endif()
 #####################
 
 set(BGLIST
+    code/botlib/l_memory.cpp
+    code/botlib/l_memory.h
+    code/botlib/l_precomp.cpp
+    code/botlib/l_precomp.h
+    code/botlib/l_script.cpp
+    code/botlib/l_script.h
     code/game/bg_lib.h
     code/game/bg_local.h
     code/game/bg_misc.cpp
@@ -38,6 +44,7 @@ set(BGLIST
 set(BGDEFS
     SMOKINGUNS
     Q3_VM # do we really want it?
+    BOTLIB
     ENGINE_QCOMMON_SURFACEFLAGS_H_ # disable Daemon's surface flag definitions
     CONTENTS_SOLID=0x1 # surface flag needed by CM
     CONTENTS_BODY=0x2000000 # surface flag needed by CM
