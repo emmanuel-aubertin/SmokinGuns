@@ -99,7 +99,7 @@ function: Generates One particle (model) with given values
 
 =========================
 */
-localEntity_t *CG_LaunchParticle( vec3_t origin, vec3_t dir, qhandle_t hModel, int snd,
+localEntity_t *CG_LaunchParticle( vec3_t origin, vec3_t dir, qhandle_t hModel, leBounceSoundType_t snd,
 						int bouncefactor, int duration,
 						int leFlags){
 
@@ -279,7 +279,7 @@ void CG_LaunchGlass(vec3_t mins, vec3_t maxs, int surfaceFlags){
 				float real_row, real_col;
 				vec3_t factor;
 				vec3_t dir;
-				int snd = LEBS_DEFAULT;
+				leBounceSoundType_t snd = LEBS_DEFAULT;
 
 				dir[0] = (rand()%360)-180;
 				dir[1] = (rand()%360)-180;
@@ -397,7 +397,7 @@ void CG_LaunchDefault( vec3_t mins, vec3_t maxs, int surfaceFlags, int shaderNum
 	for(i=0; i < border || !i; i++){
 		localEntity_t	*gib;
 		float factor;
-		int snd = LEBS_DEFAULT;
+		leBounceSoundType_t snd = LEBS_DEFAULT;
 
 		VectorClear(dir);
 		dir[0] = (rand()%360)-180;

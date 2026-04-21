@@ -830,8 +830,10 @@ typedef struct {
 	int	round, oldround;
 
 	// predicton of weapon animations
-	int weaponAnim, weapon2Anim, animtime, weapon, weapon2;
-	int	weaponAnimOld , weapon2AnimOld, weaponold, weapon2old;
+	int weaponAnim, weapon2Anim, animtime;
+	weapon_t weapon, weapon2;
+	int	weaponAnimOld , weapon2AnimOld;
+	weapon_t weaponold, weapon2old;
 	qboolean	gatlingmode, gatlingmodeOld;
 
 	int scopetime;
@@ -1989,7 +1991,7 @@ int			trap_Key_GetKey( const char *binding );
 
 localEntity_t *CG_CreateBulletHole( vec3_t origin, vec3_t dir, int surfaceFlags,
 								   int entityNum);
-localEntity_t *CG_LaunchParticle( vec3_t origin, vec3_t dir, qhandle_t hModel, int snd,
+localEntity_t *CG_LaunchParticle( vec3_t origin, vec3_t dir, qhandle_t hModel, leBounceSoundType_t snd,
 						int bouncefactor, int duration,
 						int leFlags);
 void CG_LaunchFuncBreakable ( centity_t *cent );

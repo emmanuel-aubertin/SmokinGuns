@@ -556,8 +556,8 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 	if(ps && ps->weapon == WP_SHARPS && cg.snap->ps.stats[STAT_WP_MODE]==1)
 		render = qfalse;
 
-	weaponNum = cent->currentState.weapon;
-	weapon2Num = cent->currentState.frame;
+	weaponNum = (weapon_t)cent->currentState.weapon;
+	weapon2Num = (weapon_t)cent->currentState.frame;
 
 	// set weapon prediction
 	if(ps){
@@ -575,8 +575,8 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 		if(cg.animtime < cg.time){
 			cg.weaponAnim = ps->weaponAnim;
 			cg.weapon2Anim = ps->weapon2Anim;
-			weaponNum = ps->weapon;
-			weapon2Num = ps->weapon2;
+			weaponNum = (weapon_t)ps->weapon;
+			weapon2Num = (weapon_t)ps->weapon2;
 		}
 
 		// 2nd weapon
@@ -1163,7 +1163,7 @@ void CG_DrawWeaponSelect( void ) {
 	y = TOP_HEIGHT;
 
 	for ( i = WP_KNIFE ; i < WP_NUM_WEAPONS ; i++ ) {
-		gitem_t	*item = BG_FindItemForWeapon(i);
+		gitem_t	*item = BG_FindItemForWeapon((weapon_t)i);
 		qhandle_t	shader;
 
 		if ( !( bits & ( 1 << i ) ) ) {

@@ -586,7 +586,7 @@ static float CG_DrawDeathMessages( float y ){
 	for(n = 0; n < MAX_DEATH_MESSAGES; n++){
 
 		if(cg.messagetime[n] + MESSAGETIME > cg.time && cg.messagetime[n]){
-			gitem_t	*item = BG_FindItemForWeapon(cg.mod[n]);
+			gitem_t	*item = BG_FindItemForWeapon((weapon_t)cg.mod[n]);
 
 			if(item)
 				width = MESSICON*item->xyrelation;
@@ -2555,7 +2555,7 @@ static void CG_SetupItemMenu(void){
 		if((item->giTag == WP_DYNAMITE || item->giTag == WP_KNIFE || item->giTag == WP_MOLOTOV) &&
 			item->giType == IT_WEAPON){
 			gitem_t	*ammoitem;
-			ammoitem = BG_FindItemForAmmo(item->giTag);
+			ammoitem = BG_FindItemForAmmo((weapon_t)item->giTag);
 			Q_strncpyz(menu_items[count].string, va("%s(%i)", ammoitem->pickup_name, ammoitem->quantity), 64);
 		}
 

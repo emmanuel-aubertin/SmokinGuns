@@ -1332,8 +1332,8 @@ void CG_PredictPlayerState( void ) {
 
 	cg.weapon2Anim = cg.predictedPlayerState.weapon2Anim;
 	cg.weaponAnim = cg.predictedPlayerState.weaponAnim;
-	cg.weapon = cg.predictedPlayerState.weapon;
-	cg.weapon2 = cg.predictedPlayerState.weapon2;
+	cg.weapon = (weapon_t)cg.predictedPlayerState.weapon;
+	cg.weapon2 = (weapon_t)cg.predictedPlayerState.weapon2;
 	cg.animtime = cg.time;
 
 	if(cg.gatlingmodeOld && !cg.gatlingmode && cg.weapon == WP_GATLING){

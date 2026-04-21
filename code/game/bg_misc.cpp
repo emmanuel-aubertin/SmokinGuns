@@ -1577,7 +1577,7 @@ gitem_t	bg_itemlist[] =
 		0.0f,
 /* pickup */	NULL,
 		0,
-		0,
+		IT_BAD,
 		0,
 		0,// $
 		0,
