@@ -1796,13 +1796,6 @@ inline int trap_R_RegisterShaderNoMip(const char* s) { return trap_R_RegisterSha
 inline void trap_R_SetColor(const vec4_t c) { trap_R_SetColor( c ? Color::Adapt(c) : Color::White); }
 inline void trap_R_AddLightToScene( const vec3_t org, float intensity, float r, float g, float b ) { /*DAEMON_TODO*/ }
 
-#include "common/cm/cm_public.h"
-#define trap_CM_LoadMap CM_LoadMap
-#define trap_CM_TempBoxModel CM_TempBoxModel
-#define trap_CM_InlineModel CM_InlineModel
-#define trap_CM_PointContents CM_PointContents
-#define trap_CM_TransformedPointContents CM_TransformedPointContents
-
 inline int trap_MemoryRemaining() { return 1 << 30; }
 #define trap_Print Log::Notice
 #define trap_Error Sys::Drop
