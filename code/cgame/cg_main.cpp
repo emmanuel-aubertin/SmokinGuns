@@ -73,7 +73,7 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 
 			case CG_DRAW_ACTIVE_FRAME:
 				IPC::HandleMsg<CGameDrawActiveFrameMsg>(VM::rootChannel, std::move(reader), [] (int serverTime, bool demoPlayback) {
-					CG_DrawActiveFrame(serverTime, stereoview, demoPlayback);
+					CG_DrawActiveFrame(serverTime, STEREO_CENTER, demoPlayback);
 					cmdBuffer.TryFlush();
 				});
 				break;

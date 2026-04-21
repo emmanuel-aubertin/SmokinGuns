@@ -136,6 +136,12 @@ typedef enum {
 } impactSound_t;
 
 
+typedef enum {
+        STEREO_CENTER,
+        STEREO_LEFT,
+        STEREO_RIGHT
+} stereoFrame_t;
+
 
 //=================================================
 
@@ -1790,6 +1796,7 @@ inline int trap_R_RegisterShaderNoMip(const char* s) { return trap_R_RegisterSha
 inline void trap_R_SetColor(const vec4_t c) { trap_R_SetColor( c ? Color::Adapt(c) : Color::White); }
 
 #include "common/cm/cm_public.h"
+#define trap_CM_LoadMap CM_LoadMap
 #define trap_CM_TempBoxModel CM_TempBoxModel
 #define trap_CM_InlineModel CM_InlineModel
 #define trap_CM_PointContents CM_PointContents
@@ -1797,6 +1804,7 @@ inline void trap_R_SetColor(const vec4_t c) { trap_R_SetColor( c ? Color::Adapt(
 
 int trap_MemoryRemaining() { return 1 << 30; }
 #define trap_Print Log::Notice
+#define trap_Error Sys::Drop
 
 // DAEMON_TODO disable shadow plane
 #define RF_SHADOW_PLANE 0
@@ -2008,7 +2016,7 @@ typedef enum {
   TEAMCHAT_PRINT
 } q3print_t;
 
-
+#if 0
 int trap_CIN_PlayCinematic( const char *arg0, int xpos, int ypos, int width, int height, int bits);
 e_status trap_CIN_StopCinematic(int handle);
 e_status trap_CIN_RunCinematic (int handle);
@@ -2023,6 +2031,7 @@ void		trap_startCamera(int time);
 qboolean	trap_getCameraInfo(int time, vec3_t *origin, vec3_t *angles);
 
 qboolean	trap_GetEntityToken( char *buffer, int bufferSize );
+#endif
 
 int			trap_R_CullBoundingBox( vec3_t box_vertex[8] );
 int			trap_R_CullPointAndRadius( vec3_t pt, float radius );
