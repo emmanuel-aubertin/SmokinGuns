@@ -2824,7 +2824,9 @@ void CG_Player( centity_t *cent ) {
 	shadow = CG_PlayerShadow( cent, &shadowPlane, legs.origin );
 
 	if ( cg_shadows.integer == 3 && shadow && cg_cheats) {
+#ifdef DAEMON_TODO
 		renderfx |= RF_SHADOW_PLANE;
+#endif
 	}
 
 	VectorCopy (cent->oldorigin, legs.oldorigin);	// don't positionally lerp at all

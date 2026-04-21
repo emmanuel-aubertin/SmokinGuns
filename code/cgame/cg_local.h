@@ -1781,6 +1781,20 @@ void CG_CheckChangedPredictableEvents( playerState_t *ps );
 // These functions are how the cgame communicates with the main game system
 //
 
+#include "shared/client/cg_api.h"
+inline int trap_R_RegisterShader(const char* s) { return trap_R_RegisterShader(s, RSF_DEFAULT); }
+inline int trap_R_RegisterShaderNoMip(const char* s) { return trap_R_RegisterShader(s, RSF_NOMIP); }
+inline void trap_R_SetColor(const vec4_t c) { trap_R_SetColor( c ? Color::Adapt(c) : Color::White); }
+
+#include "common/cm/cm_public.h"
+#define trap_CM_TempBoxModel CM_TempBoxModel
+#define trap_CM_InlineModel CM_InlineModel
+#define trap_CM_PointContents CM_PointContents
+#define trap_CM_TransformedPointContents CM_TransformedPointContents
+
+int trap_MemoryRemaining() { return 1 << 30; }
+
+#if 0
 // print message on the local console
 void		trap_Print( const char *fmt );
 
@@ -1951,6 +1965,7 @@ qboolean	trap_Key_IsDown( int keynum );
 int			trap_Key_GetCatcher( void );
 void		trap_Key_SetCatcher( int catcher );
 int			trap_Key_GetKey( const char *binding );
+#endif
 
 //cg_sg_utils.c
 #define BOUNCE_LIGHT	0
