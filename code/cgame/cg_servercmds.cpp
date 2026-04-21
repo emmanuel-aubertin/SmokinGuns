@@ -259,9 +259,7 @@ static void CG_ConfigStringModified( void ) {
 
 	num = atoi( CG_Argv( 1 ) );
 
-	// get the gamestate from the client system, which will have the
-	// new configstring already integrated
-	trap_GetGameState( &cgs.gameState );
+	cgs.gameState[ num ] = CG_Argv( 2 );
 
 	// look up the individual string that was modified
 	str = CG_ConfigString( num );

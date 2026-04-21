@@ -60,7 +60,8 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 			case CG_INIT:
 				IPC::HandleMsg<CGameInitMsg>(VM::rootChannel, std::move(reader), [] (int serverMessageNum, int clientNum, const WindowConfig& windowConfig, const GameStateCSs& gamestate) {
 					CG_Init(serverMessageNum, clientNum);
-					// DAEMON_TODO use windowconfig, gamestate
+					// DAEMON_TODO use windowconfig
+					cgs.gameState = gamestate;
 					cmdBuffer.TryFlush();
 				});
 				break;
@@ -1419,7 +1420,7 @@ const char *CG_ConfigString( int index ) {
 	if ( index < 0 || index >= MAX_CONFIGSTRINGS ) {
 		CG_Error( "CG_ConfigString: bad index: %i", index );
 	}
-	return cgs.gameState.stringData + cgs.gameState.stringOffsets[ index ];
+	return cgs.gameState[index].c_str();
 }
 
 //==================================================================
@@ -2258,9 +2259,6 @@ void CG_Init( int serverMessageNum, int clientNum ) {
 	trap_GetGlconfig( &cgs.glconfig );
 	cgs.screenXScale = cgs.glconfig.vidWidth / 640.0;
 	cgs.screenYScale = cgs.glconfig.vidHeight / 480.0;
-
-	// get the gamestate from the client system
-	trap_GetGameState( &cgs.gameState );
 
 	// check version
 	s = CG_ConfigString( CS_GAME_VERSION );
