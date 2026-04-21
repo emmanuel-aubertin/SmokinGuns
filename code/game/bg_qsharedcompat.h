@@ -252,6 +252,9 @@ typedef struct {
 #define PROP_HEIGHT				24
 #define PROP_SMALL_SIZE_SCALE	0.75
 
+#define BLINK_DIVISOR			200
+#define PULSE_DIVISOR			75
+
 #define UI_LEFT			0x00000000	// default
 #define UI_CENTER		0x00000001
 #define UI_RIGHT		0x00000002

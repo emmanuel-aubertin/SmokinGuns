@@ -35,6 +35,8 @@ USER INTERFACE MAIN
 
 #include "ui_local.h"
 
+#define KEYCATCH_UI (KEYCATCH_UI_KEY | KEYCATCH_UI_MOUSE)
+
 uiInfo_t uiInfo;
 
 static const char *MonthAbbrev[] = {

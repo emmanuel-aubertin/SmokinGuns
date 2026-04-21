@@ -277,7 +277,7 @@ static __attribute__ ((format (printf, 2, 3))) void PC_SourceWarning(int handle,
 PC_SourceError
 =================
 */
-static __attribute__ ((format (printf, 2, 3))) void PC_SourceError(int handle, char *format, ...) {
+static void PRINTF_LIKE(2) PC_SourceError(int handle, char *format, ...) {
 	int line;
 	char filename[128];
 	va_list argptr;
@@ -320,7 +320,7 @@ Float_Parse
 =================
 */
 qboolean Float_Parse(char **p, float *f) {
-	char	*token;
+	const char	*token;
 	token = COM_ParseExt(p, qfalse);
 	if (token && token[0] != 0) {
 		*f = atof(token);
@@ -399,7 +399,7 @@ Int_Parse
 =================
 */
 qboolean Int_Parse(char **p, int *i) {
-	char	*token;
+	const char	*token;
 	token = COM_ParseExt(p, qfalse);
 
 	if (token && token[0] != 0) {
@@ -478,7 +478,7 @@ String_Parse
 =================
 */
 qboolean String_Parse(char **p, const char **out) {
-	char *token;
+	const char *token;
 
 	token = COM_ParseExt(p, qfalse);
 	if (token && token[0] != 0) {

@@ -361,8 +361,8 @@ static void UI_RunLerpFrame( playerInfo_t *ci, lerpFrame_t *lf, int newAnimation
 UI_PlayerAnimation
 ===============
 */
-static void UI_PlayerAnimation( playerInfo_t *pi, int *legsOld, int *legs, float *legsBackLerp,
-						int *torsoOld, int *torso, float *torsoBackLerp ) {
+static void UI_PlayerAnimation( playerInfo_t *pi, int16_t *legsOld, int16_t *legs, float *legsBackLerp,
+						int16_t *torsoOld, int16_t *torso, float *torsoBackLerp ) {
 
 	// legs animation
 	pi->legsAnimationTimer -= uiInfo.uiDC.frameTime;
@@ -844,7 +844,7 @@ static qboolean UI_ParseAnimationFile( const char *filename, animation_t *animat
 	char		*text_p, *prev;
 	int			len;
 	int			i;
-	char		*token;
+	const char		*token;
 	float		fps;
 	int			skip;
 	char		text[20000];
