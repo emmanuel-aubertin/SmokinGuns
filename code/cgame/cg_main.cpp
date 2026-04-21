@@ -2149,7 +2149,6 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
 	cg.clientNum = clientNum;
 
 	cgs.processedSnapshotNum = serverMessageNum;
-	cgs.serverCommandSequence = serverCommandSequence;
 
 	// load a few needed things before we do any screen updates
 	cgs.media.charsetShader		= trap_R_RegisterShader( "gfx/2d/bigchars" );

@@ -52,7 +52,6 @@ typedef struct {
 	entityState_t	entities[MAX_ENTITIES_IN_SNAPSHOT];	// at the time of this snapshot
 
 	int				numServerCommands;		// text based server commands to execute when this
-	int				serverCommandSequence;	// snapshot becomes current
 } snapshot_t;
 
 enum {

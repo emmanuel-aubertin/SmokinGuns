@@ -599,10 +599,10 @@ Execute all of the server commands that were received along
 with this this snapshot.
 ====================
 */
-void CG_ExecuteNewServerCommands( int latestSequence ) {
-	while ( cgs.serverCommandSequence < latestSequence ) {
-		if ( trap_GetServerCommand( ++cgs.serverCommandSequence ) ) {
-			CG_ServerCommand();
-		}
+void CG_ExecuteNewServerCommands( const snapshot_t &snap ) {
+	for ( const std::string &command : snap.serverCommands ) {
+		Cmd::PushArgs( command );
+		CG_ServerCommand();
+		Cmd::PopArgs();
 	}
 }

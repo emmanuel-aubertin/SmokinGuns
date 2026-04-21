@@ -24,6 +24,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 //
 #include "engine/qcommon/q_shared.h"
 #include "engine/renderer/tr_types.h"
+#include "engine/client/cg_api.h"
 #include "../game/bg_public.h"
 #include "cg_public.h"
 
@@ -542,6 +543,11 @@ typedef struct {
 //unlagged - optimized prediction
 #define NUM_SAVED_STATES (CMD_BACKUP + 2)
 //unlagged - optimized prediction
+
+struct snapshot_t : snapshotBase_t
+{
+	playerState_t ps;
+};
 
 typedef struct {
 	int			clientFrame;		// incremented each frame
@@ -1183,7 +1189,6 @@ typedef struct {
 	float			screenYScale;
 	float			screenXBias;
 
-	int				serverCommandSequence;	// reliable command stream counter
 	int				processedSnapshotNum;// the number of snapshots cgame has requested
 
 	qboolean		localServer;		// detected on startup by checking sv_running
@@ -1760,7 +1765,7 @@ void CG_CloseBuyMenu( void );
 //
 // cg_servercmds.c
 //
-void CG_ExecuteNewServerCommands( int latestSequence );
+void CG_ExecuteNewServerCommands( const snapshot_t &snap );
 void CG_ParseServerinfo( void );
 void CG_SetConfigValues( void );
 void CG_ShaderStateChanged(void);

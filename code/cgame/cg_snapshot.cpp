@@ -99,7 +99,7 @@ void CG_SetInitialSnapshot( snapshot_t *snap ) {
 	// sort out solid entities
 	CG_BuildSolidList(qfalse);
 
-	CG_ExecuteNewServerCommands( snap->serverCommandSequence );
+	CG_ExecuteNewServerCommands( *snap );
 
 	// set our local weapon selection pointer to
 	// what the server has indicated the current weapon is
@@ -142,7 +142,7 @@ static void CG_TransitionSnapshot( void ) {
 	}
 
 	// execute any server string commands before transitioning entities
-	CG_ExecuteNewServerCommands( cg.nextSnap->serverCommandSequence );
+	CG_ExecuteNewServerCommands( *cg.nextSnap );
 
 	// if we had a map_restart, set everthing with initial
 	if ( !cg.snap ) {
