@@ -863,6 +863,7 @@ Also called as an event
 ===============
 */
 void CG_Beam( centity_t *cent ) {
+#ifdef DAEMON_TODO
 	refEntity_t			ent;
 	entityState_t		*s1;
 
@@ -879,6 +880,7 @@ void CG_Beam( centity_t *cent ) {
 
 	// add to refresh list
 	trap_R_AddRefEntityToScene(&ent);
+#endif
 }
 
 
@@ -905,7 +907,7 @@ static void CG_Portal( centity_t *cent ) {
 	VectorSubtract( vec3_origin, ent.axis[1], ent.axis[1] );
 
 	CrossProduct( ent.axis[0], ent.axis[1], ent.axis[2] );
-	ent.reType = RT_PORTALSURFACE;
+	ent.reType = refEntityType_t::RT_PORTALSURFACE;
 	ent.oldframe = s1->powerups;
 	ent.frame = s1->frame;		// rotation speed
 	ent.skinNum = s1->clientNum/256.0 * 360;	// roll offset

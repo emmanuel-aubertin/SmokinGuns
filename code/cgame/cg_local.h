@@ -1792,6 +1792,11 @@ inline void trap_R_SetColor(const vec4_t c) { trap_R_SetColor( c ? Color::Adapt(
 #define trap_CM_TransformedPointContents CM_TransformedPointContents
 
 int trap_MemoryRemaining() { return 1 << 30; }
+#define trap_Print Log::Notice
+
+// DAEMON_TODO disable shadow plane
+#define RF_SHADOW_PLANE 0
+#define shadowPlane lerp2
 
 #if 0
 // print message on the local console

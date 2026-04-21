@@ -17,6 +17,20 @@ using qboolean = int;
 #define	MAKERGB( v, r, g, b ) v[0]=r;v[1]=g;v[2]=b
 #define	MAKERGBA( v, r, g, b, a ) v[0]=r;v[1]=g;v[2]=b;v[3]=a
 
+#define TINYCHAR_WIDTH		(SMALLCHAR_WIDTH)
+#define TINYCHAR_HEIGHT		(SMALLCHAR_HEIGHT/2)
+
+#define SMALLCHAR_WIDTH		8
+#define SMALLCHAR_HEIGHT	16
+
+#define BIGCHAR_WIDTH		16
+#define BIGCHAR_HEIGHT		16
+
+#define	GIANTCHAR_WIDTH		32
+#define	GIANTCHAR_HEIGHT	48
+
+#define Com_Printf Log::Notice
+
 typedef struct {
 	int	handle;
 	int			modificationCount;
@@ -27,6 +41,7 @@ typedef struct {
 
 #define SMOKINGUNS_MOD
 #define STANDALONE
+#define BASEGAME "smokinguns"
 
 #define	MAX_POWERUPS			13
 #define	MAX_WEAPONS				21
