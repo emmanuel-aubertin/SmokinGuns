@@ -353,7 +353,9 @@ static void CG_Item( centity_t *cent ) {
 	// so they are always visible
 	if ( ( item->giType == IT_WEAPON ) ||
 		 ( item->giType == IT_ARMOR ) ) {
+#ifdef DAEMON_TODO
 		ent.renderfx |= RF_MINLIGHT;
+#endif
 	}
 
 	// increase the size of the weapons when they are presented as items
@@ -1234,7 +1236,7 @@ void CG_AddPacketEntities( void ) {
 	if ( cg.nextSnap ) {
 		// pre-add some of the entities sent over by the server
 		// we have data for them and they don't need to interpolate
-		for ( num = 0 ; num < cg.nextSnap->numEntities ; num++ ) {
+		for ( num = 0 ; num < cg.nextSnap->entities.size() ; num++ ) {
 			cent = &cg_entities[ cg.nextSnap->entities[ num ].number ];
 			if ( cent->nextState.eType == ET_MISSILE || cent->nextState.eType == ET_GENERAL ) {
 				// transition it immediately and add it
@@ -1247,7 +1249,7 @@ void CG_AddPacketEntities( void ) {
 //unlagged - early transitioning
 
 	// add each entity sent over by the server
-	for ( num = 0 ; num < cg.snap->numEntities ; num++ ) {
+	for ( num = 0 ; num < cg.snap->entities.size(); num++ ) {
 		cent = &cg_entities[ cg.snap->entities[ num ].number ];
 //unlagged - early transitioning
 		if ( !cg.nextSnap || (cent->nextState.eType != ET_MISSILE && cent->nextState.eType != ET_GENERAL) ) {

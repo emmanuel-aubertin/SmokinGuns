@@ -2076,6 +2076,9 @@ extern int CG_Farclip_Tester_Table_Size ;
 // moved from cg_public.h
 //
 
+#define COINS 7
+#define	BILLS 15
+
 #define MAX_TRACKS	10
 
 // DAEMON_TODO actual max is 2048

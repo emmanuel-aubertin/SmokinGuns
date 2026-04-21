@@ -248,6 +248,4 @@ typedef enum {
 
 //enables/disables hit-data-calculation on client
 //#define	HIT_DATA
-#define COINS 7
-#define	BILLS 15
 

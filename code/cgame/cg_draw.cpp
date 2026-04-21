@@ -840,7 +840,7 @@ static float CG_DrawStatusEntities( float y ) {
 	memset(leType, 0, sizeof(leType));
 
 	// Fill status informations for entities
-	for( i = 0; i < snap->numEntities; i++ ) {
+	for( i = 0; i < snap->entities.size(); i++ ) {
 		cent = &cg_entities[ snap->entities[i].number ];
 		if (cent->currentState.eType > ET_EVENTS)
 			j = max_eType - 1;	// It is an event entity
