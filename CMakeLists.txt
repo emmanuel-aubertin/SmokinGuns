@@ -76,6 +76,7 @@ if (BUILD_SGAME)
         DEFINITIONS
             SMOKINGUNS
             Q3_VM
+            QAGAME
         FILES
             ${SGAMELIST}
     )
@@ -113,6 +114,7 @@ if (BUILD_CGAME)
         DEFINITIONS
             SMOKINGUNS
             Q3_VM
+            CGAME=CGAME # avoid conflict in Daemon
         FILES
             ${CGAMELIST}
     )

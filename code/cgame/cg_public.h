@@ -248,23 +248,6 @@ typedef enum {
 
 //mapinfo ny Spoon
 
-#define MAX_TRACKS	10
-
-typedef struct trackInfo_s {
-	char	path[64];
-	int		length;
-	int		replays; // how many times should it be played?
-	qboolean	played;
-} trackInfo_t;
-
-extern int trackInfoNum;
-extern trackInfo_t	trackInfo[MAX_TRACKS];
-
-extern	int	texInfoNum;
-
-qboolean CG_ParseTexFile(const char *filename);
-qboolean CG_ParseMusicFile(void);
-
 //New trace funtions
 
 int	trap_CM_TransformedBoxTrace_New( trace_t *results, const vec3_t start, const vec3_t end,

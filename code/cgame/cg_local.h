@@ -2073,4 +2073,25 @@ typedef struct {
 extern qboolean ( * CG_Farclip_Tester[] )( vec3_t , vec3_t , float , float ) ;
 extern int CG_Farclip_Tester_Table_Size ;
 
+//
+// moved from cg_public.h
+//
+
+#define MAX_TRACKS	10
+
+typedef struct trackInfo_s {
+	char	path[64];
+	int		length;
+	int		replays; // how many times should it be played?
+	qboolean	played;
+} trackInfo_t;
+
+extern int trackInfoNum;
+extern trackInfo_t	trackInfo[MAX_TRACKS];
+
+extern	int	texInfoNum;
+
+qboolean CG_ParseTexFile(const char *filename);
+qboolean CG_ParseMusicFile(void);
+
 
