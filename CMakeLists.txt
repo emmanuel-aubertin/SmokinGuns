@@ -26,6 +26,14 @@ set(BGLIST
     code/game/vmcvar.cpp
 )
 
+set(BGDEFS
+    SMOKINGUNS
+    Q3_VM # do we really want it?
+    ENGINE_QCOMMON_SURFACEFLAGS_H_ # disable Daemon's surface flag definitions
+    CONTENTS_SOLID=0x1 # surface flag needed by CM
+    CONTENTS_BODY=0x2000000 # surface flag needed by CM
+)
+
 if (BUILD_SGAME)
     set(SGAMELIST
         code/game/ai_chat.cpp
@@ -77,8 +85,7 @@ if (BUILD_SGAME)
 
     GAMEMODULE(NAME sgame
         DEFINITIONS
-            SMOKINGUNS
-            Q3_VM
+            ${BGDEFS}
             QAGAME
         FILES
             ${BGLIST}
@@ -116,8 +123,7 @@ if (BUILD_CGAME)
     )
     GAMEMODULE(NAME cgame
         DEFINITIONS
-            SMOKINGUNS
-            Q3_VM
+            ${BGDEFS}
             CGAME=CGAME # avoid conflict in Daemon
         FILES
             ${BGLIST}

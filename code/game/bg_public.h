@@ -26,7 +26,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "bg_qsharedcompat.h"
 
-// DAEMON_TODO disable the Daemon one?
+// Daemon one is disabled by CMakeLists
 #include "../qcommon/surfaceflags.h"
 
 // because games can change separately from the main system version, we need a

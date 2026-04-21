@@ -29,7 +29,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 // these definitions also need to be in q_shared.h!
 
-#define	CONTENTS_SOLID			1		// an eye is never valid in a solid
+//#define	CONTENTS_SOLID			1		// an eye is never valid in a solid
 
 #ifdef SMOKINGUNS
 //make dynamite shootable and molotov burning
