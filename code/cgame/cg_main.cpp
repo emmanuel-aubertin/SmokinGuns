@@ -1778,7 +1778,7 @@ void CG_ParseMenu(const char *menuFile) {
 }
 
 qboolean CG_Load_Menu(char **p) {
-	char *token;
+	const char *token;
 
 	token = COM_ParseExt(p, qtrue);
 
@@ -1806,7 +1806,7 @@ qboolean CG_Load_Menu(char **p) {
 
 
 void CG_LoadMenus(const char *menuFile) {
-	char	*token;
+	const char	*token;
 	char *p;
 	int	len, start;
 	fileHandle_t	f;

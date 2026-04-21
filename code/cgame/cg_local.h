@@ -1794,6 +1794,7 @@ void CG_CheckChangedPredictableEvents( playerState_t *ps );
 inline int trap_R_RegisterShader(const char* s) { return trap_R_RegisterShader(s, RSF_DEFAULT); }
 inline int trap_R_RegisterShaderNoMip(const char* s) { return trap_R_RegisterShader(s, RSF_NOMIP); }
 inline void trap_R_SetColor(const vec4_t c) { trap_R_SetColor( c ? Color::Adapt(c) : Color::White); }
+inline void trap_R_AddLightToScene( const vec3_t org, float intensity, float r, float g, float b ) { /*DAEMON_TODO*/ }
 
 #include "common/cm/cm_public.h"
 #define trap_CM_LoadMap CM_LoadMap
@@ -1802,9 +1803,10 @@ inline void trap_R_SetColor(const vec4_t c) { trap_R_SetColor( c ? Color::Adapt(
 #define trap_CM_PointContents CM_PointContents
 #define trap_CM_TransformedPointContents CM_TransformedPointContents
 
-int trap_MemoryRemaining() { return 1 << 30; }
+inline int trap_MemoryRemaining() { return 1 << 30; }
 #define trap_Print Log::Notice
 #define trap_Error Sys::Drop
+inline void trap_Args( char *buf, int len ) { Q_strncpyz( buf, trap_Args().ConcatArgs(1).c_str(), len ); }
 
 // DAEMON_TODO disable shadow plane
 #define RF_SHADOW_PLANE 0

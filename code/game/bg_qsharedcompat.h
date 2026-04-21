@@ -1,5 +1,8 @@
 #define QDECL
 
+#define Com_Memset memset
+#define Com_Memcpy memcpy
+
 //typedef enum { qfalse, qtrue } qboolean;
 // use less type safety for C compatibility
 enum { qfalse, qtrue };
@@ -29,7 +32,8 @@ using qboolean = int;
 #define	GIANTCHAR_WIDTH		32
 #define	GIANTCHAR_HEIGHT	48
 
-#define Com_Printf Log::Notice
+void	PRINTF_LIKE(2) Com_Error( int level, const char *error, ... );
+void	PRINTF_LIKE(1) Com_Printf( const char *msg, ... );
 
 typedef struct {
 	int	handle;
