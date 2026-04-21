@@ -1026,7 +1026,6 @@ static void CG_RegisterGraphics( void ) {
 	CG_LoadingStage(1);
 
 	cgs.media.smokePuffShader = trap_R_RegisterShader( "smokePuff" );
-	cgs.media.smokePuffRageProShader = trap_R_RegisterShader( "smokePuffRagePro" );
 	cgs.media.shotgunSmokePuffShader = trap_R_RegisterShader( "shotgunSmokePuff" );
 	CG_LoadingStage(1);
 	cgs.media.bloodTrailShader = trap_R_RegisterShader( "bloodTrail" );
