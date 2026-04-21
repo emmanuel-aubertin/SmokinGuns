@@ -272,3 +272,30 @@ inline void AnglesNormalize180 (vec3_t angles){
                 }
         }
 }
+inline void VectorRotate( vec3_t in, vec3_t matrix[3], vec3_t out )
+{
+        out[0] = DotProduct( in, matrix[0] );
+        out[1] = DotProduct( in, matrix[1] );
+        out[2] = DotProduct( in, matrix[2] );
+}
+
+inline char *Q_CleanStr( char *string ) {
+	char*	d;
+	char*	s;
+	int		c;
+
+	s = string;
+	d = string;
+	while ((c = *s) != 0 ) {
+		if ( Q_IsColorString( s ) ) {
+			s++;
+		}
+		else if ( c >= 0x20 && c <= 0x7E ) {
+			*d++ = c;
+		}
+		s++;
+	}
+	*d = '\0';
+
+	return string;
+}

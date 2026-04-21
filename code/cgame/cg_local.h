@@ -2108,6 +2108,13 @@ extern int CG_Farclip_Tester_Table_Size ;
 // DAEMON_TODO actual max is 2048
 #define	MAX_ENTITIES_IN_SNAPSHOT	256
 
+enum {
+  CGAME_EVENT_NONE,
+  CGAME_EVENT_TEAMMENU,
+  CGAME_EVENT_SCOREBOARD,
+  CGAME_EVENT_EDITHUD
+};
+
 typedef struct trackInfo_s {
 	char	path[64];
 	int		length;

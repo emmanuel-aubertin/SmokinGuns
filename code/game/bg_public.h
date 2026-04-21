@@ -1334,7 +1334,7 @@ extern	vmCvar_t	cg_maxMoney;
 
 #include "common/cm/cm_public.h"
 #define trap_CM_LoadMap CM_LoadMap
-#define trap_CM_TempBoxModel CM_TempBoxModel
+#define trap_CM_TempBoxModel(mins,maxs) CM_TempBoxModel(mins,maxs,false)
 #define trap_CM_InlineModel CM_InlineModel
 #define trap_CM_PointContents CM_PointContents
 #define trap_CM_TransformedPointContents CM_TransformedPointContents

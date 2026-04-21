@@ -854,7 +854,6 @@ void CG_NewClientInfo( int clientNum ) {
 	clientInfo_t newInfo;
 	const char	*configstring;
 	const char	*v;
-	char		*slash;
 
 	ci = &cgs.clientinfo[clientNum];
 
@@ -933,7 +932,7 @@ void CG_NewClientInfo( int clientNum ) {
 
 		if ( cgs.gametype >= GT_TEAM ) {
 			// keep skin name
-			slash = strchr( v, '/' );
+			const char *slash = strchr( v, '/' );
 			if ( slash ) {
 				Q_strncpyz( newInfo.skinName, slash + 1, sizeof( newInfo.skinName ) );
 			}
@@ -941,7 +940,7 @@ void CG_NewClientInfo( int clientNum ) {
 	} else {
 		Q_strncpyz( newInfo.modelName, v, sizeof( newInfo.modelName ) );
 
-		slash = strchr( newInfo.modelName, '/' );
+		char *slash = strchr( newInfo.modelName, '/' );
 		if ( !slash ) {
 			// modelName didn not include a skin name
 			Q_strncpyz( newInfo.skinName, "red", sizeof( newInfo.skinName ) );
@@ -977,7 +976,7 @@ void CG_NewClientInfo( int clientNum ) {
 
 		if ( cgs.gametype >= GT_TEAM ) {
 			// keep skin name
-			slash = strchr( v, '/' );
+			const char *slash = strchr( v, '/' );
 			if ( slash ) {
 				Q_strncpyz( newInfo.headSkinName, slash + 1, sizeof( newInfo.headSkinName ) );
 			}
@@ -985,7 +984,7 @@ void CG_NewClientInfo( int clientNum ) {
 	} else {
 		Q_strncpyz( newInfo.headModelName, v, sizeof( newInfo.headModelName ) );
 
-		slash = strchr( newInfo.headModelName, '/' );
+		char *slash = strchr( newInfo.headModelName, '/' );
 		if ( !slash ) {
 			// modelName didn not include a skin name
 			Q_strncpyz( newInfo.headSkinName, "red", sizeof( newInfo.headSkinName ) );
@@ -1211,8 +1210,8 @@ void CG_ClearLerpFrame( clientInfo_t *ci, lerpFrame_t *lf, int animationNumber )
 CG_PlayerAnimation
 ===============
 */
-static void CG_PlayerAnimation( centity_t *cent, int *legsOld, int *legs, float *legsBackLerp,
-						int *torsoOld, int *torso, float *torsoBackLerp ) {
+static void CG_PlayerAnimation( centity_t *cent, int16_t *legsOld, int16_t *legs, float *legsBackLerp,
+						int16_t *torsoOld, int16_t *torso, float *torsoBackLerp ) {
 	clientInfo_t	*ci;
 	int				clientNum;
 	const float		speedScale = 1.0f;
