@@ -2767,6 +2767,7 @@ void CG_MakeSmokePuff(entityState_t *ent){
 }
 
 void CG_BulletTracer( vec3_t start, vec3_t end, int number, int entityNum ) {
+#ifdef DAEMON_TODO
 	vec3_t forward;
 
 	localEntity_t *le;
@@ -2817,4 +2818,5 @@ void CG_BulletTracer( vec3_t start, vec3_t end, int number, int entityNum ) {
 
 	VectorCopy(start, re->origin);
 	re->origin[2] += 2 ;
+#endif
 }

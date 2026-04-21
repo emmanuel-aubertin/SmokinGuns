@@ -2072,6 +2072,9 @@ extern int CG_Farclip_Tester_Table_Size ;
 
 #define MAX_TRACKS	10
 
+// DAEMON_TODO actual max is 2048
+#define	MAX_ENTITIES_IN_SNAPSHOT	256
+
 typedef struct trackInfo_s {
 	char	path[64];
 	int		length;
@@ -2087,4 +2090,13 @@ extern	int	texInfoNum;
 qboolean CG_ParseTexFile(const char *filename);
 qboolean CG_ParseMusicFile(void);
 
+//New trace funtions
+
+int	trap_CM_TransformedBoxTrace_New( trace_t *results, const vec3_t start, const vec3_t end,
+						  const vec3_t mins, const vec3_t maxs,
+						  clipHandle_t model, int brushmask,
+						  const vec3_t origin, const vec3_t angles);
+int	trap_CM_BoxTrace_New( trace_t *results, const vec3_t start, const vec3_t end,
+						  const vec3_t mins, const vec3_t maxs,
+						  clipHandle_t model, int brushmask );
 

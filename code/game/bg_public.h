@@ -1339,6 +1339,14 @@ extern	vmCvar_t	cg_maxMoney;
 #define trap_CM_PointContents CM_PointContents
 #define trap_CM_TransformedPointContents CM_TransformedPointContents
 #define trap_CM_NumInlineModels CM_NumInlineModels
+inline void trap_CM_BoxTrace(trace_t* results, const vec3_t start, const vec3_t end,
+	const vec3_t mins, const vec3_t maxs, clipHandle_t model, int brushmask) {
+	CM_BoxTrace(results, start, end, mins, maxs, model, brushmask, 0, traceType_t::TT_AABB);
+}
+inline void trap_CM_TransformedBoxTrace(trace_t* results, const vec3_t start, const vec3_t end,
+	const vec3_t mins, const vec3_t maxs, clipHandle_t model, int brushmask, const vec3_t origin, const vec3_t angles) {
+	CM_TransformedBoxTrace(results, start, end, mins, maxs, model, brushmask, 0, origin, angles, traceType_t::TT_AABB);
+}
 
 //vmcvar.cpp
 void            trap_Cvar_Register( vmCvar_t *vmCvar, const char *varName, const char *defaultValue, int flags );

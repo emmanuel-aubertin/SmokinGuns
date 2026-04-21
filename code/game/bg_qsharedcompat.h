@@ -74,6 +74,7 @@ typedef struct {
 } vmCvar_t;
 
 #define SMOKINGUNS_MOD
+#define AKIMBO
 #define STANDALONE
   #define PRODUCT_URL				"http://www.smokin-guns.org"
 #define PRODUCT_RELEASE	__DATE__
@@ -84,6 +85,8 @@ typedef struct {
 #define	MAX_PS_EVENTS			2
 #define MAX_TEAMNAME		32
 #define MAX_MAPPARTS		32		// used in duel
+
+#define MAX_LATENT_CMDS 64
 
 typedef struct playerState_s {
 	int			commandTime;	// cmd->serverTime of last executed command

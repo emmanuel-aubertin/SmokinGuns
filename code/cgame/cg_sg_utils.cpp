@@ -661,6 +661,7 @@ void CG_LightForPoint(vec3_t origin, vec3_t normal, vec4_t color){
 	vec3_t			lightDir;
 	vec3_t			directedLight;
 
+#ifdef DAEMON_TODO
 	trap_R_LightForPoint( origin, ambientLight, directedLight, lightDir );
 
 	incoming = DotProduct (normal, lightDir);
@@ -688,10 +689,14 @@ void CG_LightForPoint(vec3_t origin, vec3_t normal, vec4_t color){
 		j = 255;
 	}
 	color[2] = j;
+#else
+	color[0] = color[1] = color[2] = 200;
+#endif
 
 	color[3] = 255;
 
 	return;
+
 }
 
 /*

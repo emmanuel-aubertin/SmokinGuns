@@ -32,8 +32,6 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 // needs to be larger than PACKET_BACKUP
 
 
-#define	MAX_ENTITIES_IN_SNAPSHOT	256
-
 // snapshots are a view of the server at a given time
 
 // Snapshots are generated at regular time intervals by the server,
@@ -247,16 +245,6 @@ typedef enum {
 // hika comments: this part Spoon added is only for the mod
 
 //mapinfo ny Spoon
-
-//New trace funtions
-
-int	trap_CM_TransformedBoxTrace_New( trace_t *results, const vec3_t start, const vec3_t end,
-						  const vec3_t mins, const vec3_t maxs,
-						  clipHandle_t model, int brushmask,
-						  const vec3_t origin, const vec3_t angles);
-int	trap_CM_BoxTrace_New( trace_t *results, const vec3_t start, const vec3_t end,
-						  const vec3_t mins, const vec3_t maxs,
-						  clipHandle_t model, int brushmask );
 
 //enables/disables hit-data-calculation on client
 //#define	HIT_DATA
