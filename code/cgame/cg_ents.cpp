@@ -278,10 +278,10 @@ static void CG_Item( centity_t *cent ) {
 			else if(cent->currentState.time2 < BILLS)
 				ent.customShader = cgs.media.bills_pic;
 		}
-		ent.shaderRGBA[0] = 255;
-		ent.shaderRGBA[1] = 255;
-		ent.shaderRGBA[2] = 255;
-		ent.shaderRGBA[3] = 255;
+		ent.shaderRGBA.ToArray()[0] = 255;
+		ent.shaderRGBA.ToArray()[1] = 255;
+		ent.shaderRGBA.ToArray()[2] = 255;
+		ent.shaderRGBA.ToArray()[3] = 255;
 		trap_R_AddRefEntityToScene(&ent);
 		return;
 	}
