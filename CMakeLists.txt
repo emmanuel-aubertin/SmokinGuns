@@ -15,6 +15,16 @@ option(BUILD_SGAME "Build server-side gamelogic" 1)
 # Gamelogic modules #
 #####################
 
+set(BGLIST
+    code/game/bg_lib.h
+    code/game/bg_local.h
+    code/game/bg_misc.cpp
+    code/game/bg_pmove.cpp
+    code/game/bg_public.h
+    code/game/bg_qsharedcompat.h
+    code/game/bg_slidemove.cpp
+)
+
 if (BUILD_SGAME)
     set(SGAMELIST
         code/game/ai_chat.cpp
@@ -31,14 +41,6 @@ if (BUILD_SGAME)
         code/game/ai_team.h
         code/game/ai_vcmd.cpp
         code/game/ai_vcmd.h
-        # code/game/bg_lib.cpp
-        code/game/bg_lib.h
-        code/game/bg_local.h
-        code/game/bg_misc.cpp
-        code/game/bg_pmove.cpp
-        code/game/bg_public.h
-        code/game/bg_qsharedcompat.h
-        code/game/bg_slidemove.cpp
         code/game/chars.h
         code/game/g_active.cpp
         code/game/g_bot.cpp
@@ -78,6 +80,7 @@ if (BUILD_SGAME)
             Q3_VM
             QAGAME
         FILES
+            ${BGLIST}
             ${SGAMELIST}
     )
 
@@ -116,6 +119,7 @@ if (BUILD_CGAME)
             Q3_VM
             CGAME=CGAME # avoid conflict in Daemon
         FILES
+            ${BGLIST}
             ${CGAMELIST}
     )
 endif()
