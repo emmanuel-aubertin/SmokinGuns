@@ -359,8 +359,8 @@ void G_TouchTriggers( gentity_t *ent ) {
 				
 				continue;
 
-			if(hit->s.apos.trType != TR_STATIONARY ||
-				hit->s.pos.trType != TR_STATIONARY)
+			if(hit->s.apos.trType != trType_t::TR_STATIONARY ||
+				hit->s.pos.trType != trType_t::TR_STATIONARY)
 				continue;
 
 			if(!G_CanEntityBeActivated(ent, hit, qtrue))

@@ -65,7 +65,7 @@ void CG_BubbleTrail( vec3_t start, vec3_t end, float spacing ) {
 		re = &le->refEntity;
 		re->shaderTime = cg.time / 1000.0f;
 
-		re->reType = RT_SPRITE;
+		re->reType = refEntityType_t::RT_SPRITE;
 		re->rotation = 0;
 		re->radius = 3;
 		re->customShader = cgs.media.waterBubbleShader;
@@ -76,7 +76,7 @@ void CG_BubbleTrail( vec3_t start, vec3_t end, float spacing ) {
 
 		le->color[3] = 1.0;
 
-		le->pos.trType = TR_LINEAR;
+		le->pos.trType = trType_t::TR_LINEAR;
 		le->pos.trTime = cg.time;
 		VectorCopy( move, le->pos.trBase );
 		le->pos.trDelta[0] = crandom()*5;
@@ -132,7 +132,7 @@ localEntity_t *CG_SmokePuff( const vec3_t p, const vec3_t vel,
 	le->color[3] = a;
 
 
-	le->pos.trType = TR_LINEAR;
+	le->pos.trType = trType_t::TR_LINEAR;
 	le->pos.trTime = startTime;
 	VectorCopy( vel, le->pos.trDelta );
 	VectorCopy( p, le->pos.trBase );
@@ -154,7 +154,7 @@ localEntity_t *CG_SmokePuff( const vec3_t p, const vec3_t vel,
 		re->shaderRGBA[3] = 0xff;
 	}
 
-	re->reType = RT_SPRITE;
+	re->reType = refEntityType_t::RT_SPRITE;
 	re->radius = le->radius;
 
 	return le;
@@ -182,7 +182,7 @@ void CG_SpawnEffect( vec3_t org ) {
 
 	re = &le->refEntity;
 
-	re->reType = RT_MODEL;
+	re->reType = refEntityType_t::RT_MODEL;
 	re->shaderTime = cg.time / 1000.0f;
 
 	re->hModel = cgs.media.teleportEffectModel;
@@ -297,7 +297,7 @@ void CG_LaunchGib( vec3_t origin, vec3_t velocity, qhandle_t hModel ) {
 	AxisCopy( axisDefault, re->axis );
 	re->hModel = hModel;
 
-	le->pos.trType = TR_GRAVITY;
+	le->pos.trType = trType_t::TR_GRAVITY;
 	VectorCopy( origin, le->pos.trBase );
 	VectorCopy( velocity, le->pos.trDelta );
 	le->pos.trTime = cg.time;
@@ -414,7 +414,7 @@ void CG_LaunchExplode( vec3_t origin, vec3_t velocity, qhandle_t hModel ) {
 	AxisCopy( axisDefault, re->axis );
 	re->hModel = hModel;
 
-	le->pos.trType = TR_GRAVITY;
+	le->pos.trType = trType_t::TR_GRAVITY;
 	VectorCopy( origin, le->pos.trBase );
 	VectorCopy( velocity, le->pos.trDelta );
 	le->pos.trTime = cg.time;

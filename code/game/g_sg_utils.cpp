@@ -310,7 +310,7 @@ static void Gatling_Think( gentity_t *self) {
 	}
 
 	// if deployed on a breakable surface that breaks, the gatling falls down
-	if (!self->s.time && self->s.pos.trType == TR_STATIONARY) {
+	if (!self->s.time && self->s.pos.trType == trType_t::TR_STATIONARY) {
 		VectorCopy(self->r.currentOrigin, end);
 		end[2] -= 40;
 		trap_Trace(&trace, self->r.currentOrigin, NULL, NULL, end, self->s.eventParm, MASK_SHOT);
@@ -497,7 +497,7 @@ gentity_t *LaunchGatling( gentity_t *ent ) {
 	gatling->touch = Touch_Item;
 
 	G_SetOrigin( gatling, origin );
-	gatling->s.pos.trType = TR_GRAVITY;
+	gatling->s.pos.trType = trType_t::TR_GRAVITY;
 	gatling->s.pos.trTime = level.time;
 //	VectorCopy( velocity, gatling->s.pos.trDelta );
 

@@ -1024,12 +1024,12 @@ static void CG_DrawHoldables(int rectx, int recty){
 
 					if(cg.snap->ps.stats[STAT_WINS] == 5){
 						trap_S_StartSound(NULL, cg.snap->ps.clientNum,
-							CHAN_ANNOUNCER,
+							soundChannel_t::CHAN_ANNOUNCER,
 							cgs.media.du_won_snd);
 					} else {
 						trap_S_StartSound(NULL,
 							cg.snap->ps.clientNum,
-							CHAN_ANNOUNCER, cgs.media.du_medal_snd);
+							soundChannel_t::CHAN_ANNOUNCER, cgs.media.du_medal_snd);
 					}
 				}
 

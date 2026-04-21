@@ -717,7 +717,7 @@ static void CG_DamageBlendBlob( void ) {
 
 
 	memset( &ent, 0, sizeof( ent ) );
-	ent.reType = RT_SPRITE;
+	ent.reType = refEntityType_t::RT_SPRITE;
 	ent.renderfx = RF_FIRST_PERSON;
 
 	VectorMA( cg.refdef.vieworg, 8, cg.refdef.viewaxis[0], ent.origin );
@@ -948,7 +948,7 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 		cg.roundstarttime = 0;
 
 		// cycle through the start tracks
-		trap_S_StartLocalSound( cgs.media.duelstart[cg.duelstartsound], CHAN_ANNOUNCER );
+		trap_S_StartLocalSound( cgs.media.duelstart[cg.duelstartsound], soundChannel_t::CHAN_ANNOUNCER );
 		cg.duelstartsound++;
 		if(cg.duelstartsound == 5)
 			cg.duelstartsound = 0;

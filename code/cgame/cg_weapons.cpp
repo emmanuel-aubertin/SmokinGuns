@@ -54,7 +54,7 @@ static void CG_MachineGunEjectBrass( centity_t *cent ) {
 	le->startTime = cg.time;
 	le->endTime = le->startTime + cg_brassTime.integer + ( cg_brassTime.integer / 4 ) * random();
 
-	le->pos.trType = TR_GRAVITY;
+	le->pos.trType = trType_t::TR_GRAVITY;
 	le->pos.trTime = cg.time - (rand()&15);
 
 	AnglesToAxis( cent->lerpAngles, v );
@@ -87,7 +87,7 @@ static void CG_MachineGunEjectBrass( centity_t *cent ) {
 
 	le->bounceFactor = 0.4 * waterScale;
 
-	le->angles.trType = TR_LINEAR;
+	le->angles.trType = trType_t::TR_LINEAR;
 	le->angles.trTime = cg.time;
 	le->angles.trBase[0] = rand()&31;
 	le->angles.trBase[1] = rand()&31;
@@ -826,7 +826,7 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 			vec3_t			origin;
 
 			memset( &sparks, 0, sizeof( sparks ) );
-			sparks.reType = RT_SPRITE;
+			sparks.reType = refEntityType_t::RT_SPRITE;
 			sparks.customShader = cgs.media.wqfx_sparks;
 			sparks.radius = 10;
 			sparks.renderfx = 0;
@@ -850,7 +850,7 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 			vec3_t			origin;
 
 			memset( &fire, 0, sizeof( fire ) );
-			fire.reType = RT_SPRITE;
+			fire.reType = refEntityType_t::RT_SPRITE;
 			fire.customShader = cgs.media.wqfx_matchfire;
 			fire.radius = 2;
 			fire.renderfx = parent->renderfx;
@@ -1992,7 +1992,7 @@ void CG_FireWeapon( centity_t *cent, qboolean altfire, int weapon ) {
 		c = rand() % c;
 		if ( weap->flashSound[c] )
 		{
-			trap_S_StartSound( NULL, ent->number, CHAN_WEAPON, weap->flashSound[c] );
+			trap_S_StartSound( NULL, ent->number, soundChannel_t::CHAN_WEAPON, weap->flashSound[c] );
 		}
 	}
 
@@ -2158,10 +2158,10 @@ void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir,
 
 
 	if ( sfx && weapon != WP_SAWEDOFF && weapon != WP_REMINGTON_GAUGE) {
-		trap_S_StartSound( origin, ENTITYNUM_WORLD, CHAN_AUTO, sfx );
+		trap_S_StartSound( origin, ENTITYNUM_WORLD, soundChannel_t::CHAN_AUTO, sfx );
 	} else if(sfx){
 		if(Distance(origin, cg.refdef.vieworg) > 650)
-			trap_S_StartSound( origin, ENTITYNUM_WORLD, CHAN_AUTO, sfx );
+			trap_S_StartSound( origin, ENTITYNUM_WORLD, soundChannel_t::CHAN_AUTO, sfx );
 	}
 
 	//
@@ -2648,7 +2648,7 @@ void CG_Tracer( vec3_t source, vec3_t dest ) {
 
 	// add the tracer sound
 	if ( random()*2 < cg_tracerChance.value )
-		trap_S_StartSound( midpoint, ENTITYNUM_WORLD, CHAN_AUTO, cgs.media.tracerSound );
+		trap_S_StartSound( midpoint, ENTITYNUM_WORLD, soundChannel_t::CHAN_AUTO, cgs.media.tracerSound );
 
 }
 
@@ -2817,10 +2817,10 @@ void CG_BulletTracer( vec3_t start, vec3_t end, int number, int entityNum ) {
 	le->endTime = cg.time + 30000 ;
 	le->lifeRate = 1.0 / (le->endTime - le->startTime);
 
-	re->reType = RT_SPRITE;
+	re->reType = refEntityType_t::RT_SPRITE;
 	re->radius = 0.5f;
 	re->customShader = cgs.media.numberShaders[number%10];
-	le->pos.trType = TR_STATIONARY;
+	le->pos.trType = trType_t::TR_STATIONARY;
 
 	VectorCopy(start, re->origin);
 	re->origin[2] += 2 ;

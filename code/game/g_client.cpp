@@ -653,11 +653,11 @@ void CopyToBodyQue( gentity_t *ent ) {
 	body->physicsObject = qtrue;
 	body->physicsBounce = 0;		// don't bounce
 	if ( body->s.groundEntityNum == ENTITYNUM_NONE ) {
-		body->s.pos.trType = TR_GRAVITY;
+		body->s.pos.trType = trType_t::TR_GRAVITY;
 		body->s.pos.trTime = level.time;
 		VectorCopy( ent->client->ps.velocity, body->s.pos.trDelta );
 	} else {
-		body->s.pos.trType = TR_STATIONARY;
+		body->s.pos.trType = trType_t::TR_STATIONARY;
 	}
 	body->s.event = 0;
 

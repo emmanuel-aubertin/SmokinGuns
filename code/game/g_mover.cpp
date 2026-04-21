@@ -314,7 +314,7 @@ qboolean G_MoverPush( gentity_t *pusher, vec3_t move, vec3_t amove, gentity_t **
 		// the move was blocked an entity
 
 		// bobbing entities are instant-kill and never get blocked
-		if ( pusher->s.pos.trType == TR_SINE || pusher->s.apos.trType == TR_SINE ) {
+		if ( pusher->s.pos.trType == trType_t::TR_SINE || pusher->s.apos.trType == trType_t::TR_SINE ) {
 			if(pusher->damage > 0){
 				G_Damage( check, pusher, pusher, NULL, NULL, 99999, 0, MOD_CRUSH );
 				continue;
@@ -392,7 +392,7 @@ void G_MoverTeam( gentity_t *ent ) {
 	for ( part = ent ; part ; part = part->teamchain ) {
 		// call the reached function if time is at or past end point
 		if ( ent->s.eFlags & EF_ROTATING_DOOR ) {
-			if ( part->s.apos.trType == TR_LINEAR_STOP ) {
+			if ( part->s.apos.trType == trType_t::TR_LINEAR_STOP ) {
 				if ( level.time >= part->s.apos.trTime + part->s.apos.trDuration ) {
 					if ( part->reached ) {
 						part->reached( part );
@@ -401,7 +401,7 @@ void G_MoverTeam( gentity_t *ent ) {
 			}
 			continue ;
 		}
-		if ( part->s.pos.trType == TR_LINEAR_STOP ) {
+		if ( part->s.pos.trType == trType_t::TR_LINEAR_STOP ) {
 			if ( level.time >= part->s.pos.trTime + part->s.pos.trDuration ) {
 				if ( part->reached ) {
 					part->reached( part );
@@ -425,7 +425,7 @@ void G_RunMover( gentity_t *ent ) {
 	}
 
 	// if stationary at one of the positions, don't move anything
-	if ( ent->s.pos.trType != TR_STATIONARY || ent->s.apos.trType != TR_STATIONARY ) {
+	if ( ent->s.pos.trType != trType_t::TR_STATIONARY || ent->s.apos.trType != trType_t::TR_STATIONARY ) {
 		G_MoverTeam( ent );
 	}
 
@@ -463,39 +463,39 @@ void SetMoverState( gentity_t *ent, moverState_t moverState, int time ) {
 		
 		case MOVER_POS1:
 			VectorCopy( ent->pos1, ent->s.pos.trBase );
-			ent->s.pos.trType = TR_STATIONARY;
+			ent->s.pos.trType = trType_t::TR_STATIONARY;
 			VectorCopy( ent->apos1, ent->s.apos.trBase );
-			ent->s.apos.trType = TR_STATIONARY;
+			ent->s.apos.trType = trType_t::TR_STATIONARY;
 			break;
 		case MOVER_POS2:
 			VectorCopy( ent->pos2, ent->s.pos.trBase );
-			ent->s.pos.trType = TR_STATIONARY;
+			ent->s.pos.trType = trType_t::TR_STATIONARY;
 			VectorCopy( ent->apos2, ent->s.apos.trBase );
-			ent->s.apos.trType = TR_STATIONARY;
+			ent->s.apos.trType = trType_t::TR_STATIONARY;
 			break;
 		case MOVER_1TO2:
 			VectorCopy( ent->pos1, ent->s.pos.trBase );
 			VectorSubtract( ent->pos2, ent->pos1, delta );
 			f = 1000.0 / ent->s.pos.trDuration;
 			VectorScale( delta, f, ent->s.pos.trDelta );
-			ent->s.pos.trType = TR_LINEAR_STOP;
+			ent->s.pos.trType = trType_t::TR_LINEAR_STOP;
 			VectorCopy( ent->apos1, ent->s.apos.trBase );
 			AnglesSubtract( ent->apos2, ent->apos1, delta );
 			f = 1000.0 / ent->s.apos.trDuration;
 			VectorScale( delta, f, ent->s.apos.trDelta );
-			ent->s.apos.trType = TR_LINEAR_STOP;
+			ent->s.apos.trType = trType_t::TR_LINEAR_STOP;
 			break;
 		case MOVER_2TO1:
 			VectorCopy( ent->pos2, ent->s.pos.trBase );
 			VectorSubtract( ent->pos1, ent->pos2, delta );
 			f = 1000.0 / ent->s.pos.trDuration;
 			VectorScale( delta, f, ent->s.pos.trDelta );
-			ent->s.pos.trType = TR_LINEAR_STOP;
+			ent->s.pos.trType = trType_t::TR_LINEAR_STOP;
 			VectorCopy( ent->apos2, ent->s.apos.trBase );
 			AnglesSubtract( ent->apos1, ent->apos2, delta );
 			f = 1000.0 / ent->s.apos.trDuration;
 			VectorScale( delta, f, ent->s.apos.trDelta );
-			ent->s.apos.trType = TR_LINEAR_STOP;
+			ent->s.apos.trType = trType_t::TR_LINEAR_STOP;
 			break;
 		default: // Tequila comment: Avoid a compilation warning about MOVER_STATIC
 			break;
@@ -839,8 +839,8 @@ void InitMover( gentity_t *ent ) {
 	VectorCopy (ent->apos1, ent->r.currentAngles);
 	trap_LinkEntity (ent);
 
-	ent->s.pos.trType = TR_STATIONARY;
-	ent->s.apos.trType = TR_STATIONARY;
+	ent->s.pos.trType = trType_t::TR_STATIONARY;
+	ent->s.apos.trType = trType_t::TR_STATIONARY;
 	VectorCopy( ent->pos1, ent->s.pos.trBase );
 	VectorCopy( ent->apos1, ent->s.apos.trBase );
 
@@ -848,7 +848,7 @@ void InitMover( gentity_t *ent ) {
 	ent->r.contents = CONTENTS_BODY;
 
 	if ( ent->s.eFlags & EF_ROTATING_DOOR ){
-		ent->s.apos.trType = TR_STATIONARY;
+		ent->s.apos.trType = trType_t::TR_STATIONARY;
 		VectorCopy( ent->apos1, ent->s.apos.trBase );
 
 		AnglesSubtract( ent->apos2, ent->apos1, amove );
@@ -1117,8 +1117,8 @@ SILENT: supresses the default door sounds.
 void SP_func_door_rotating (gentity_t *ent) {
 	int	distance;
 
-	ent->s.pos.trType = TR_STATIONARY;
-	ent->s.apos.trType = TR_STATIONARY;
+	ent->s.pos.trType = trType_t::TR_STATIONARY;
+	ent->s.apos.trType = trType_t::TR_STATIONARY;
 	//Pardner: if SILENT flag not set, use the default door sounds. 
 	//Use_BinaryMover() already handles entities without set sounds.
 	if ( !(ent->spawnflags & 256) ) {
@@ -1769,9 +1769,9 @@ The wait time at a corner has completed, so start moving again
 */
 void Think_BeginMoving( gentity_t *ent ) {
 	ent->s.pos.trTime = level.time;
-	ent->s.pos.trType = TR_LINEAR_STOP;
+	ent->s.pos.trType = trType_t::TR_LINEAR_STOP;
 	ent->s.apos.trTime = level.time;
-	ent->s.apos.trType = TR_LINEAR_STOP;
+	ent->s.apos.trType = trType_t::TR_LINEAR_STOP;
 }
 
 /*
@@ -1937,8 +1937,8 @@ void Reached_Train( gentity_t *ent ) {
 	if ( next->wait ) {
 		ent->nextthink = level.time + next->wait * 1000;
 		ent->think = Think_BeginMoving;
-		ent->s.pos.trType = TR_STATIONARY;
-		ent->s.apos.trType = TR_STATIONARY;
+		ent->s.pos.trType = trType_t::TR_STATIONARY;
+		ent->s.apos.trType = trType_t::TR_STATIONARY;
 	}
 }
 
@@ -2290,7 +2290,7 @@ void SP_func_rotating (gentity_t *ent) {
 		
 		ent->s.apos.trDuration = 1000 / freq ;
 		ent->s.apos.trTime = ent->s.apos.trDuration * phase ;
-		ent->s.apos.trType = TR_SINE ;
+		ent->s.apos.trType = trType_t::TR_SINE ;
 		
 		// set the axis of rotation
 		if ( ent->spawnflags & 4 ) {
@@ -2316,7 +2316,7 @@ void SP_func_rotating (gentity_t *ent) {
 		VectorCopy( ent->s.apos.trBase, ent->r.currentAngles );
 		
 		// set the axis of rotation
-		ent->s.apos.trType = TR_LINEAR;
+		ent->s.apos.trType = trType_t::TR_LINEAR;
 		if ( ent->spawnflags & 4 ) {
 			ent->s.apos.trDelta[2] = ent->speed;
 		} else if ( ent->spawnflags & 8 ) {
@@ -2365,7 +2365,7 @@ void SP_func_bobbing (gentity_t *ent) {
 
 	ent->s.pos.trDuration = ent->speed * 1000;
 	ent->s.pos.trTime = ent->s.pos.trDuration * phase;
-	ent->s.pos.trType = TR_SINE;
+	ent->s.pos.trType = trType_t::TR_SINE;
 
 	// set the axis of bobbing
 	if ( ent->spawnflags & 1 ) {
@@ -2428,6 +2428,6 @@ void SP_func_pendulum(gentity_t *ent) {
 
 	ent->s.apos.trDuration = 1000 / freq;
 	ent->s.apos.trTime = ent->s.apos.trDuration * phase;
-	ent->s.apos.trType = TR_SINE;
+	ent->s.apos.trType = trType_t::TR_SINE;
 	ent->s.apos.trDelta[2] = speed;
 }

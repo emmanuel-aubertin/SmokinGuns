@@ -2424,20 +2424,20 @@ void BG_EvaluateTrajectory( const trajectory_t *tr, int atTime, vec3_t result ) 
 	float		phase;
 
 	switch( tr->trType ) {
-	case TR_STATIONARY:
-	case TR_INTERPOLATE:
+	case trType_t::TR_STATIONARY:
+	case trType_t::TR_INTERPOLATE:
 		VectorCopy( tr->trBase, result );
 		break;
-	case TR_LINEAR:
+	case trType_t::TR_LINEAR:
 		deltaTime = ( atTime - tr->trTime ) * 0.001;	// milliseconds to seconds
 		VectorMA( tr->trBase, deltaTime, tr->trDelta, result );
 		break;
-	case TR_SINE:
+	case trType_t::TR_SINE:
 		deltaTime = ( atTime - tr->trTime ) / (float) tr->trDuration;
 		phase = sin( deltaTime * M_PI * 2 );
 		VectorMA( tr->trBase, phase, tr->trDelta, result );
 		break;
-	case TR_LINEAR_STOP:
+	case trType_t::TR_LINEAR_STOP:
 		if ( atTime > tr->trTime + tr->trDuration ) {
 			atTime = tr->trTime + tr->trDuration;
 		}
@@ -2447,17 +2447,17 @@ void BG_EvaluateTrajectory( const trajectory_t *tr, int atTime, vec3_t result ) 
 		}
 		VectorMA( tr->trBase, deltaTime, tr->trDelta, result );
 		break;
-	case TR_GRAVITY:
+	case trType_t::TR_GRAVITY:
 		deltaTime = ( atTime - tr->trTime ) * 0.001;	// milliseconds to seconds
 		VectorMA( tr->trBase, deltaTime, tr->trDelta, result );
 		result[2] -= 0.5 * DEFAULT_GRAVITY * deltaTime * deltaTime;		// FIXME: local gravity...
 		break;
-	case TR_GRAVITY_LOW:
+	case trType_t::TR_GRAVITY_LOW:
 		deltaTime = ( atTime - tr->trTime ) * 0.001;	// milliseconds to seconds
 		VectorMA( tr->trBase, deltaTime, tr->trDelta, result );
 		result[2] -= 0.3 * DEFAULT_GRAVITY * deltaTime * deltaTime;		// FIXME: local gravity...
 		break;
-	case TR_GRAVITY_LOW2:
+	case trType_t::TR_GRAVITY_LOW2:
 		deltaTime = ( atTime - tr->trTime ) * 0.001;	// milliseconds to seconds
 		VectorMA( tr->trBase, deltaTime, tr->trDelta, result );
 		result[2] -= 0.4 * DEFAULT_GRAVITY * deltaTime * deltaTime;		// FIXME: local gravity...
@@ -2480,37 +2480,37 @@ void BG_EvaluateTrajectoryDelta( const trajectory_t *tr, int atTime, vec3_t resu
 	float	phase;
 
 	switch( tr->trType ) {
-	case TR_STATIONARY:
-	case TR_INTERPOLATE:
+	case trType_t::TR_STATIONARY:
+	case trType_t::TR_INTERPOLATE:
 		VectorClear( result );
 		break;
-	case TR_LINEAR:
+	case trType_t::TR_LINEAR:
 		VectorCopy( tr->trDelta, result );
 		break;
-	case TR_SINE:
+	case trType_t::TR_SINE:
 		deltaTime = ( atTime - tr->trTime ) / (float) tr->trDuration;
 		phase = cos( deltaTime * M_PI * 2 );	// derivative of sin = cos
 		phase *= 0.5;
 		VectorScale( tr->trDelta, phase, result );
 		break;
-	case TR_LINEAR_STOP:
+	case trType_t::TR_LINEAR_STOP:
 		if ( atTime > tr->trTime + tr->trDuration ) {
 			VectorClear( result );
 			return;
 		}
 		VectorCopy( tr->trDelta, result );
 		break;
-	case TR_GRAVITY:
+	case trType_t::TR_GRAVITY:
 		deltaTime = ( atTime - tr->trTime ) * 0.001;	// milliseconds to seconds
 		VectorCopy( tr->trDelta, result );
 		result[2] -= DEFAULT_GRAVITY * deltaTime;		// FIXME: local gravity...
 		break;
-	case TR_GRAVITY_LOW:
+	case trType_t::TR_GRAVITY_LOW:
 		deltaTime = ( atTime - tr->trTime ) * 0.001;	// milliseconds to seconds
 		VectorCopy( tr->trDelta, result );
 		result[2] -= DEFAULT_GRAVITY/2 * deltaTime;		// FIXME: local gravity...
 		break;
-	case TR_GRAVITY_LOW2:
+	case trType_t::TR_GRAVITY_LOW2:
 		deltaTime = ( atTime - tr->trTime ) * 0.001;	// milliseconds to seconds
 		VectorCopy( tr->trDelta, result );
 		result[2] -= DEFAULT_GRAVITY/1.5 * deltaTime;		// FIXME: local gravity...
@@ -2677,7 +2677,7 @@ void BG_PlayerStateToEntityState( playerState_t *ps, entityState_t *s, qboolean 
 
 	s->number = ps->clientNum;
 
-	s->pos.trType = TR_INTERPOLATE;
+	s->pos.trType = trType_t::TR_INTERPOLATE;
 	VectorCopy( ps->origin, s->pos.trBase );
 	if ( snap ) {
 		SnapVector( s->pos.trBase );
@@ -2685,7 +2685,7 @@ void BG_PlayerStateToEntityState( playerState_t *ps, entityState_t *s, qboolean 
 	// set the trDelta for flag direction
 	VectorCopy( ps->velocity, s->pos.trDelta );
 
-	s->apos.trType = TR_INTERPOLATE;
+	s->apos.trType = trType_t::TR_INTERPOLATE;
 	VectorCopy( ps->viewangles, s->apos.trBase );
 	if ( snap ) {
 		SnapVector( s->apos.trBase );
@@ -2781,7 +2781,7 @@ void BG_PlayerStateToEntityStateExtraPolate( playerState_t *ps, entityState_t *s
 
 	s->number = ps->clientNum;
 
-	s->pos.trType = TR_LINEAR_STOP;
+	s->pos.trType = trType_t::TR_LINEAR_STOP;
 	VectorCopy( ps->origin, s->pos.trBase );
 	if ( snap ) {
 		SnapVector( s->pos.trBase );
@@ -2793,7 +2793,7 @@ void BG_PlayerStateToEntityStateExtraPolate( playerState_t *ps, entityState_t *s
 	// set maximum extra polation time
 	s->pos.trDuration = 50; // 1000 / sv_fps (default = 20)
 
-	s->apos.trType = TR_INTERPOLATE;
+	s->apos.trType = trType_t::TR_INTERPOLATE;
 	VectorCopy( ps->viewangles, s->apos.trBase );
 	if ( snap ) {
 		SnapVector( s->apos.trBase );
@@ -3122,7 +3122,7 @@ void BG_SetWhiskeyDrop(trajectory_t *tr, vec3_t org, vec3_t normal, vec3_t dir){
 	if(tr){
 		VectorCopy(origin, tr->trBase);
 		VectorScale(dir, 180, tr->trDelta);
-		tr->trType = TR_GRAVITY_LOW2;
+		tr->trType = trType_t::TR_GRAVITY_LOW2;
 	} else {
 		VectorCopy(origin, org);
 	}

@@ -235,7 +235,7 @@ static void CG_Speaker( centity_t *cent ) {
 		return;
 	}
 
-	trap_S_StartSound (NULL, cent->currentState.number, CHAN_ITEM, cgs.gameSounds[cent->currentState.eventParm] );
+	trap_S_StartSound (NULL, cent->currentState.number, soundChannel_t::CHAN_ITEM, cgs.gameSounds[cent->currentState.eventParm] );
 
 	//	ent->s.frame = ent->wait * 10;
 	//	ent->s.clientNum = ent->random * 10;
@@ -268,7 +268,7 @@ static void CG_Item( centity_t *cent ) {
 	item = &bg_itemlist[ es->modelindex ];
 	if ( cg_simpleItems.integer && item->giType != IT_TEAM ) {
 		memset( &ent, 0, sizeof( ent ) );
-		ent.reType = RT_SPRITE;
+		ent.reType = refEntityType_t::RT_SPRITE;
 		VectorCopy( cent->lerpOrigin, ent.origin );
 		ent.radius = 7;
 		ent.customShader = cg_items[es->modelindex].icon;
@@ -497,7 +497,7 @@ static void CG_Missile( centity_t *cent ) {
 	}
 
 	// spin as it moves
-	if ( s1->pos.trType != TR_STATIONARY ) {
+	if ( s1->pos.trType != trType_t::TR_STATIONARY ) {
 		RotateAroundDirection( ent.axis, cg.time / 6 );
 	} else {
 		{
@@ -533,7 +533,7 @@ static void CG_Missile( centity_t *cent ) {
 		vec3_t			origin;
 
 		memset( &sparks, 0, sizeof( sparks ) );
-		sparks.reType = RT_SPRITE;
+		sparks.reType = refEntityType_t::RT_SPRITE;
 		sparks.customShader = cgs.media.wqfx_sparks;
 		sparks.radius = 20;
 		sparks.renderfx = 0;
@@ -557,7 +557,7 @@ static void CG_Missile( centity_t *cent ) {
 		vec3_t			origin;
 
 		memset( &fire, 0, sizeof( fire ) );
-		fire.reType = RT_SPRITE;
+		fire.reType = refEntityType_t::RT_SPRITE;
 		fire.customShader = cgs.media.wqfx_matchfire;
 		fire.radius = 2;
 		fire.renderfx = 0;
@@ -754,7 +754,7 @@ static void CG_Flare( centity_t *cent ){
 
 			memset( &ent2, 0, sizeof( ent2 ) );
 			VectorCopy( s1->origin, ent2.origin );
-			ent2.reType = RT_SPRITE;
+			ent2.reType = refEntityType_t::RT_SPRITE;
 			ent2.customShader = cgs.media.flare;
 
 			ent2.radius = distance/(64/s1->frame);
@@ -1005,17 +1005,17 @@ static void CG_CalcEntityLerpPositions( centity_t *cent ) {
 
 //unlagged - smooth clients #2
 	// this is done server-side now - cg_smoothClients is undefined
-	// players will always be TR_INTERPOLATE
+	// players will always be trType_t::TR_INTERPOLATE
 //unlagged - smooth clients #2
 
-	if ( cent->interpolate && cent->currentState.pos.trType == TR_INTERPOLATE ) {
+	if ( cent->interpolate && cent->currentState.pos.trType == trType_t::TR_INTERPOLATE ) {
 		CG_InterpolateEntityPosition( cent );
 		return;
 	}
 
 	// first see if we can interpolate between two snaps for
 	// linear extrapolated clients
-	if ( cent->interpolate && cent->currentState.pos.trType == TR_LINEAR_STOP &&
+	if ( cent->interpolate && cent->currentState.pos.trType == trType_t::TR_LINEAR_STOP &&
 											cent->currentState.number < MAX_CLIENTS) {
 		CG_InterpolateEntityPosition( cent );
 		return;
@@ -1027,7 +1027,7 @@ static void CG_CalcEntityLerpPositions( centity_t *cent ) {
 	// won't be noticeable
 	if ( cent->currentState.number < MAX_CLIENTS &&
 			cent->currentState.clientNum != cg.predictedPlayerState.clientNum ) {
-		cent->currentState.pos.trType = TR_LINEAR_STOP;
+		cent->currentState.pos.trType = trType_t::TR_LINEAR_STOP;
 		cent->currentState.pos.trTime = cg.snap->serverTime;
 		cent->currentState.pos.trDuration = 1000 / sv_fps.integer;
 	}

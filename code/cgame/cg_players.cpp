@@ -1639,7 +1639,7 @@ static void CG_PlayerFloatSprite( centity_t *cent, qhandle_t shader ) {
 	memset( &ent, 0, sizeof( ent ) );
 	VectorCopy( cent->lerpOrigin, ent.origin );
 	ent.origin[2] += 48;
-	ent.reType = RT_SPRITE;
+	ent.reType = refEntityType_t::RT_SPRITE;
 	ent.customShader = shader;
 	ent.radius = 10;
 	ent.renderfx = rf;
@@ -1956,7 +1956,7 @@ void CG_Turret( centity_t *cent ){
 	tripod.renderfx = renderfx;
 	VectorCopy (tripod.origin, tripod.oldorigin);	// don't positionally lerp at all
 	AnglesToAxis( cent->lerpAngles, tripod.axis );
-	tripod.reType = RT_MODEL;
+	tripod.reType = refEntityType_t::RT_MODEL;
 
 #define	TRIPOD_FRAMES		21
 
@@ -2007,7 +2007,7 @@ void CG_Turret( centity_t *cent ){
 	VectorCopy( cent->lerpOrigin, middle.lightingOrigin );
 	middle.renderfx = renderfx;
 	VectorCopy (middle.origin, middle.oldorigin);
-	middle.reType = RT_MODEL;
+	middle.reType = refEntityType_t::RT_MODEL;
 
 	//set orientation of middle part
 	VectorClear(angles);
@@ -2040,7 +2040,7 @@ void CG_Turret( centity_t *cent ){
 	VectorCopy( cent->lerpOrigin, gatling.lightingOrigin );
 	gatling.renderfx = renderfx;
 	VectorCopy (gatling.origin, gatling.oldorigin);
-	gatling.reType = RT_MODEL;
+	gatling.reType = refEntityType_t::RT_MODEL;
 
 	//set orientation of gatling part
 	VectorClear(angles);
@@ -2072,7 +2072,7 @@ void CG_Turret( centity_t *cent ){
 
 	VectorCopy( cent->lerpOrigin, barrel.lightingOrigin );
 	barrel.renderfx = renderfx;
-	barrel.reType = RT_MODEL;
+	barrel.reType = refEntityType_t::RT_MODEL;
 
 	VectorClear(angles);
 	if( player && cgs.clientinfo[cent->currentState.eventParm].infoValid ){
@@ -2101,7 +2101,7 @@ void CG_Turret( centity_t *cent ){
 
 	VectorCopy( cent->lerpOrigin, crank.lightingOrigin );
 	crank.renderfx = renderfx;
-	crank.reType = RT_MODEL;
+	crank.reType = refEntityType_t::RT_MODEL;
 
 	VectorClear(angles);
 	if( player && cgs.clientinfo[cent->currentState.eventParm].infoValid ){
@@ -2181,7 +2181,7 @@ void CG_Turret( centity_t *cent ){
 	VectorCopy( cent->lerpOrigin, mag.lightingOrigin );
 	mag.renderfx = renderfx;
 	VectorCopy (mag.origin, mag.oldorigin);
-	mag.reType = RT_MODEL;
+	mag.reType = refEntityType_t::RT_MODEL;
 
 	//set orientation of mag
 	VectorClear(angles);
@@ -2214,7 +2214,7 @@ void CG_Turret( centity_t *cent ){
 
 		VectorCopy( cent->lerpOrigin, hand.lightingOrigin );
 		hand.renderfx = renderfx;
-		hand.reType = RT_MODEL;
+		hand.reType = refEntityType_t::RT_MODEL;
 
 		//animation of hand
 		angle = AngleNormalize360(angles[PITCH]);
@@ -2478,10 +2478,10 @@ void CG_Fly( centity_t *cent) {
 	if(Distance(cent->lerpOrigin, cg.refdef.vieworg) > 200){
 		fly.customShader = cgs.media.bpoint;
 		fly.radius = 1;
-		fly.reType = RT_SPRITE;
+		fly.reType = refEntityType_t::RT_SPRITE;
 	} else {
 		fly.hModel = cgs.media.fly;
-		fly.reType = RT_MODEL;
+		fly.reType = refEntityType_t::RT_MODEL;
 	}
 
 	VectorCopy( cent->lerpOrigin, fly.origin );
@@ -2730,7 +2730,7 @@ void CG_Player( centity_t *cent ) {
 			// gravity
 			VectorCopy(legs.origin, tr.trBase);
 			tr.trTime = cent->fallTime;
-			tr.trType = TR_GRAVITY_LOW2;
+			tr.trType = trType_t::TR_GRAVITY_LOW2;
 			BG_EvaluateTrajectory(&tr, cg.time, pos);
 
 			// check if we're in solid
@@ -2792,7 +2792,7 @@ void CG_Player( centity_t *cent ) {
 					cent->landing = qtrue;
 					cent->landtime = cg.time;
 					// play land sound
-					trap_S_StartSound( trace.endpos, ENTITYNUM_WORLD, CHAN_AUTO,
+					trap_S_StartSound( trace.endpos, ENTITYNUM_WORLD, soundChannel_t::CHAN_AUTO,
 						cgs.media.snd_death[10] );
 				}
 			}
@@ -2913,7 +2913,7 @@ void CG_Player( centity_t *cent ) {
 			factor = 1.0f;
 
 		memset( &fire, 0, sizeof( fire ) );
-		fire.reType = RT_SPRITE;
+		fire.reType = refEntityType_t::RT_SPRITE;
 		fire.customShader = cgs.media.wqfx_fire;
 		fire.radius = 8*factor;
 		fire.renderfx = renderfx;
@@ -3061,7 +3061,7 @@ void CG_Player( centity_t *cent ) {
 				VectorCopy( cent->lerpOrigin, mag.lightingOrigin );
 				mag.renderfx = renderfx;
 				mag.shadowPlane = shadowPlane;
-				mag.reType = RT_MODEL;
+				mag.reType = refEntityType_t::RT_MODEL;
 
 				AnglesToAxis( vec3_origin, mag.axis );
 

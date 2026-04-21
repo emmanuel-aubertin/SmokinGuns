@@ -28,9 +28,9 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 /*
 typedef enum {
-	RT_MODEL,
+	refEntityType_t::RT_MODEL,
 	RT_POLY,
-	RT_SPRITE,
+	refEntityType_t::RT_SPRITE,
 	RT_BEAM,
 	RT_RAIL_CORE,
 	RT_RAIL_RINGS,
@@ -68,7 +68,7 @@ localEntity_t *CG_CreateBulletHole( vec3_t origin, vec3_t dir, int surfaceFlags,
 	VectorCopy( origin, re->lightingOrigin);
 	vectoangles(dir, angles);
 	AnglesToAxis(angles, le->refEntity.axis);
-	re->reType = RT_MODEL;
+	re->reType = refEntityType_t::RT_MODEL;
 	re->radius = 3;
 	re->customShader = cgs.media.breakmarks[num];
 	re->hModel = cgs.media.quad;
@@ -77,12 +77,12 @@ localEntity_t *CG_CreateBulletHole( vec3_t origin, vec3_t dir, int surfaceFlags,
 	VectorScale(le->refEntity.axis[1], le->refEntity.radius, le->refEntity.axis[1]);
 	VectorScale(le->refEntity.axis[2], le->refEntity.radius, le->refEntity.axis[2]);
 
-	le->pos.trType = TR_STATIONARY;
+	le->pos.trType = trType_t::TR_STATIONARY;
 	VectorCopy(origin, le->pos.trBase );
 	le->pos.trTime = cg.time;
 	le->leFlags = LEF_TUMBLE;
 	le->leFlags |= LEF_MARK;
-	le->angles.trType = TR_STATIONARY;
+	le->angles.trType = trType_t::TR_STATIONARY;
 	VectorCopy(origin, le->refEntity.lightingOrigin);
 	le->leMarkType = LEMT_NONE;
 
@@ -120,12 +120,12 @@ localEntity_t *CG_LaunchParticle( vec3_t origin, vec3_t dir, qhandle_t hModel, i
 	AxisCopy( axisDefault, re->axis);
 	re->hModel = hModel;
 
-	le->pos.trType = TR_GRAVITY;
+	le->pos.trType = trType_t::TR_GRAVITY;
 	VectorCopy(origin, le->pos.trBase );
 	le->pos.trTime = cg.time;
 	le->leFlags = LEF_TUMBLE;
 	le->leFlags |= leFlags;
-	le->angles.trType = TR_LINEAR;
+	le->angles.trType = trType_t::TR_LINEAR;
 	le->angles.trTime = cg.time;
 	le->angles.trBase[0] = rand()%360;
 	le->angles.trBase[1] = rand()%360;
@@ -172,15 +172,15 @@ localEntity_t *CG_LaunchSpriteParticle( vec3_t origin, vec3_t dir,
 	VectorCopy( origin, re->origin);
 	VectorCopy( origin, re->oldorigin);
 	AxisCopy( axisDefault, re->axis);
-	re->reType = RT_SPRITE;
+	re->reType = refEntityType_t::RT_SPRITE;
 	re->radius = 3;
 
-	le->pos.trType = TR_GRAVITY_LOW2;
+	le->pos.trType = trType_t::TR_GRAVITY_LOW2;
 	VectorCopy(origin, le->pos.trBase );
 	le->pos.trTime = cg.time;
 	le->leFlags = LEF_TUMBLE;
 	le->leFlags |= leFlags;
-	le->angles.trType = TR_LINEAR;
+	le->angles.trType = trType_t::TR_LINEAR;
 	le->angles.trTime = cg.time;
 	le->angles.trBase[0] = rand()%(2*360)-360;
 	le->angles.trBase[1] = rand()%(2*360)-360;
@@ -310,7 +310,7 @@ void CG_LaunchGlass(vec3_t mins, vec3_t maxs, int surfaceFlags){
 					gib->refEntity.customShader = cgs.media.metalgibshader;
 
 				gib->fadeInTime = side;
-				gib->pos.trType = TR_STATIONARY;
+				gib->pos.trType = trType_t::TR_STATIONARY;
 				gib->startTime =  starttime + rand()%300;
 
 				VectorClear(gib->angles.trBase);
@@ -528,13 +528,13 @@ void CG_LaunchFuncBreakable( centity_t *cent) {
 
 	if(surfaceFlags & SURF_GLASS) {
 		trap_S_StartSound(cent->currentState.origin,
-		ENTITYNUM_WORLD, CHAN_AUTO, cgs.media.sfxglassgib[rand()%2]);
+		ENTITYNUM_WORLD, soundChannel_t::CHAN_AUTO, cgs.media.sfxglassgib[rand()%2]);
 	} else if((surfaceFlags & SURF_STONE) ||
 		(surfaceFlags & SURF_METAL) ||
 		(surfaceFlags & SURF_DIRT) ||
 		(surfaceFlags & SURF_SAND)){
 		trap_S_StartSound(cent->currentState.origin,
-		ENTITYNUM_WORLD, CHAN_AUTO, cgs.media.sfxstonegib);
+		ENTITYNUM_WORLD, soundChannel_t::CHAN_AUTO, cgs.media.sfxstonegib);
 	}
 }
 
@@ -563,14 +563,14 @@ localEntity_t *CG_CreateSparkTrail( vec3_t origin, vec3_t dir){
 	le->endTime = le->startTime + SPARKTRAIL_TIME;
 
 	AxisCopy( axisDefault, re->axis);
-	re->reType = RT_SPRITE;
+	re->reType = refEntityType_t::RT_SPRITE;
 	re->radius = 1;
 
-	le->pos.trType = TR_GRAVITY_LOW2;
+	le->pos.trType = trType_t::TR_GRAVITY_LOW2;
 	le->pos.trTime = cg.time;
 	le->leFlags = LEF_TUMBLE;
 	le->leFlags |= LEF_SPARKS;
-	le->angles.trType = TR_LINEAR;
+	le->angles.trType = trType_t::TR_LINEAR;
 	le->angles.trTime = cg.time;
 	/*le->angles.trBase[0] = rand()%(2*360)-360;
 	le->angles.trBase[1] = rand()%(2*360)-360;
@@ -722,21 +722,21 @@ void CG_LaunchImpactParticle( vec3_t origin, vec3_t dir, int surfaceFlags
 	if(!flesh && ((weapon != WP_SAWEDOFF && weapon != WP_REMINGTON_GAUGE &&
 		weapon != WP_WINCH97) || !(rand()%3)) ){
 		if(surfaceFlags & SURF_WOOD){
-			trap_S_StartSound( origin, ENTITYNUM_WORLD, CHAN_AUTO,cgs.media.impact[IMPACT_WOOD][rand()%3]);
+			trap_S_StartSound( origin, ENTITYNUM_WORLD, soundChannel_t::CHAN_AUTO,cgs.media.impact[IMPACT_WOOD][rand()%3]);
 		} else if(surfaceFlags & SURF_METAL){
-			trap_S_StartSound( origin, ENTITYNUM_WORLD, CHAN_AUTO,cgs.media.impact[IMPACT_METAL][rand()%3]);
+			trap_S_StartSound( origin, ENTITYNUM_WORLD, soundChannel_t::CHAN_AUTO,cgs.media.impact[IMPACT_METAL][rand()%3]);
 		} else if(surfaceFlags & SURF_WATER){
-			trap_S_StartSound( origin, ENTITYNUM_WORLD, CHAN_AUTO,cgs.media.impact[IMPACT_WATER][rand()%3]);
+			trap_S_StartSound( origin, ENTITYNUM_WORLD, soundChannel_t::CHAN_AUTO,cgs.media.impact[IMPACT_WATER][rand()%3]);
 		} else if(surfaceFlags & SURF_GLASS){
-			trap_S_StartSound( origin, ENTITYNUM_WORLD, CHAN_AUTO,cgs.media.impact[IMPACT_GLASS][rand()%3]);
+			trap_S_StartSound( origin, ENTITYNUM_WORLD, soundChannel_t::CHAN_AUTO,cgs.media.impact[IMPACT_GLASS][rand()%3]);
 		} else if(surfaceFlags & SURF_STONE){
-			trap_S_StartSound( origin, ENTITYNUM_WORLD, CHAN_AUTO,cgs.media.impact[IMPACT_STONE][rand()%3]);
+			trap_S_StartSound( origin, ENTITYNUM_WORLD, soundChannel_t::CHAN_AUTO,cgs.media.impact[IMPACT_STONE][rand()%3]);
 		} else if((surfaceFlags & SURF_SAND) || (surfaceFlags & SURF_SNOW)){
-			trap_S_StartSound( origin, ENTITYNUM_WORLD, CHAN_AUTO,cgs.media.impact[IMPACT_SAND][rand()%3]);
+			trap_S_StartSound( origin, ENTITYNUM_WORLD, soundChannel_t::CHAN_AUTO,cgs.media.impact[IMPACT_SAND][rand()%3]);
 		} else if(surfaceFlags & SURF_GRASS){
-			trap_S_StartSound( origin, ENTITYNUM_WORLD, CHAN_AUTO,cgs.media.impact[IMPACT_GRASS][rand()%3]);
+			trap_S_StartSound( origin, ENTITYNUM_WORLD, soundChannel_t::CHAN_AUTO,cgs.media.impact[IMPACT_GRASS][rand()%3]);
 		} else
-			trap_S_StartSound( origin, ENTITYNUM_WORLD, CHAN_AUTO,cgs.media.impact[IMPACT_DEFAULT][rand()%3]);
+			trap_S_StartSound( origin, ENTITYNUM_WORLD, soundChannel_t::CHAN_AUTO,cgs.media.impact[IMPACT_DEFAULT][rand()%3]);
 	}
 
 	if(!cg_impactparticles.integer)
@@ -1154,9 +1154,9 @@ void CG_PlayReloadSound(int weapon, centity_t *cent, qboolean sec){
 
 	if(sfx){
 		if(cg.snap->ps.clientNum == cent->currentState.clientNum)
-			trap_S_StartSound(NULL, cent->currentState.number, CHAN_WEAPON, sfx);
+			trap_S_StartSound(NULL, cent->currentState.number, soundChannel_t::CHAN_WEAPON, sfx);
 		else
-			trap_S_StartSound(cent->lerpOrigin, cent->currentState.number, CHAN_WEAPON, sfx);
+			trap_S_StartSound(cent->lerpOrigin, cent->currentState.number, soundChannel_t::CHAN_WEAPON, sfx);
 	}
 }
 
@@ -1197,7 +1197,7 @@ localEntity_t *CG_AddSmokeParticle(vec3_t origin, int radius, int randomradius, 
 	le->startTime = cg.time;
 	le->endTime = le->startTime + lifetime;
 
-	re->reType = RT_SPRITE;
+	re->reType = refEntityType_t::RT_SPRITE;
 	re->radius = radius + rand()%randomradius;
 	re->rotation = rand()%360;
 	le->boost = boost;
@@ -1233,19 +1233,19 @@ void CG_PlayTalkSound( void ) {
 	case 0: /* Do nothing */
 		break;
 	case 1: /* Play the default sound */
-		trap_S_StartLocalSound( cgs.media.talkSound, CHAN_LOCAL_SOUND );
+		trap_S_StartLocalSound( cgs.media.talkSound, soundChannel_t::CHAN_LOCAL_SOUND );
 		break;
 	case 2:
-		trap_S_StartLocalSound( cgs.media.talkSound1, CHAN_LOCAL_SOUND );
+		trap_S_StartLocalSound( cgs.media.talkSound1, soundChannel_t::CHAN_LOCAL_SOUND );
 		break;
 	case 3:
-		trap_S_StartLocalSound( cgs.media.talkSound2, CHAN_LOCAL_SOUND );
+		trap_S_StartLocalSound( cgs.media.talkSound2, soundChannel_t::CHAN_LOCAL_SOUND );
 		break;
 	case 4:
-		trap_S_StartLocalSound( cgs.media.talkSound3, CHAN_LOCAL_SOUND );
+		trap_S_StartLocalSound( cgs.media.talkSound3, soundChannel_t::CHAN_LOCAL_SOUND );
 		break;
 	default:
-		trap_S_StartLocalSound( cgs.media.talkSound, CHAN_LOCAL_SOUND );
+		trap_S_StartLocalSound( cgs.media.talkSound, soundChannel_t::CHAN_LOCAL_SOUND );
 		break;
 	}
 

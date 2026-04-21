@@ -466,12 +466,12 @@ void CG_PainEvent( centity_t *cent, int health ) {
 	// play a gurp sound instead of a normal pain sound
 	if (CG_WaterLevel(cent) >= 1) {
 		if (rand()&1) {
-			trap_S_StartSound(NULL, cent->currentState.number, CHAN_VOICE, CG_CustomSound(cent->currentState.number, "sound/player/gurp1.wav"));
+			trap_S_StartSound(NULL, cent->currentState.number, soundChannel_t::CHAN_VOICE, CG_CustomSound(cent->currentState.number, "sound/player/gurp1.wav"));
 		} else {
-			trap_S_StartSound(NULL, cent->currentState.number, CHAN_VOICE, CG_CustomSound(cent->currentState.number, "sound/player/gurp2.wav"));
+			trap_S_StartSound(NULL, cent->currentState.number, soundChannel_t::CHAN_VOICE, CG_CustomSound(cent->currentState.number, "sound/player/gurp2.wav"));
 		}
 	} else {
-		trap_S_StartSound(NULL, cent->currentState.number, CHAN_VOICE, CG_CustomSound(cent->currentState.number, snd));
+		trap_S_StartSound(NULL, cent->currentState.number, soundChannel_t::CHAN_VOICE, CG_CustomSound(cent->currentState.number, snd));
 	}
 	// save pain time for programitic twitch animation
 	cent->pe.painTime = cg.time;
@@ -525,63 +525,63 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 	case EV_FOOTSTEP:
 		DEBUGNAME("EV_FOOTSTEP");
 		if (cg_footsteps.integer) {
-			trap_S_StartSound (NULL, es->number, CHAN_BODY,
+			trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_BODY,
 				cgs.media.footsteps[ ci->footsteps ][rand()&3] );
 		}
 		break;
 	case EV_FOOTSTEP_SNOW:
 		DEBUGNAME("EV_FOOTSTEP_SNOW");
 		if (cg_footsteps.integer) {
-			trap_S_StartSound (NULL, es->number, CHAN_BODY,
+			trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_BODY,
 				cgs.media.footsteps[ FOOTSTEP_SNOW ][rand()&3] );
 		}
 		break;
 	case EV_FOOTSTEP_SAND:
 		DEBUGNAME("EV_FOOTSTEP_SAND");
 		if (cg_footsteps.integer) {
-			trap_S_StartSound (NULL, es->number, CHAN_BODY,
+			trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_BODY,
 				cgs.media.footsteps[ FOOTSTEP_SAND ][rand()&3] );
 		}
 		break;
 	case EV_FOOTSTEP_CLOTH:
 		DEBUGNAME("EV_FOOTSTEP_CLOTH");
 		if (cg_footsteps.integer) {
-			trap_S_StartSound (NULL, es->number, CHAN_BODY,
+			trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_BODY,
 				cgs.media.footsteps[ FOOTSTEP_CLOTH ][rand()&3] );
 		}
 		break;
 	case EV_FOOTSTEP_GRASS:
 		DEBUGNAME("EV_FOOTSTEP_GRASS");
 		if (cg_footsteps.integer) {
-			trap_S_StartSound (NULL, es->number, CHAN_BODY,
+			trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_BODY,
 				cgs.media.footsteps[ FOOTSTEP_GRASS ][rand()&3] );
 		}
 		break;
 	case EV_FOOTSTEP_METAL:
 		DEBUGNAME("EV_FOOTSTEP_METAL");
 		if (cg_footsteps.integer) {
-			trap_S_StartSound (NULL, es->number, CHAN_BODY,
+			trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_BODY,
 				cgs.media.footsteps[ FOOTSTEP_METAL ][rand()&3] );
 		}
 		break;
 	case EV_FOOTSPLASH:
 		DEBUGNAME("EV_FOOTSPLASH");
 		if (cg_footsteps.integer) {
-			trap_S_StartSound (NULL, es->number, CHAN_BODY,
+			trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_BODY,
 				cgs.media.footsteps[ FOOTSTEP_SPLASH ][rand()&3] );
 		}
 		break;
 	case EV_FOOTWADE:
 		DEBUGNAME("EV_FOOTWADE");
 		if (cg_footsteps.integer) {
-			trap_S_StartSound (NULL, es->number, CHAN_BODY,
+			trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_BODY,
 				cgs.media.footsteps[ FOOTSTEP_SPLASH ][rand()&3] );
 		}
 		break;
 	case EV_SWIM:
 		DEBUGNAME("EV_SWIM");
 		if (cg_footsteps.integer) {
-			trap_S_StartSound (NULL, es->number, CHAN_BODY,
+			trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_BODY,
 				cgs.media.footsteps[ FOOTSTEP_SPLASH ][rand()&3] );
 		}
 		break;
@@ -589,7 +589,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 	case EV_FALL_VERY_SHORT:
 		DEBUGNAME("EV_FALL_VERY_SHORT");
 		if (cg_footsteps.integer) {
-			trap_S_StartSound (NULL, es->number, CHAN_BODY,
+			trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_BODY,
 				cgs.media.footsteps[ ci->footsteps ][rand()&3] );
 		}
 		if ( clientNum == cg.predictedPlayerState.clientNum ) {
@@ -602,7 +602,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 
 	case EV_FALL_SHORT:
 		DEBUGNAME("EV_FALL_SHORT");
-		trap_S_StartSound (NULL, es->number, CHAN_AUTO, cgs.media.landSound );
+		trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_AUTO, cgs.media.landSound );
 		if ( clientNum == cg.predictedPlayerState.clientNum ) {
 			// smooth landing z changes
 			cg.landChange = -4;
@@ -613,7 +613,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 	case EV_FALL_MEDIUM:
 		DEBUGNAME("EV_FALL_MEDIUM");
 		// use normal pain sound
-		trap_S_StartSound( NULL, es->number, CHAN_VOICE, CG_CustomSound( es->number, "*pain100_1.wav" ) );
+		trap_S_StartSound( NULL, es->number, soundChannel_t::CHAN_VOICE, CG_CustomSound( es->number, "*pain100_1.wav" ) );
 		if ( clientNum == cg.predictedPlayerState.clientNum ) {
 			// smooth landing z changes
 			cg.landChange = -16;
@@ -635,7 +635,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 	case EV_FALL_FAR:
 		DEBUGNAME("EV_FALL_FAR");
 		// use normal pain sound
-		trap_S_StartSound( NULL, es->number, CHAN_VOICE, CG_CustomSound( es->number, "*pain100_1.wav" ) );
+		trap_S_StartSound( NULL, es->number, soundChannel_t::CHAN_VOICE, CG_CustomSound( es->number, "*pain100_1.wav" ) );
 		if ( clientNum == cg.predictedPlayerState.clientNum ) {
 			// smooth landing z changes
 			cg.landChange = -20;
@@ -657,7 +657,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 		break;
 	case EV_FALL_VERY_FAR:
 		DEBUGNAME("EV_FALL_VERY_FAR");
-		trap_S_StartSound (NULL, es->number, CHAN_AUTO, CG_CustomSound( es->number, "*fall1.wav" ) );
+		trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_AUTO, CG_CustomSound( es->number, "*fall1.wav" ) );
 		cent->pe.painTime = cg.time;	// don't play a pain sound right after this
 		if ( clientNum == cg.predictedPlayerState.clientNum ) {
 			// smooth landing z changes
@@ -721,30 +721,30 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 
 	case EV_JUMP:
 		DEBUGNAME("EV_JUMP");
-		trap_S_StartSound (NULL, es->number, CHAN_VOICE, CG_CustomSound( es->number, "*jump1.wav" ) );
+		trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_VOICE, CG_CustomSound( es->number, "*jump1.wav" ) );
 		break;
 	case EV_TAUNT:
 		DEBUGNAME("EV_TAUNT");
 		if(bg_weaponlist[cent->currentState.weapon].wp_sort == WPS_PISTOL)
-			trap_S_StartSound (NULL, es->number, CHAN_VOICE, cgs.media.taunt[1]);
+			trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_VOICE, cgs.media.taunt[1]);
 		else
-			trap_S_StartSound (NULL, es->number, CHAN_VOICE, cgs.media.taunt[0]);
+			trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_VOICE, cgs.media.taunt[0]);
 		break;
 	case EV_WATER_TOUCH:
 		DEBUGNAME("EV_WATER_TOUCH");
-		trap_S_StartSound (NULL, es->number, CHAN_AUTO, cgs.media.watrInSound );
+		trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_AUTO, cgs.media.watrInSound );
 		break;
 	case EV_WATER_LEAVE:
 		DEBUGNAME("EV_WATER_LEAVE");
-		trap_S_StartSound (NULL, es->number, CHAN_AUTO, cgs.media.watrOutSound );
+		trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_AUTO, cgs.media.watrOutSound );
 		break;
 	case EV_WATER_UNDER:
 		DEBUGNAME("EV_WATER_UNDER");
-		trap_S_StartSound (NULL, es->number, CHAN_AUTO, cgs.media.watrUnSound );
+		trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_AUTO, cgs.media.watrUnSound );
 		break;
 	case EV_WATER_CLEAR:
 		DEBUGNAME("EV_WATER_CLEAR");
-		trap_S_StartSound (NULL, es->number, CHAN_AUTO, CG_CustomSound( es->number, "*gasp.wav" ) );
+		trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_AUTO, CG_CustomSound( es->number, "*gasp.wav" ) );
 		break;
 
 	case EV_MARKED_ITEM:
@@ -771,7 +771,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 				index++;
 			}
 
-			trap_S_StartSound (NULL, es->number, CHAN_AUTO,	trap_S_RegisterSound( item->pickup_sound, qfalse ) );
+			trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_AUTO,	trap_S_RegisterSound( item->pickup_sound, qfalse ) );
 
 			// show icon and name on status bar
 			if ( es->number == cg.snap->ps.clientNum ) {
@@ -798,7 +798,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 
 			// powerups and team items will have a separate global sound, this one
 			// will be played at prediction time
-			trap_S_StartSound (NULL, es->number, CHAN_AUTO,	trap_S_RegisterSound( item->pickup_sound, qfalse ) );
+			trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_AUTO,	trap_S_RegisterSound( item->pickup_sound, qfalse ) );
 
 			// show icon and name on status bar
 			if ( es->number == cg.snap->ps.clientNum ) {
@@ -812,7 +812,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 	//
 	case EV_NOAMMO:
 		DEBUGNAME("EV_NOAMMO");
-//		trap_S_StartSound (NULL, es->number, CHAN_AUTO, cgs.media.noAmmoSound );
+//		trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_AUTO, cgs.media.noAmmoSound );
 		if ( es->number == cg.snap->ps.clientNum ) {
 			CG_OutOfAmmoChange();
 		}
@@ -820,30 +820,30 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 	case EV_CHANGE_WEAPON:
 		DEBUGNAME("EV_CHANGE_WEAPON");
 		if(cg.introend < cg.time)
-			trap_S_StartSound (NULL, es->number, CHAN_AUTO, cgs.media.selectSound );
+			trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_AUTO, cgs.media.selectSound );
 		break;
 
 	case EV_CHANGETO_SOUND:
 		DEBUGNAME("EV_CHANGETO_SOUND");
 		if(cg.introend < cg.time){
 			if(bg_weaponlist[es->eventParm].wp_sort == WPS_PISTOL)
-				trap_S_StartSound (NULL, es->number, CHAN_AUTO, cgs.media.snd_pistol_raise );
+				trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_AUTO, cgs.media.snd_pistol_raise );
 			else {
 				switch (es->eventParm) {
 				case WP_WINCHESTER66:
-					trap_S_StartSound (NULL, es->number, CHAN_AUTO, cgs.media.snd_winch66_raise );
+					trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_AUTO, cgs.media.snd_winch66_raise );
 					break;
 				case WP_LIGHTNING:
-					trap_S_StartSound (NULL, es->number, CHAN_AUTO, cgs.media.snd_lightn_raise );
+					trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_AUTO, cgs.media.snd_lightn_raise );
 					break;
 				case WP_SHARPS:
-					trap_S_StartSound (NULL, es->number, CHAN_AUTO, cgs.media.snd_sharps_raise );
+					trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_AUTO, cgs.media.snd_sharps_raise );
 					break;
 				case WP_REMINGTON_GAUGE:
-					trap_S_StartSound (NULL, es->number, CHAN_AUTO, cgs.media.snd_shotgun_raise );
+					trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_AUTO, cgs.media.snd_shotgun_raise );
 					break;
 				case WP_WINCH97:
-					trap_S_StartSound (NULL, es->number, CHAN_AUTO, cgs.media.snd_winch97_raise );
+					trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_AUTO, cgs.media.snd_winch97_raise );
 					break;
 				}
 			}
@@ -884,7 +884,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 	case EV_LIGHT_DYNAMITE:
 		DEBUGNAME("EV_LIGHT_DYNAMIT");
 
-		trap_S_StartSound (NULL, cent->currentState.number, CHAN_WEAPON, cgs.media.dynamitezundan );
+		trap_S_StartSound (NULL, cent->currentState.number, soundChannel_t::CHAN_WEAPON, cgs.media.dynamitezundan );
 		break;
 
 	case EV_ALT_FIRE_WEAPON:
@@ -965,15 +965,15 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 		break;
 
 	case EV_BUILD_TURRET:
-		trap_S_StartSound (NULL, es->number, CHAN_WEAPON, cgs.media.gatling_build );
+		trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_WEAPON, cgs.media.gatling_build );
 		break;
 
 	case EV_DISM_TURRET:
-		trap_S_StartSound (NULL, es->number, CHAN_WEAPON, cgs.media.gatling_dism );
+		trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_WEAPON, cgs.media.gatling_dism );
 		break;
 
 	case EV_SCOPE_PUT:
-		trap_S_StartSound (NULL, es->number, CHAN_WEAPON, cgs.media.scopePutSound );
+		trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_WEAPON, cgs.media.scopePutSound );
 		break;
 
 	case EV_UNDERWATER:
@@ -990,7 +990,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 
 	case EV_NOAMMO_CLIP:
 		DEBUGNAME("EV_WEAPONBLOCK");
-		trap_S_StartSound (NULL, es->number, CHAN_WEAPON, cgs.media.noAmmoSound );
+		trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_WEAPON, cgs.media.noAmmoSound );
 		break;
 
 	case EV_USE_ITEM0:
@@ -1130,9 +1130,9 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 	case EV_BULLET_HIT_BOILER:
 		DEBUGNAME("EV_BULLET_HIT_BOILER");
 		ByteToDir( es->eventParm, dir );
-		trap_S_StartSound ( NULL, es->number, CHAN_AUTO, cgs.media.boilerhit);
-		trap_S_StartSound ( NULL, es->number, CHAN_AUTO, cgs.media.boilerhit);
-		trap_S_StartSound ( NULL, es->number, CHAN_AUTO, cgs.media.boilerhit);
+		trap_S_StartSound ( NULL, es->number, soundChannel_t::CHAN_AUTO, cgs.media.boilerhit);
+		trap_S_StartSound ( NULL, es->number, soundChannel_t::CHAN_AUTO, cgs.media.boilerhit);
+		trap_S_StartSound ( NULL, es->number, soundChannel_t::CHAN_AUTO, cgs.media.boilerhit);
 		CG_Bullet( es->pos.trBase, es->otherEntityNum, dir, qfalse, ENTITYNUM_WORLD, es->time, SURF_METAL, -1, -1 );
 		//CG_Printf("Your Boiler Plate was hit (debugging)\n");
 		if(es->eventParm == cg.snap->ps.clientNum){
@@ -1145,7 +1145,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 
 	case EV_KNIFEHIT:
 		DEBUGNAME("EV_KNIFEHIT");
-		trap_S_StartSound(es->pos.trBase, es->number, CHAN_WEAPON, cgs.media.knifehit );
+		trap_S_StartSound(es->pos.trBase, es->number, soundChannel_t::CHAN_WEAPON, cgs.media.knifehit );
 
 		// wall was hit
 		if( es->torsoAnim != -1){
@@ -1168,7 +1168,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 
 	case EV_BOILER_HIT:
 		DEBUGNAME("EV_BOILER_HIT"); //only sound
-		trap_S_StartSound ( NULL, es->number, CHAN_AUTO, cgs.media.boilerhit);
+		trap_S_StartSound ( NULL, es->number, soundChannel_t::CHAN_AUTO, cgs.media.boilerhit);
 		if(es->eventParm == cg.snap->ps.clientNum){
 			//"shake" the view
 			cg.landAngleChange = (rand()%40)-20;
@@ -1210,10 +1210,10 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 	case EV_GENERAL_SOUND:
 		DEBUGNAME("EV_GENERAL_SOUND");
 		if ( cgs.gameSounds[ es->eventParm ] ) {
-			trap_S_StartSound (NULL, es->number, CHAN_VOICE, cgs.gameSounds[ es->eventParm ] );
+			trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_VOICE, cgs.gameSounds[ es->eventParm ] );
 		} else {
 			s = CG_ConfigString( CS_SOUNDS + es->eventParm );
-			trap_S_StartSound (NULL, es->number, CHAN_VOICE, CG_CustomSound( es->number, s ) );
+			trap_S_StartSound (NULL, es->number, soundChannel_t::CHAN_VOICE, CG_CustomSound( es->number, s ) );
 		}
 		break;
 
@@ -1242,7 +1242,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 
 	case EV_DUEL_WON:
 
-		trap_S_StartSound(NULL, cg.snap->ps.clientNum, CHAN_ANNOUNCER,
+		trap_S_StartSound(NULL, cg.snap->ps.clientNum, soundChannel_t::CHAN_ANNOUNCER,
 			cgs.media.du_won_snd);
 		break;
 
@@ -1266,10 +1266,10 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 	case EV_GLOBAL_SOUND:	// play from the player's head so it never diminishes
 		DEBUGNAME("EV_GLOBAL_SOUND");
 		if ( cgs.gameSounds[ es->eventParm ] ) {
-			trap_S_StartSound (NULL, cg.snap->ps.clientNum, CHAN_AUTO, cgs.gameSounds[ es->eventParm ] );
+			trap_S_StartSound (NULL, cg.snap->ps.clientNum, soundChannel_t::CHAN_AUTO, cgs.gameSounds[ es->eventParm ] );
 		} else {
 			s = CG_ConfigString( CS_SOUNDS + es->eventParm );
-			trap_S_StartSound (NULL, cg.snap->ps.clientNum, CHAN_AUTO, CG_CustomSound( es->number, s ) );
+			trap_S_StartSound (NULL, cg.snap->ps.clientNum, soundChannel_t::CHAN_AUTO, CG_CustomSound( es->number, s ) );
 		}
 		break;
 
@@ -1300,9 +1300,9 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 		DEBUGNAME("EV_DEATHx");
 
 		if (CG_WaterLevel(cent) >= 1) {
-			trap_S_StartSound(NULL, es->number, CHAN_VOICE, CG_CustomSound(es->number, "*drown.wav"));
+			trap_S_StartSound(NULL, es->number, soundChannel_t::CHAN_VOICE, CG_CustomSound(es->number, "*drown.wav"));
 		} else {
-			trap_S_StartSound(NULL, es->number, CHAN_VOICE, cgs.media.snd_death[event-EV_DEATH_DEFAULT]);
+			trap_S_StartSound(NULL, es->number, soundChannel_t::CHAN_VOICE, cgs.media.snd_death[event-EV_DEATH_DEFAULT]);
 		}
 
 		break;

@@ -406,7 +406,7 @@ gentity_t *LaunchItem( gitem_t *item, vec3_t origin, vec3_t velocity, int droppe
 	dropped->touch = Touch_Item;
 
 	G_SetOrigin( dropped, origin );
-	dropped->s.pos.trType = TR_GRAVITY;
+	dropped->s.pos.trType = trType_t::TR_GRAVITY;
 	dropped->s.pos.trTime = level.time;
 	VectorCopy( velocity, dropped->s.pos.trDelta );
 
@@ -788,13 +788,13 @@ void G_RunItem( gentity_t *ent ) {
 
 	// if its groundentity has been set to none, it may have been pushed off an edge
 	if ( ent->s.groundEntityNum == ENTITYNUM_NONE ) {
-		if ( ent->s.pos.trType != TR_GRAVITY ) {
-			ent->s.pos.trType = TR_GRAVITY;
+		if ( ent->s.pos.trType != trType_t::TR_GRAVITY ) {
+			ent->s.pos.trType = trType_t::TR_GRAVITY;
 			ent->s.pos.trTime = level.time;
 		}
 	}
 
-	if ( ent->s.pos.trType == TR_STATIONARY ) {
+	if ( ent->s.pos.trType == trType_t::TR_STATIONARY ) {
 		// check think function
 		G_RunThink( ent );
 		return;

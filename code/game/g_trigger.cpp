@@ -251,7 +251,7 @@ void Use_target_push( gentity_t *self, gentity_t *other, gentity_t *activator ) 
 	// play fly sound every 1.5 seconds
 	if ( activator->fly_sound_debounce_time < level.time ) {
 		activator->fly_sound_debounce_time = level.time + 1500;
-		G_Sound( activator, CHAN_AUTO, self->noise_index );
+		G_Sound( activator, soundChannel_t::CHAN_AUTO, self->noise_index );
 	}
 }
 
@@ -327,7 +327,7 @@ void hurt_touch( gentity_t *self, gentity_t *other, trace_t *trace ) {
 
 	// play sound
 	if ( !(self->spawnflags & 4) ) {
-		G_Sound( other, CHAN_AUTO, self->noise_index );
+		G_Sound( other, soundChannel_t::CHAN_AUTO, self->noise_index );
 	}
 
 	if (self->spawnflags & 8)

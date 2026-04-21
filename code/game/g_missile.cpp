@@ -181,7 +181,7 @@ static void WhiskeyBurn( gentity_t *self, gentity_t *other, trace_t *trace ) {
 	other->timestamp = level.time + FRAMETIME*2;
 
 	// play sound
-	G_Sound( other, CHAN_AUTO, self->noise_index );
+	G_Sound( other, soundChannel_t::CHAN_AUTO, self->noise_index );
 
 	dflags = 0;
 
@@ -250,7 +250,7 @@ static gentity_t *SetWhiskeyPool (gentity_t *self, vec3_t origin, vec3_t normal,
 	pool->methodOfDeath = MOD_MOLOTOV;
 	pool->splashMethodOfDeath = MOD_MOLOTOV;
 
-	pool->s.pos.trType = TR_STATIONARY;
+	pool->s.pos.trType = trType_t::TR_STATIONARY;
 	pool->s.pos.trTime = level.time;		// move a bit on the very first frame
 	VectorCopy( origin, pool->s.pos.trBase );
 	VectorCopy (origin, pool->r.currentOrigin);
@@ -452,7 +452,7 @@ static void G_MissileImpact( gentity_t *ent, trace_t *trace, int shaderNum ) {
 		ent->item = item;
 
 		ent->s.eType = ET_ITEM;
-		ent->s.pos.trType = TR_GRAVITY;
+		ent->s.pos.trType = trType_t::TR_GRAVITY;
 		ent->physicsBounce = 0.01f;
 		ent->r.contents = CONTENTS_TRIGGER;
 
@@ -607,7 +607,7 @@ gentity_t *fire_knife (gentity_t *self, vec3_t start, vec3_t dir, int speed) {
 	if(self->client)
 		VectorCopy(self->client->ps.viewangles, bolt->s.angles2);
 
-	bolt->s.pos.trType = TR_GRAVITY;//_LOW;
+	bolt->s.pos.trType = trType_t::TR_GRAVITY;//_LOW;
 	bolt->s.pos.trTime = level.time + MISSILE_PRESTEP_TIME; //- MISSILE_PRESTEP_TIME;		// move a bit on the very first frame
 	VectorCopy( start, bolt->s.pos.trBase );
 	VectorScale( dir, speed, bolt->s.pos.trDelta );
@@ -663,7 +663,7 @@ static void G_Suck( gentity_t *self ) {
 		return;
 	}
 
-	if(self->s.pos.trType == TR_STATIONARY){
+	if(self->s.pos.trType == trType_t::TR_STATIONARY){
 		// just to be sure KnifeThink doesn't delete the dynamite
 		self->wait = level.time + 999999;
 		// runs solid checks: is dynamite hovering in the air?
@@ -766,7 +766,7 @@ gentity_t *fire_dynamite (gentity_t *self, vec3_t start, vec3_t dir, int speed) 
 	bolt->splashMethodOfDeath = MOD_DYNAMITE;
 	bolt->clipmask = MASK_SHOT;
 
-	bolt->s.pos.trType = TR_GRAVITY;
+	bolt->s.pos.trType = trType_t::TR_GRAVITY;
 	bolt->s.pos.trTime = level.time + MISSILE_PRESTEP_TIME;		// move a bit on the very first frame
 	VectorCopy( start, bolt->s.pos.trBase );
 	VectorScale( dir, speed, bolt->s.pos.trDelta );
@@ -802,7 +802,7 @@ gentity_t *fire_molotov (gentity_t *self, vec3_t start, vec3_t dir, int speed) {
 	bolt->splashMethodOfDeath = MOD_MOLOTOV;
 	bolt->clipmask = MASK_SHOT;
 
-	bolt->s.pos.trType = TR_GRAVITY;
+	bolt->s.pos.trType = trType_t::TR_GRAVITY;
 	bolt->s.pos.trTime = level.time + MISSILE_PRESTEP_TIME;		// move a bit on the very first frame
 	VectorCopy( start, bolt->s.pos.trBase );
 	VectorScale( dir, speed, bolt->s.pos.trDelta );

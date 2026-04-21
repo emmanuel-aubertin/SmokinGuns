@@ -269,16 +269,16 @@ static void CG_FragmentBounceSound( localEntity_t *le, trace_t *trace ) {
 	} else if ( le->leBounceSoundType == LEBS_BRASS ) {
 
 	} else if (le->leBounceSoundType == LEBS_GLASS){
-		trap_S_StartSound( trace->endpos, ENTITYNUM_WORLD, CHAN_AUTO,
+		trap_S_StartSound( trace->endpos, ENTITYNUM_WORLD, soundChannel_t::CHAN_AUTO,
 			cgs.media.impact[IMPACT_GLASS][rand()%3] );
 	} else if (le->leBounceSoundType == LEBS_METAL){
-		trap_S_StartSound( trace->endpos, ENTITYNUM_WORLD, CHAN_AUTO,
+		trap_S_StartSound( trace->endpos, ENTITYNUM_WORLD, soundChannel_t::CHAN_AUTO,
 			cgs.media.impact[IMPACT_METAL][rand()%3] );
 	} else if (le->leBounceSoundType == LEBS_WOOD){
-		trap_S_StartSound( trace->endpos, ENTITYNUM_WORLD, CHAN_AUTO,
+		trap_S_StartSound( trace->endpos, ENTITYNUM_WORLD, soundChannel_t::CHAN_AUTO,
 			cgs.media.impact[IMPACT_WOOD][rand()%3] );
 	} else if (le->leBounceSoundType == LEBS_DEFAULT){
-		trap_S_StartSound( trace->endpos, ENTITYNUM_WORLD, CHAN_AUTO,
+		trap_S_StartSound( trace->endpos, ENTITYNUM_WORLD, soundChannel_t::CHAN_AUTO,
 			cgs.media.impact[IMPACT_DEFAULT][rand()%3] );
 	}
 
@@ -314,7 +314,7 @@ void CG_ReflectVelocity( localEntity_t *le, trace_t *trace ) {
 	if ( trace->allsolid ||
 		( trace->plane.normal[2] > 0 &&
 		( le->pos.trDelta[2] < 40 || le->pos.trDelta[2] < -cg.frametime * le->pos.trDelta[2] ) ) ) {
-		le->pos.trType = TR_STATIONARY;
+		le->pos.trType = trType_t::TR_STATIONARY;
 	} else {
 
 	}
@@ -359,7 +359,7 @@ void CG_CreateFire(vec3_t origin, vec3_t normal){
 	VectorCopy( origin, re->oldorigin);
 	AxisCopy( axisDefault, re->axis);
 
-	le->pos.trType = TR_GRAVITY;
+	le->pos.trType = trType_t::TR_GRAVITY;
 	VectorCopy(origin, le->pos.trBase );
 	le->pos.trTime = cg.time;
 	le->leFlags = (LEF_WHISKEY|LEF_FIRE|LEF_REMOVE);
@@ -418,7 +418,7 @@ void CG_AddFragment( localEntity_t *le ) {
 		//vec3_t			origin;
 
 		memset( &fire, 0, sizeof( fire ) );
-		fire.reType = RT_SPRITE;
+		fire.reType = refEntityType_t::RT_SPRITE;
 		fire.customShader = cgs.media.wqfx_fire;
 		fire.rotation = le->refEntity.rotation;
 		fire.radius = le->refEntity.radius;
@@ -459,7 +459,7 @@ void CG_AddFragment( localEntity_t *le ) {
 		return;
 	}
 
-	if(le->refEntity.reType == RT_SPRITE && (le->leFlags & LEF_PARTICLE)){
+	if(le->refEntity.reType == refEntityType_t::RT_SPRITE && (le->leFlags & LEF_PARTICLE)){
 		vec4_t	light, color;
 		int		i;
 		vec3_t	normal;
@@ -489,11 +489,11 @@ void CG_AddFragment( localEntity_t *le ) {
 		Vector4Copy(le->color, le->refEntity.shaderRGBA);
 	}
 
-	if(le->pos.trType == TR_STATIONARY && (le->leFlags & LEF_BREAKS) &&
+	if(le->pos.trType == trType_t::TR_STATIONARY && (le->leFlags & LEF_BREAKS) &&
 		le->startTime <= cg.time)
-		le->pos.trType = TR_GRAVITY_LOW2;
+		le->pos.trType = trType_t::TR_GRAVITY_LOW2;
 
-	if ( le->pos.trType == TR_STATIONARY && le->refEntity.reType != RT_SPRITE) {
+	if ( le->pos.trType == trType_t::TR_STATIONARY && le->refEntity.reType != refEntityType_t::RT_SPRITE) {
 		// sink into the ground if near the removal time
 		int		t;
 		float	oldZ;
@@ -582,7 +582,7 @@ void CG_AddFragment( localEntity_t *le ) {
 			vec3_t			origin;
 
 			memset( &fire, 0, sizeof( fire ) );
-			fire.reType = RT_SPRITE;
+			fire.reType = refEntityType_t::RT_SPRITE;
 			fire.customShader = cgs.media.wqfx_firedrop;
 			fire.radius = 3;
 			fire.renderfx = 0;
@@ -663,7 +663,7 @@ void CG_AddFragment( localEntity_t *le ) {
 		return;
 	}
 
-	if(le->refEntity.reType == RT_SPRITE){
+	if(le->refEntity.reType == refEntityType_t::RT_SPRITE){
 		if(cg.time - le->startTime < 200)
 			return;
 		VectorClear(le->angles.trDelta);
@@ -737,7 +737,7 @@ void CG_AddSmoke( localEntity_t *le ) {
 
 	re.shaderRGBA[3] = (int)temp;
 
-	re.reType = RT_SPRITE;
+	re.reType = refEntityType_t::RT_SPRITE;
 
 	// move up slowly
 	re.origin[2] += fade_in*boost;
@@ -955,7 +955,7 @@ static void CG_AddSpriteExplosion( localEntity_t *le ) {
 	re.shaderRGBA[2] = 0xff;
 	re.shaderRGBA[3] = 0xff * c * 0.33;
 
-	re.reType = RT_SPRITE;
+	re.reType = refEntityType_t::RT_SPRITE;
 
 	trap_R_AddRefEntityToScene( &re );
 

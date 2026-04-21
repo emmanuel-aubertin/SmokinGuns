@@ -1316,7 +1316,7 @@ static void CG_DrawReward( void ) {
 			cg.rewardTime = cg.time;
 			cg.rewardStack--;
 			color = CG_FadeColor( cg.rewardTime, REWARD_TIME );
-			trap_S_StartLocalSound(cg.rewardSound[0], CHAN_ANNOUNCER);
+			trap_S_StartLocalSound(cg.rewardSound[0], soundChannel_t::CHAN_ANNOUNCER);
 		} else {
 			return;
 		}
@@ -1672,7 +1672,7 @@ void CG_CenterPrint( const char *str, int y, int charWidth ) {
 	char	*s;
 
 	// play sound (new)
-	trap_S_StartSound (NULL, cg.snap->ps.clientNum, CHAN_ANNOUNCER, cgs.media.bang[rand()%3] );
+	trap_S_StartSound (NULL, cg.snap->ps.clientNum, soundChannel_t::CHAN_ANNOUNCER, cgs.media.bang[rand()%3] );
 
 	Q_strncpyz( cg.centerPrint, str, sizeof(cg.centerPrint) );
 
@@ -1920,7 +1920,7 @@ static void CG_DrawCrosshair3D(void)
 	CG_Trace(&trace, cg.refdef.vieworg, NULL, NULL, endpos, 0, MASK_SHOT);
 
 	memset(&ent, 0, sizeof(ent));
-	ent.reType = RT_SPRITE;
+	ent.reType = refEntityType_t::RT_SPRITE;
 	ent.renderfx = RF_DEPTHHACK | RF_CROSSHAIR;
 
 	VectorCopy(trace.endpos, ent.origin);
@@ -2347,7 +2347,7 @@ static void CG_DrawWarmup( void ) {
 	s = va( "Starts in: %i", sec + 1 );
 	if ( sec != cg.warmupCount ) {
 		cg.warmupCount = sec;
-		trap_S_StartLocalSound( cgs.media.bang[rand()%3], CHAN_ANNOUNCER );
+		trap_S_StartLocalSound( cgs.media.bang[rand()%3], soundChannel_t::CHAN_ANNOUNCER );
 	}
 
 	switch ( cg.warmupCount ) {
@@ -2889,7 +2889,7 @@ static void CG_DrawBuyMenu( void ) {
 
 		if(cg.snap->ps.stats[STAT_MONEY] < item->prize){
 			// TheDoctor: if we cannot buy, don't get stuck in the menu
-			trap_S_StartSound(NULL, cg.snap->ps.clientNum, CHAN_ANNOUNCER, cgs.media.bang[1]);
+			trap_S_StartSound(NULL, cg.snap->ps.clientNum, soundChannel_t::CHAN_ANNOUNCER, cgs.media.bang[1]);
 			cg.oldbutton = qtrue;
 		} else {
 			// don't buy other special weapons if handling a gatling
@@ -2919,7 +2919,7 @@ static void CG_DrawBuyMenu( void ) {
 			}
 
 			trap_SendConsoleCommand(va("cg_buy %s\n", item->classname));
-//			trap_S_StartSound(NULL, cg.snap->ps.clientNum, CHAN_WEAPON, cgs.media.buySound);
+//			trap_S_StartSound(NULL, cg.snap->ps.clientNum, soundChannel_t::CHAN_WEAPON, cgs.media.buySound);
 			cg.oldbutton = qtrue;
 
 			if(item->giType == IT_WEAPON && item->weapon_sort != WS_MISC && cgs.gametype != GT_DUEL){
@@ -3202,7 +3202,7 @@ static void CG_DrawNodes(void){
 		node.radius = 0.0f;
 		vectoangles(ai_angles[i], angles);
 		AnglesToAxis( angles, node.axis );
-		node.reType = RT_MODEL;
+		node.reType = refEntityType_t::RT_MODEL;
 		trap_R_AddRefEntityToScene(&node);
 
 		// Draw node number
@@ -3210,7 +3210,7 @@ static void CG_DrawNodes(void){
 #define AINODE_NUMBERS_SIZE 5
 		node.radius = AINODE_NUMBERS_SIZE * 0.75f;
 		node.renderfx = RF_DEPTHHACK;
-		node.reType = RT_SPRITE;
+		node.reType = refEntityType_t::RT_SPRITE;
 		node.origin[2] += 15.0f;
 		CG_AddNumber(&node, i, AINODE_NUMBERS_SIZE);
 	}
