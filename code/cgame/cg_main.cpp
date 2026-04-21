@@ -1579,17 +1579,6 @@ char *CG_GetMenuBuffer(const char *filename) {
 	return buf;
 }
 
-static std::string PC_buf;
-const char *PC_p;
-struct pc_token_t {
-	char string[400];
-};
-static bool trap_PC_ReadToken(int, pc_token_t* t) {
-	COM_Parse(&PC_p);
-	Q_strncpyz(t->string, PC_p, sizeof t->string);
-	return !!t->string[0];
-}
-
 //
 // ==============================
 // new hud stuff ( mission pack )
@@ -1746,9 +1735,7 @@ void CG_ParseMenu(const char *menuFile) {
 	pc_token_t token;
 	int handle;
 
-	PC_buf = FS::PakPath::ReadFile(menuFile);
-	PC_p = PC_buf.c_str();
-	handle = 1;
+	handle = trap_PC_LoadSource(menuFile);
 	if (!handle)
 		return;
 
@@ -1785,6 +1772,7 @@ void CG_ParseMenu(const char *menuFile) {
 			Menu_New(handle);
 		}
 	}
+	trap_PC_FreeSource(handle);
 }
 
 qboolean CG_Load_Menu(const char **p) {
