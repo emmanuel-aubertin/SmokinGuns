@@ -786,7 +786,7 @@ char *GetMenuBuffer(const char *filename) {
 	fileHandle_t	f;
 	static char buf[MAX_MENUFILE];
 
-	len = trap_FS_FOpenFile( filename, &f, FS_READ );
+	len = trap_FS_FOpenFile( filename, &f, fsMode_t::FS_READ );
 	if ( !f ) {
 		trap_Print( va( S_COLOR_RED "menu file not found: %s, using default\n", filename ) );
 		return defaultMenu;
@@ -5071,7 +5071,7 @@ void _UI_KeyEvent( int key, qboolean down ) {
 	}
 
 	//if ((s > 0) && (s != menu_null_sound)) {
-	//	trap_S_StartLocalSound( s, CHAN_LOCAL_SOUND );
+	//	trap_S_StartLocalSound( s, soundChannel_t::CHAN_LOCAL_SOUND );
 	//}
 }
 
@@ -5130,7 +5130,7 @@ void _UI_SetActiveMenu( uiMenuCommand_t menu ) {
 			return;
 		case UIMENU_MAIN:
 			trap_Key_SetCatcher( KEYCATCH_UI );
-			//trap_S_StartLocalSound( trap_S_RegisterSound("sound/misc/menu_background.wav", qfalse) , CHAN_LOCAL_SOUND );
+			//trap_S_StartLocalSound( trap_S_RegisterSound("sound/misc/menu_background.wav", qfalse) , soundChannel_t::CHAN_LOCAL_SOUND );
 			trap_S_StartBackgroundTrack("music/menu.wav", "music/menu.wav");
 			if (uiInfo.inGameLoad) {
 				UI_LoadNonIngame();
@@ -5405,7 +5405,7 @@ void UI_DrawConnectScreen( qboolean overlay ) {
 	// display global MOTD at bottom
 	Text_PaintCenter_AutoWrapped(centerPoint, yStart + 276, 630, 25, scale, colorYellow, Info_ValueForKey( cstate.updateInfoString, "motd" ), 0);
 	// print any server info (server full, bad version, etc)
-	if ( cstate.connState < CA_CONNECTED ) {
+	if ( cstate.connState < connstate_t::CA_CONNECTED ) {
 		Text_PaintCenter_AutoWrapped(centerPoint, yStart + 176, 630, 20, scale, colorWhite, cstate.messageString, 0);
 	}
 
@@ -5415,13 +5415,13 @@ void UI_DrawConnectScreen( qboolean overlay ) {
 	lastConnState = cstate.connState;
 
 	switch ( cstate.connState ) {
-	case CA_CONNECTING:
+	case connstate_t::CA_CONNECTING:
 		s = va("Awaiting connection...%i", cstate.connectPacketCount);
 		break;
-	case CA_CHALLENGING:
+	case connstate_t::CA_CHALLENGING:
 		s = va("Awaiting challenge...%i", cstate.connectPacketCount);
 		break;
-	case CA_CONNECTED:
+	case connstate_t::CA_CONNECTED:
 		{
 			char downloadName[MAX_INFO_VALUE];
 
@@ -5433,9 +5433,9 @@ void UI_DrawConnectScreen( qboolean overlay ) {
 		}
 		s = "Awaiting gamestate...";
 		break;
-	case CA_LOADING:
+	case connstate_t::CA_LOADING:
 		return;
-	case CA_PRIMED:
+	case connstate_t::CA_PRIMED:
 		return;
 	default:
 		return;

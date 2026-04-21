@@ -572,7 +572,7 @@ static void UI_PlayerFloatSprite( playerInfo_t *pi, vec3_t origin, qhandle_t sha
 	memset( &ent, 0, sizeof( ent ) );
 	VectorCopy( origin, ent.origin );
 	ent.origin[2] += 48;
-	ent.reType = RT_SPRITE;
+	ent.reType = refEntityType_t::RT_SPRITE;
 	ent.customShader = shader;
 	ent.radius = 10;
 	ent.renderfx = 0;
@@ -653,7 +653,7 @@ void UI_DrawPlayer( float x, float y, float w, float h, playerInfo_t *pi, int ti
 		pi->pendingWeapon = WP_NUM_WEAPONS;
 		pi->weaponTimer = 0;
 		if( pi->currentWeapon != pi->weapon ) {
-			trap_S_StartLocalSound( weaponChangeSound, CHAN_LOCAL );
+			trap_S_StartLocalSound( weaponChangeSound, soundChannel_t::CHAN_LOCAL );
 		}
 	}
 
@@ -853,7 +853,7 @@ static qboolean UI_ParseAnimationFile( const char *filename, animation_t *animat
 	memset( animations, 0, sizeof( animation_t ) * MAX_ANIMATIONS );
 
 	// load the file
-	len = trap_FS_FOpenFile( filename, &f, FS_READ );
+	len = trap_FS_FOpenFile( filename, &f, fsMode_t::FS_READ );
 	if ( len <= 0 ) {
 		return qfalse;
 	}

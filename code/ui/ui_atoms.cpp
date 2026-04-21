@@ -146,7 +146,7 @@ void UI_LoadBestScores(const char *map, int game)
 
 	memset(&newInfo, 0, sizeof(postGameInfo_t));
 	Com_sprintf(fileName, MAX_QPATH, "games/%s_%i.game", map, game);
-	if (trap_FS_FOpenFile(fileName, &f, FS_READ) >= 0) {
+	if (trap_FS_FOpenFile(fileName, &f, fsMode_t::FS_READ) >= 0) {
 		int size = 0;
 		trap_FS_Read(&size, sizeof(int), f);
 		if (size == sizeof(postGameInfo_t)) {
@@ -167,7 +167,7 @@ void UI_LoadBestScores(const char *map, int game)
 		protocolLegacy = 0;
 
 	Com_sprintf(fileName, MAX_QPATH, "demos/%s_%d.%s%d", map, game, DEMOEXT, protocol);
-	if(trap_FS_FOpenFile(fileName, &f, FS_READ) >= 0)
+	if(trap_FS_FOpenFile(fileName, &f, fsMode_t::FS_READ) >= 0)
 	{
 		uiInfo.demoAvailable = qtrue;
 		trap_FS_FCloseFile(f);
@@ -175,7 +175,7 @@ void UI_LoadBestScores(const char *map, int game)
 	else if(protocolLegacy > 0)
 	{
 		Com_sprintf(fileName, MAX_QPATH, "demos/%s_%d.%s%d", map, game, DEMOEXT, protocolLegacy);
-		if (trap_FS_FOpenFile(fileName, &f, FS_READ) >= 0)
+		if (trap_FS_FOpenFile(fileName, &f, fsMode_t::FS_READ) >= 0)
 		{
 			uiInfo.demoAvailable = qtrue;
 			trap_FS_FCloseFile(f);
@@ -204,7 +204,7 @@ void UI_ClearScores(void) {
 		gameFile = gameList;
 		for ( i = 0; i < count; i++ ) {
 			len = strlen(gameFile);
-			if (trap_FS_FOpenFile(va("games/%s",gameFile), &f, FS_WRITE) >= 0) {
+			if (trap_FS_FOpenFile(va("games/%s",gameFile), &f, fsMode_t::FS_WRITE) >= 0) {
 				trap_FS_Write(&size, sizeof(int), f);
 				trap_FS_Write(&newInfo, size, f);
 				trap_FS_FCloseFile(f);
@@ -246,7 +246,7 @@ static void UI_CalcPostGameStats( void ) {
 	Com_sprintf(fileName, MAX_QPATH, "games/%s_%i.game", map, game);
 	// see if we have one already
 	memset(&oldInfo, 0, sizeof(postGameInfo_t));
-	if (trap_FS_FOpenFile(fileName, &f, FS_READ) >= 0) {
+	if (trap_FS_FOpenFile(fileName, &f, fsMode_t::FS_READ) >= 0) {
 	// if so load it
 		size = 0;
 		trap_FS_Read(&size, sizeof(int), f);
@@ -296,7 +296,7 @@ static void UI_CalcPostGameStats( void ) {
 	if (newHigh) {
 		// if so write out the new one
 		uiInfo.newHighScoreTime = uiInfo.uiDC.realTime + 20000;
-		if (trap_FS_FOpenFile(fileName, &f, FS_WRITE) >= 0) {
+		if (trap_FS_FOpenFile(fileName, &f, fsMode_t::FS_WRITE) >= 0) {
 			size = sizeof(postGameInfo_t);
 			trap_FS_Write(&size, sizeof(int), f);
 			trap_FS_Write(&newInfo, sizeof(postGameInfo_t), f);

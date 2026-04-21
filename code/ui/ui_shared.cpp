@@ -1186,7 +1186,7 @@ void Script_SetFocus(itemDef_t *item, char **args) {
 				Item_RunScript(focusItem, focusItem->onFocus);
 			}
 			if (DC->Assets.itemFocusSound) {
-				DC->startLocalSound( DC->Assets.itemFocusSound, CHAN_LOCAL_SOUND );
+				DC->startLocalSound( DC->Assets.itemFocusSound, soundChannel_t::CHAN_LOCAL_SOUND );
 			}
 		}
 	}
@@ -1224,7 +1224,7 @@ void Script_Exec(itemDef_t *item, char **args) {
 void Script_Play(itemDef_t *item, char **args) {
 	const char *val;
 	if (String_Parse(args, &val)) {
-		DC->startLocalSound(DC->registerSound(val, qfalse), CHAN_LOCAL_SOUND);
+		DC->startLocalSound(DC->registerSound(val, qfalse), soundChannel_t::CHAN_LOCAL_SOUND);
 	}
 }
 
@@ -1396,7 +1396,7 @@ qboolean Item_SetFocus(itemDef_t *item, float x, float y) {
 	}
 
 	if (playSound && sfx) {
-		DC->startLocalSound( *sfx, CHAN_LOCAL_SOUND );
+		DC->startLocalSound( *sfx, soundChannel_t::CHAN_LOCAL_SOUND );
 	}
 
 	for (i = 0; i < parent->itemCount; i++) {
