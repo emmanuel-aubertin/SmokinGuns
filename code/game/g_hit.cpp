@@ -569,7 +569,7 @@ static qboolean	G_ParseAnimationFile( const char *filename, hit_data_t *data ) {
 	animations = data->animations;
 
 	// load the file
-	len = trap_FS_FOpenFile( filename, &f, FS_READ );
+	len = trap_FS_FOpenFile( filename, &f, fsMode_t::FS_READ );
 	if ( len <= 0 ) {
 		return qfalse;
 	}
@@ -716,7 +716,7 @@ qboolean G_OpenFileAiNode(const char *filename){
 
 	G_Printf("AiNode-File: %s:\n", filename);
 
-	len = trap_FS_FOpenFile( filename, &file, FS_READ );
+	len = trap_FS_FOpenFile( filename, &file, fsMode_t::FS_READ );
 	if ( !file ) {
 		trap_FS_FCloseFile( file );
 		return qfalse;
@@ -835,7 +835,7 @@ qboolean G_ParseHitFile(hit_data_t *hit_data, int part){
 	} else
 		strcpy(name, "models/wq3_players/head.hit");
 
-	len = trap_FS_FOpenFile( name, &file, FS_READ );
+	len = trap_FS_FOpenFile( name, &file, fsMode_t::FS_READ );
 	if ( !file ) {
 #ifdef HIT_DEBUG
 		G_Error(
@@ -976,7 +976,7 @@ qboolean G_ParseHitFile(hit_data_t *hit_data, int part){
 
 			Com_Printf("loading new file %s\n", name);
 
-			len = trap_FS_FOpenFile( name, &file, FS_READ );
+			len = trap_FS_FOpenFile( name, &file, fsMode_t::FS_READ );
 			if ( !file ) {
 				G_Printf(  "hit file not found: %s\n", name  );
 				trap_FS_FCloseFile( file );

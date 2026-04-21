@@ -108,7 +108,7 @@ qboolean CG_ParseMusicFile(void){
 	char **p, *ptr;
 	char *token;
 
-	len = trap_FS_FOpenFile( "music/music.cfg", &f, FS_READ );
+	len = trap_FS_FOpenFile( "music/music.cfg", &f, fsMode_t::FS_READ );
 
 	if ( !f ) {
 		trap_Print( va( S_COLOR_RED "could not open music/music.cfg\n") );
@@ -177,7 +177,7 @@ qboolean CG_ParseTexFile(const char *filename){
 	char **p, *ptr;
 	char *token;
 
-	len = trap_FS_FOpenFile( filename, &f, FS_READ );
+	len = trap_FS_FOpenFile( filename, &f, fsMode_t::FS_READ );
 	if ( !f ) {
 		trap_Print( va( S_COLOR_RED "tex file not found: %s\n", filename ) );
 		trap_FS_FCloseFile( f );
@@ -292,7 +292,7 @@ static qboolean	CG_ParseAnimationFile( const char *filename, clientInfo_t *ci ) 
 	animations = ci->animations;
 
 	// load the file
-	len = trap_FS_FOpenFile( filename, &f, FS_READ );
+	len = trap_FS_FOpenFile( filename, &f, fsMode_t::FS_READ );
 	if ( len <= 0 ) {
 		return qfalse;
 	}

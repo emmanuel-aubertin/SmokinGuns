@@ -1372,7 +1372,7 @@ static qboolean IsAvailableMap(const char *mapname) {
 
 	// make sure the map level file exists
 	Com_sprintf (expanded, sizeof(expanded), "maps/%s.bsp", mapname);
-	trap_FS_FOpenFile( expanded, &f, FS_READ );
+	trap_FS_FOpenFile( expanded, &f, fsMode_t::FS_READ );
 
 	return f ? qtrue : qfalse ;
 }

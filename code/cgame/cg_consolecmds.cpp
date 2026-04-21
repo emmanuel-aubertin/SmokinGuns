@@ -538,7 +538,7 @@ static void CG_SaveFileAiNode_f(void){
 	map = Info_ValueForKey( info, "mapname" );
 	filename = va("maps/%s.ai", map);
 
-	if ( trap_FS_FOpenFile( filename, &file, FS_WRITE ) < 0 ) {
+	if ( trap_FS_FOpenFile( filename, &file, fsMode_t::FS_WRITE ) < 0 ) {
 		CG_Printf(  "Could not write AI-node file: %s\n", filename  );
 		trap_FS_FCloseFile( file );
 		return;
@@ -577,7 +577,7 @@ static void CG_OpenFileAiNode_f(void){
 	map = Info_ValueForKey( info, "mapname" );
 	filename = va("maps/%s.ai", map);
 
-	len = trap_FS_FOpenFile( filename, &file, FS_READ );
+	len = trap_FS_FOpenFile( filename, &file, fsMode_t::FS_READ );
 	if ( !file ) {
 		trap_FS_FCloseFile( file );
 		return;

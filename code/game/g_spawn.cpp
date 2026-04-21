@@ -632,7 +632,7 @@ void Svcmd_AddEntity_f( void ) {
 
 	G_Printf( S_COLOR_CYAN "Adding entity %s\n", entity );
 
-	len = trap_FS_FOpenFile( entity, &f, FS_READ );
+	len = trap_FS_FOpenFile( entity, &f, fsMode_t::FS_READ );
 	if (!len) {
 		G_Printf( S_COLOR_RED "Error: empty entity\n" );
 		trap_FS_FCloseFile(f);
