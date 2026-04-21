@@ -25,7 +25,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 // cg_players.c -- handle the media and animation for player entities
 #include "cg_local.h"
 
-char	*cg_customSoundNames[MAX_CUSTOM_SOUNDS] = {
+const char	*cg_customSoundNames[MAX_CUSTOM_SOUNDS] = {
 	"*jump1.wav",
 	"*pain25_1.wav",
 	"*pain50_1.wav",
@@ -83,7 +83,7 @@ shaderInfo_t shaderInfo[MAX_BRUSHSIDES];
 int	texInfoNum;
 int	shaderInfoNum;
 
-qboolean Keyword( char *key, const char *token, const char* filename){
+qboolean Keyword( const char *key, const char *token, const char* filename){
 	if(Q_stricmp(key, token)){
 		trap_Print( va( S_COLOR_RED "no \"%s\" in %s\n", key, filename ) );
 		return qfalse;

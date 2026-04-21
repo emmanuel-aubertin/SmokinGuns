@@ -1824,6 +1824,8 @@ inline int trap_CM_MarkFragments(int numPoints, const vec3_t* points,
 	std::copy_n(out[0].second.begin(), out[0].second.size(), fragmentBuffer);
 	return out[0].second.size();
 }
+// DAEMON_TODO this is already different in unv vs sg initial commits
+inline int	trap_R_LerpTag( orientation_t *tag, clipHandle_t mod, int startFrame, int endFrame,float frac, const char *tagName ) { return 0; }
 
 inline int trap_MemoryRemaining() { return 1 << 30; }
 #define trap_Print Log::Notice

@@ -16,6 +16,8 @@ typedef enum {
 	ERR_NEED_CD					// pop up the need-cd dialog
 } errorParm_t;
 
+#define KEYCATCH_CGAME (KEYCATCH_UI_KEY | KEYCATCH_UI_MOUSE) // DAEMON_TODO
+
 extern	vec4_t		colorBlack;
 extern	vec4_t		colorRed;
 extern	vec4_t		colorGreen;

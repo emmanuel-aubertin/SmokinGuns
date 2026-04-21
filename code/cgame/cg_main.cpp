@@ -740,7 +740,7 @@ The server says this item is used on this level
 static void CG_RegisterItemSounds( int itemNum ) {
 	gitem_t			*item;
 	char			data[MAX_QPATH];
-	char			*s, *start;
+	const char			*s, *start;
 	int				len;
 
 	item = &bg_itemlist[ itemNum ];

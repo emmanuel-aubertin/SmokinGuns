@@ -1034,8 +1034,8 @@ typedef struct gitem_s {
 	int			prize;
 	int			weapon_sort;	// used for sorted weapons in changeweapon-menu
 
-	char		*precaches;		// string of all models and images this item will use
-	char		*sounds;		// string of all sounds this item will use
+	const char		*precaches;		// string of all models and images this item will use
+	const char		*sounds;		// string of all sounds this item will use
 } gitem_t;
 
 // included in both the game dll and the client
@@ -1163,7 +1163,7 @@ int BG_AnimLength( int anim, int weapon);
 
 //prefixInfo-stats
 typedef struct {
-	char	*name;
+	const char	*name;
 	int		surfaceFlags;
 	float	radius;
 	float	weight;
@@ -1228,9 +1228,9 @@ typedef enum {
 
 // create some info to make parsing the hitfiles a little easier
 typedef struct hit_info_s {
-	char	*meshname;
-	char	*forename;
-	char	*backname;
+	const char	*meshname;
+	const char	*forename;
+	const char	*backname;
 	int		hit_location;
 	int		hit_part;
 } hit_info_t;

@@ -875,7 +875,7 @@ static float CG_DrawStatusEntities( float y ) {
 		// and the total number in the player's field of view.
 		for (i = 0; i < max_eType; i++) {
 			if (eType[i][0] > 0) {
-				char *s_eType = NULL;
+				const char *s_eType = NULL;
 				switch ( i ) {
 				case ET_GENERAL:
 					s_eType = "ET_GENERAL";
@@ -992,7 +992,7 @@ static float CG_DrawStatusEntities( float y ) {
 		// Then, display for each locale entity type
 		for ( i = 0; i < max_leType; i++) {
 			if (leType[i][0] > 0) {
-				char *s_leType = NULL;
+				const char *s_leType = NULL;
 				switch ( i ) {
 				case LE_MARK:
 					s_leType = "LE_MARK";
@@ -2415,7 +2415,7 @@ static qboolean CG_CursorIsInRect(rectDef_t *rect){
 }
 
 // movement control disabled
-static qboolean Menu_IsKeyDown(char *cmd){
+static qboolean Menu_IsKeyDown(const char *cmd){
 	int i;
 
 	if(!Q_stricmp(cmd, "mouse1")){
