@@ -450,6 +450,12 @@ int	trap_PC_ReadToken( int handle, pc_token_t *pc_token );
 int	trap_PC_SourceFileAndLine( int handle, char *filename, int *line );
 #endif
 
+#include "../botlib/l_script.h"
+#include "../botlib/l_precomp.h"
+#define trap_PC_LoadSource PC_LoadSourceHandle
+#define trap_PC_FreeSource PC_FreeSourceHandle
+#define trap_PC_ReadToken PC_ReadTokenHandle
+
 #include "shared/client/cg_api.h"
 inline int trap_R_RegisterShader(const char* s) { return trap_R_RegisterShader(s, RSF_DEFAULT); }
 inline int trap_R_RegisterShaderNoMip(const char* s) { return trap_R_RegisterShader(s, RSF_NOMIP); }
