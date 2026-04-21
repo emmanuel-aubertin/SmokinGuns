@@ -1,6 +1,9 @@
 #define QDECL
 
-typedef enum { qfalse, qtrue } qboolean;
+//typedef enum { qfalse, qtrue } qboolean;
+// use less type safety for C compatibility
+enum { qfalse, qtrue };
+using qboolean = int;
 
 #define S_COLOR_BLACK	"^0"
 #define S_COLOR_RED		"^1"
@@ -10,6 +13,9 @@ typedef enum { qfalse, qtrue } qboolean;
 #define S_COLOR_CYAN	"^5"
 #define S_COLOR_MAGENTA	"^6"
 #define S_COLOR_WHITE	"^7"
+
+#define	MAKERGB( v, r, g, b ) v[0]=r;v[1]=g;v[2]=b
+#define	MAKERGBA( v, r, g, b, a ) v[0]=r;v[1]=g;v[2]=b;v[3]=a
 
 typedef struct {
 	int	handle;
