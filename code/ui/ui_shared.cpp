@@ -3588,8 +3588,7 @@ void Item_Model_Paint(itemDef_t *item) {
 
 	ent.hModel = item->asset;
 	VectorCopy( origin, ent.origin );
-	VectorCopy( origin, ent.lightingOrigin );
-	ent.renderfx = RF_LIGHTING_ORIGIN | RF_NOSHADOW;
+	ent.renderfx = RF_NOSHADOW;
 	VectorCopy( ent.origin, ent.oldorigin );
 
 	DC->addRefEntityToScene( &ent );
