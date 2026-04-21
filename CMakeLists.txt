@@ -37,6 +37,7 @@ if (BUILD_SGAME)
         code/game/bg_misc.cpp
         code/game/bg_pmove.cpp
         code/game/bg_public.h
+        code/game/bg_qsharedcompat.h
         code/game/bg_slidemove.cpp
         code/game/chars.h
         code/game/g_active.cpp
