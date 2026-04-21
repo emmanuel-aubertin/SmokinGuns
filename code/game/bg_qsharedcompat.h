@@ -75,6 +75,8 @@ typedef struct {
 
 #define SMOKINGUNS_MOD
 #define STANDALONE
+  #define PRODUCT_URL				"http://www.smokin-guns.org"
+#define PRODUCT_RELEASE	__DATE__
 #define BASEGAME "smokinguns"
 
 #define	MAX_POWERUPS			13

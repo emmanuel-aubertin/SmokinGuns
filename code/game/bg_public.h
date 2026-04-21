@@ -26,6 +26,9 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "bg_qsharedcompat.h"
 
+// DAEMON_TODO disable the Daemon one?
+#include "../qcommon/surfaceflags.h"
+
 // because games can change separately from the main system version, we need a
 // second version that must match between game and cgame
 
@@ -1335,6 +1338,7 @@ extern	vmCvar_t	cg_maxMoney;
 #define trap_CM_InlineModel CM_InlineModel
 #define trap_CM_PointContents CM_PointContents
 #define trap_CM_TransformedPointContents CM_TransformedPointContents
+#define trap_CM_NumInlineModels CM_NumInlineModels
 
 //vmcvar.cpp
 void            trap_Cvar_Register( vmCvar_t *vmCvar, const char *varName, const char *defaultValue, int flags );
