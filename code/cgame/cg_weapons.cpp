@@ -642,7 +642,6 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 
 	// add the weapon
 	memset( &gun, 0, sizeof( gun ) );
-	VectorCopy( parent->lightingOrigin, gun.lightingOrigin );
 	gun.shadowPlane = parent->shadowPlane;
 	gun.renderfx = parent->renderfx;
 
@@ -650,8 +649,6 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 	if((ps && ps->weapon2) || weapon2Num){
 
 		memset( &gun2, 0, sizeof( gun2 ) );
-		VectorCopy( parent->lightingOrigin, gun2.lightingOrigin );
-		//VectorNegate(gun2.lightingOrigin, gun2.lightingOrigin);
 		gun2.shadowPlane = parent->shadowPlane;
 		gun2.renderfx = parent->renderfx;
 	}
@@ -771,7 +768,6 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 		}
 
 		memset( &scope, 0, sizeof( scope ) );
-		VectorCopy( gun.lightingOrigin, scope.lightingOrigin );
 		scope.shadowPlane = gun.shadowPlane;
 		scope.renderfx = gun.renderfx;
 
@@ -942,7 +938,6 @@ muzzle:
 	// decide which weapon to add the flash
 	for(i = 0; i < 2; i++){
 		memset( &flash, 0, sizeof( flash ) );
-		VectorCopy( parent->lightingOrigin, flash.lightingOrigin );
 		flash.shadowPlane = parent->shadowPlane;
 		flash.renderfx = parent->renderfx;
 

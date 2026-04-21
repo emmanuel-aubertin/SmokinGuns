@@ -514,11 +514,6 @@ void CG_AddFragment( localEntity_t *le ) {
 					trap_R_AddRefEntityToScene( &le->refEntity );
 				return;
 			}
-			// we must use an explicit lighting origin, otherwise the
-			// lighting would be lost as soon as the origin went
-			// into the ground
-			VectorCopy( le->refEntity.origin, le->refEntity.lightingOrigin );
-			le->refEntity.renderfx |= RF_LIGHTING_ORIGIN;
 			oldZ = le->refEntity.origin[2];
 			le->refEntity.origin[2] -= 16 * ( 1.0 - (float)t / SINK_TIME );
 			if(visible)

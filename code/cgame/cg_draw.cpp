@@ -3197,7 +3197,6 @@ static void CG_DrawNodes(void){
 		node.customShader = 0;
 		node.hModel = cgs.media.ai_node;
 		VectorCopy( ai_nodes[i], node.origin );
-		VectorCopy( ai_nodes[i], node.lightingOrigin );
 		node.renderfx = 0;
 		node.radius = 0.0f;
 		vectoangles(ai_angles[i], angles);

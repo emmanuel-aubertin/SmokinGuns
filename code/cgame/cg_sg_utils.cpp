@@ -65,7 +65,6 @@ localEntity_t *CG_CreateBulletHole( vec3_t origin, vec3_t dir, int surfaceFlags,
 
 	VectorCopy( origin, re->origin);
 	VectorCopy( origin, re->oldorigin);
-	VectorCopy( origin, re->lightingOrigin);
 	vectoangles(dir, angles);
 	AnglesToAxis(angles, le->refEntity.axis);
 	re->reType = refEntityType_t::RT_MODEL;
@@ -83,7 +82,6 @@ localEntity_t *CG_CreateBulletHole( vec3_t origin, vec3_t dir, int surfaceFlags,
 	le->leFlags = LEF_TUMBLE;
 	le->leFlags |= LEF_MARK;
 	le->angles.trType = trType_t::TR_STATIONARY;
-	VectorCopy(origin, le->refEntity.lightingOrigin);
 	le->leMarkType = LEMT_NONE;
 
 	// bind the mark to an entitynum
@@ -188,7 +186,6 @@ localEntity_t *CG_LaunchSpriteParticle( vec3_t origin, vec3_t dir,
 	le->angles.trDelta[0] = -le->angles.trBase[0];
 	le->angles.trDelta[1] = -le->angles.trBase[1];
 	le->angles.trDelta[2] = -le->angles.trBase[2];
-	VectorCopy(origin, le->refEntity.lightingOrigin);
 
 	VectorScale(dir, 100, le->pos.trDelta);
 
@@ -596,7 +593,6 @@ localEntity_t *CG_CreateSparkTrail( vec3_t origin, vec3_t dir){
 	//VectorAdd(re->origin, dir, re->origin);
 
 	VectorCopy( origin, re->oldorigin);
-	VectorCopy( dir, re->lightingOrigin);
 
 	//marks number of spark-paricle
 	le->refEntity.frame = 1;
@@ -627,7 +623,9 @@ void CG_CheckSparkGen(localEntity_t	*le){
 
 		CG_Printf("%i (%i, %i)\n", deltaTime, cg.time, (le2[i-1]->startTime + le2[i-1]->refEntity.frame*SPARK_TIME));
 
+#ifdef DAEMON_TODO
 		le2[i] = CG_CreateSparkTrail(le2[i-1]->refEntity.oldorigin, le2[i-1]->refEntity.lightingOrigin);
+#endif
 
 		le2[i]->pos.trTime -= deltaTime;
 		le2[i]->startTime = le2[i-1]->startTime;
@@ -637,7 +635,6 @@ void CG_CheckSparkGen(localEntity_t	*le){
 
 		le2[i]->refEntity.frame = 0;
 		VectorCopy( le2[i-1]->refEntity.oldorigin, le2[i]->refEntity.oldorigin);
-		VectorCopy( le2[i-1]->refEntity.lightingOrigin, le2[i]->refEntity.lightingOrigin);
 
 		BG_EvaluateTrajectory(&le2[i]->pos, cg.time, le2[i]->pos.trBase);
 		VectorCopy(le2[i]->pos.trBase, le2[i]->refEntity.origin);

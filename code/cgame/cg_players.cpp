@@ -1952,7 +1952,6 @@ void CG_Turret( centity_t *cent ){
 
 	tripod.hModel = cgs.media.g_tripod;
 	VectorCopy( cent->lerpOrigin, tripod.origin );
-	VectorCopy( cent->lerpOrigin, tripod.lightingOrigin );
 	tripod.renderfx = renderfx;
 	VectorCopy (tripod.origin, tripod.oldorigin);	// don't positionally lerp at all
 	AnglesToAxis( cent->lerpAngles, tripod.axis );
@@ -2004,7 +2003,6 @@ void CG_Turret( centity_t *cent ){
 		return;
 	}
 
-	VectorCopy( cent->lerpOrigin, middle.lightingOrigin );
 	middle.renderfx = renderfx;
 	VectorCopy (middle.origin, middle.oldorigin);
 	middle.reType = refEntityType_t::RT_MODEL;
@@ -2037,7 +2035,6 @@ void CG_Turret( centity_t *cent ){
 		return;
 	}
 
-	VectorCopy( cent->lerpOrigin, gatling.lightingOrigin );
 	gatling.renderfx = renderfx;
 	VectorCopy (gatling.origin, gatling.oldorigin);
 	gatling.reType = refEntityType_t::RT_MODEL;
@@ -2070,7 +2067,6 @@ void CG_Turret( centity_t *cent ){
 		return;
 	}
 
-	VectorCopy( cent->lerpOrigin, barrel.lightingOrigin );
 	barrel.renderfx = renderfx;
 	barrel.reType = refEntityType_t::RT_MODEL;
 
@@ -2099,7 +2095,6 @@ void CG_Turret( centity_t *cent ){
 		return;
 	}
 
-	VectorCopy( cent->lerpOrigin, crank.lightingOrigin );
 	crank.renderfx = renderfx;
 	crank.reType = refEntityType_t::RT_MODEL;
 
@@ -2178,7 +2173,6 @@ void CG_Turret( centity_t *cent ){
 		return;
 	}
 
-	VectorCopy( cent->lerpOrigin, mag.lightingOrigin );
 	mag.renderfx = renderfx;
 	VectorCopy (mag.origin, mag.oldorigin);
 	mag.reType = refEntityType_t::RT_MODEL;
@@ -2212,7 +2206,6 @@ void CG_Turret( centity_t *cent ){
 			return;
 		}
 
-		VectorCopy( cent->lerpOrigin, hand.lightingOrigin );
 		hand.renderfx = renderfx;
 		hand.reType = refEntityType_t::RT_MODEL;
 
@@ -2251,7 +2244,6 @@ void CG_Turret( centity_t *cent ){
 		weaponInfo_t	*weapon = &cg_weapons[WP_GATLING];
 
 		memset( &flash, 0, sizeof( flash ) );
-		VectorCopy( barrel.lightingOrigin, flash.lightingOrigin );
 		flash.shadowPlane = gatling.shadowPlane;
 		flash.renderfx = gatling.renderfx;
 
@@ -2320,7 +2312,6 @@ static int CG_AddHolster(refEntity_t *holster, refEntity_t *legs, centity_t *cen
 	else
 		holster->hModel = cgs.media.holster_r;
 
-	VectorCopy( cent->lerpOrigin, holster->lightingOrigin );
 
 	AnglesToAxis(vec3_origin, holster->axis);
 
@@ -2391,7 +2382,6 @@ static int CG_AddHolster(refEntity_t *holster, refEntity_t *legs, centity_t *cen
 				continue;
 			}
 
-			VectorCopy( cent->lerpOrigin, pistol.lightingOrigin );
 
 			AnglesToAxis(vec3_origin, pistol.axis);
 
@@ -2441,7 +2431,6 @@ static void AddBackWeapon(refEntity_t *torso, centity_t *cent,
 				continue;
 			}
 
-			VectorCopy( cent->lerpOrigin, weapon.lightingOrigin );
 
 			AnglesToAxis(vec3_origin, weapon.axis);
 
@@ -2499,7 +2488,6 @@ void CG_Fly( centity_t *cent) {
 	VectorMA(fly.origin, time1, right, fly.origin);
 	VectorMA(fly.origin, time2, up, fly.origin);
 
-	VectorCopy( fly.origin, fly.lightingOrigin );
 	fly.shadowPlane = 0;
 	fly.renderfx = 0;
 	VectorCopy (fly.origin, fly.oldorigin);	// don't positionally lerp at all
@@ -2838,10 +2826,8 @@ void CG_Player( centity_t *cent ) {
 	if ( cg_shadows.integer == 3 && shadow && cg_cheats) {
 		renderfx |= RF_SHADOW_PLANE;
 	}
-	renderfx |= RF_LIGHTING_ORIGIN;
 
 	VectorCopy (cent->oldorigin, legs.oldorigin);	// don't positionally lerp at all
-	VectorCopy( legs.origin, legs.lightingOrigin );
 	VectorCopy (legs.origin, cent->oldorigin);
 	legs.shadowPlane = shadowPlane;
 	legs.renderfx = renderfx;
@@ -2887,7 +2873,6 @@ void CG_Player( centity_t *cent ) {
 	else
 		torso.customSkin = ci->torsoSkin;
 
-	VectorCopy( cent->lerpOrigin, torso.lightingOrigin );
 
 	CG_PositionRotatedEntityOnTag( &torso, &legs, ci->legsModel, "tag_torso");
 
@@ -2952,7 +2937,6 @@ void CG_Player( centity_t *cent ) {
 	else
 		head.customSkin = ci->headSkin;
 
-	VectorCopy( cent->lerpOrigin, head.lightingOrigin );
 
 	CG_PositionRotatedEntityOnTag( &head, &torso, ci->torsoModel, "tag_head");
 
@@ -3024,7 +3008,6 @@ void CG_Player( centity_t *cent ) {
 			return;
 		}
 
-		VectorCopy( cent->lerpOrigin, money.lightingOrigin );
 		AnglesToAxis(angles, money.axis );
 
 		VectorScale(money.axis[0], 0.75f, money.axis[0]);
@@ -3058,7 +3041,6 @@ void CG_Player( centity_t *cent ) {
 				if(!mag.hModel)
 					return;
 
-				VectorCopy( cent->lerpOrigin, mag.lightingOrigin );
 				mag.renderfx = renderfx;
 				mag.shadowPlane = shadowPlane;
 				mag.reType = refEntityType_t::RT_MODEL;
