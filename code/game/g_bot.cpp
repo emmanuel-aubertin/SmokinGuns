@@ -811,7 +811,7 @@ void Svcmd_BotList_f( void ) {
 G_SpawnBots
 ===============
 */
-static void G_SpawnBots( char *botList, int baseDelay ) {
+static void G_SpawnBots( const char *botList, int baseDelay ) {
 	char		*bot;
 	char		*p;
 	float		skill;
@@ -972,7 +972,7 @@ void G_InitBots( qboolean restart ) {
 	int			fragLimit;
 	int			timeLimit;
 	const char	*arenainfo;
-	char		*strValue;
+	const char		*strValue;
 	int			basedelay;
 	char		map[MAX_QPATH];
 	char		serverinfo[MAX_INFO_STRING];

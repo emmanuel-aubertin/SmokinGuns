@@ -10,6 +10,15 @@ include(DaemonGame)
 option(BUILD_CGAME "Build client-side gamelogic" 1)
 option(BUILD_SGAME "Build server-side gamelogic" 1)
 
+if (MSVC)
+    set(WARNINGS
+        /wd4244 # loss of precision conversion
+    )
+else()
+    set(WARNINGS
+        -Wno-deprecated-declarations
+    )
+endif()
 
 #####################
 # Gamelogic modules #
@@ -87,6 +96,8 @@ if (BUILD_SGAME)
         DEFINITIONS
             ${BGDEFS}
             QAGAME
+        FLAGS
+            ${WARNINGS}
         FILES
             ${BGLIST}
             ${SGAMELIST}
@@ -125,6 +136,8 @@ if (BUILD_CGAME)
         DEFINITIONS
             ${BGDEFS}
             CGAME=CGAME # avoid conflict in Daemon
+        FLAGS
+            ${WARNINGS}
         FILES
             ${BGLIST}
             ${CGAMELIST}

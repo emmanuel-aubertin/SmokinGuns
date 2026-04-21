@@ -354,8 +354,8 @@ int				sa_engine_inuse;
 
 typedef struct {
 	vmCvar_t	*vmCvar;
-	char		*cvarName;
-	char		*defaultString;
+	const char		*cvarName;
+	const char		*defaultString;
 	int		cvarFlags;
 } cvarTable_t;
 
@@ -980,7 +980,7 @@ This function may execute for a couple of minutes with a slow disk.
 static void CG_RegisterGraphics( void ) {
 	int			i, j;
 	char		items[MAX_ITEMS+1];
-	static char		*sb_nums[11] = {
+	static const char		*sb_nums[11] = {
 		"hud/0",
 		"hud/1",
 		"hud/2",
@@ -994,7 +994,7 @@ static void CG_RegisterGraphics( void ) {
 		"hud/minus",
 	};
 
-	static char		*sb_nums_money[11] = {
+	static const char		*sb_nums_money[11] = {
 		"hud/money0",
 		"hud/money1",
 		"hud/money2",
@@ -2116,6 +2116,8 @@ static int CG_OwnerDrawWidth(int ownerDraw, float scale) {
 static int CG_PlayCinematic(const char *name, float x, float y, float w, float h) {
 #ifdef DAEMON_TODO
   return trap_CIN_PlayCinematic(name, x, y, w, h, CIN_loop);
+#else
+	return 0;
 #endif
 }
 

@@ -869,7 +869,7 @@ void CG_LaunchImpactParticle( vec3_t origin, vec3_t dir, int surfaceFlags
 		}
 		color[3] *= 255;
 
-		Vector4Copy(color, le->refEntity.shaderRGBA);
+		Vector4Copy(color, le->refEntity.shaderRGBA.ToArray());
 	}
 
 #if 0

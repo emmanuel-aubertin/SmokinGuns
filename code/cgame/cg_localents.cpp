@@ -482,11 +482,11 @@ void CG_AddFragment( localEntity_t *le ) {
 		}
 		color[3] *= 255;
 
-		Vector4Copy(color, le->refEntity.shaderRGBA);
+		Vector4Copy(color, le->refEntity.shaderRGBA.ToArray());
 
 	} else if (le->leFlags & LEF_COLOR) {
 
-		Vector4Copy(le->color, le->refEntity.shaderRGBA);
+		Vector4Copy(le->color, le->refEntity.shaderRGBA.ToArray());
 	}
 
 	if(le->pos.trType == trType_t::TR_STATIONARY && (le->leFlags & LEF_BREAKS) &&
@@ -719,7 +719,7 @@ void CG_AddSmoke( localEntity_t *le ) {
 
 	re.rotation += fade_in/20;
 
-	Vector4Copy(le->color, re.shaderRGBA);
+	Vector4Copy(le->color, re.shaderRGBA.ToArray());
 	temp = le->color[3];
 
 	if(fade_in <= FADE_IN){

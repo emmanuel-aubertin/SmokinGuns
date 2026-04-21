@@ -39,7 +39,7 @@ Also called by scoreboard drawing
 */
 const char	*CG_PlaceString( int rank ) {
 	static char	str[64];
-	char	*s, *t;
+	const char	*s, *t;
 
 	if ( rank & RANK_TIED_FLAG ) {
 		rank &= ~RANK_TIED_FLAG;
@@ -215,8 +215,8 @@ CG_Obituary
 static void CG_Obituary( entityState_t *ent ) {
 	int			mod;
 	int			target, attacker;
-	char		*message;
-	char		*message2;
+	const char		*message;
+	const char		*message2;
 	const char	*targetInfo;
 	const char	*attackerInfo;
 	char		targetName[32];
@@ -447,7 +447,7 @@ Also called by playerstate transition
 ================
 */
 void CG_PainEvent( centity_t *cent, int health ) {
-	char	*snd;
+	const char	*snd;
 
 	// don't do more than two pain sounds a second
 	if ( cg.time - cent->pe.painTime < 500 ) {

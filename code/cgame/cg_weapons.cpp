@@ -1105,7 +1105,7 @@ void CG_DrawWeaponSelect( void ) {
 	int		i;
 	int		bits;
 	int		x, y, w;
-	char	*name;
+	const char	*name;
 	int		wp_sort;
 	qboolean akimbo, singlepistolSelect;
 	int		ammo, weapon;

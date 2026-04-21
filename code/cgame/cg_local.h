@@ -1664,11 +1664,11 @@ void CG_Beam( centity_t *cent );
 void CG_AdjustPositionForMover(const vec3_t in, int moverNum, int fromTime, int toTime, vec3_t out, vec3_t angles_in, vec3_t angles_out);
 
 void CG_PositionEntityOnTag( refEntity_t *entity, const refEntity_t *parent,
-							qhandle_t parentModel, char *tagName );
+							qhandle_t parentModel, const char *tagName );
 void CG_PositionViewWeaponOnTag( refEntity_t *entity, const refEntity_t *parent,
-							qhandle_t parentModel, char *tagName );
+							qhandle_t parentModel, const char *tagName );
 void CG_PositionRotatedEntityOnTag( refEntity_t *entity, const refEntity_t *parent,
-							qhandle_t parentModel, char *tagName );
+							qhandle_t parentModel, const char *tagName );
 
 
 
@@ -1815,11 +1815,12 @@ inline int trap_CM_MarkFragments(int numPoints, const vec3_t* points,
 	int maxPoints, vec3_t pointBuffer,
 	int maxFragments, markFragment_t* fragmentBuffer) {
 	markMsgInput_t msg;
-	msg.first.assign(points, points + numPoints);
+	msg.first.resize(numPoints);
+	memcpy(msg.first.data(), points, numPoints * sizeof(vec3_t));
 	VectorCopy(projection, msg.second);
 	std::vector<markMsgOutput_t> out;
 	trap_CM_BatchMarkFragments(maxPoints, maxFragments, {msg}, out);
-	memcpy(pointBuffer, out[0].first.data(), out[0].first.size() * sizeof vec3_t);
+	memcpy(pointBuffer, out[0].first.data(), out[0].first.size() * sizeof(vec3_t));
 	std::copy_n(out[0].second.begin(), out[0].second.size(), fragmentBuffer);
 	return out[0].second.size();
 }
