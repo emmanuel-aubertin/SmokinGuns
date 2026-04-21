@@ -96,6 +96,12 @@ typedef struct {
 
 #define MAX_LATENT_CMDS 64
 
+// for the entityState_t field
+// all other fields are present in Daemon's entity state and have at least as many bits as in SG
+// this will also rename it in playerState_t which is not desired but it should still build
+#define powerups misc
+static_assert(MAX_POWERUPS <= MAX_MISC, "");
+
 typedef struct playerState_s {
 	int			commandTime;	// cmd->serverTime of last executed command
 	int			pm_type;
