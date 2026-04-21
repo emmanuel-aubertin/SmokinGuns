@@ -1363,7 +1363,7 @@ void ClientThink_real( gentity_t *ent ) {
 
 				ClientRespawn( ent );
 			}// pressing attack or use is the normal respawn method
-			else if ( usercmdButtonPressed(ucmd->buttons, BTN_ATTACK) || usercmdButtonPressed(ucmd->buttons, BTN_HOLDABLE) ) {
+			else if ( usercmdButtonPressed(ucmd->buttons, BTN_ATTACK) || usercmdButtonPressed(ucmd->buttons, BTN_USE_HOLDABLE) ) {
 
 				if ( g_gametype.integer >= GT_RTP ) {
 						if (client->sess.sessionTeam == TEAM_BLUE)

@@ -170,6 +170,29 @@ typedef struct playerState_s {
 	int			entityEventSequence;
 } playerState_t;
 
+enum buttonNumber_e
+{
+	BTN_ATTACK = 0,
+	BTN_TALK = BUTTON_TALK,			// displays talk balloon and disables actions
+	BTN_USE_HOLDABLE = 2,
+	BTN_GESTURE = 3,
+	BTN_WALKING = BUTTON_WALKING,	// walking can't just be infered from MOVE_RUN
+										// because a key pressed late in the frame will
+										// only generate a small move value for that frame
+										// walking will use different animations and
+										// won't generate footsteps
+
+	BTN_RELOAD = 5,
+	BTN_ALT_ATTACK = 6,
+	BTN_ACTIVATE = 7,
+	BTN_BUYMENU = 8,			// +button8/-button8, open/close the buy menu
+	BTN_CHOOSE_CANCEL = 13,		// +button13, cancel weapon choose mode
+	BTN_CHOOSE_MODE = 14,	// +button14, to notify the server that the client
+									// is in weapon choose mode, meaning that the
+										// next +attack press will be to select weapon,
+										// not to fire the gun
+};
+
 inline void MatrixMultiply( const float a[ 3 ][ 3 ], const float b[ 3 ][ 3 ], float c[ 3 ][ 3 ] ) {
 	AxisMultiply( a, b, c );
 }
