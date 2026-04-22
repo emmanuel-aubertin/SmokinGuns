@@ -1066,7 +1066,7 @@ char *UI_GetBotInfoByNumber( int num );
 char *UI_GetBotInfoByName( const char *name );
 int UI_GetNumBots( void );
 void UI_LoadBots( void );
-char *UI_GetBotNameByNumber( int num );
+const char *UI_GetBotNameByNumber( int num );
 
 void UI_GetBestScore( int level, int *score, int *skill );
 void UI_SetBestScore( int level, int score );
@@ -1126,6 +1126,14 @@ typedef struct postGameInfo_s {
 	int baseScore;
 } postGameInfo_t;
 
-
+#define trap_Cmd_ExecuteText(when, text) trap_SendConsoleCommand(text) // DAEMON_TODO this is always EXEC_APPEND
+inline void trap_Cvar_SetValue(const char* var, float val) {
+	//DAEMON_TODO changed semantics a tiny bit
+	Cvar::SetValue(var, Str::Format("%g", val));
+}
+inline void trap_GetConfigString(int cs, char* buf, int size) {
+	extern const char* CG_ConfigString(int cs);
+	Q_strncpyz(buf, CG_ConfigString(cs), size);
+}
 
 #endif

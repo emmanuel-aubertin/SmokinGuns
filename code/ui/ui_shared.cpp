@@ -319,7 +319,7 @@ void LerpColor(vec4_t a, vec4_t b, vec4_t c, float t)
 Float_Parse
 =================
 */
-qboolean Float_Parse(char **p, float *f) {
+qboolean Float_Parse(const char **p, float *f) {
 	const char	*token;
 	token = COM_ParseExt(p, qfalse);
 	if (token && token[0] != 0) {
@@ -398,7 +398,7 @@ qboolean PC_Color_Parse(int handle, vec4_t *c) {
 Int_Parse
 =================
 */
-qboolean Int_Parse(char **p, int *i) {
+qboolean Int_Parse(const char **p, int *i) {
 	const char	*token;
 	token = COM_ParseExt(p, qfalse);
 
@@ -477,7 +477,7 @@ qboolean PC_Rect_Parse(int handle, rectDef_t *r) {
 String_Parse
 =================
 */
-qboolean String_Parse(char **p, const char **out) {
+qboolean String_Parse(const char **p, const char **out) {
 	const char *token;
 
 	token = COM_ParseExt(p, qfalse);
@@ -4906,7 +4906,7 @@ qboolean ItemParse_cvarFloat( itemDef_t *item, int handle ) {
 void trap_Cvar_VariableStringBuffer( const char *var_name, char *buffer, int bufsize );
 
 qboolean ItemParse_alAvailableDevicesList( itemDef_t *item, int handle ) {
-	char *token, *text_p;
+	const char *token, *text_p;
 	char device[MAX_STRING_CHARS];
 	char devices[MAX_STRING_CHARS];
 	multiDef_t *multiPtr;

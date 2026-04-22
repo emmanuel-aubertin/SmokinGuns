@@ -841,7 +841,7 @@ UI_ParseAnimationFile
 ======================
 */
 static qboolean UI_ParseAnimationFile( const char *filename, animation_t *animations ) {
-	char		*text_p, *prev;
+	const char		*text_p, *prev;
 	int			len;
 	int			i;
 	const char		*token;

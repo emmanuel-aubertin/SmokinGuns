@@ -455,6 +455,7 @@ int	trap_PC_SourceFileAndLine( int handle, char *filename, int *line );
 #define trap_PC_LoadSource PC_LoadSourceHandle
 #define trap_PC_FreeSource PC_FreeSourceHandle
 #define trap_PC_ReadToken PC_ReadTokenHandle
+#define trap_PC_SourceFileAndLine PC_SourceFileAndLine
 
 #include "shared/client/cg_api.h"
 inline int trap_R_RegisterShader(const char* s) { return trap_R_RegisterShader(s, RSF_DEFAULT); }

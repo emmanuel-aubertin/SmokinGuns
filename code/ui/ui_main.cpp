@@ -36,6 +36,7 @@ USER INTERFACE MAIN
 #include "ui_local.h"
 
 #define KEYCATCH_UI (KEYCATCH_UI_KEY | KEYCATCH_UI_MOUSE)
+#define Com_Clamp Math::Clamp<float>
 
 uiInfo_t uiInfo;
 
