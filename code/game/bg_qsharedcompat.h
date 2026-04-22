@@ -393,4 +393,6 @@ typedef enum _flag_status {
 #define SAY_TEAM	1
 #define SAY_TELL	2
 
+#define SVF_BOT (1<<28)
+
 #endif //QSHAREDCOMPAT_H_

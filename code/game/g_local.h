@@ -25,9 +25,9 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 // g_local.h -- local definitions for game module
 
 #include "engine/qcommon/q_shared.h"
+#include "engine/server/sg_api.h"
 #include "shared/server/sg_api.h"
 #include "bg_public.h"
-#include "g_public.h"
 
 //==================================================================
 

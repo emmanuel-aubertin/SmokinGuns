@@ -85,7 +85,6 @@ if (BUILD_SGAME)
         code/game/g_misc.cpp
         code/game/g_missile.cpp
         code/game/g_mover.cpp
-        code/game/g_public.h
         code/game/g_session.cpp
         code/game/g_sg_utils.cpp
         code/game/g_spawn.cpp

@@ -24,6 +24,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 //
 
 #include "g_local.h"
+#include "shared/VMMain.h"
+#include "engine/server/sg_msgdef.h"
 
 level_locals_t	level;
 
@@ -185,7 +187,7 @@ int i_sNextCount = 0;
 
 static cvarTable_t		gameCvarTable[] = {
 	// don't override the cheat state set by the system
-	{ &g_cheats, "sv_cheats", "", 0, 0, qfalse },
+	//{ &g_cheats, "sv_cheats", "", 0, 0, qfalse },
 
 	// noset vars
 	{ NULL, "gamename", GAMEVERSION , CVAR_SERVERINFO | CVAR_ROM, 0, qfalse  },
@@ -328,43 +330,100 @@ This is the only way control passes into the module.
 This must be the very first function compiled into the .q3vm file
 ================
 */
+#ifdef DAEMON_TODO
 Q_EXPORT intptr_t vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9, int arg10, int arg11  ) {
 	switch ( command ) {
-	case GAME_INIT:
-		G_InitGame( arg0, arg1, arg2 );
-		return 0;
-	case GAME_SHUTDOWN:
-		G_ShutdownGame( arg0 );
-		return 0;
-	case GAME_CLIENT_CONNECT:
-		return (intptr_t)ClientConnect( arg0, arg1, arg2 );
-	case GAME_CLIENT_THINK:
-		ClientThink( arg0 );
-		return 0;
-	case GAME_CLIENT_USERINFO_CHANGED:
-		ClientUserinfoChanged( arg0 );
-		return 0;
-	case GAME_CLIENT_DISCONNECT:
-		ClientDisconnect( arg0 );
-		return 0;
-	case GAME_CLIENT_BEGIN:
-		ClientBegin( arg0 );
-		return 0;
-	case GAME_CLIENT_COMMAND:
-		ClientCommand( arg0 );
-		return 0;
-	case GAME_RUN_FRAME:
-		G_RunFrame( arg0 );
-		return 0;
-	case GAME_CONSOLE_COMMAND:
-		return ConsoleCommand();
 	case BOTAI_START_FRAME:
 		return BotAIStartFrame( arg0 );
 	}
 
 	return -1;
 }
+#endif
 
+void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
+
+	int major = id >> 16;
+	int minor = id & 0xffff;
+	if (major == VM::QVM) {
+		switch (minor) {
+		case GAME_STATIC_INIT:
+			IPC::HandleMsg<GameStaticInitMsg>(VM::rootChannel, std::move(reader), [] (int milliseconds) {
+				VM::InitializeProxies(milliseconds);
+				FS::Initialize();
+				VM::VMInit();
+			});
+			break;
+
+		case GAME_INIT:
+			IPC::HandleMsg<GameInitMsg>(VM::rootChannel, std::move(reader), [](int levelTime, int randomSeed, bool cheats, bool inClient) {
+				g_cheats.integer = cheats;
+				G_InitGame(levelTime, randomSeed, false); // DAEMON_TODO restart
+			});
+			break;
+
+		case GAME_SHUTDOWN:
+			IPC::HandleMsg<GameShutdownMsg>(VM::rootChannel, std::move(reader), [](bool restart) {
+				G_ShutdownGame(restart);
+			});
+			break;
+
+		case GAME_CLIENT_CONNECT:
+			IPC::HandleMsg<GameClientConnectMsg>(VM::rootChannel, std::move(reader), [](int clientNum, bool firstTime, int isBot, bool& denied, std::string& reason) {
+				const char* deniedStr = ClientConnect(clientNum, firstTime, isBot);
+				denied = deniedStr != nullptr;
+				if (denied)
+					reason = deniedStr;
+			});
+			break;
+
+		case GAME_CLIENT_THINK:
+			IPC::HandleMsg<GameClientThinkMsg>(VM::rootChannel, std::move(reader), [](int clientNum) {
+				ClientThink(clientNum);
+			});
+			break;
+
+		case GAME_CLIENT_USERINFO_CHANGED:
+			IPC::HandleMsg<GameClientUserinfoChangedMsg>(VM::rootChannel, std::move(reader), [](int clientNum) {
+				ClientUserinfoChanged(clientNum);
+			});
+			break;
+
+		case GAME_CLIENT_DISCONNECT:
+			IPC::HandleMsg<GameClientDisconnectMsg>(VM::rootChannel, std::move(reader), [](int clientNum) {
+				ClientDisconnect(clientNum);
+			});
+			break;
+
+		case GAME_CLIENT_BEGIN:
+			IPC::HandleMsg<GameClientBeginMsg>(VM::rootChannel, std::move(reader), [](int clientNum) {
+				ClientBegin(clientNum);
+			});
+			break;
+
+		case GAME_CLIENT_COMMAND:
+			IPC::HandleMsg<GameClientCommandMsg>(VM::rootChannel, std::move(reader), [](int clientNum, std::string command) {
+				Cmd::PushArgs(command);
+				ClientCommand(clientNum);
+				Cmd::PopArgs();
+			});
+			break;
+
+		case GAME_RUN_FRAME:
+			IPC::HandleMsg<GameRunFrameMsg>(VM::rootChannel, std::move(reader), [](int levelTime) {
+				G_RunFrame(levelTime);
+			});
+			break;
+
+		default:
+			Sys::Drop("VMMain(): unknown game command %i", minor);
+		}
+	} else if (major < VM::LAST_COMMON_SYSCALL) {
+		VM::HandleCommonSyscall(major, minor, std::move(reader), VM::rootChannel);
+	} else {
+		Sys::Drop("unhandled VM major syscall number %i", major);
+	}
+}
 
 void QDECL G_Printf( const char *fmt, ... ) {
 	va_list		argptr;
