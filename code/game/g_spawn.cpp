@@ -512,14 +512,17 @@ This does not actually spawn an entity.
 ====================
 */
 qboolean G_ParseSpawnVars( void ) {
-	char		keyname[MAX_TOKEN_CHARS];
-	char		com_token[MAX_TOKEN_CHARS];
+	const char*		keyname;
+	const char*		com_token;
+
+	static const char *textp = CM_EntityString();
 
 	level.numSpawnVars = 0;
 	level.numSpawnVarChars = 0;
 
 	// parse the opening brace
-	if ( !trap_GetEntityToken( com_token, sizeof( com_token ) ) ) {
+	com_token = COM_Parse(&textp);
+	if ( !*com_token ) {
 		// end of spawn string
 		return qfalse;
 	}
@@ -530,7 +533,8 @@ qboolean G_ParseSpawnVars( void ) {
 	// go through all the key / value pairs
 	while ( 1 ) {
 		// parse key
-		if ( !trap_GetEntityToken( keyname, sizeof( keyname ) ) ) {
+		keyname = COM_Parse(&textp);
+		if ( !*keyname ) {
 			G_Error( "G_ParseSpawnVars: EOF without closing brace" );
 		}
 
@@ -539,7 +543,8 @@ qboolean G_ParseSpawnVars( void ) {
 		}
 
 		// parse value
-		if ( !trap_GetEntityToken( com_token, sizeof( com_token ) ) ) {
+		com_token = COM_Parse(&textp);
+		if ( !*com_token ) {
 			G_Error( "G_ParseSpawnVars: EOF without closing brace" );
 		}
 

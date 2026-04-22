@@ -1507,7 +1507,7 @@ Append information about this game to the log file
 void LogExit( const char *string ) {
 	int				i, numSorted;
 	gclient_t		*cl;
-	qtime_t q;
+	qtime_t q{};
 	G_LogPrintf( "Exit: %s\n", string );
 
 	level.intermissionQueued = level.time;
@@ -1527,7 +1527,9 @@ void LogExit( const char *string ) {
 			level.teamScores[TEAM_RED], level.teamScores[TEAM_BLUE] );
 	}
 
+#ifdef DAEMON_TODO
 	trap_RealTime(&q);
+#endif
 
 	for (i=0 ; i < numSorted ; i++) {
 		int		ping;
