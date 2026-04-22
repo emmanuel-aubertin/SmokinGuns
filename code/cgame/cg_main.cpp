@@ -2114,11 +2114,7 @@ static int CG_OwnerDrawWidth(int ownerDraw, float scale) {
 }
 
 static int CG_PlayCinematic(const char *name, float x, float y, float w, float h) {
-#ifdef DAEMON_TODO
   return trap_CIN_PlayCinematic(name, x, y, w, h, CIN_loop);
-#else
-	return 0;
-#endif
 }
 
 static void CG_StopCinematic(int handle) {

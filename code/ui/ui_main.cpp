@@ -1210,9 +1210,7 @@ static void UI_DrawClanCinematic(rectDef_t *rect, float scale, vec4_t color) {
 
 		if (uiInfo.teamList[i].cinematic >= -2) {
 			if (uiInfo.teamList[i].cinematic == -1) {
-#ifdef DAEMON_TODO
 				uiInfo.teamList[i].cinematic = trap_CIN_PlayCinematic(va("%s.roq", uiInfo.teamList[i].imageName), 0, 0, 0, 0, (CIN_loop | CIN_silent) );
-#endif
 			}
 			if (uiInfo.teamList[i].cinematic >= 0) {
 #ifdef DAEMON_TODO
@@ -1233,18 +1231,18 @@ static void UI_DrawClanCinematic(rectDef_t *rect, float scale, vec4_t color) {
 }
 
 static void UI_DrawPreviewCinematic(rectDef_t *rect, float scale, vec4_t color) {
-#ifdef DAEMON_TODO
 	if (uiInfo.previewMovie > -2) {
 		uiInfo.previewMovie = trap_CIN_PlayCinematic(va("%s.roq", uiInfo.movieList[uiInfo.movieIndex]), 0, 0, 0, 0, (CIN_loop | CIN_silent) );
 		if (uiInfo.previewMovie >= 0) {
+#ifdef DAEMON_TODO
 			trap_CIN_RunCinematic(uiInfo.previewMovie);
 			trap_CIN_SetExtents(uiInfo.previewMovie, rect->x, rect->y, rect->w, rect->h);
 			trap_CIN_DrawCinematic(uiInfo.previewMovie);
+#endif
 		} else {
 			uiInfo.previewMovie = -2;
 		}
 	}
-#endif
 }
 
 
@@ -1346,9 +1344,7 @@ static void UI_DrawMapCinematic(rectDef_t *rect, float scale, vec4_t color, qboo
 
 	if (uiInfo.mapList[map].cinematic >= -1) {
 		if (uiInfo.mapList[map].cinematic == -1) {
-#ifdef DAEMON_TODO
 			uiInfo.mapList[map].cinematic = trap_CIN_PlayCinematic(va("%s.roq", uiInfo.mapList[map].mapLoadName), 0, 0, 0, 0, (CIN_loop | CIN_silent) );
-#endif
 		}
 		if (uiInfo.mapList[map].cinematic >= 0) {
 #ifdef DAEMON_TODO
@@ -4643,9 +4639,7 @@ static void UI_FeederSelection(float feederID, int index) {
 		if (feederID == FEEDER_MAPS) {
 			ui_currentMap.integer = actual;
 			trap_Cvar_Set("ui_currentMap", va("%d", actual));
-#ifdef DAEMON_TODO
 			uiInfo.mapList[ui_currentMap.integer].cinematic = trap_CIN_PlayCinematic(va("%s.roq", uiInfo.mapList[ui_currentMap.integer].mapLoadName), 0, 0, 0, 0, (CIN_loop | CIN_silent) );
-#endif
 			UI_LoadBestScores(uiInfo.mapList[ui_currentMap.integer].mapLoadName, uiInfo.gameTypes[ui_gameType.integer].gtEnum);
 			trap_Cvar_Set("ui_opponentModel", uiInfo.mapList[ui_currentMap.integer].opponentName);
 			updateOpponentModel = qtrue;
@@ -4655,9 +4649,7 @@ static void UI_FeederSelection(float feederID, int index) {
 			UI_FixMapIndex(actual);
 			ui_currentNetMap.integer = actual;
 			trap_Cvar_Set("ui_currentNetMap", va("%d", actual));
-#ifdef DAEMON_TODO
 			uiInfo.mapList[ui_currentNetMap.integer].cinematic = trap_CIN_PlayCinematic(va("%s.roq", uiInfo.mapList[ui_currentNetMap.integer].mapLoadName), 0, 0, 0, 0, (CIN_loop | CIN_silent) );
-#endif
 		}
 	} else if (feederID == FEEDER_MAPCYCLES) {
 		uiInfo.mapCycleIndex = index;
@@ -4821,11 +4813,11 @@ static void UI_Pause(qboolean b) {
 	}
 }
 
-#ifdef DAEMON_TODO
 static int UI_PlayCinematic(const char *name, float x, float y, float w, float h) {
 	return trap_CIN_PlayCinematic(name, x, y, w, h, (CIN_loop | CIN_silent));
 }
 
+#ifdef DAEMON_TODO
 static void UI_StopCinematic(int handle) {
 	if (handle >= 0) {
 		trap_CIN_StopCinematic(handle);
@@ -5003,7 +4995,7 @@ void _UI_Init() {
 	uiInfo.uiDC.registerSound = &trap_S_RegisterSound;
 	uiInfo.uiDC.startBackgroundTrack = &trap_S_StartBackgroundTrack;
 	uiInfo.uiDC.stopBackgroundTrack = &trap_S_StopBackgroundTrack;
-	//uiInfo.uiDC.playCinematic = &UI_PlayCinematic;
+	uiInfo.uiDC.playCinematic = &UI_PlayCinematic;
 	//uiInfo.uiDC.stopCinematic = &UI_StopCinematic;
 	//uiInfo.uiDC.drawCinematic = &UI_DrawCinematic;
 	//uiInfo.uiDC.runCinematicFrame = &UI_RunCinematicFrame;

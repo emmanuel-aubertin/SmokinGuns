@@ -467,4 +467,10 @@ inline void trap_R_AddLightToScene( const vec3_t org, float intensity, float r, 
 // DAEMON_TODO this is already different in unv vs sg initial commits
 inline int	trap_R_LerpTag( orientation_t *tag, clipHandle_t mod, int startFrame, int endFrame,float frac, const char *tagName ) { return 0; }
 
+//DAEMON_TODO
+inline int trap_CIN_PlayCinematic(const char* arg0, int xpos, int ypos, int width, int height, int bits) {
+	Log::Warn("PlayCinematic %s", arg0);
+	return -1;
+}
+
 #endif
