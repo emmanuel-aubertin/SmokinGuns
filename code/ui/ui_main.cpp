@@ -37,7 +37,23 @@ USER INTERFACE MAIN
 
 #define KEYCATCH_UI (KEYCATCH_UI_KEY | KEYCATCH_UI_MOUSE)
 #define Com_Clamp Math::Clamp<float>
-#define trap_R_RegisterFont(...) // DAEMON_TODO
+
+void trap_R_RegisterFont(const char* fontName, int pointSize, fontInfo_t* font) {
+	// the font name actually isn't used by RE_RegisterFont, WTF?
+	std::string slurp = FS::PakPath::ReadFile(Str::Format("fonts/fontImage_%i.dat", pointSize));
+	if (slurp.size() != sizeof(*font)) {
+		Log::Warn("RegisterFont %s %d failed", fontName, pointSize);
+		*font = {};
+		return;
+	}
+#ifndef Q3_LITTLE_ENDIAN
+#error
+#endif
+	memcpy(font, slurp.data(), sizeof(*font));
+	for (int i = GLYPH_START; i < GLYPH_END; i++) {
+		font->glyphs[i].glyph = trap_R_RegisterShaderNoMip(font->glyphs[i].shaderName);
+	}
+}
 
 uiInfo_t uiInfo;
 
@@ -1925,7 +1941,7 @@ UI_BuildPlayerList
 ===============
 */
 static void UI_BuildPlayerList( void ) {
-	uiClientState_t	cs;
+	uiClientState_t	cs{};
 	int		n, count, team, team2, playerTeamNumber;
 	char	info[MAX_INFO_STRING];
 
