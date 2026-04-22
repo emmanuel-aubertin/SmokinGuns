@@ -512,7 +512,6 @@ This does not actually spawn an entity.
 ====================
 */
 qboolean G_ParseSpawnVars( void ) {
-	const char*		keyname;
 	const char*		com_token;
 
 	static const char *textp = CM_EntityString();
@@ -533,8 +532,8 @@ qboolean G_ParseSpawnVars( void ) {
 	// go through all the key / value pairs
 	while ( 1 ) {
 		// parse key
-		keyname = COM_Parse(&textp);
-		if ( !*keyname ) {
+		std::string keyname = COM_Parse(&textp);
+		if ( keyname.empty() ) {
 			G_Error( "G_ParseSpawnVars: EOF without closing brace" );
 		}
 
@@ -554,7 +553,7 @@ qboolean G_ParseSpawnVars( void ) {
 		if ( level.numSpawnVars == MAX_SPAWN_VARS ) {
 			G_Error( "G_ParseSpawnVars: MAX_SPAWN_VARS" );
 		}
-		level.spawnVars[ level.numSpawnVars ][0] = G_AddSpawnVarToken( keyname );
+		level.spawnVars[ level.numSpawnVars ][0] = G_AddSpawnVarToken( keyname.c_str() );
 		level.spawnVars[ level.numSpawnVars ][1] = G_AddSpawnVarToken( com_token );
 		level.numSpawnVars++;
 	}

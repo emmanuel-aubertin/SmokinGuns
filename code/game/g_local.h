@@ -1091,6 +1091,7 @@ qboolean trap_InPVSIgnorePortals( const vec3_t p1, const vec3_t p2 );
 void	trap_AdjustAreaPortalState( gentity_t *ent, qboolean open );
 int		trap_EntitiesInBox( const vec3_t mins, const vec3_t maxs, int *entityList, int maxcount );
 qboolean trap_EntityContact( const vec3_t mins, const vec3_t maxs, gentity_t *ent );
+void SV_ClearWorld( void );
 #if 0
 qboolean trap_AreasConnected( int area1, int area2 );
 int		trap_BotAllocateClient( void );

@@ -343,8 +343,6 @@ Q_EXPORT intptr_t vmMain( int command, int arg0, int arg1, int arg2, int arg3, i
 }
 #endif
 
-static IPC::SharedMemory shmRegion;
-
 void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 
 	int major = id >> 16;
@@ -685,6 +683,9 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 
 	trap_GetServerinfo( serverinfo, sizeof(serverinfo) );
 	Q_strncpyz(map, Info_ValueForKey( serverinfo, "mapname" ), sizeof(map));
+
+	CM_LoadMap(map);
+	SV_ClearWorld();
 
 	//check if there is a known prefix
 	prefix_gametype = BG_MapPrefix(map, g_gametype.integer);

@@ -653,6 +653,7 @@ void trap_Trace( trace_t *results, const vec3_t start, const vec3_t mins, const 
 	VectorCopy( end, clip.end );
 	clip.mins = mins;
 	clip.maxs = maxs;
+	if (passEntityNum == -1) passEntityNum = ENTITYNUM_NONE;
 	clip.passEntityNum = passEntityNum;
 
 	// create the bounding box of the entire move
