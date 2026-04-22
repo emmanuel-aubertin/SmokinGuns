@@ -407,6 +407,7 @@ void CG_Draw3DModel( float x, float y, float w, float h, qhandle_t model, qhandl
 	refdef.height = h;
 
 	refdef.time = cg.time;
+	refdef.gradingWeights[0] = 1.0f;
 
 	trap_R_ClearScene();
 	trap_R_AddRefEntityToScene( &ent );
@@ -3241,6 +3242,8 @@ void CG_DrawActive( stereoFrame_t stereoView ) {
 
 	if(stereoView != STEREO_CENTER)
 		CG_DrawCrosshair3D();
+
+	cg.refdef.gradingWeights[0] = 1.0f;
 
 	// draw 3D view
 	trap_R_RenderScene( &cg.refdef );

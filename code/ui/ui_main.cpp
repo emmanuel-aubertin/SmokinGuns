@@ -5087,7 +5087,8 @@ void _UI_Init(const WindowConfig & wc) {
 
 	trap_Cvar_Set("ui_actualNetGameType", va("%d", uiInfo.gameTypes[ui_netGameType.integer].gtEnum));
 
-	_UI_SetActiveMenu(UIMENU_MAIN);
+	// DAEMON_TODO I added this previously to see the main menu but it won't go away when the map starts
+	//_UI_SetActiveMenu(UIMENU_MAIN);
 }
 
 

@@ -3600,6 +3600,7 @@ void Item_Model_Paint(itemDef_t *item) {
 	VectorCopy( ent.origin, ent.oldorigin );
 
 	DC->addRefEntityToScene( &ent );
+	refdef.gradingWeights[0] = 1.0f;
 	DC->renderScene( &refdef );
 
 }
