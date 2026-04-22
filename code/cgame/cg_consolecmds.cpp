@@ -766,7 +766,14 @@ bool ConsoleCommand( void ) {
 	}
 
 	extern qboolean		UI_ConsoleCommand( int realTime );
-	return UI_ConsoleCommand(trap_Milliseconds());
+	if ( UI_ConsoleCommand(trap_Milliseconds()) ) {
+		return true;
+	}
+
+	char buffer[1024];
+	trap_EscapedArgs( buffer, sizeof ( buffer ) );
+	trap_SendClientCommand( buffer );
+	return true;
 }
 
 /*

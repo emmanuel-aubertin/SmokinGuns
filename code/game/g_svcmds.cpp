@@ -1168,5 +1168,6 @@ void G_RegisterCommands()
 	trap_AddCommand("cancelvote");
 	trap_AddCommand("playerstatus");
 	trap_AddCommand("addentity");
-	trap_AddCommand("say");
+	if (g_dedicated.integer)
+		trap_AddCommand("say");
 }
