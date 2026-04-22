@@ -854,7 +854,7 @@ static qboolean UI_ParseAnimationFile( const char *filename, animation_t *animat
 	memset( animations, 0, sizeof( animation_t ) * MAX_ANIMATIONS );
 
 	// load the file
-	len = trap_FS_FOpenFile( filename, &f, fsMode_t::FS_READ );
+	len = myOpenPakFile( filename, f );
 	if ( len <= 0 ) {
 		return qfalse;
 	}

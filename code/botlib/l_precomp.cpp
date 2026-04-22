@@ -93,6 +93,63 @@ typedef enum {qfalse, qtrue}	qboolean;
 #include "l_utils.h"
 #endif //QUAKE
 
+static void QDECL BotImport_Print(int type, char *fmt, ...)
+{
+        char str[2048];
+        va_list ap;
+
+        va_start(ap, fmt);
+        Q_vsnprintf(str, sizeof(str), fmt, ap);
+        va_end(ap);
+
+        switch(type) {
+                case PRT_MESSAGE: {
+                        Com_Printf("%s", str);
+                        break;
+                }
+                case PRT_WARNING: {
+                        Com_Printf(S_COLOR_YELLOW "Warning: %s", str);
+                        break;
+                }
+                case PRT_ERROR: {
+                        Com_Printf(S_COLOR_RED "Error: %s", str);
+                        break;
+                }
+                case PRT_FATAL: {
+                        Com_Printf(S_COLOR_RED "Fatal: %s", str);
+                        break;
+                }
+                case PRT_EXIT: {
+                        Com_Error(ERR_DROP, S_COLOR_RED "Exit: %s", str);
+                        break;
+                }
+                default: {
+                        Com_Printf("unknown print type\n");
+                        break;
+                }
+        }
+}
+
+
+//DAEMON_TODO
+#include "shared/CommonProxies.h"
+botlib_import_t botimport = [] {
+	botlib_import_t imp{};
+	//imp.FS_FOpenFile = trap_FS_FOpenFile;
+	imp.FS_FCloseFile = trap_FS_FCloseFile;
+	imp.FS_Read = trap_FS_Read;
+	//imp.FS_Seek = trap_FS_Seek;
+	imp.FS_Write = trap_FS_Write;
+
+	imp.GetMemory = [](int n) { return malloc(n); };
+	imp.FreeMemory = free;
+
+	imp.Print = BotImport_Print;
+	return imp;
+}();
+
+
+
 #define operator operator_
 
 //#define DEBUG_EVAL
@@ -3227,5 +3284,3 @@ void PC_CheckOpenSourceHandles(void)
 		} //end if
 	} //end for
 } //end of the function PC_CheckOpenSourceHandles
-
-botlib_import_t botimport; //DAEMON_TODO

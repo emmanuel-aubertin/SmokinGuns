@@ -569,7 +569,7 @@ static qboolean	G_ParseAnimationFile( const char *filename, hit_data_t *data ) {
 	animations = data->animations;
 
 	// load the file
-	len = trap_FS_FOpenFile( filename, &f, fsMode_t::FS_READ );
+	len = myOpenPakFile( filename, f );
 	if ( len <= 0 ) {
 		return qfalse;
 	}
@@ -835,7 +835,7 @@ qboolean G_ParseHitFile(hit_data_t *hit_data, int part){
 	} else
 		strcpy(name, "models/wq3_players/head.hit");
 
-	len = trap_FS_FOpenFile( name, &file, fsMode_t::FS_READ );
+	len = myOpenPakFile( name, file );
 	if ( !file ) {
 #ifdef HIT_DEBUG
 		G_Error(

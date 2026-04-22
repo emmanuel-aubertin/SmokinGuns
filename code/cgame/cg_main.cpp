@@ -1573,7 +1573,7 @@ char *CG_GetMenuBuffer(const char *filename) {
 	fileHandle_t	f;
 	static char buf[MAX_MENUFILE];
 
-	len = trap_FS_FOpenFile( filename, &f, fsMode_t::FS_READ );
+	len = myOpenPakFile( filename, f );
 	if ( !f ) {
 		trap_Print( va( S_COLOR_RED "menu file not found: %s, using default\n", filename ) );
 		return NULL;
@@ -1824,7 +1824,7 @@ void CG_LoadMenus(const char *menuFile) {
 
 	start = trap_Milliseconds();
 
-	len = trap_FS_FOpenFile( "ui/hud.txt", &f, fsMode_t::FS_READ );
+	len = myOpenPakFile( "ui/hud.txt", f );
 	if (!f) {
 		CG_Error( S_COLOR_RED "menu file not found: ui/hud.txt, unable to continue!" );
 	}

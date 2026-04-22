@@ -4,6 +4,7 @@ project(smokinguns C CXX)
 
 set(DAEMON_DIR "" CACHE STRING "Daemon engine source dir")
 
+set(Daemon_OUT ${CMAKE_CURRENT_BINARY_DIR})
 add_subdirectory("${DAEMON_DIR}" daemon_build)
 include(DaemonGame)
 

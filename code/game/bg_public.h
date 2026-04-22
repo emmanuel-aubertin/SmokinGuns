@@ -1351,6 +1351,13 @@ inline void trap_CM_TransformedBoxTrace(trace_t* results, const vec3_t start, co
 	CM_TransformedBoxTrace(results, start, end, mins, maxs, model, brushmask, 0, origin, angles, traceType_t::TT_AABB);
 }
 
+#include "shared/CommonProxies.h"
+inline int myOpenPakFile(const char* f, int& handle) {
+	std::string name(f);
+	for (char &c : name) if(c == '\\') c = '/';
+	return trap_FS_OpenPakFile(name.c_str(), handle);
+}
+
 //vmcvar.cpp
 void            trap_Cvar_Register( vmCvar_t *vmCvar, const char *varName, const char *defaultValue, int flags );
 void            trap_Cvar_Update( vmCvar_t *vmCvar );

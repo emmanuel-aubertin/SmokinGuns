@@ -57,6 +57,7 @@ typedef enum {qfalse, qtrue}	qboolean;
 #include "l_memory.h"
 //#include "l_log.h"
 #include "l_libvar.h"
+#include "../game/bg_public.h"
 #endif //BOTLIB
 
 #ifdef MEQCC
@@ -1339,7 +1340,7 @@ script_t *LoadScriptFile(const char *filename)
 		Com_sprintf(pathname, sizeof(pathname), "%s/%s", basefolder, filename);
 	else
 		Com_sprintf(pathname, sizeof(pathname), "%s", filename);
-	length = botimport.FS_FOpenFile( pathname, &fp, fsMode_t::FS_READ );
+	length = myOpenPakFile( pathname, fp );
 	if (!fp) return NULL;
 #else
 	fp = fopen(filename, "rb");
