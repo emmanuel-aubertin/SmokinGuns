@@ -781,6 +781,7 @@ qboolean SpotWouldTelefrag( gentity_t *spot );
 void G_ProcessIPBans(void);
 qboolean G_FilterPacket (const char *from);
 gclient_t	*ClientForString( const char *s );
+void G_RegisterCommands();
 
 //
 // g_weapon.c

@@ -1136,6 +1136,7 @@ bool	ConsoleCommand( void ) {
 			return qtrue;
 		}
 		// everything else will also be printed as a say command
+		// DAEMON_TODO: won't work
 		trap_SendServerCommand( -1, va("print \"server: %s\n\"", ConcatArgs(0) ) );
 		return qtrue;
 	}
@@ -1143,3 +1144,29 @@ bool	ConsoleCommand( void ) {
 	return qfalse;
 }
 
+void G_RegisterCommands()
+{
+	trap_AddCommand("entitylist");
+	trap_AddCommand("forceteam");
+	trap_AddCommand("game_memory");
+	trap_AddCommand("addbot");
+	trap_AddCommand("kickbots");
+	trap_AddCommand("botlist");
+	trap_AddCommand("addip");
+	trap_AddCommand("removeip");
+	trap_AddCommand("listip");
+	trap_AddCommand("bigtext");
+	trap_AddCommand("poponelog");
+	trap_AddCommand("poplog");
+	trap_AddCommand("mute");
+	trap_AddCommand("unmute");
+	trap_AddCommand("givemoney");
+	trap_AddCommand("giveitem");
+	trap_AddCommand("forceteamnum");
+	trap_AddCommand("kicknum");
+	trap_AddCommand("sendaway");
+	trap_AddCommand("cancelvote");
+	trap_AddCommand("playerstatus");
+	trap_AddCommand("addentity");
+	trap_AddCommand("say");
+}

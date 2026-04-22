@@ -748,6 +748,8 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	// let the server system know where the entites are
 	trap_LocateGameData( level.num_entities, sizeof( gentity_t ), sizeof( level.clients[0] ) );
 
+	G_RegisterCommands();
+
 	// reserve some spots for dead player bodies
 	InitBodyQue();
 
