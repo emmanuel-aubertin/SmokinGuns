@@ -318,6 +318,30 @@ inline void SnapVectorTowards( vec3_t v, vec3_t to ) {
 		}
 	}
 }
+inline void RotateVectorAroundVector( const vec3_t origin, const vec3_t deg_angles, vec3_t point){
+	vec3_t p, p1, p2;
+	vec3_t angles;
+
+	VectorCopy(deg_angles, angles);
+	VectorSet(angles, DEG2RAD(angles[0]), DEG2RAD(angles[1]), DEG2RAD(angles[2]));
+
+	//zx //x axis rotation
+	p[2] = point[2] * cos(angles[0]) - point[0]* sin(angles[0]);
+	p[0] = point[2] * sin(angles[0]) + point[0]* cos(angles[0]);
+	p[1] = point[1];
+
+	//xy //z axis rotation
+	p1[0] = p[0] * cos(angles[1]) - p[1]* sin(angles[1]);
+	p1[1] = p[0] * sin(angles[1]) + p[1]* cos(angles[1]);
+	p1[2] = p[2];
+
+	//yz //y axis rotation
+	p2[1] = p1[1] * cos(angles[2]) - p1[2]* sin(angles[2]);
+	p2[2] = p1[1] * sin(angles[2]) + p1[2]* cos(angles[2]);
+	p2[0] = p1[0];
+
+	VectorCopy(p2, point);
+}
 
 inline char *Q_CleanStr( char *string ) {
 	char*	d;

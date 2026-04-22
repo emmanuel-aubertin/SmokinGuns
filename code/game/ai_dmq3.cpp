@@ -3599,7 +3599,9 @@ void BotCheckConsoleMessages(bot_state_t *bs) {
 			}
 		}
 		//unify the white spaces in the message
+#ifdef DAEMON_TODO
 		trap_UnifyWhiteSpaces(ptr);
+#endif
 		//replace synonyms in the right context
 		context = BotSynonymContext(bs);
 		bx.ai.BotReplaceSynonyms(ptr, context);
@@ -3626,7 +3628,9 @@ void BotCheckConsoleMessages(bot_state_t *bs) {
 					continue;
 				}
 				//unify the message
+#ifdef DAEMON_TODO
 				trap_UnifyWhiteSpaces(message);
+#endif
 				//
 				trap_Cvar_Update(&bot_testrchat);
 				if (bot_testrchat.integer) {
