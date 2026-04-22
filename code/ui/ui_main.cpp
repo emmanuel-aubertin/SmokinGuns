@@ -5080,6 +5080,8 @@ void _UI_Init() {
 	trap_Cvar_Register(NULL, "debug_protocol", "", 0 );
 
 	trap_Cvar_Set("ui_actualNetGameType", va("%d", uiInfo.gameTypes[ui_netGameType.integer].gtEnum));
+
+	_UI_SetActiveMenu(UIMENU_MAIN);
 }
 
 

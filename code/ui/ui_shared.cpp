@@ -79,11 +79,11 @@ itemDef_t *Menu_SetPrevCursorItem(menuDef_t *menu);
 itemDef_t *Menu_SetNextCursorItem(menuDef_t *menu);
 static qboolean Menu_OverActiveItem(menuDef_t *menu, float x, float y);
 
-#ifdef CGAME
-#define MEM_POOL_SIZE  128 * 1024
-#else
+//#ifdef CGAME
+//#define MEM_POOL_SIZE  128 * 1024
+//#else
 #define MEM_POOL_SIZE  1024 * 1024
-#endif
+//#endif
 
 static char		memoryPool[MEM_POOL_SIZE];
 static int		allocPoint, outOfMemory;
@@ -2512,6 +2512,7 @@ static void Window_CloseCinematic(windowDef_t *window) {
 }
 
 static void Menu_CloseCinematics(menuDef_t *menu) {
+#ifdef DAEMON_TODO
 	if (menu) {
 		int i;
 		Window_CloseCinematic(&menu->window);
@@ -2522,6 +2523,7 @@ static void Menu_CloseCinematics(menuDef_t *menu) {
 			}
 		}
 	}
+#endif
 }
 
 static void Display_CloseCinematics( void ) {
