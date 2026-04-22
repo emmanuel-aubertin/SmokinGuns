@@ -2161,7 +2161,7 @@ void CG_LoadHudMenu( void ) {
 	cgDC.clearScene = &trap_R_ClearScene;
 	//cgDC.addRefEntityToScene = &trap_R_AddRefEntityToScene;
 	cgDC.renderScene = &trap_R_RenderScene;
-	//cgDC.registerFont = &trap_R_RegisterFont;
+	cgDC.registerFont = &trap_R_RegisterFont;
 	cgDC.ownerDrawItem = &CG_OwnerDraw;
 	cgDC.getValue = &CG_GetValue;
 	cgDC.ownerDrawVisible = &CG_OwnerDrawVisible;
@@ -2291,10 +2291,9 @@ void CG_Init( int serverMessageNum, int clientNum, const GameStateCSs &gamestate
 	// load the new map
 	CG_LoadingString( "collision map" );
 
-	trap_CM_LoadMap( cgs.mapname );
-
 	//load shader-infos
 	COM_StripExtension( cgs.mapname, name2, sizeof(name2) );
+	CM_LoadMap(FS::Path::BaseName(name2));
 	Com_sprintf(name, sizeof(name), "%s.tex", name2);
 	CG_ParseTexFile( name );
 
