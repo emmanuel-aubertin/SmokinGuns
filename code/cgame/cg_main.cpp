@@ -2235,8 +2235,8 @@ void CG_Init( int serverMessageNum, int clientNum, const GameStateCSs &gamestate
 	CG_Printf( "Cgame version: %s, %s, %s\n", Q3_VERSION, PRODUCT_RELEASE, __TIME__ );
 
 	// clear everything
-	memset( &cgs, 0, sizeof( cgs ) );
-	memset( &cg, 0, sizeof( cg ) );
+	ResetStruct(cgs);
+	ResetStruct(cg);
 	memset( cg_entities, 0, sizeof(cg_entities) );
 	memset( cg_weapons, 0, sizeof(cg_weapons) );
 	memset( cg_items, 0, sizeof(cg_items) );

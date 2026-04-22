@@ -59,7 +59,8 @@ This is called at startup and for tournement restarts
 void	CG_InitLocalEntities( void ) {
 	int		i;
 
-	memset( cg_localEntities, 0, sizeof( cg_localEntities ) );
+	for (auto& e : cg_localEntities)
+		e = {};
 	cg_activeLocalEntities.next = &cg_activeLocalEntities;
 	cg_activeLocalEntities.prev = &cg_activeLocalEntities;
 	cg_freeLocalEntities = cg_localEntities;
@@ -135,7 +136,7 @@ localEntity_t	*CG_AllocLocalEntity( void ) {
 	le = cg_freeLocalEntities;
 	cg_freeLocalEntities = cg_freeLocalEntities->next;
 
-	memset( le, 0, sizeof( *le ) );
+	*le = {};
 
 	// link into the active list
 	le->next = cg_activeLocalEntities.next;
@@ -414,10 +415,9 @@ void CG_AddFragment( localEntity_t *le ) {
 	// make it burning on the floor
 	if((le->leFlags & LEF_WHISKEY) && (le->leFlags & LEF_FIRE) &&
 		le->lightColor[0] == 2){
-		refEntity_t		fire;
+		refEntity_t		fire{};
 		//vec3_t			origin;
 
-		memset( &fire, 0, sizeof( fire ) );
 		fire.reType = refEntityType_t::RT_SPRITE;
 		fire.customShader = cgs.media.wqfx_fire;
 		fire.rotation = le->refEntity.rotation;
@@ -573,10 +573,9 @@ void CG_AddFragment( localEntity_t *le ) {
 
 		// make it burning
 		if (le->leFlags & LEF_FIRE){
-			refEntity_t		fire;
+			refEntity_t		fire{};
 			vec3_t			origin;
 
-			memset( &fire, 0, sizeof( fire ) );
 			fire.reType = refEntityType_t::RT_SPRITE;
 			fire.customShader = cgs.media.wqfx_firedrop;
 			fire.radius = 3;

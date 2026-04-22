@@ -378,7 +378,6 @@ CG_Draw3DModel
 */
 void CG_Draw3DModel( float x, float y, float w, float h, qhandle_t model, qhandle_t skin, vec3_t origin, vec3_t angles ) {
 	refdef_t		refdef;
-	refEntity_t		ent;
 
 	if ( !cg_draw3dIcons.integer || !cg_drawIcons.integer ) {
 		return;
@@ -388,7 +387,7 @@ void CG_Draw3DModel( float x, float y, float w, float h, qhandle_t model, qhandl
 
 	memset( &refdef, 0, sizeof( refdef ) );
 
-	memset( &ent, 0, sizeof( ent ) );
+	refEntity_t ent{};
 	AnglesToAxis( angles, ent.axis );
 	VectorCopy( origin, ent.origin );
 	ent.hModel = model;
@@ -1919,7 +1918,7 @@ static void CG_DrawCrosshair3D(void)
 	VectorMA(cg.refdef.vieworg, maxdist, cg.refdef.viewaxis[0], endpos);
 	CG_Trace(&trace, cg.refdef.vieworg, NULL, NULL, endpos, 0, MASK_SHOT);
 
-	memset(&ent, 0, sizeof(ent));
+	ent = {};
 	ent.reType = refEntityType_t::RT_SPRITE;
 	ent.renderfx = RF_DEPTHHACK 
 #ifdef DAEMON_TODO
@@ -3190,10 +3189,8 @@ static void CG_AddNumber( refEntity_t *re, int number, int size ) {
 }
 
 static void CG_DrawNodes(void){
-	refEntity_t		node;
+	refEntity_t		node{};
 	int i;
-
-	memset( &node, 0, sizeof(node) );
 
 	for(i=0; i < ai_nodepointer; i++){
 		vec3_t angles;

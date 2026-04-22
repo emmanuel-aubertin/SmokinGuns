@@ -641,14 +641,14 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 	}
 
 	// add the weapon
-	memset( &gun, 0, sizeof( gun ) );
+	gun = {};
 	gun.shadowPlane = parent->shadowPlane;
 	gun.renderfx = parent->renderfx;
 
 	//2nd weapon if akimbo
 	if((ps && ps->weapon2) || weapon2Num){
 
-		memset( &gun2, 0, sizeof( gun2 ) );
+		gun2 = {};
 		gun2.shadowPlane = parent->shadowPlane;
 		gun2.renderfx = parent->renderfx;
 	}
@@ -758,7 +758,7 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 				factor = (float)(SCOPE_TIME-delta)/(float)SCOPE_TIME;
 				factor = factor*factor;
 			}
-			memset( &temp, 0, sizeof( temp ) );
+			temp = {};
 			CG_PositionViewWeaponOnTag( &temp, &gun, gun.hModel, "tag_eye");
 
 			VectorSubtract(cg.refdef.vieworg, temp.origin, dist);
@@ -767,7 +767,7 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 			VectorMA(gun.origin, factor, dist, gun.origin);
 		}
 
-		memset( &scope, 0, sizeof( scope ) );
+		scope = {};
 		scope.shadowPlane = gun.shadowPlane;
 		scope.renderfx = gun.renderfx;
 
@@ -818,10 +818,9 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 		cg_thirdPerson.integer)){
 
 		if(weaponNum == WP_DYNAMITE){
-			refEntity_t		sparks;
+			refEntity_t		sparks{};
 			vec3_t			origin;
 
-			memset( &sparks, 0, sizeof( sparks ) );
 			sparks.reType = refEntityType_t::RT_SPRITE;
 			sparks.customShader = cgs.media.wqfx_sparks;
 			sparks.radius = 10;
@@ -842,10 +841,9 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 
 		// add burning flame to the molotov
 		} else if(weaponNum == WP_MOLOTOV){
-			refEntity_t		fire;
+			refEntity_t		fire{};
 			vec3_t			origin;
 
-			memset( &fire, 0, sizeof( fire ) );
 			fire.reType = refEntityType_t::RT_SPRITE;
 			fire.customShader = cgs.media.wqfx_matchfire;
 			fire.radius = 2;
@@ -937,7 +935,7 @@ muzzle:
 
 	// decide which weapon to add the flash
 	for(i = 0; i < 2; i++){
-		memset( &flash, 0, sizeof( flash ) );
+		flash = {};
 		flash.shadowPlane = parent->shadowPlane;
 		flash.renderfx = parent->renderfx;
 
@@ -996,7 +994,6 @@ Add the weapon, and flash for the player's view
 ==============
 */
 void CG_AddViewWeapon( playerState_t *ps ) {
-	refEntity_t	hand;
 	centity_t	*cent;
 	clientInfo_t	*ci;
 	float		fovOffset;
@@ -1039,7 +1036,7 @@ void CG_AddViewWeapon( playerState_t *ps ) {
 	CG_RegisterWeapon( ps->weapon );
 	weapon = &cg_weapons[ ps->weapon ];
 
-	memset (&hand, 0, sizeof(hand));
+	refEntity_t hand{};
 
 	// set up gun position
 	CG_CalculateWeaponPosition( hand.origin, angles );

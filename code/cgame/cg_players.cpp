@@ -1626,7 +1626,6 @@ Float a sprite over the player's head
 */
 static void CG_PlayerFloatSprite( centity_t *cent, qhandle_t shader ) {
 	int				rf;
-	refEntity_t		ent;
 
 	if ( (cent->currentState.number == cg.snap->ps.clientNum && !cg.renderingThirdPerson) ||
 		cg.snap->ps.persistant[PERS_TEAM] >= TEAM_SPECTATOR) {
@@ -1635,7 +1634,7 @@ static void CG_PlayerFloatSprite( centity_t *cent, qhandle_t shader ) {
 		rf = 0;
 	}
 
-	memset( &ent, 0, sizeof( ent ) );
+	refEntity_t		ent{};
 	VectorCopy( cent->lerpOrigin, ent.origin );
 	ent.origin[2] += 48;
 	ent.reType = refEntityType_t::RT_SPRITE;
@@ -1884,12 +1883,6 @@ by Spoon
 ===============
 */
 void CG_Turret( centity_t *cent ){
-	refEntity_t		tripod;
-	refEntity_t		middle;
-	refEntity_t		gatling;
-	refEntity_t		barrel;
-	refEntity_t		crank;
-	refEntity_t		mag;
 	const int		renderfx = 0;
 	vec3_t			viewangles;
 	vec3_t			angles;
@@ -1908,12 +1901,12 @@ void CG_Turret( centity_t *cent ){
 		eFlags = player->currentState.eFlags;
 	}
 
-	memset( &tripod, 0, sizeof(tripod) );
-	memset( &middle, 0, sizeof(middle) );
-	memset( &gatling, 0, sizeof(gatling) );
-	memset( &barrel, 0, sizeof(barrel) );
-	memset( &crank, 0, sizeof(crank) );
-	memset( &mag, 0, sizeof(mag) );
+	refEntity_t		tripod{};
+	refEntity_t		middle{};
+	refEntity_t		gatling{};
+	refEntity_t		barrel{};
+	refEntity_t		crank{};
+	refEntity_t		mag{};
 
 	//gatling will be picked up
 	if(cent->currentState.time2 < 0){
@@ -2194,10 +2187,8 @@ void CG_Turret( centity_t *cent ){
 	if(cent->currentState.eventParm == cg.snap->ps.clientNum
 		&& !cg_thirdPerson.integer && cg.snap->ps.weapon == WP_GATLING &&
 		cg.snap->ps.stats[STAT_GATLING_MODE]){
-		refEntity_t		hand;
+		refEntity_t		hand{};
 		float angle;
-
-		memset( &hand, 0, sizeof(hand) );
 
 		hand.hModel = cgs.media.g_hand;
 
@@ -2239,10 +2230,9 @@ void CG_Turret( centity_t *cent ){
 	}
 
 	if (eFlags & EF_FIRING){
-		refEntity_t		flash;
+		refEntity_t		flash{};
 		weaponInfo_t	*weapon = &cg_weapons[WP_GATLING];
 
-		memset( &flash, 0, sizeof( flash ) );
 		flash.shadowPlane = gatling.shadowPlane;
 		flash.renderfx = gatling.renderfx;
 
@@ -2369,11 +2359,9 @@ static int CG_AddHolster(refEntity_t *holster, refEntity_t *legs, centity_t *cen
 			continue;
 */
 		if(cent->currentState.time2 & (1 << i)){
-			refEntity_t	pistol;
+			refEntity_t	pistol{};
 
 			h_pistol = i;
-
-			memset( &pistol, 0, sizeof(pistol) );
 
 			pistol.hModel = cg_weapons[i].weaponModel;
 
@@ -2420,9 +2408,7 @@ static void AddBackWeapon(refEntity_t *torso, centity_t *cent,
 			continue;
 
 		if(cent->currentState.time2 & (1 << i)){
-			refEntity_t	weapon;
-
-			memset( &weapon, 0, sizeof(weapon) );
+			refEntity_t	weapon{};
 
 			weapon.hModel = cg_weapons[i].weaponModel;
 
@@ -2451,7 +2437,6 @@ CG_Fly
 */
 void CG_Fly( centity_t *cent) {
 	// if we have a spectator, draw a fly
-	refEntity_t fly;
 	vec3_t right, up, angles;
 	float time1;
 	float time2;
@@ -2461,7 +2446,7 @@ void CG_Fly( centity_t *cent) {
 	if(!cgs.specsareflies)
 		return;
 
-	memset( &fly, 0, sizeof(fly) );
+	refEntity_t fly{};
 
 	if(Distance(cent->lerpOrigin, cg.refdef.vieworg) > 200){
 		fly.customShader = cgs.media.bpoint;
@@ -2510,9 +2495,6 @@ CG_Player
 */
 void CG_Player( centity_t *cent ) {
 	clientInfo_t	*ci;
-	refEntity_t		legs;
-	refEntity_t		torso;
-	refEntity_t		head;
 	refEntity_t		money;
 	int				clientNum;
 	int				renderfx;
@@ -2550,9 +2532,9 @@ void CG_Player( centity_t *cent ) {
 	}
 
 
-	memset( &legs, 0, sizeof(legs) );
-	memset( &torso, 0, sizeof(torso) );
-	memset( &head, 0, sizeof(head) );
+	refEntity_t		legs{};
+	refEntity_t		torso{};
+	refEntity_t		head{};
 
 	// get the rotation information
 	CG_PlayerAngles( cent, legs.axis, torso.axis, head.axis );
@@ -2844,16 +2826,12 @@ void CG_Player( centity_t *cent ) {
 
 	// add the holsters
 	if(cgs.media.holster_l && addguns){
-		refEntity_t		holster_l;
-
-		memset( &holster_l, 0, sizeof(holster_l) );
+		refEntity_t		holster_l{};
 
 		h_pistol = CG_AddHolster( &holster_l, &legs, cent, ci, h_pistol, renderfx, shadowPlane, qtrue);
 	}
 	if(cgs.media.holster_r && addguns){
-		refEntity_t		holster_r;
-
-		memset( &holster_r, 0, sizeof(holster_r) );
+		refEntity_t		holster_r{};
 
 		CG_AddHolster( &holster_r, &legs, cent, ci, h_pistol, renderfx, shadowPlane, qfalse);
 	}
@@ -2891,14 +2869,13 @@ void CG_Player( centity_t *cent ) {
 	// add fire if nessecary
 	if(cent->currentState.powerups & (1 << PW_BURNBIT) &&
 		cent->currentState.time + FIRE_DURATION > cg.time){
-		refEntity_t		fire;
 		float factor = (float)(cent->currentState.time+FIRE_DURATION-cg.time);
 		factor /= FIRE_SHRINK;
 
 		if(cg.time < cent->currentState.time + FIRE_DURATION - FIRE_SHRINK)
 			factor = 1.0f;
 
-		memset( &fire, 0, sizeof( fire ) );
+		refEntity_t fire{};
 		fire.reType = refEntityType_t::RT_SPRITE;
 		fire.customShader = cgs.media.wqfx_fire;
 		fire.radius = 8*factor;
@@ -3001,7 +2978,7 @@ void CG_Player( centity_t *cent ) {
 
 		VectorClear(angles);
 
-		memset( &money, 0, sizeof(money) );
+		money = {};
 
 		money.hModel = cgs.media.e_moneybag;
 
@@ -3033,9 +3010,7 @@ void CG_Player( centity_t *cent ) {
 
 			if(t->currentState.eType == ET_TURRET &&
 				t->currentState.eventParm == cent->currentState.clientNum){
-				refEntity_t	mag;
-
-				memset(&mag, 0, sizeof(mag));
+				refEntity_t	mag{};
 
 				mag.hModel = cgs.media.g_mag;
 
@@ -3102,13 +3077,13 @@ void CG_ResetPlayerEntity( centity_t *cent ) {
 	VectorCopy( cent->lerpOrigin, cent->rawOrigin );
 	VectorCopy( cent->lerpAngles, cent->rawAngles );
 
-	memset( &cent->pe.legs, 0, sizeof( cent->pe.legs ) );
+	cent->pe.legs = {};
 	cent->pe.legs.yawAngle = cent->rawAngles[YAW];
 	cent->pe.legs.yawing = qfalse;
 	cent->pe.legs.pitchAngle = 0;
 	cent->pe.legs.pitching = qfalse;
 
-	memset( &cent->pe.torso, 0, sizeof( cent->pe.torso ) );
+	cent->pe.torso = {};
 	cent->pe.torso.yawAngle = cent->rawAngles[YAW];
 	cent->pe.torso.yawing = qfalse;
 	cent->pe.torso.pitchAngle = cent->rawAngles[PITCH];

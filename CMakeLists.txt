@@ -22,6 +22,7 @@ if (MSVC)
 else()
     set(WARNINGS
         -Wno-deprecated-declarations
+        -Werror=class-memaccess
     )
 endif()
 

@@ -568,9 +568,8 @@ UI_PlayerFloatSprite
 ===============
 */
 static void UI_PlayerFloatSprite( playerInfo_t *pi, vec3_t origin, qhandle_t shader ) {
-	refEntity_t		ent;
+	refEntity_t		ent{};
 
-	memset( &ent, 0, sizeof( ent ) );
 	VectorCopy( origin, ent.origin );
 	ent.origin[2] += 48;
 	ent.reType = refEntityType_t::RT_SPRITE;
@@ -624,10 +623,6 @@ UI_DrawPlayer
 ===============
 */
 void UI_DrawPlayer( float x, float y, float w, float h, playerInfo_t *pi, int time ) {
-	refdef_t		refdef;
-	refEntity_t		legs;
-	refEntity_t		torso;
-	refEntity_t		head;
 	refEntity_t		gun;
 	refEntity_t		flash;
 	vec3_t			origin;
@@ -662,10 +657,10 @@ void UI_DrawPlayer( float x, float y, float w, float h, playerInfo_t *pi, int ti
 
 	y -= jumpHeight;
 
-	memset( &refdef, 0, sizeof( refdef ) );
-	memset( &legs, 0, sizeof(legs) );
-	memset( &torso, 0, sizeof(torso) );
-	memset( &head, 0, sizeof(head) );
+	refdef_t		refdef{};
+	refEntity_t		legs{};
+	refEntity_t		torso{};
+	refEntity_t		head{};
 
 	refdef.rdflags = RDF_NOWORLDMODEL;
 
@@ -752,7 +747,7 @@ void UI_DrawPlayer( float x, float y, float w, float h, playerInfo_t *pi, int ti
 	// add the gun
 	//
 	if ( pi->currentWeapon != WP_NONE ) {
-		memset( &gun, 0, sizeof(gun) );
+		gun = {};
 		gun.hModel = pi->weaponModel;
 		UI_PositionEntityOnTag( &gun, &torso, pi->torsoModel, "tag_weapon");
 		gun.renderfx = renderfx;
@@ -768,7 +763,7 @@ void UI_DrawPlayer( float x, float y, float w, float h, playerInfo_t *pi, int ti
 	//
 	if ( dp_realtime <= pi->muzzleFlashTime ) {
 		if ( pi->flashModel ) {
-			memset( &flash, 0, sizeof(flash) );
+			flash = {};
 			flash.hModel = pi->flashModel;
 			UI_PositionEntityOnTag( &flash, &gun, pi->weaponModel, "tag_flash");
 			flash.renderfx = renderfx;

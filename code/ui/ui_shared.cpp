@@ -3576,7 +3576,7 @@ void Item_Model_Paint(itemDef_t *item) {
 
 	// add the model
 
-	memset( &ent, 0, sizeof(ent) );
+	ent = {};
 
 	//adjust = 5.0 * sin( (float)uis.realtime / 500 );
 	//adjust = 360 % (int)((float)uis.realtime / 1000);

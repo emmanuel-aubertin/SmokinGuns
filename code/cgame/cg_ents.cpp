@@ -184,7 +184,7 @@ CG_General
 ==================
 */
 static void CG_General( centity_t *cent ) {
-	refEntity_t			ent;
+	refEntity_t			ent{};
 	entityState_t		*s1;
 
 	s1 = &cent->currentState;
@@ -193,8 +193,6 @@ static void CG_General( centity_t *cent ) {
 	if (!s1->modelindex) {
 		return;
 	}
-
-	memset (&ent, 0, sizeof(ent));
 
 	// set frame
 
@@ -267,7 +265,7 @@ static void CG_Item( centity_t *cent ) {
 
 	item = &bg_itemlist[ es->modelindex ];
 	if ( cg_simpleItems.integer && item->giType != IT_TEAM ) {
-		memset( &ent, 0, sizeof( ent ) );
+		ent = {};
 		ent.reType = refEntityType_t::RT_SPRITE;
 		VectorCopy( cent->lerpOrigin, ent.origin );
 		ent.radius = 7;
@@ -288,7 +286,7 @@ static void CG_Item( centity_t *cent ) {
 
 	// items bob up and down continuously
 
-	memset (&ent, 0, sizeof(ent));
+	ent = {};
 
 	//angle assignment, new by Spoon
 	AnglesToAxis( cent->lerpAngles, ent.axis );
@@ -370,9 +368,7 @@ static void CG_Item( centity_t *cent ) {
 	trap_R_AddRefEntityToScene(&ent);
 
 	if ( item->giType == IT_WEAPON && wi->barrelModel ) {
-		refEntity_t	barrel;
-
-		memset( &barrel, 0, sizeof( barrel ) );
+		refEntity_t	barrel{};
 
 		barrel.hModel = wi->barrelModel;
 
@@ -483,7 +479,7 @@ static void CG_Missile( centity_t *cent ) {
 	}
 
 	// create the render entity
-	memset (&ent, 0, sizeof(ent));
+	ent = {};
 	VectorCopy( cent->lerpOrigin, ent.origin);
 	VectorCopy( cent->lerpOrigin, ent.oldorigin);
 
@@ -530,10 +526,9 @@ static void CG_Missile( centity_t *cent ) {
 
 	//add the sparks to the dynamite
 	if(s1->weapon == WP_DYNAMITE && (int)s1->apos.trDelta[0]){
-		refEntity_t		sparks;
+		refEntity_t		sparks{};
 		vec3_t			origin;
 
-		memset( &sparks, 0, sizeof( sparks ) );
 		sparks.reType = refEntityType_t::RT_SPRITE;
 		sparks.customShader = cgs.media.wqfx_sparks;
 		sparks.radius = 20;
@@ -554,10 +549,9 @@ static void CG_Missile( centity_t *cent ) {
 	}
 
 	if(s1->weapon == WP_MOLOTOV && s1->apos.trDelta[0] != 0.0f){
-		refEntity_t		fire;
+		refEntity_t		fire{};
 		vec3_t			origin;
 
-		memset( &fire, 0, sizeof( fire ) );
 		fire.reType = refEntityType_t::RT_SPRITE;
 		fire.customShader = cgs.media.wqfx_matchfire;
 		fire.radius = 2;
@@ -691,13 +685,12 @@ Generates a flare
 #define NO_GLOW	1
 #define	NO_LENSFLARES	2
 static void CG_Flare( centity_t *cent ){
-	refEntity_t			ent;
+	refEntity_t			ent{};
 	entityState_t		*s1;
 
 	s1 = &cent->currentState;
 
 	// create the render entity
-	memset (&ent, 0, sizeof(ent));
 	VectorCopy( cent->lerpOrigin, ent.origin);
 	VectorCopy( cent->lerpOrigin, ent.oldorigin);
 	AnglesToAxis( cent->lerpAngles, ent.axis );
@@ -751,9 +744,8 @@ static void CG_Flare( centity_t *cent ){
 		distance = Distance(s1->origin, cg.refdef.vieworg);
 
 		if(!(cent->currentState.eFlags & NO_GLOW)){
-			refEntity_t	ent2;
+			refEntity_t	ent2{};
 
-			memset( &ent2, 0, sizeof( ent2 ) );
 			VectorCopy( s1->origin, ent2.origin );
 			ent2.reType = refEntityType_t::RT_SPRITE;
 			ent2.customShader = cgs.media.flare;
@@ -781,7 +773,6 @@ CG_Mover
 ===============
 */
 static void CG_Mover( centity_t *cent ) {
-	refEntity_t		ent;
 	entityState_t		*s1;
 	
 	// Joe Kari: farclip_type and farclip_dist :
@@ -809,7 +800,7 @@ static void CG_Mover( centity_t *cent ) {
 	s1 = &cent->currentState;
 	
 	// create the render entity
-	memset (&ent, 0, sizeof(ent));
+	refEntity_t ent{};
 	VectorCopy( cent->lerpOrigin, ent.origin);
 	VectorCopy( cent->lerpOrigin, ent.oldorigin);
 	AnglesToAxis( cent->lerpAngles, ent.axis );
@@ -892,13 +883,12 @@ CG_Portal
 ===============
 */
 static void CG_Portal( centity_t *cent ) {
-	refEntity_t			ent;
+	refEntity_t			ent{};
 	entityState_t		*s1;
 
 	s1 = &cent->currentState;
 
 	// create the render entity
-	memset (&ent, 0, sizeof(ent));
 	VectorCopy( cent->lerpOrigin, ent.origin );
 	VectorCopy( s1->origin2, ent.oldorigin );
 	ByteToDir( s1->eventParm, ent.axis[0] );

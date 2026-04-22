@@ -73,7 +73,7 @@ can then be moved around
 void CG_TestModel_f (void) {
 	vec3_t		angles;
 
-	memset( &cg.testModelEntity, 0, sizeof(cg.testModelEntity) );
+	cg.testModelEntity = {};
 	if ( trap_Argc() < 2 ) {
 		return;
 	}
@@ -690,7 +690,6 @@ CG_DamageBlendBlob
 static void CG_DamageBlendBlob( void ) {
 	int			t;
 	int			maxTime;
-	refEntity_t		ent;
 
 	if (!cg_blood.integer) {
 		return;
@@ -711,7 +710,7 @@ static void CG_DamageBlendBlob( void ) {
 	}
 
 
-	memset( &ent, 0, sizeof( ent ) );
+	refEntity_t ent{};
 	ent.reType = refEntityType_t::RT_SPRITE;
 	ent.renderfx = RF_FIRST_PERSON;
 
