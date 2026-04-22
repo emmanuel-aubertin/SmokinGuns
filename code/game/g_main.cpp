@@ -39,8 +39,8 @@ typedef struct {
 	qboolean	teamShader;			// track and if changed, update shader state
 } cvarTable_t;
 
-gentity_t		g_entities[MAX_GENTITIES];
-gclient_t		g_clients[MAX_CLIENTS];
+gentity_t          *g_entities;
+gclient_t          *g_clients;
 
 vmCvar_t	g_gametype;
 
@@ -341,6 +341,8 @@ Q_EXPORT intptr_t vmMain( int command, int arg0, int arg1, int arg2, int arg3, i
 }
 #endif
 
+static IPC::SharedMemory shmRegion;
+
 void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 
 	int major = id >> 16;
@@ -351,7 +353,10 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 			IPC::HandleMsg<GameStaticInitMsg>(VM::rootChannel, std::move(reader), [] (int milliseconds) {
 				VM::InitializeProxies(milliseconds);
 				FS::Initialize();
-				VM::VMInit();
+				shmRegion = IPC::SharedMemory::Create(sizeof(gentity_t) * MAX_GENTITIES + sizeof(gclient_t) * MAX_CLIENTS);
+				char* shmBase = reinterpret_cast<char*>(shmRegion.GetBase());
+				g_entities = reinterpret_cast<gentity_t*>(shmBase);
+				g_clients = reinterpret_cast<gclient_t*>(shmBase + sizeof(gentity_t) * MAX_GENTITIES);
 			});
 			break;
 
@@ -738,8 +743,7 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	}
 
 	// let the server system know where the entites are
-	trap_LocateGameData( level.gentities, level.num_entities, sizeof( gentity_t ),
-		&level.clients[0].ps, sizeof( level.clients[0] ) );
+	trap_LocateGameData( level.num_entities, sizeof( gentity_t ), sizeof( level.clients[0] ) );
 
 	// reserve some spots for dead player bodies
 	InitBodyQue();

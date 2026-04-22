@@ -1193,7 +1193,9 @@ void ClientUserinfoChanged( int clientNum ) {
 		}
 
 		// Tequila: Advertize client if we have changed significantly his player name to a suitable one
+#ifdef DAEMON_TODO
 		Q_CleanStr( s ); // Here s is a requested name backup, clean it and compare it to the cleanname set
+#endif
 		if ( Q_stricmp( s, client->pers.cleanname ) )
 			trap_SendServerCommand( clientNum, va("cp \"Your name is %s\"", client->pers.netname) );
 	}
