@@ -183,7 +183,7 @@ Q_EXPORT intptr_t vmMain( int command, int arg0, int arg1, int arg2, int arg3, i
 }
 #endif
 
-static void Controls_GetKeyBindings (char *command, int *twokeys)
+static void Controls_GetKeyBindings (const char *command, int *twokeys)
 {
 	int		count;
 	int		j;
@@ -1088,7 +1088,7 @@ void UI_LoadMenus(const char *menuFile, qboolean reset) {
 void UI_Load(void) {
 	char lastName[1024];
 	menuDef_t *menu = Menu_GetFocused();
-	char *menuSet = UI_Cvar_VariableString("ui_menuFiles");
+	const char *menuSet = UI_Cvar_VariableString("ui_menuFiles");
 	if (menu && menu->window.name) {
 		strcpy(lastName, menu->window.name);
 	}
@@ -3981,7 +3981,7 @@ static void UI_BuildServerDisplayList(int force) {
 
 typedef struct
 {
-	char *name, *altName;
+	const char *name, *altName;
 } serverStatusCvar_t;
 
 serverStatusCvar_t serverStatusCvars[] = {
@@ -4013,7 +4013,7 @@ UI_SortServerStatusInfo
 */
 static void UI_SortServerStatusInfo( serverStatusInfo_t *info ) {
 	int i, j, index;
-	char *tmp1, *tmp2;
+	const char *tmp1, *tmp2;
 
 	// FIXME: if "gamename" == "baseq3" or "missionpack" then
 	// replace the gametype number by FFA, CTF etc.
@@ -5409,7 +5409,7 @@ to prevent it from blinking away too rapidly on local or lan games.
 ========================
 */
 void UI_DrawConnectScreen( qboolean overlay ) {
-	char			*s;
+	const char			*s;
 	uiClientState_t	cstate;
 	char			info[MAX_INFO_VALUE];
 	char text[256];
@@ -5504,8 +5504,8 @@ cvars
 
 typedef struct {
 	vmCvar_t	*vmCvar;
-	char		*cvarName;
-	char		*defaultString;
+	const char		*cvarName;
+	const char		*defaultString;
 	int			cvarFlags;
 } cvarTable_t;
 

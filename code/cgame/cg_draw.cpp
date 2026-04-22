@@ -2091,7 +2091,7 @@ CG_DrawVote
 =================
 */
 static void CG_DrawVote(void) {
-	char	*s;
+	const char	*s;
 	int		sec;
 
 	if ( !cgs.voteTime ) {

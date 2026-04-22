@@ -1018,13 +1018,13 @@ typedef enum {
 } wp_buy_type;
 
 typedef struct gitem_s {
-	char		*classname;	// spawning name
-	char		*pickup_sound;
-	char		*world_model[MAX_ITEM_MODELS];
+	const char		*classname;	// spawning name
+	const char		*pickup_sound;
+	const char		*world_model[MAX_ITEM_MODELS];
 
-	char		*icon;
+	const char		*icon;
 	float		xyrelation;		// for the icon
-	char		*pickup_name;	// for printing on pickup
+	const char		*pickup_name;	// for printing on pickup
 
 	int			quantity;		// for ammo how much, or duration of powerup
 	itemType_t	giType;			// IT_* flags

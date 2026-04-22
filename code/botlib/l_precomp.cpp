@@ -93,7 +93,7 @@ typedef enum {qfalse, qtrue}	qboolean;
 #include "l_utils.h"
 #endif //QUAKE
 
-static void QDECL BotImport_Print(int type, char *fmt, ...)
+static void QDECL BotImport_Print(int type, const char *fmt, ...)
 {
         char str[2048];
         va_list ap;
@@ -161,7 +161,7 @@ botlib_import_t botimport = [] {
 //directive name with parse function
 typedef struct directive_s
 {
-	char *name;
+	const char *name;
 	int (*func)(source_t *source);
 } directive_t;
 
@@ -185,7 +185,7 @@ define_t *globaldefines;
 // Returns:					-
 // Changes Globals:		-
 //============================================================================
-void QDECL SourceError(source_t *source, char *str, ...)
+void QDECL SourceError(source_t *source, const char *str, ...)
 {
 	char text[1024];
 	va_list ap;
@@ -209,7 +209,7 @@ void QDECL SourceError(source_t *source, char *str, ...)
 // Returns:					-
 // Changes Globals:		-
 //===========================================================================
-void QDECL SourceWarning(source_t *source, char *str, ...)
+void QDECL SourceWarning(source_t *source, const char *str, ...)
 {
 	char text[1024];
 	va_list ap;
@@ -727,7 +727,7 @@ void PC_AddBuiltinDefines(source_t *source)
 	define_t *define;
 	struct builtin
 	{
-		char *string;
+		const char* string;
 		int builtin;
 	} builtin[] = {
 		{ "__LINE__",	BUILTIN_LINE },
@@ -2937,7 +2937,7 @@ int PC_ExpectAnyToken(source_t *source, token_t *token)
 // Returns:					-
 // Changes Globals:		-
 //============================================================================
-int PC_CheckTokenString(source_t *source, char *string)
+int PC_CheckTokenString(source_t *source, const char *string)
 {
 	token_t tok;
 
@@ -3260,7 +3260,7 @@ int PC_SourceFileAndLine(int handle, char *filename, int *line)
 // Returns:				-
 // Changes Globals:		-
 //============================================================================
-void PC_SetBaseFolder(char *path)
+void PC_SetBaseFolder(const char *path)
 {
 	PS_SetBaseFolder(path);
 } //end of the function PC_SetBaseFolder

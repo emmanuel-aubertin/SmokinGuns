@@ -280,7 +280,7 @@ static __attribute__ ((format (printf, 2, 3))) void PC_SourceWarning(int handle,
 PC_SourceError
 =================
 */
-static void PRINTF_LIKE(2) PC_SourceError(int handle, char *format, ...) {
+static void PRINTF_LIKE(2) PC_SourceError(int handle, const char *format, ...) {
 	int line;
 	char filename[128];
 	va_list argptr;
@@ -3112,7 +3112,7 @@ void Item_Multi_Paint(itemDef_t *item) {
 
 
 typedef struct {
-	char	*command;
+	const char	*command;
 	int		defaultbind1;
 	int		defaultbind2;
 	int		bind1;
@@ -3121,7 +3121,7 @@ typedef struct {
 
 typedef struct
 {
-	char*	name;
+	const char*	name;
 	float	defaultvalue;
 	float	value;
 } configcvar_t;
@@ -3196,7 +3196,7 @@ static const int g_bindCount = ARRAY_LEN(g_bindings);
 Controls_GetKeyAssignment
 =================
 */
-static void Controls_GetKeyAssignment (char *command, int *twokeys)
+static void Controls_GetKeyAssignment (const char *command, int *twokeys)
 {
 	int		count;
 	int		j;
@@ -4294,12 +4294,12 @@ Keyword Hash
 
 typedef struct keywordHash_s
 {
-	char *keyword;
+	const char *keyword;
 	qboolean (*func)(itemDef_t *item, int handle);
 	struct keywordHash_s *next;
 } keywordHash_t;
 
-int KeywordHash_Key(char *keyword) {
+int KeywordHash_Key(const char *keyword) {
 	int register hash, i;
 
 	hash = 0;

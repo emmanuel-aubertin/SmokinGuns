@@ -13,7 +13,11 @@ option(BUILD_SGAME "Build server-side gamelogic" 1)
 
 if (MSVC)
     set(WARNINGS
+        /wd4127 # conditional expression is constant
+        /wd4201 # nameless struct
         /wd4244 # loss of precision conversion
+        /wd4267 # more loss of precision
+        /wd4100 # unreferenced argument
     )
 else()
     set(WARNINGS
