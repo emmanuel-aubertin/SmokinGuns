@@ -210,6 +210,8 @@ struct gentity_s {
 	qboolean	teamchange;		// just to check what teamchange is used
 
 	//new properties
+	byte gatling_buttons[USERCMD_BUTTONS / 8];
+	byte gatling_oldbuttons[USERCMD_BUTTONS / 8];
 	int			mappart;
 	int			mapparttime;
 	char		*mappartname;

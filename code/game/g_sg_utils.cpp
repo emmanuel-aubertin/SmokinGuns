@@ -303,10 +303,10 @@ static void Gatling_Think( gentity_t *self) {
 	if(self->s.eventParm != -1){
 		client = g_entities[self->s.eventParm].client;
 		// store oldbuttons
-		self->mapparttime = self->mappart;
-		self->mappart = client->buttons;
+		usercmdCopyButtons(self->gatling_oldbuttons, self->gatling_buttons);
+		usercmdCopyButtons(self->gatling_buttons, client->buttons);
 	} else {
-		self->mappart = 0;
+		usercmdClearButtons(self->gatling_buttons);
 	}
 
 	// if deployed on a breakable surface that breaks, the gatling falls down
@@ -421,7 +421,7 @@ static void Gatling_Think( gentity_t *self) {
 		self->r.contents = CONTENTS_CORPSE;
 
 		//pick gatling up
-		if(usercmdButtonPressed(client->buttons, BTN_ALT_ATTACK) && !(usercmdButtonPressed(self->mapparttime, BTN_ALT_ATTACK))){
+		if(usercmdButtonPressed(client->buttons, BTN_ALT_ATTACK) && !usercmdButtonPressed(self->gatling_oldbuttons, BTN_ALT_ATTACK)) {
 			// don't dismantle if player already has a special weapon
 			if(BG_FindPlayerWeapon(WP_WINCHESTER66, WP_GATLING, &client->ps) ||
 				(client->ps.stats[STAT_FLAGS] & SF_GAT_CARRY)){
