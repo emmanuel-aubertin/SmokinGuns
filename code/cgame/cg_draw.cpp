@@ -2148,7 +2148,6 @@ static void CG_DrawTeamVote(void) {
 	CG_DrawSmallString( 0, 90, s, 1.0F );
 }
 
-void Menu_UpdatePosition(menuDef_t *menu);
 
 static qboolean CG_DrawScoreboard( void ) {
 	static qboolean firstTime = qtrue;

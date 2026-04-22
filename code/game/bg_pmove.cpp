@@ -1254,8 +1254,6 @@ static void PM_GroundTraceMissed( void ) {
 	pml.walking = qfalse;
 }
 
-void	trap_Cvar_VariableStringBuffer( const char *var_name, char *buffer, int bufsize );
-
 void PM_FindGround( void ){
 	vec3_t		point, end;
 	trace_t		trace;

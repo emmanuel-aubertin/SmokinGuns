@@ -27,6 +27,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include "ui_shared.h"
 #include "ui_local.h"
 
+namespace UI_NS {
+
 #define K_CHAR_FLAG 0 //DAEMON_TODO
 
 #define SCROLL_TIME_START			500
@@ -4909,8 +4911,6 @@ qboolean ItemParse_cvarFloat( itemDef_t *item, int handle ) {
 	return qfalse;
 }
 
-void trap_Cvar_VariableStringBuffer( const char *var_name, char *buffer, int bufsize );
-
 qboolean ItemParse_alAvailableDevicesList( itemDef_t *item, int handle ) {
 	const char *token, *text_p;
 	char device[MAX_STRING_CHARS];
@@ -5860,3 +5860,4 @@ static qboolean Menu_OverActiveItem(menuDef_t *menu, float x, float y) {
 	return qfalse;
 }
 
+} // namespace UI_NS

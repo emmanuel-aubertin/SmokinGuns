@@ -32,6 +32,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "../../ui/menudef.h"
 
+namespace UI_NS {
+
 #define MAX_MENUNAME		32
 #define MAX_ITEMTEXT		64
 #define MAX_ITEMACTION		64
@@ -395,6 +397,7 @@ void Init_Display(displayContextDef_t *dc);
 void Display_ExpandMacros(char * buff);
 void Menu_Init(menuDef_t *menu);
 void Item_Init(itemDef_t *item);
+void Item_Text_Paint(itemDef_t *item);
 void Menu_PostParse(menuDef_t *menu);
 menuDef_t *Menu_GetFocused( void );
 void Menu_HandleKey(menuDef_t *menu, int key, qboolean down);
@@ -415,6 +418,7 @@ qboolean PC_Script_Parse(int handle, const char **out);
 int Menu_Count( void );
 void Menu_New(int handle);
 void Menu_PaintAll( void );
+void Menu_UpdatePosition(menuDef_t *menu);
 menuDef_t *Menus_ActivateByName(const char *p);
 void Menu_Reset( void );
 qboolean Menus_AnyFullScreenVisible( void );
@@ -443,6 +447,8 @@ qboolean UI_OutOfMemory( void );
 void Controls_GetConfig( void );
 void Controls_SetConfig(qboolean restart);
 void Controls_SetDefaults( void );
+
+} // namespace UI_NS
 
 #if 0
 int	trap_PC_AddGlobalDefine( char *define );

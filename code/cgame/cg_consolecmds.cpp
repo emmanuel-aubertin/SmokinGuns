@@ -194,7 +194,6 @@ void CG_BuyMenu (void) {
 }
 
 extern menuDef_t *menuScoreboard;
-void Menu_Reset( void );			// FIXME: add to right include file
 
 static void CG_LoadHud_f( void) {
   char buff[1024];

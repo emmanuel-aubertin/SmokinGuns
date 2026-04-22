@@ -1231,7 +1231,6 @@ static void CG_DrawAmmoWeapon2(int rectx, int recty){
 
 
 //
-void Item_Text_Paint(itemDef_t *item);
 extern menu_items_t menu_items[MAX_MENU_ITEMS];
 extern menuDef_t *menuItem;
 extern int menuItemCount;

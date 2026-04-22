@@ -142,6 +142,7 @@ if (BUILD_CGAME)
         # code/cgame/cg_syscalls.asm
         # code/cgame/cg_syscalls.cpp
         code/cgame/cg_unlagged.cpp
+        code/cgame/cg_ui_shared.cpp
         code/cgame/cg_view.cpp
         code/cgame/cg_weapons.cpp
         code/ui/ui_atoms.cpp
