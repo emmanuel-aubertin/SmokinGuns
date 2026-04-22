@@ -90,14 +90,22 @@ int			sv_numworldSectors;
 
 static svEntity_t              svEntities[MAX_GENTITIES];
 
-static svEntity_t *SV_SvEntityForGentity( gentity_t *e ) {
-	return svEntities + (e - g_entities);
-}
+
 static gentity_t *SV_GentityNum(int num) { return g_entities + num; };
-static gentity_t *SV_GEntityForSvEntity(svEntity_t *e) {
-	return SV_GentityNum(e - svEntities);
+
+svEntity_t	*SV_SvEntityForGentity( gentity_t *gEnt ) {
+	if ( !gEnt || gEnt->s.number < 0 || gEnt->s.number >= MAX_GENTITIES ) {
+		Com_Error( ERR_DROP, "SV_SvEntityForGentity: bad gEnt" );
+	}
+	return &svEntities[ gEnt->s.number ];
 }
 
+gentity_t *SV_GEntityForSvEntity( svEntity_t *svEnt ) {
+	int		num;
+
+	num = svEnt - svEntities;
+	return SV_GentityNum( num );
+}
 
 /*
 ===============
@@ -449,7 +457,7 @@ static void SV_AreaEntities_r( worldSector_t *node, areaParms_t *ap ) {
 SV_AreaEntities
 ================
 */
-int SV_AreaEntities( const vec3_t mins, const vec3_t maxs, int *entityList, int maxcount ) {
+int trap_EntitiesInBox( const vec3_t mins, const vec3_t maxs, int *entityList, int maxcount ) {
 	areaParms_t		ap;
 
 	ap.mins = mins;
@@ -537,7 +545,7 @@ static void SV_ClipMoveToEntities( moveclip_t *clip ) {
 	clipHandle_t	clipHandle;
 	const float		*origin, *angles;
 
-	num = SV_AreaEntities( clip->boxmins, clip->boxmaxs, touchlist, MAX_GENTITIES);
+	num = trap_EntitiesInBox( clip->boxmins, clip->boxmaxs, touchlist, MAX_GENTITIES);
 
 	if ( clip->passEntityNum != ENTITYNUM_NONE ) {
 		passOwnerNum = ( SV_GentityNum( clip->passEntityNum ) )->r.ownerNum;
@@ -686,7 +694,7 @@ int trap_PointContents( const vec3_t p, int passEntityNum ) {
 	contents = CM_PointContents( p, 0 );
 
 	// or in contents from all the other entities
-	num = SV_AreaEntities( p, p, touch, MAX_GENTITIES );
+	num = trap_EntitiesInBox( p, p, touch, MAX_GENTITIES );
 
 	for ( i=0 ; i<num ; i++ ) {
 		if ( touch[i] == passEntityNum ) {
@@ -713,54 +721,6 @@ int trap_PointContents( const vec3_t p, int passEntityNum ) {
 
 
 
-svEntity_t	*SV_SvEntityForGentity( sharedEntity_t *gEnt ) {
-	if ( !gEnt || gEnt->s.number < 0 || gEnt->s.number >= MAX_GENTITIES ) {
-		Com_Error( ERR_DROP, "SV_SvEntityForGentity: bad gEnt" );
-	}
-	return &sv.svEntities[ gEnt->s.number ];
-}
-
-sharedEntity_t *SV_GEntityForSvEntity( svEntity_t *svEnt ) {
-	int		num;
-
-	num = svEnt - sv.svEntities;
-	return SV_GentityNum( num );
-}
-
-/*
-===============
-SV_GameSendServerCommand
-
-Sends a command string to a client
-===============
-*/
-void SV_GameSendServerCommand( int clientNum, const char *text ) {
-	if ( clientNum == -1 ) {
-		SV_SendServerCommand( NULL, "%s", text );
-	} else {
-		if ( clientNum < 0 || clientNum >= sv_maxclients->integer ) {
-			return;
-		}
-		SV_SendServerCommand( svs.clients + clientNum, "%s", text );	
-	}
-}
-
-
-/*
-===============
-SV_GameDropClient
-
-Disconnects the client with a message
-===============
-*/
-void SV_GameDropClient( int clientNum, const char *reason ) {
-	if ( clientNum < 0 || clientNum >= sv_maxclients->integer ) {
-		return;
-	}
-	SV_DropClient( svs.clients + clientNum, reason );	
-}
-
-
 /*
 =================
 SV_SetBrushModel
@@ -768,7 +728,7 @@ SV_SetBrushModel
 sets mins and maxs for inline bmodels
 =================
 */
-void SV_SetBrushModel( sharedEntity_t *ent, const char *name ) {
+void trap_SetBrushModel( gentity_t *ent, const char *name ) {
 	clipHandle_t	h;
 	vec3_t			mins, maxs;
 
@@ -791,7 +751,7 @@ void SV_SetBrushModel( sharedEntity_t *ent, const char *name ) {
 
 	ent->r.contents = -1;		// we don't know exactly what is in the brushes
 
-	SV_LinkEntity( ent );		// FIXME: remove
+	trap_LinkEntity( ent );		// FIXME: remove
 }
 
 
@@ -803,7 +763,7 @@ SV_inPVS
 Also checks portalareas so that doors block sight
 =================
 */
-qboolean SV_inPVS (const vec3_t p1, const vec3_t p2)
+qboolean trap_InPVS (const vec3_t p1, const vec3_t p2)
 {
 	int		leafnum;
 	int		cluster;
@@ -833,7 +793,7 @@ SV_inPVSIgnorePortals
 Does NOT check portalareas
 =================
 */
-qboolean SV_inPVSIgnorePortals( const vec3_t p1, const vec3_t p2)
+qboolean SV_InPVSIgnorePortals( const vec3_t p1, const vec3_t p2)
 {
 	int		leafnum;
 	int		cluster;
@@ -858,7 +818,7 @@ qboolean SV_inPVSIgnorePortals( const vec3_t p1, const vec3_t p2)
 SV_AdjustAreaPortalState
 ========================
 */
-void SV_AdjustAreaPortalState( sharedEntity_t *ent, qboolean open ) {
+void trap_AdjustAreaPortalState( gentity_t *ent, qboolean open ) {
 	svEntity_t	*svEnt;
 
 	svEnt = SV_SvEntityForGentity( ent );
@@ -874,7 +834,7 @@ void SV_AdjustAreaPortalState( sharedEntity_t *ent, qboolean open ) {
 SV_EntityContact
 ==================
 */
-qboolean	SV_EntityContact( vec3_t mins, vec3_t maxs, const sharedEntity_t *gEnt, int capsule ) {
+qboolean	trap_EntityContact( vec3_t mins, vec3_t maxs, const gentity_t *gEnt ) {
 	const float	*origin, *angles;
 	clipHandle_t	ch;
 	trace_t			trace;
@@ -885,7 +845,7 @@ qboolean	SV_EntityContact( vec3_t mins, vec3_t maxs, const sharedEntity_t *gEnt,
 
 	ch = SV_ClipHandleForEntity( gEnt );
 	CM_TransformedBoxTrace ( &trace, vec3_origin, vec3_origin, mins, maxs,
-		ch, -1, origin, angles, capsule );
+		ch, -1, 0, origin, angles, traceType_t::TT_AABB );
 
 	return trace.startsolid;
 }
