@@ -614,6 +614,7 @@ DebugLine
 ================
 */
 int DebugLine(vec3_t start, vec3_t end, int color) {
+#ifdef DAEMON_TODO
 	vec3_t points[4], dir, cross, up = {0, 0, 1};
 	float dot;
 
@@ -639,6 +640,9 @@ int DebugLine(vec3_t start, vec3_t end, int color) {
 	VectorMA(points[3], 2, cross, points[3]);
 
 	return trap_DebugPolygonCreate(color, 4, points);
+#else
+	return 0;
+#endif
 }
 
 /*

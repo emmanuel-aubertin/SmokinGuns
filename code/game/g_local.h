@@ -1288,3 +1288,9 @@ int trap_Trace_New2( trace_t *results, const vec3_t start, const vec3_t mins, co
 void PopMinilog( char *str ) ;
 void PushMinilog( char *str ) ;
 void PushMinilogf( const char *msg, ... ) ;
+
+inline void trap_SendConsoleCommand(cbufExec_t when, const char* cmd) {
+	//DAEMON_TODO when is not respected
+	trap_SendConsoleCommand(cmd);
+}
+

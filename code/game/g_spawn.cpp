@@ -557,7 +557,7 @@ qboolean G_ParseSpawnVars( void ) {
 	return qtrue;
 }
 
-qboolean G_ParseSpawnString( char *string ) {
+qboolean G_ParseSpawnString( const char *string ) {
 	char	keyname[MAX_TOKEN_CHARS];
 	const char	*token;
 	int		developer = trap_Cvar_VariableIntegerValue("developer");

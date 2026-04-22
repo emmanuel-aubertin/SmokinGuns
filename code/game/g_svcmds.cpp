@@ -691,7 +691,7 @@ void Svcmd_GiveItem_f ()
 				if ( cl->ps.stats[STAT_GATLING_MODE] )  weapon = WP_GATLING;
 				else  weapon = BG_FindPlayerWeapon(WP_WINCHESTER66, WP_DYNAMITE, &cl->ps);
 				
-				if ( weapon )  item = BG_FindItemForAmmo(bg_weaponlist[weapon].clip);
+				if ( weapon )  item = BG_FindItemForAmmo((weapon_t)bg_weaponlist[weapon].clip);
 				else  return;
 			}
 			

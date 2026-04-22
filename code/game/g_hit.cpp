@@ -556,10 +556,10 @@ models/wq3_players/wq_male1/animation.cfg, etc
 ======================
 */
 static qboolean	G_ParseAnimationFile( const char *filename, hit_data_t *data ) {
-	char		*text_p, *prev;
+	const char		*text_p, *prev;
 	int			len;
 	int			i;
-	char		*token;
+	const char		*token;
 	float		fps;
 	int			skip;
 	char		text[20000];

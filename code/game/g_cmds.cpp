@@ -694,7 +694,7 @@ void SetTeam( gentity_t *ent, char *s ) {
 	if ( team >= TEAM_SPECTATOR && oldTeam != team)
 		AddTournamentQueue(client);
 
-	client->sess.sessionTeam = team;
+	client->sess.sessionTeam = (team_t)team;
 	client->sess.spectatorState = specState;
 	client->sess.spectatorClient = specClient;
 
@@ -1149,17 +1149,17 @@ void G_Say( gentity_t *ent, gentity_t *target, int mode, const char *chatText ) 
 	default:
 	case SAY_ALL:
 		G_LogPrintf( "say: %s: %s\n", ent->client->pers.netname, chatText );
-		Com_sprintf (name, sizeof(name), "%s%c%c"EC": ", ent->client->pers.netname, Q_COLOR_ESCAPE, COLOR_WHITE );
+		Com_sprintf (name, sizeof(name), "%s%c%c" EC ": ", ent->client->pers.netname, Q_COLOR_ESCAPE, COLOR_WHITE );
 		color = COLOR_GREEN;
 		PushMinilogf( "SAY: %i > %s" , ent->s.number , chatText ) ;
 		break;
 	case SAY_TEAM:
 		G_LogPrintf( "sayteam: %s: %s\n", ent->client->pers.netname, chatText );
 		if (Team_GetLocationMsg(ent, location, sizeof(location)))
-			Com_sprintf (name, sizeof(name), EC"(%s%c%c"EC") (%s)"EC": ",
+			Com_sprintf (name, sizeof(name), EC "(%s%c%c" EC ") (%s)" EC ": ",
 				ent->client->pers.netname, Q_COLOR_ESCAPE, COLOR_WHITE, location);
 		else
-			Com_sprintf (name, sizeof(name), EC"(%s%c%c"EC")"EC": ",
+			Com_sprintf (name, sizeof(name), EC "(%s%c%c" EC ")" EC ": ",
 				ent->client->pers.netname, Q_COLOR_ESCAPE, COLOR_WHITE );
 		color = COLOR_CYAN;
 		PushMinilogf( "SAYTEAM: %i > %s" , ent->s.number , chatText ) ;
@@ -1168,9 +1168,9 @@ void G_Say( gentity_t *ent, gentity_t *target, int mode, const char *chatText ) 
 		if (target && target->inuse && target->client && g_gametype.integer >= GT_TEAM &&
 			target->client->sess.sessionTeam == ent->client->sess.sessionTeam &&
 			Team_GetLocationMsg(ent, location, sizeof(location)))
-			Com_sprintf (name, sizeof(name), EC"[%s%c%c"EC"] (%s)"EC": ", ent->client->pers.netname, Q_COLOR_ESCAPE, COLOR_WHITE, location );
+			Com_sprintf (name, sizeof(name), EC "[%s%c%c" EC "] (%s)" EC ": ", ent->client->pers.netname, Q_COLOR_ESCAPE, COLOR_WHITE, location );
 		else
-			Com_sprintf (name, sizeof(name), EC"[%s%c%c"EC"]"EC": ", ent->client->pers.netname, Q_COLOR_ESCAPE, COLOR_WHITE );
+			Com_sprintf (name, sizeof(name), EC "[%s%c%c" EC "]" EC ": ", ent->client->pers.netname, Q_COLOR_ESCAPE, COLOR_WHITE );
 		color = COLOR_MAGENTA;
 		// Joe Kari: "tell" call G_Say() twice, one for the target and one for self... but we don't need to log twice.
 		if ( ent->s.number != target->s.number )
@@ -1596,7 +1596,7 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 
 		char mapcycles[ MAX_STRING_CHARS ];
 		char buf[ 100 ];
-		char *token, *p;
+		const char *token, *p;
 		qboolean match = qfalse;
 
 		trap_Cvar_VariableStringBuffer( "g_mapcycles" , mapcycles, sizeof( mapcycles ) ) ;
@@ -2258,7 +2258,7 @@ void Cmd_BuyItem_f( gentity_t *ent, qboolean cgame) {
 			else
 				i = BG_FindPlayerWeapon(WP_WINCHESTER66, WP_DYNAMITE, ps);
 			if ( i )
-				item = BG_FindItemForAmmo(bg_weaponlist[i].clip);
+				item = BG_FindItemForAmmo((weapon_t)bg_weaponlist[i].clip);
 			else
 				return;
 		}

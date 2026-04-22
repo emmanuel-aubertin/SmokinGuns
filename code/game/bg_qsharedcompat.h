@@ -19,6 +19,14 @@ typedef enum {
 	ERR_NEED_CD					// pop up the need-cd dialog
 } errorParm_t;
 
+// paramters for command buffer stuffing
+typedef enum {
+	EXEC_NOW,			// don't return until completed, a VM should NEVER use this,
+						// because some commands might cause the VM to be unloaded...
+	EXEC_INSERT,		// insert at current position, but don't run yet
+	EXEC_APPEND			// add to end of the command buffer (normal case)
+} cbufExec_t;
+
 #define KEYCATCH_CGAME (KEYCATCH_UI_KEY | KEYCATCH_UI_MOUSE) // DAEMON_TODO
 
 #define CVAR_NORESTART 0 // DAEMON_TODO
@@ -356,5 +364,9 @@ typedef enum _flag_status {
 	FLAG_TAKEN_BLUE,	// One Flag CTF
 	FLAG_DROPPED
 } flagStatus_t;
+
+#define SAY_ALL		0
+#define SAY_TEAM	1
+#define SAY_TELL	2
 
 #endif //QSHAREDCOMPAT_H_
