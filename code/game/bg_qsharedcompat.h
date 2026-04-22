@@ -267,6 +267,9 @@ typedef struct {
 #define UI_INVERSE		0x00002000
 #define UI_PULSE		0x00004000
 
+inline void Info_SetValueForKey(char* s, const char* k, const char* v) {
+	Info_SetValueForKey(s, k, v, false);
+}
 inline void MatrixMultiply( const float a[ 3 ][ 3 ], const float b[ 3 ][ 3 ], float c[ 3 ][ 3 ] ) {
 	AxisMultiply( a, b, c );
 }

@@ -27,6 +27,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include "engine/client/cg_api.h"
 #include "../game/bg_public.h"
 
+struct menuDef_t;
 
 // The entire cgame module is unloaded and reloaded on each level change,
 // so there is NO persistant data between levels on the client side.
@@ -1264,7 +1265,7 @@ typedef struct {
 	qboolean eventHandling;
 	qboolean mouseCaptured;
 	qboolean sizingHud;
-	void *capturedItem;
+	menuDef_t *capturedItem;
 	qhandle_t activeCursor;
 
 	// orders

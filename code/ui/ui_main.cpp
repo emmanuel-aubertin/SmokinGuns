@@ -1925,7 +1925,7 @@ static void UI_DrawCrosshair(rectDef_t *rect, float scale, vec4_t color) {
 
 static void UI_BuildMapCycleList( void ) {
 	char	info[MAX_INFO_STRING];
-	char	*p, *token;
+	const char	*p, *token;
 	int		i = 0;
 
 	trap_GetConfigString( CS_MAPCYCLES, info, sizeof( info ) );
@@ -2079,6 +2079,7 @@ static void UI_DrawKeyBindStatus(rectDef_t *rect, float scale, vec4_t color, int
 }
 
 static void UI_DrawGLInfo(rectDef_t *rect, float scale, vec4_t color, int textStyle) {
+#ifdef DAEMON_TODO
 	char * eptr;
 	char buff[1024];
 	const char *lines[64];
@@ -2122,8 +2123,7 @@ static void UI_DrawGLInfo(rectDef_t *rect, float scale, vec4_t color, int textSt
 			break;
 		}
 	}
-
-
+#endif
 }
 
 // FIXME: table drive
@@ -3585,6 +3585,7 @@ static void UI_RunMenuScript(char **args) {
 			Q_strncpyz(addr, uiInfo.serverStatusInfo.address, MAX_NAME_LENGTH);
 			Q_strncpyz(name, Info_ValueForKey(info, "hostname"), MAX_NAME_LENGTH);
 
+#ifdef DAEMON_TODO
 			if (strlen(name) > 0 && strlen(addr) > 0) {
 				res = trap_LAN_AddServer(AS_FAVORITES, name, addr);
 				if (res == 0) {
@@ -3600,7 +3601,9 @@ static void UI_RunMenuScript(char **args) {
 					Com_Printf("Added favorite server %s\n", addr);
 				}
 			} else Com_Printf("No Server added\n");
+#endif
 		} else if (Q_stricmp(name, "deleteFavorite") == 0) {
+#ifdef DAEMON_TODO
 			if (ui_netSource.integer == UIAS_FAVORITES) {
 				char addr[MAX_ADDRESSLENGTH];
 				trap_LAN_GetServerInfo(AS_FAVORITES, uiInfo.serverStatus.displayServers[uiInfo.serverStatus.currentServer], buff, MAX_STRING_CHARS);
@@ -3610,6 +3613,7 @@ static void UI_RunMenuScript(char **args) {
 					trap_LAN_RemoveServer(AS_FAVORITES, addr);
 				}
 			}
+#endif
 		} else if (!Q_stricmp(name, "specifyServer")){
 			char addr[MAX_NAME_LENGTH];
 
@@ -3869,6 +3873,7 @@ static void UI_BuildServerDisplayList(int force) {
 		// set list box index to zero
 		Menu_SetFeederSelection(NULL, FEEDER_SERVERS, 0, NULL);
 		// mark all servers as visible so we store ping updates for them
+#if DAEMON_TODO
 		// Nope, in SG we only mark current SG servers visible.
 		count = trap_LAN_GetServerCount(ui_netSource.integer);
 		for (i=0; i<count; i++) {
@@ -3880,6 +3885,7 @@ static void UI_BuildServerDisplayList(int force) {
 				trap_LAN_MarkServerVisible(lanSource, i, qfalse);
 			}
 		}
+#endif
 	}
 
 	// get the server count (comes from the master)
@@ -4681,7 +4687,7 @@ static void UI_FeederSelection(float feederID, int index) {
 
 
 static qboolean GameType_Parse(char **p, qboolean join) {
-	char *token;
+	const char *token;
 
 	token = COM_ParseExt(p, qtrue);
 
@@ -4742,8 +4748,8 @@ static qboolean GameType_Parse(char **p, qboolean join) {
 }
 
 static void UI_ParseGameInfo(const char *teamFile) {
-	char	*token;
-	char *p;
+	const char	*token;
+	const char *p;
 	char *buff = NULL;
 
 
@@ -4794,6 +4800,7 @@ static void UI_Pause(qboolean b) {
 	}
 }
 
+#ifdef DAEMON_TODO
 static int UI_PlayCinematic(const char *name, float x, float y, float w, float h) {
 	return trap_CIN_PlayCinematic(name, x, y, w, h, (CIN_loop | CIN_silent));
 }
@@ -4833,7 +4840,7 @@ static void UI_DrawCinematic(int handle, float x, float y, float w, float h) {
 static void UI_RunCinematicFrame(int handle) {
 	trap_CIN_RunCinematic(handle);
 }
-
+#endif
 
 
 /*
@@ -4880,7 +4887,7 @@ static void UI_BuildQ3Model_List( void )
 			COM_StripExtension(fileptr, skinname, sizeof(skinname));
 
 			// look for icon_????
-			if (Q_stricmpn(skinname, "icon_", 5) == 0)
+			if (Str::IsIPrefix("icon_", skinname))
 			{
 				if (Q_stricmp(skinname, "icon_default") == 0) {
 					Com_sprintf( uiInfo.q3HeadNames[uiInfo.q3HeadCount], sizeof(uiInfo.q3HeadNames[uiInfo.q3HeadCount]), dirptr);
@@ -5015,7 +5022,9 @@ void _UI_Init( qboolean inGameLoad ) {
 
 	Menus_CloseAll();
 
+#ifdef DAEMON_TODO
 	trap_LAN_LoadCachedServers();
+#endif
 	UI_LoadBestScores(uiInfo.mapList[ui_currentMap.integer].mapLoadName, uiInfo.gameTypes[ui_gameType.integer].gtEnum);
 
 	UI_BuildQ3Model_List();
@@ -5609,7 +5618,7 @@ static cvarTable_t		cvarTable[] = {
 	{ &ui_team_timelimit, "ui_team_timelimit", "0", CVAR_ARCHIVE },
 	{ &ui_team_friendly, "ui_team_friendly", "1", CVAR_ARCHIVE },
 
-	{ &ui_botsFile, "g_botsFile", "", CVAR_INIT|CVAR_ROM },
+	{ &ui_botsFile, "g_botsFile", "", CVAR_ROM },
 	{ &ui_spScores1, "g_spScores1", "", CVAR_ARCHIVE },
 	{ &ui_spScores2, "g_spScores2", "", CVAR_ARCHIVE },
 	{ &ui_spScores3, "g_spScores3", "", CVAR_ARCHIVE },
@@ -5844,8 +5853,10 @@ static void UI_StartServerRefresh(qboolean full)
 	char	*ptr;
 	int		lanSource;
 
-	qtime_t q;
+	qtime_t q{};
+#ifdef DAEMON_TODO
 	trap_RealTime(&q);
+#endif
 	trap_Cvar_Set( va("ui_lastServerRefresh_%i", ui_netSource.integer), va("%s-%i, %i at %i:%i", MonthAbbrev[q.tm_mon],q.tm_mday, 1900+q.tm_year,q.tm_hour,q.tm_min));
 
 	if (!full) {

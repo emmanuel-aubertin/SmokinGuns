@@ -216,6 +216,8 @@ typedef struct modelDef_s {
 #define CVAR_SHOW		0x00000004
 #define CVAR_HIDE		0x00000008
 
+struct menuDef_t;
+
 typedef struct itemDef_s {
 	Window window;					// common positional, border, style, layout info
 	Rectangle textRect;				// rectangle the text ( if any ) consumes
@@ -227,7 +229,7 @@ typedef struct itemDef_s {
 	float textscale;				// scale percentage from 72pts
 	int textStyle;					// ( optional ) style, normal and shadowed are it for now
 	const char *text;				// display text
-	void *parent;					// menu owner
+	menuDef_t *parent;					// menu owner
 	qhandle_t asset;				// handle to asset
 	const char *mouseEnterText;		// mouse enter script
 	const char *mouseExitText;		// mouse exit script
@@ -248,7 +250,7 @@ typedef struct itemDef_s {
 	void *typeData;					// type specific data ptr's
 } itemDef_t;
 
-typedef struct {
+struct menuDef_t {
 	Window window;
 	const char *font;								// font
 	qboolean fullScreen;							// covers entire screen
@@ -266,7 +268,7 @@ typedef struct {
 	vec4_t focusColor;								// focus color for items
 	vec4_t disableColor;							// focus color for items
 	itemDef_t *items[MAX_MENUITEMS];				// items this menu contains
-} menuDef_t;
+};
 
 typedef struct {
 	const char *fontStr;
@@ -419,8 +421,8 @@ qboolean Menus_AnyFullScreenVisible( void );
 void Menus_Activate(menuDef_t *menu);
 
 displayContextDef_t *Display_GetContext( void );
-void *Display_CaptureItem(int x, int y);
-qboolean Display_MouseMove(void *p, int x, int y);
+menuDef_t *Display_CaptureItem(int x, int y);
+qboolean Display_MouseMove(menuDef_t *p, int x, int y);
 int Display_CursorType(int x, int y);
 qboolean Display_KeyBindPending( void );
 void Menus_OpenByName(const char *p);
