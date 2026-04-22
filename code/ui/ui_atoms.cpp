@@ -134,6 +134,7 @@ void UI_SetBestScores(postGameInfo_t *newInfo, qboolean postGame) {
 
 void UI_LoadBestScores(const char *map, int game)
 {
+#ifdef DAEMON_TODO
 	char		fileName[MAX_QPATH];
 	fileHandle_t f;
 	postGameInfo_t newInfo;
@@ -181,6 +182,7 @@ void UI_LoadBestScores(const char *map, int game)
 			trap_FS_FCloseFile(f);
 		}
 	} 
+#endif
 }
 
 /*

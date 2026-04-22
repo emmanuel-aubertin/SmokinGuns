@@ -362,7 +362,7 @@ qboolean PC_Float_Parse(int handle, float *f) {
 Color_Parse
 =================
 */
-qboolean Color_Parse(char **p, vec4_t *c) {
+qboolean Color_Parse(const char **p, vec4_t *c) {
 	int i;
 	float f;
 
@@ -441,7 +441,7 @@ qboolean PC_Int_Parse(int handle, int *i) {
 Rect_Parse
 =================
 */
-qboolean Rect_Parse(char **p, rectDef_t *r) {
+qboolean Rect_Parse(const char **p, rectDef_t *r) {
 	if (Float_Parse(p, &r->x)) {
 		if (Float_Parse(p, &r->y)) {
 			if (Float_Parse(p, &r->w)) {
@@ -844,7 +844,7 @@ itemDef_t *Menu_GetMatchingItemByNumber(menuDef_t *menu, int index, const char *
 
 
 
-void Script_SetColor(itemDef_t *item, char **args) {
+void Script_SetColor(itemDef_t *item, const char **args) {
 	const char *name;
 	int i;
 	float f;
@@ -873,7 +873,7 @@ void Script_SetColor(itemDef_t *item, char **args) {
 	}
 }
 
-void Script_SetAsset(itemDef_t *item, char **args) {
+void Script_SetAsset(itemDef_t *item, const char **args) {
 	const char *name;
 	// expecting name to set asset to
 	if (String_Parse(args, &name)) {
@@ -883,7 +883,7 @@ void Script_SetAsset(itemDef_t *item, char **args) {
 	}
 }
 
-void Script_SetBackground(itemDef_t *item, char **args) {
+void Script_SetBackground(itemDef_t *item, const char **args) {
 	const char *name;
 	// expecting name to set asset to
 	if (String_Parse(args, &name)) {
@@ -909,7 +909,7 @@ itemDef_t *Menu_FindItemByName(menuDef_t *menu, const char *p) {
 	return NULL;
 }
 
-void Script_SetTeamColor(itemDef_t *item, char **args) {
+void Script_SetTeamColor(itemDef_t *item, const char **args) {
 	if (DC->getTeamColor) {
 		int i;
 		vec4_t color;
@@ -920,7 +920,7 @@ void Script_SetTeamColor(itemDef_t *item, char **args) {
 	}
 }
 
-void Script_SetItemColor(itemDef_t *item, char **args) {
+void Script_SetItemColor(itemDef_t *item, const char **args) {
 	const char *itemname;
 	const char *name;
 	vec4_t color;
@@ -1045,28 +1045,28 @@ void Menus_CloseAll(void) {
 }
 
 
-void Script_Show(itemDef_t *item, char **args) {
+void Script_Show(itemDef_t *item, const char **args) {
 	const char *name;
 	if (String_Parse(args, &name)) {
 		Menu_ShowItemByName(item->parent, name, qtrue);
 	}
 }
 
-void Script_Hide(itemDef_t *item, char **args) {
+void Script_Hide(itemDef_t *item, const char **args) {
 	const char *name;
 	if (String_Parse(args, &name)) {
 		Menu_ShowItemByName(item->parent, name, qfalse);
 	}
 }
 
-void Script_FadeIn(itemDef_t *item, char **args) {
+void Script_FadeIn(itemDef_t *item, const char **args) {
 	const char *name;
 	if (String_Parse(args, &name)) {
 		Menu_FadeItemByName(item->parent, name, qfalse);
 	}
 }
 
-void Script_FadeOut(itemDef_t *item, char **args) {
+void Script_FadeOut(itemDef_t *item, const char **args) {
 	const char *name;
 	if (String_Parse(args, &name)) {
 		Menu_FadeItemByName(item->parent, name, qtrue);
@@ -1075,14 +1075,14 @@ void Script_FadeOut(itemDef_t *item, char **args) {
 
 
 
-void Script_Open(itemDef_t *item, char **args) {
+void Script_Open(itemDef_t *item, const char **args) {
 	const char *name;
 	if (String_Parse(args, &name)) {
 		Menus_OpenByName(name);
 	}
 }
 
-void Script_ConditionalOpen(itemDef_t *item, char **args) {
+void Script_ConditionalOpen(itemDef_t *item, const char **args) {
 	const char *cvar;
 	const char *name1;
 	const char *name2;
@@ -1098,7 +1098,7 @@ void Script_ConditionalOpen(itemDef_t *item, char **args) {
 	}
 }
 
-void Script_Close(itemDef_t *item, char **args) {
+void Script_Close(itemDef_t *item, const char **args) {
 	const char *name;
 	if (String_Parse(args, &name)) {
 		Menus_CloseByName(name);
@@ -1126,7 +1126,7 @@ void Menu_TransitionItemByName(menuDef_t *menu, const char *p, rectDef_t rectFro
 }
 
 
-void Script_Transition(itemDef_t *item, char **args) {
+void Script_Transition(itemDef_t *item, const char **args) {
 	const char *name;
 	rectDef_t rectFrom, rectTo;
 	int time;
@@ -1159,7 +1159,7 @@ void Menu_OrbitItemByName(menuDef_t *menu, const char *p, float x, float y, floa
 }
 
 
-void Script_Orbit(itemDef_t *item, char **args) {
+void Script_Orbit(itemDef_t *item, const char **args) {
 	const char *name;
 	float cx, cy, x, y;
 	int time;
@@ -1173,7 +1173,7 @@ void Script_Orbit(itemDef_t *item, char **args) {
 
 
 
-void Script_SetFocus(itemDef_t *item, char **args) {
+void Script_SetFocus(itemDef_t *item, const char **args) {
 	const char *name;
 	itemDef_t *focusItem;
 
@@ -1192,21 +1192,21 @@ void Script_SetFocus(itemDef_t *item, char **args) {
 	}
 }
 
-void Script_SetPlayerModel(itemDef_t *item, char **args) {
+void Script_SetPlayerModel(itemDef_t *item, const char **args) {
 	const char *name;
 	if (String_Parse(args, &name)) {
 		DC->setCVar("team_model", name);
 	}
 }
 
-void Script_SetPlayerHead(itemDef_t *item, char **args) {
+void Script_SetPlayerHead(itemDef_t *item, const char **args) {
 	const char *name;
 	if (String_Parse(args, &name)) {
 		DC->setCVar("team_headmodel", name);
 	}
 }
 
-void Script_SetCvar(itemDef_t *item, char **args) {
+void Script_SetCvar(itemDef_t *item, const char **args) {
 	const char *cvar, *val;
 	if (String_Parse(args, &cvar) && String_Parse(args, &val)) {
 		DC->setCVar(cvar, val);
@@ -1214,21 +1214,21 @@ void Script_SetCvar(itemDef_t *item, char **args) {
 
 }
 
-void Script_Exec(itemDef_t *item, char **args) {
+void Script_Exec(itemDef_t *item, const char **args) {
 	const char *val;
 	if (String_Parse(args, &val)) {
 		DC->executeText(EXEC_APPEND, va("%s ; ", val));
 	}
 }
 
-void Script_Play(itemDef_t *item, char **args) {
+void Script_Play(itemDef_t *item, const char **args) {
 	const char *val;
 	if (String_Parse(args, &val)) {
 		DC->startLocalSound(DC->registerSound(val, qfalse), soundChannel_t::CHAN_LOCAL_SOUND);
 	}
 }
 
-void Script_playLooped(itemDef_t *item, char **args) {
+void Script_playLooped(itemDef_t *item, const char **args) {
 	const char *val;
 	if (String_Parse(args, &val)) {
 		DC->stopBackgroundTrack();
@@ -1266,7 +1266,8 @@ int scriptCommandCount = ARRAY_LEN(commandList);
 
 
 void Item_RunScript(itemDef_t *item, const char *s) {
-	char script[1024], *p;
+	char script[1024];
+	const char *p;
 	int i;
 	qboolean bRan;
 	memset(script, 0, sizeof(script));
@@ -1302,7 +1303,8 @@ void Item_RunScript(itemDef_t *item, const char *s) {
 
 
 qboolean Item_EnableShowViaCvar(itemDef_t *item, int flag) {
-	char script[1024], *p;
+	char script[1024];
+	const char *p;
 	memset(script, 0, sizeof(script));
 	if (item && item->enableCvar && *item->enableCvar && item->cvarTest && *item->cvarTest) {
 		char buff[1024];

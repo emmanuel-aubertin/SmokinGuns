@@ -208,6 +208,7 @@ static void Controls_GetKeyBindings (char *command, int *twokeys)
 
 	for ( j = 0; j < 256; j++ )
 	{
+#ifdef DAEMON_TODO
 		trap_Key_GetBindingBuf( j, b, 256 );
 		if ( *b == 0 ) {
 			continue;
@@ -218,6 +219,7 @@ static void Controls_GetKeyBindings (char *command, int *twokeys)
 			if (count == 2)
 				break;
 		}
+#endif
 	}
 	if(count == 0){
 		twokeys[0] = -1;
@@ -779,7 +781,9 @@ _UI_Shutdown
 =================
 */
 void _UI_Shutdown( void ) {
+#ifdef DAEMON_TODO
 	trap_LAN_SaveCachedServers();
+#endif
 }
 
 char *defaultMenu = NULL;
@@ -1134,8 +1138,10 @@ int UI_SourceForLAN(void) {
 		case UIAS_GLOBAL4:
 		case UIAS_GLOBAL5:
 			return AS_GLOBAL;
+#ifdef DAEMON_TODO
 		case UIAS_FAVORITES:
 			return AS_FAVORITES;
+#endif
 	}
 }
 
@@ -1234,12 +1240,16 @@ static void UI_DrawClanCinematic(rectDef_t *rect, float scale, vec4_t color) {
 
 		if (uiInfo.teamList[i].cinematic >= -2) {
 			if (uiInfo.teamList[i].cinematic == -1) {
+#ifdef DAEMON_TODO
 				uiInfo.teamList[i].cinematic = trap_CIN_PlayCinematic(va("%s.roq", uiInfo.teamList[i].imageName), 0, 0, 0, 0, (CIN_loop | CIN_silent) );
+#endif
 			}
 			if (uiInfo.teamList[i].cinematic >= 0) {
+#ifdef DAEMON_TODO
 				trap_CIN_RunCinematic(uiInfo.teamList[i].cinematic);
 				trap_CIN_SetExtents(uiInfo.teamList[i].cinematic, rect->x, rect->y, rect->w, rect->h);
 				trap_CIN_DrawCinematic(uiInfo.teamList[i].cinematic);
+#endif
 			} else {
 				uiInfo.teamList[i].cinematic = -2;
 			}
@@ -1253,6 +1263,7 @@ static void UI_DrawClanCinematic(rectDef_t *rect, float scale, vec4_t color) {
 }
 
 static void UI_DrawPreviewCinematic(rectDef_t *rect, float scale, vec4_t color) {
+#ifdef DAEMON_TODO
 	if (uiInfo.previewMovie > -2) {
 		uiInfo.previewMovie = trap_CIN_PlayCinematic(va("%s.roq", uiInfo.movieList[uiInfo.movieIndex]), 0, 0, 0, 0, (CIN_loop | CIN_silent) );
 		if (uiInfo.previewMovie >= 0) {
@@ -1263,7 +1274,7 @@ static void UI_DrawPreviewCinematic(rectDef_t *rect, float scale, vec4_t color) 
 			uiInfo.previewMovie = -2;
 		}
 	}
-
+#endif
 }
 
 
@@ -1365,12 +1376,16 @@ static void UI_DrawMapCinematic(rectDef_t *rect, float scale, vec4_t color, qboo
 
 	if (uiInfo.mapList[map].cinematic >= -1) {
 		if (uiInfo.mapList[map].cinematic == -1) {
+#ifdef DAEMON_TODO
 			uiInfo.mapList[map].cinematic = trap_CIN_PlayCinematic(va("%s.roq", uiInfo.mapList[map].mapLoadName), 0, 0, 0, 0, (CIN_loop | CIN_silent) );
+#endif
 		}
 		if (uiInfo.mapList[map].cinematic >= 0) {
+#ifdef DAEMON_TODO
 			trap_CIN_RunCinematic(uiInfo.mapList[map].cinematic);
 			trap_CIN_SetExtents(uiInfo.mapList[map].cinematic, rect->x, rect->y, rect->w, rect->h);
 			trap_CIN_DrawCinematic(uiInfo.mapList[map].cinematic);
+#endif
 		} else {
 			uiInfo.mapList[map].cinematic = -2;
 		}
@@ -1496,9 +1511,11 @@ static void UI_DrawNetMapCinematic(rectDef_t *rect, float scale, vec4_t color) {
 	}
 
 	if (uiInfo.serverStatus.currentServerCinematic >= 0) {
+#ifdef DAEMON_TODO
 		trap_CIN_RunCinematic(uiInfo.serverStatus.currentServerCinematic);
 		trap_CIN_SetExtents(uiInfo.serverStatus.currentServerCinematic, rect->x, rect->y, rect->w, rect->h);
 		trap_CIN_DrawCinematic(uiInfo.serverStatus.currentServerCinematic);
+#endif
 	} else {
 		UI_DrawNetMapPreview(rect, scale, color);
 	}
@@ -1899,7 +1916,7 @@ static void UI_DrawBotSkill(rectDef_t *rect, float scale, vec4_t color, int text
 
 static void UI_DrawRedBlue(rectDef_t *rect, float scale, vec4_t color, int textStyle) {
 	char info[MAX_INFO_STRING];
-	char *teamname;
+	const char *teamname;
 
 	trap_GetConfigString( CS_SERVERINFO, info, sizeof(info) );
 
@@ -2939,9 +2956,11 @@ static float UI_GetValue(int ownerDraw) {
 UI_ServersQsortCompare
 =================
 */
+#ifdef DAEMON_TODO
 static int QDECL UI_ServersQsortCompare( const void *arg1, const void *arg2 ) {
 	return trap_LAN_CompareServers( UI_SourceForLAN(), uiInfo.serverStatus.sortKey, uiInfo.serverStatus.sortDir, *(int*)arg1, *(int*)arg2);
 }
+#endif
 
 
 /*
@@ -3280,7 +3299,7 @@ static void UI_Update(const char *name) {
 	}
 }
 
-static void UI_RunMenuScript(char **args) {
+static void UI_RunMenuScript(const char **args) {
 	const char *name, *name2;
 	char buff[1024];
 
@@ -3398,9 +3417,11 @@ static void UI_RunMenuScript(char **args) {
 		} else if (Q_stricmp(name, "LoadMods") == 0) {
 			UI_LoadMods();
 		} else if (Q_stricmp(name, "playMovie") == 0) {
+#ifdef DAEMON_TODO
 			if (uiInfo.previewMovie >= 0) {
 				trap_CIN_StopCinematic(uiInfo.previewMovie);
 			}
+#endif
 			trap_Cmd_ExecuteText( EXEC_APPEND, va("cinematic %s.roq 2\n", uiInfo.movieList[uiInfo.movieIndex]));
 		} else if (Q_stricmp(name, "RunMod") == 0) {
 			trap_Cvar_Set( "fs_game", uiInfo.modList[uiInfo.modIndex].modName);
@@ -3433,7 +3454,9 @@ static void UI_RunMenuScript(char **args) {
 			UI_BuildServerDisplayList(qtrue);
 			UI_FeederSelection(FEEDER_SERVERS, 0);
 		} else if (Q_stricmp(name, "ServerStatus") == 0) {
+#ifdef DAEMON_TODO
 			trap_LAN_GetServerAddressString(UI_SourceForLAN(), uiInfo.serverStatus.displayServers[uiInfo.serverStatus.currentServer], uiInfo.serverStatusAddress, sizeof(uiInfo.serverStatusAddress));
+#endif
 			UI_BuildServerStatus(qtrue);
 		} else if (Q_stricmp(name, "FoundPlayerServerStatus") == 0) {
 			Q_strncpyz(uiInfo.serverStatusAddress, uiInfo.foundPlayerServerAddresses[uiInfo.currentFoundPlayerServer], sizeof(uiInfo.serverStatusAddress));
@@ -3445,6 +3468,7 @@ static void UI_RunMenuScript(char **args) {
 			uiInfo.serverStatusInfo.numLines = 0;
 			Menu_SetFeederSelection(NULL, FEEDER_FINDPLAYER, 0, NULL);
 		} else if (Q_stricmp(name, "JoinServer") == 0) {
+#ifdef DAEMON_TODO
 			trap_Cvar_Set("cg_thirdPerson", "0");
 			trap_Cvar_Set("cg_cameraOrbit", "0");
 			trap_Cvar_Set("ui_singlePlayerActive", "0");
@@ -3452,6 +3476,7 @@ static void UI_RunMenuScript(char **args) {
 				trap_LAN_GetServerAddressString(UI_SourceForLAN(), uiInfo.serverStatus.displayServers[uiInfo.serverStatus.currentServer], buff, 1024);
 				trap_Cmd_ExecuteText( EXEC_APPEND, va( "connect %s\n", buff ) );
 			}
+#endif
 		} else if (Q_stricmp(name, "FoundPlayerJoinServer") == 0) {
 			trap_Cvar_Set("ui_singlePlayerActive", "0");
 			if (uiInfo.currentFoundPlayerServer >= 0 && uiInfo.currentFoundPlayerServer < uiInfo.numFoundPlayerServers) {
@@ -3548,6 +3573,7 @@ static void UI_RunMenuScript(char **args) {
 				trap_Cmd_ExecuteText( EXEC_APPEND, va("addbot %s %i %s\n", UI_GetBotNameByNumber(uiInfo.botIndex), uiInfo.skillIndex+1, (uiInfo.redBlue == 0) ? "Red" : "Blue") );
 			}
 		} else if (Q_stricmp(name, "addFavorite") == 0) {
+#ifdef DAEMON_TODO
 			if (ui_netSource.integer != UIAS_FAVORITES) {
 				char name[MAX_NAME_LENGTH];
 				char addr[MAX_ADDRESSLENGTH];
@@ -3573,6 +3599,7 @@ static void UI_RunMenuScript(char **args) {
 					}
 				}
 			}
+#endif
 		} else if(!Q_stricmp(name, "addFavorite_ingame")){
 			char		info[MAX_INFO_STRING];
 			char		name[MAX_NAME_LENGTH];
@@ -3625,6 +3652,7 @@ static void UI_RunMenuScript(char **args) {
 				trap_Cmd_ExecuteText( EXEC_APPEND, "\n" );
 			}
 		} else if (Q_stricmp(name, "createFavorite") == 0) {
+#ifdef DAEMON_TODO
 			char name[MAX_NAME_LENGTH];
 			char addr[MAX_ADDRESSLENGTH];
 			int res;
@@ -3647,6 +3675,7 @@ static void UI_RunMenuScript(char **args) {
 					Com_Printf("Added favorite server %s\n", addr);
 				}
 			}
+#endif
 		} else if (Q_stricmp(name, "orders") == 0) {
 			const char *orders;
 			if (String_Parse(args, &orders)) {
@@ -3799,6 +3828,7 @@ UI_BinaryServerInsertion
 ==================
 */
 static void UI_BinaryServerInsertion(int num) {
+#ifdef DAEMON_TODO
 	int mid, offset, res, len;
 
 	// use binary search to insert server
@@ -3830,6 +3860,7 @@ static void UI_BinaryServerInsertion(int num) {
 		offset++;
 	}
 	UI_InsertServerIntoDisplayList(num, offset);
+#endif
 }
 
 /*
@@ -3838,6 +3869,7 @@ UI_BuildServerDisplayList
 ==================
 */
 static void UI_BuildServerDisplayList(int force) {
+#if DAEMON_TODO
 	int i, count, clients, maxClients, ping, game, len, visible;
 	char info[MAX_STRING_CHARS];
 	static int numinvisible;
@@ -3873,7 +3905,6 @@ static void UI_BuildServerDisplayList(int force) {
 		// set list box index to zero
 		Menu_SetFeederSelection(NULL, FEEDER_SERVERS, 0, NULL);
 		// mark all servers as visible so we store ping updates for them
-#if DAEMON_TODO
 		// Nope, in SG we only mark current SG servers visible.
 		count = trap_LAN_GetServerCount(ui_netSource.integer);
 		for (i=0; i<count; i++) {
@@ -3885,7 +3916,6 @@ static void UI_BuildServerDisplayList(int force) {
 				trap_LAN_MarkServerVisible(lanSource, i, qfalse);
 			}
 		}
-#endif
 	}
 
 	// get the server count (comes from the master)
@@ -3958,6 +3988,7 @@ static void UI_BuildServerDisplayList(int force) {
 	uiInfo.serverStatus.refreshtime = uiInfo.uiDC.realTime;
 
 	// if there were no servers visible for ping updates
+#endif
 }
 
 typedef struct
@@ -4237,6 +4268,7 @@ static void UI_BuildFindPlayerList(qboolean force) {
 			// reuse pending slot
 			uiInfo.pendingServerStatus.server[i].valid = qfalse;
 			// if we didn't try to get the status of all servers in the main browser yet
+#ifdef DAEMON_TODO
 			if (uiInfo.pendingServerStatus.num < uiInfo.serverStatus.numDisplayServers) {
 				uiInfo.pendingServerStatus.server[i].startTime = uiInfo.uiDC.realTime;
 				lanSource = UI_SourceForLAN();
@@ -4250,6 +4282,7 @@ static void UI_BuildFindPlayerList(qboolean force) {
 								sizeof(uiInfo.foundPlayerServerNames[uiInfo.numFoundPlayerServers-1]),
 									"searching %d/%d...", uiInfo.pendingServerStatus.num, numFound);
 			}
+#endif
 		}
 	}
 	for (i = 0; i < MAX_SERVERSTATUSREQUESTS; i++) {
@@ -4490,6 +4523,7 @@ static const char *UI_FeederItemText(float feederID, int index, int column, qhan
 	} else if (feederID == FEEDER_MAPCYCLES) {
 		return uiInfo.mapCycles[index];
 	} else if (feederID == FEEDER_SERVERS) {
+#ifdef DAEMON_TODO
 		if (index >= 0 && index < uiInfo.serverStatus.numDisplayServers) {
 			int ping, game;
 			if (lastColumn != column || lastTime > uiInfo.uiDC.realTime + 5000) {
@@ -4543,6 +4577,7 @@ static const char *UI_FeederItemText(float feederID, int index, int column, qhan
 					}
 			}
 		}
+#endif
 	} else if (feederID == FEEDER_SERVERSTATUS) {
 		if ( index >= 0 && index < uiInfo.serverStatusInfo.numLines ) {
 			if ( column >= 0 && column < 4 ) {
@@ -4620,7 +4655,9 @@ static void UI_FeederSelection(float feederID, int index) {
 		int actual, map;
 		map = (feederID == FEEDER_ALLMAPS) ? ui_currentNetMap.integer : ui_currentMap.integer;
 		if (uiInfo.mapList[map].cinematic >= 0) {
+#ifdef DAEMON_TODO
 			trap_CIN_StopCinematic(uiInfo.mapList[map].cinematic);
+#endif
 			uiInfo.mapList[map].cinematic = -1;
 		}
 		UI_SelectedMap(index, &actual);
@@ -4630,7 +4667,9 @@ static void UI_FeederSelection(float feederID, int index) {
 		if (feederID == FEEDER_MAPS) {
 			ui_currentMap.integer = actual;
 			trap_Cvar_Set("ui_currentMap", va("%d", actual));
+#ifdef DAEMON_TODO
 			uiInfo.mapList[ui_currentMap.integer].cinematic = trap_CIN_PlayCinematic(va("%s.roq", uiInfo.mapList[ui_currentMap.integer].mapLoadName), 0, 0, 0, 0, (CIN_loop | CIN_silent) );
+#endif
 			UI_LoadBestScores(uiInfo.mapList[ui_currentMap.integer].mapLoadName, uiInfo.gameTypes[ui_gameType.integer].gtEnum);
 			trap_Cvar_Set("ui_opponentModel", uiInfo.mapList[ui_currentMap.integer].opponentName);
 			updateOpponentModel = qtrue;
@@ -4640,7 +4679,9 @@ static void UI_FeederSelection(float feederID, int index) {
 			UI_FixMapIndex(actual);
 			ui_currentNetMap.integer = actual;
 			trap_Cvar_Set("ui_currentNetMap", va("%d", actual));
+#ifdef DAEMON_TODO
 			uiInfo.mapList[ui_currentNetMap.integer].cinematic = trap_CIN_PlayCinematic(va("%s.roq", uiInfo.mapList[ui_currentNetMap.integer].mapLoadName), 0, 0, 0, 0, (CIN_loop | CIN_silent) );
+#endif
 		}
 	} else if (feederID == FEEDER_MAPCYCLES) {
 		uiInfo.mapCycleIndex = index;
@@ -4650,13 +4691,17 @@ static void UI_FeederSelection(float feederID, int index) {
 		trap_LAN_GetServerInfo(UI_SourceForLAN(), uiInfo.serverStatus.displayServers[index], info, MAX_STRING_CHARS);
 		uiInfo.serverStatus.currentServerPreview = trap_R_RegisterShaderNoMip(va("levelshots/%s", Info_ValueForKey(info, "mapname")));
 		if (uiInfo.serverStatus.currentServerCinematic >= 0) {
+#ifdef DAEMON_TODO
 			trap_CIN_StopCinematic(uiInfo.serverStatus.currentServerCinematic);
+#endif
 			uiInfo.serverStatus.currentServerCinematic = -1;
 		}
 		mapName = Info_ValueForKey(info, "mapname");
+#ifdef DAEMON_TODO
 		if (mapName && *mapName) {
 			uiInfo.serverStatus.currentServerCinematic = trap_CIN_PlayCinematic(va("%s.roq", mapName), 0, 0, 0, 0, (CIN_loop | CIN_silent) );
 		}
+#endif
 	} else if (feederID == FEEDER_SERVERSTATUS) {
 		//
 	} else if (feederID == FEEDER_FINDPLAYER) {
@@ -4675,18 +4720,20 @@ static void UI_FeederSelection(float feederID, int index) {
 	} else if (feederID == FEEDER_MODS) {
 		uiInfo.modIndex = index;
 	} else if (feederID == FEEDER_CINEMATICS) {
+#ifdef DAEMON_TODO
 		uiInfo.movieIndex = index;
 		if (uiInfo.previewMovie >= 0) {
 			trap_CIN_StopCinematic(uiInfo.previewMovie);
 		}
 		uiInfo.previewMovie = -1;
+#endif
 	} else if (feederID == FEEDER_DEMOS) {
 		uiInfo.demoIndex = index;
 	}
 }
 
 
-static qboolean GameType_Parse(char **p, qboolean join) {
+static qboolean GameType_Parse(const char **p, qboolean join) {
 	const char *token;
 
 	token = COM_ParseExt(p, qtrue);
@@ -4946,12 +4993,12 @@ void _UI_Init( qboolean inGameLoad ) {
 	uiInfo.uiDC.modelBounds = &trap_R_ModelBounds;
 	uiInfo.uiDC.fillRect = &UI_FillRect;
 	uiInfo.uiDC.drawRect = &_UI_DrawRect;
-	uiInfo.uiDC.drawSides = &_UI_DrawSides;
-	uiInfo.uiDC.drawTopBottom = &_UI_DrawTopBottom;
+	//uiInfo.uiDC.drawSides = &_UI_DrawSides;
+	//uiInfo.uiDC.drawTopBottom = &_UI_DrawTopBottom;
 	uiInfo.uiDC.clearScene = &trap_R_ClearScene;
-	uiInfo.uiDC.addRefEntityToScene = &trap_R_AddRefEntityToScene;
+	//uiInfo.uiDC.addRefEntityToScene = &trap_R_AddRefEntityToScene;
 	uiInfo.uiDC.renderScene = &trap_R_RenderScene;
-	uiInfo.uiDC.registerFont = &trap_R_RegisterFont;
+	//uiInfo.uiDC.registerFont = &trap_R_RegisterFont;
 	uiInfo.uiDC.ownerDrawItem = &UI_OwnerDraw;
 	uiInfo.uiDC.getValue = &UI_GetValue;
 	uiInfo.uiDC.ownerDrawVisible = &UI_OwnerDrawVisible;
@@ -4961,18 +5008,18 @@ void _UI_Init( qboolean inGameLoad ) {
 	uiInfo.uiDC.getCVarString = trap_Cvar_VariableStringBuffer;
 	uiInfo.uiDC.getCVarValue = trap_Cvar_VariableValue;
 	uiInfo.uiDC.drawTextWithCursor = &Text_PaintWithCursor;
-	uiInfo.uiDC.setOverstrikeMode = &trap_Key_SetOverstrikeMode;
-	uiInfo.uiDC.getOverstrikeMode = &trap_Key_GetOverstrikeMode;
+	//uiInfo.uiDC.setOverstrikeMode = &trap_Key_SetOverstrikeMode;
+	//uiInfo.uiDC.getOverstrikeMode = &trap_Key_GetOverstrikeMode;
 	uiInfo.uiDC.startLocalSound = &trap_S_StartLocalSound;
 	uiInfo.uiDC.ownerDrawHandleKey = &UI_OwnerDrawHandleKey;
 	uiInfo.uiDC.feederCount = &UI_FeederCount;
 	uiInfo.uiDC.feederItemImage = &UI_FeederItemImage;
 	uiInfo.uiDC.feederItemText = &UI_FeederItemText;
 	uiInfo.uiDC.feederSelection = &UI_FeederSelection;
-	uiInfo.uiDC.setBinding = &trap_Key_SetBinding;
-	uiInfo.uiDC.getBindingBuf = &trap_Key_GetBindingBuf;
-	uiInfo.uiDC.keynumToStringBuf = &trap_Key_KeynumToStringBuf;
-	uiInfo.uiDC.executeText = &trap_Cmd_ExecuteText;
+	//uiInfo.uiDC.setBinding = &trap_Key_SetBinding;
+	//uiInfo.uiDC.getBindingBuf = &trap_Key_GetBindingBuf;
+	//uiInfo.uiDC.keynumToStringBuf = &trap_Key_KeynumToStringBuf;
+	//uiInfo.uiDC.executeText = &trap_Cmd_ExecuteText;
 	uiInfo.uiDC.Error = &Com_Error;
 	uiInfo.uiDC.Print = &Com_Printf;
 	uiInfo.uiDC.Pause = &UI_Pause;
@@ -4980,10 +5027,10 @@ void _UI_Init( qboolean inGameLoad ) {
 	uiInfo.uiDC.registerSound = &trap_S_RegisterSound;
 	uiInfo.uiDC.startBackgroundTrack = &trap_S_StartBackgroundTrack;
 	uiInfo.uiDC.stopBackgroundTrack = &trap_S_StopBackgroundTrack;
-	uiInfo.uiDC.playCinematic = &UI_PlayCinematic;
-	uiInfo.uiDC.stopCinematic = &UI_StopCinematic;
-	uiInfo.uiDC.drawCinematic = &UI_DrawCinematic;
-	uiInfo.uiDC.runCinematicFrame = &UI_RunCinematicFrame;
+	//uiInfo.uiDC.playCinematic = &UI_PlayCinematic;
+	//uiInfo.uiDC.stopCinematic = &UI_StopCinematic;
+	//uiInfo.uiDC.drawCinematic = &UI_DrawCinematic;
+	//uiInfo.uiDC.runCinematicFrame = &UI_RunCinematicFrame;
 
 	Init_Display(&uiInfo.uiDC);
 
@@ -5403,7 +5450,8 @@ void UI_DrawConnectScreen( qboolean overlay ) {
 	trap_GetClientState( &cstate );
 
 	info[0] = '\0';
-	if( trap_GetConfigString( CS_SERVERINFO, info, sizeof(info) ) ) {
+	trap_GetConfigString( CS_SERVERINFO, info, sizeof(info) );
+	if (*info) {
 		Text_PaintCenter(centerPoint, yStart, scale, colorWhite, va( "Loading %s", Info_ValueForKey( info, "mapname" )), 0);
 	}
 
