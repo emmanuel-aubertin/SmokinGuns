@@ -35,7 +35,7 @@ int forceModelModificationCount = -1;
 void CG_Init( int serverMessageNum, int clientNum, const GameStateCSs &gamestate, const WindowConfig &glconf );
 void CG_Shutdown( void );
 
-void _UI_Init();
+void _UI_Init( const WindowConfig & );
 void _UI_Shutdown( void );
 void _UI_KeyEvent( int key, qboolean down );
 void _UI_MouseEvent( int dx, int dy );
@@ -124,7 +124,7 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 
 			case CG_ROCKET_VM_INIT:
 				IPC::HandleMsg<CGameRocketInitMsg>(VM::rootChannel, std::move(reader), [] (const WindowConfig& windowConfig) {
-					_UI_Init();
+					_UI_Init(windowConfig);
 					cmdBuffer.TryFlush();
 				});
 				break;

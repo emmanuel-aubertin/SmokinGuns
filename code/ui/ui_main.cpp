@@ -4922,7 +4922,7 @@ static void UI_BuildQ3Model_List( void )
 UI_Init
 =================
 */
-void _UI_Init() {
+void _UI_Init(const WindowConfig & wc) {
 	const char *menuSet;
 
 	Com_Printf( "UI version: %s, %s, %s\n", Q3_VERSION, PRODUCT_RELEASE, __TIME__ );
@@ -4931,10 +4931,8 @@ void _UI_Init() {
 	UI_RegisterCvars();
 	UI_InitMemory();
 
-#ifdef DAEMON_TODO
 	// cache redundant calulations
-	trap_GetGlconfig( &uiInfo.uiDC.glconfig );
-#endif
+	uiInfo.uiDC.glconfig = wc;
 
 	// for 640x480 virtualized screen
 	uiInfo.uiDC.yscale = uiInfo.uiDC.glconfig.vidHeight * (1.0/480.0);
