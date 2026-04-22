@@ -3257,10 +3257,62 @@ vec4_t  g_color_table[NUM_COLORS] =
 
 void CompleteCommand(int) {}
 
+#define	PSF(x) #x,(int)&((playerState_t*)0)->x
+NetcodeTable	playerStateFields =
+{
+{ PSF(commandTime), 32, 0 },
+{ PSF(origin[0]), 0, 0 },
+{ PSF(origin[1]), 0, 0 },
+{ PSF(bobCycle), 8, 0 },
+{ PSF(velocity[0]), 0, 0 },
+{ PSF(velocity[1]), 0, 0 },
+{ PSF(viewangles[1]), 0, 0 },
+{ PSF(viewangles[0]), 0, 0 },
+{ PSF(weaponTime), -16, 0 },
+{ PSF(origin[2]), 0, 0 },
+{ PSF(velocity[2]), 0, 0 },
+{ PSF(legsTimer), 8, 0 },
+{ PSF(pm_time), -16, 0 },
+{ PSF(eventSequence), 16, 0 },
+{ PSF(torsoAnim), 8, 0 },
+{ PSF(movementDir), 4, 0 },
+{ PSF(events[0]), 8, 0 },
+{ PSF(legsAnim), 8, 0 },
+{ PSF(events[1]), 8, 0 },
+{ PSF(pm_flags), 16, 0 },
+{ PSF(groundEntityNum), GENTITYNUM_BITS, 0 },
+{ PSF(weaponstate), 4, 0 },
+{ PSF(eFlags), 16, 0 },
+{ PSF(externalEvent), 10, 0 },
+{ PSF(gravity), 16, 0 },
+{ PSF(speed), 16, 0 },
+{ PSF(delta_angles[1]), 16, 0 },
+{ PSF(externalEventParm), 8, 0 },
+{ PSF(viewheight), -8, 0 },
+{ PSF(damageEvent), 8, 0 },
+{ PSF(damageYaw), 8, 0 },
+{ PSF(damagePitch), 8, 0 },
+{ PSF(damageCount), 8, 0 },
+{ PSF(generic1), 8, 0 },
+{ PSF(pm_type), 8, 0 },
+{ PSF(delta_angles[0]), 16, 0 },
+{ PSF(delta_angles[2]), 16, 0 },
+{ PSF(torsoTimer), 12, 0 },
+{ PSF(eventParms[0]), 8, 0 },
+{ PSF(eventParms[1]), 8, 0 },
+{ PSF(clientNum), 8, 0 },
+{ PSF(weapon), 5, 0 },
+{ PSF(viewangles[2]), 0, 0 },
+{ PSF(grapplePoint[0]), 0, 0 },
+{ PSF(grapplePoint[1]), 0, 0 },
+{ PSF(grapplePoint[2]), 0, 0 },
+//{ PSF(jumppad_ent), GENTITYNUM_BITS, 0 },
+{ PSF(loopSound), 16, 0 }
+};
+
 namespace VM {
 void GetNetcodeTables(NetcodeTable& playerStateTable, int& playerStateSize) {
-	//DAEMON_TODO
-	playerStateTable = {};
-	playerStateSize = 0;
+	playerStateTable = playerStateFields;
+	playerStateSize = sizeof(playerState_t);
 }
 }
