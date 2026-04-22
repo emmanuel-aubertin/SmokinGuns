@@ -100,6 +100,7 @@ if (BUILD_SGAME)
         code/game/g_weapon.cpp
         code/game/inv.h
         code/game/match.h
+        code/game/sv_world.cpp
         code/game/syn.h
     )
 

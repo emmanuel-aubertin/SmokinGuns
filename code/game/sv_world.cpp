@@ -21,7 +21,13 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 // world.c -- world query functions
 
-#include "server.h"
+#include "engine/qcommon/q_shared.h"
+#include "bg_qsharedcompat.h"
+#include "engine/server/sg_api.h"
+#include "common/cm/cm_public.h"
+#include "g_local.h"
+
+#define Com_DPrintf Log::Debug
 
 /*
 ================
@@ -32,14 +38,10 @@ given entity.  If the entity is a bsp model, the headnode will
 be returned, otherwise a custom box tree will be constructed.
 ================
 */
-clipHandle_t SV_ClipHandleForEntity( const sharedEntity_t *ent ) {
+clipHandle_t SV_ClipHandleForEntity( const gentity_t *ent ) {
 	if ( ent->r.bmodel ) {
 		// explicit hulls in the BSP model
 		return CM_InlineModel( ent->s.modelindex );
-	}
-	if ( ent->r.svFlags & SVF_CAPSULE ) {
-		// create a temp capsule from bounding box sizes
-		return CM_TempBoxModel( ent->r.mins, ent->r.maxs, qtrue );
 	}
 
 	// create a temp tree from bounding box sizes
@@ -61,6 +63,18 @@ them, which prevents having to deal with multiple fragments of a single entity.
 ===============================================================================
 */
 
+typedef struct svEntity_s {
+        struct worldSector_s *worldSector;
+        struct svEntity_s *nextEntityInWorldSector;
+
+        entityState_t   baseline;               // for delta compression of initial sighting
+        int                     numClusters;            // if -1, use headnode instead
+        int                     clusternums[MAX_ENT_CLUSTERS];
+        int                     lastCluster;            // if all the clusters don't fit in clusternums
+        int                     areanum, areanum2;
+        int                     snapshotCounter;        // used to prevent double adding from portal views
+} svEntity_t;
+
 typedef struct worldSector_s {
 	int		axis;		// -1 = leaf node
 	float	dist;
@@ -73,6 +87,16 @@ typedef struct worldSector_s {
 
 worldSector_t	sv_worldSectors[AREA_NODES];
 int			sv_numworldSectors;
+
+static svEntity_t              svEntities[MAX_GENTITIES];
+
+static svEntity_t *SV_SvEntityForGentity( gentity_t *e ) {
+	return svEntities + (e - g_entities);
+}
+static gentity_t *SV_GentityNum(int num) { return g_entities + num; };
+static gentity_t *SV_GEntityForSvEntity(svEntity_t *e) {
+	return SV_GentityNum(e - svEntities);
+}
 
 
 /*
@@ -164,7 +188,7 @@ SV_UnlinkEntity
 
 ===============
 */
-void SV_UnlinkEntity( sharedEntity_t *gEnt ) {
+void SV_UnlinkEntity( gentity_t *gEnt ) {
 	svEntity_t		*ent;
 	svEntity_t		*scan;
 	worldSector_t	*ws;
@@ -202,7 +226,7 @@ SV_LinkEntity
 ===============
 */
 #define MAX_TOTAL_ENT_LEAFS		128
-void SV_LinkEntity( sharedEntity_t *gEnt ) {
+void SV_LinkEntity( gentity_t *gEnt ) {
 	worldSector_t	*node;
 	int			leafs[MAX_TOTAL_ENT_LEAFS];
 	int			cluster;
@@ -301,11 +325,13 @@ void SV_LinkEntity( sharedEntity_t *gEnt ) {
 			// doors may legally straggle two areas,
 			// but nothing should evern need more than that
 			if (ent->areanum != -1 && ent->areanum != area) {
+#ifdef DAEMON_TODO
 				if (ent->areanum2 != -1 && ent->areanum2 != area && sv.state == SS_LOADING) {
 					Com_DPrintf ("Object %i touching 3 areas at %f %f %f\n",
 					gEnt->s.number,
 					gEnt->r.absmin[0], gEnt->r.absmin[1], gEnt->r.absmin[2]);
 				}
+#endif
 				ent->areanum2 = area;
 			} else {
 				ent->areanum = area;
@@ -380,7 +406,7 @@ SV_AreaEntities_r
 */
 static void SV_AreaEntities_r( worldSector_t *node, areaParms_t *ap ) {
 	svEntity_t	*check, *next;
-	sharedEntity_t *gcheck;
+	gentity_t *gcheck;
 
 	for ( check = node->entities  ; check ; check = next ) {
 		next = check->nextEntityInWorldSector;
@@ -401,7 +427,7 @@ static void SV_AreaEntities_r( worldSector_t *node, areaParms_t *ap ) {
 			return;
 		}
 
-		ap->list[ap->count] = check - sv.svEntities;
+		ap->list[ap->count] = check - svEntities;
 		ap->count++;
 	}
 	
@@ -451,7 +477,6 @@ typedef struct {
 	trace_t		trace;
 	int			passEntityNum;
 	int			contentmask;
-	int			capsule;
 } moveclip_t;
 
 
@@ -461,10 +486,10 @@ SV_ClipToEntity
 
 ====================
 */
-void SV_ClipToEntity( trace_t *trace, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int entityNum, int contentmask, int capsule ) {
-	sharedEntity_t	*touch;
+void SV_ClipToEntity( trace_t *trace, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int entityNum, int contentmask ) {
+	gentity_t	*touch;
 	clipHandle_t	clipHandle;
-	float			*origin, *angles;
+	const float			*origin, *angles;
 
 	touch = SV_GentityNum( entityNum );
 
@@ -488,8 +513,8 @@ void SV_ClipToEntity( trace_t *trace, const vec3_t start, const vec3_t mins, con
 	}
 
 	CM_TransformedBoxTrace ( trace, (float *)start, (float *)end,
-		(float *)mins, (float *)maxs, clipHandle,  contentmask,
-		origin, angles, capsule);
+		(float *)mins, (float *)maxs, clipHandle,  contentmask, 0,
+		origin, angles, traceType_t::TT_AABB);
 
 	if ( trace->fraction < 1 ) {
 		trace->entityNum = touch->s.number;
@@ -506,11 +531,11 @@ SV_ClipMoveToEntities
 static void SV_ClipMoveToEntities( moveclip_t *clip ) {
 	int			i, num;
 	int			touchlist[MAX_GENTITIES];
-	sharedEntity_t *touch;
+	gentity_t *touch;
 	int			passOwnerNum;
 	trace_t		trace;
 	clipHandle_t	clipHandle;
-	float		*origin, *angles;
+	const float		*origin, *angles;
 
 	num = SV_AreaEntities( clip->boxmins, clip->boxmaxs, touchlist, MAX_GENTITIES);
 
@@ -560,8 +585,8 @@ static void SV_ClipMoveToEntities( moveclip_t *clip ) {
 		}
 
 		CM_TransformedBoxTrace ( &trace, (float *)clip->start, (float *)clip->end,
-			(float *)clip->mins, (float *)clip->maxs, clipHandle,  clip->contentmask,
-			origin, angles, clip->capsule);
+			(float *)clip->mins, (float *)clip->maxs, clipHandle,  clip->contentmask, 0,
+			origin, angles, traceType_t::TT_AABB);
 
 		if ( trace.allsolid ) {
 			clip->trace.allsolid = qtrue;
@@ -593,7 +618,7 @@ Moves the given mins/maxs volume through the world from start to end.
 passEntityNum and entities owned by passEntityNum are explicitly not checked.
 ==================
 */
-void SV_Trace( trace_t *results, const vec3_t start, vec3_t mins, vec3_t maxs, const vec3_t end, int passEntityNum, int contentmask, int capsule ) {
+void SV_Trace( trace_t *results, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int passEntityNum, int contentmask ) {
 	moveclip_t	clip;
 	int			i;
 
@@ -607,7 +632,7 @@ void SV_Trace( trace_t *results, const vec3_t start, vec3_t mins, vec3_t maxs, c
 	Com_Memset ( &clip, 0, sizeof ( moveclip_t ) );
 
 	// clip to world
-	CM_BoxTrace( &clip.trace, start, end, mins, maxs, 0, contentmask, capsule );
+	CM_BoxTrace( &clip.trace, start, end, mins, maxs, 0, contentmask, 0, traceType_t::TT_AABB );
 	clip.trace.entityNum = clip.trace.fraction != 1.0 ? ENTITYNUM_WORLD : ENTITYNUM_NONE;
 	if ( clip.trace.fraction == 0 ) {
 		*results = clip.trace;
@@ -621,7 +646,6 @@ void SV_Trace( trace_t *results, const vec3_t start, vec3_t mins, vec3_t maxs, c
 	clip.mins = mins;
 	clip.maxs = maxs;
 	clip.passEntityNum = passEntityNum;
-	clip.capsule = capsule;
 
 	// create the bounding box of the entire move
 	// we can limit it to the part of the move not
@@ -652,11 +676,11 @@ SV_PointContents
 */
 int SV_PointContents( const vec3_t p, int passEntityNum ) {
 	int			touch[MAX_GENTITIES];
-	sharedEntity_t *hit;
+	gentity_t *hit;
 	int			i, num;
 	int			contents, c2;
 	clipHandle_t	clipHandle;
-	float		*angles;
+	const float		*angles;
 
 	// get base contents from world
 	contents = CM_PointContents( p, 0 );
