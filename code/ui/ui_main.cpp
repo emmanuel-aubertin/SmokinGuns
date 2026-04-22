@@ -37,6 +37,7 @@ USER INTERFACE MAIN
 
 #define KEYCATCH_UI (KEYCATCH_UI_KEY | KEYCATCH_UI_MOUSE)
 #define Com_Clamp Math::Clamp<float>
+#define trap_R_RegisterFont(...) // DAEMON_TODO
 
 uiInfo_t uiInfo;
 
@@ -2506,7 +2507,9 @@ static qboolean UI_ClanName_HandleKey(int flags, float *special, int key) {
 		int i;
 		i = UI_TeamIndexFromName(UI_Cvar_VariableString("ui_teamName"));
 		if (uiInfo.teamList[i].cinematic >= 0) {
+#ifdef DAEMON_TODO
 			trap_CIN_StopCinematic(uiInfo.teamList[i].cinematic);
+#endif
 			uiInfo.teamList[i].cinematic = -1;
 		}
 		if (key == K_MOUSE2) {
@@ -3095,6 +3098,7 @@ UI_LoadDemos
 ===============
 */
 static void UI_LoadDemos( void ) {
+#ifdef DAEMON_TODO
 	char	demolist[NAMEBUFSIZE];
 	char	demoExt[32];
 	char	*demoname;
@@ -3139,7 +3143,7 @@ static void UI_LoadDemos( void ) {
                                 break;
 		}
 	}
-
+#endif
 }
 
 
@@ -4686,18 +4690,16 @@ static void UI_FeederSelection(float feederID, int index) {
 	} else if (feederID == FEEDER_MAPCYCLES) {
 		uiInfo.mapCycleIndex = index;
 	} else if (feederID == FEEDER_SERVERS) {
+#ifdef DAEMON_TODO
 		const char *mapName = NULL;
 		uiInfo.serverStatus.currentServer = index;
 		trap_LAN_GetServerInfo(UI_SourceForLAN(), uiInfo.serverStatus.displayServers[index], info, MAX_STRING_CHARS);
 		uiInfo.serverStatus.currentServerPreview = trap_R_RegisterShaderNoMip(va("levelshots/%s", Info_ValueForKey(info, "mapname")));
 		if (uiInfo.serverStatus.currentServerCinematic >= 0) {
-#ifdef DAEMON_TODO
 			trap_CIN_StopCinematic(uiInfo.serverStatus.currentServerCinematic);
-#endif
 			uiInfo.serverStatus.currentServerCinematic = -1;
 		}
 		mapName = Info_ValueForKey(info, "mapname");
-#ifdef DAEMON_TODO
 		if (mapName && *mapName) {
 			uiInfo.serverStatus.currentServerCinematic = trap_CIN_PlayCinematic(va("%s.roq", mapName), 0, 0, 0, 0, (CIN_loop | CIN_silent) );
 		}

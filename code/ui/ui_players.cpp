@@ -26,6 +26,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "ui_local.h"
 
+#define trap_CM_LerpTag(...) // DAEMON_TODO
 
 #define UI_TIMER_GESTURE		2300
 #define UI_TIMER_JUMP			1000
