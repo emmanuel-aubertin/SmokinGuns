@@ -1402,7 +1402,9 @@ int BotAIStartFrame(int time) {
 			botstates[i]->lastucmd.upmove = 0;
 			usercmdClearButtons(botstates[i]->lastucmd.buttons);
 			botstates[i]->lastucmd.serverTime = time;
+#ifdef DAEMON_TODO
 			trap_BotUserCommand(botstates[i]->client, &botstates[i]->lastucmd);
+#endif
 		}
 		return qtrue;
 	}
@@ -1533,7 +1535,9 @@ int BotAIStartFrame(int time) {
 		}
 
 		BotUpdateInput(botstates[i], time, elapsed_time);
+#ifdef DAEMON_TODO
 		trap_BotUserCommand(botstates[i]->client, &botstates[i]->lastucmd);
+#endif
 	}
 
 	return qtrue;
