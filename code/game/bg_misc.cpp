@@ -3257,7 +3257,7 @@ vec4_t  g_color_table[NUM_COLORS] =
 
 void CompleteCommand(int) {}
 
-#define	PSF(x) #x,(int)&((playerState_t*)0)->x
+#define PSF( x ) # x, offsetof( playerState_t, x )
 NetcodeTable	playerStateFields =
 {
 { PSF(commandTime), 32, 0 },

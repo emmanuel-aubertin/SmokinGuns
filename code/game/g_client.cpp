@@ -1398,6 +1398,7 @@ char *ClientConnect( int clientNum, qboolean firstTime, qboolean isBot ) {
 		}
 	}
 
+#if 0
 	// Check clients is valid. If g_checkClients is set, quake3 client will be
 	// discarded with a fair message immediately
 	if ( !isBot && g_checkClients.integer ) {
@@ -1405,6 +1406,7 @@ char *ClientConnect( int clientNum, qboolean firstTime, qboolean isBot ) {
 		if (!*value)
 			return "Please download " PRODUCT_NAME " " PRODUCT_VERSION " from " PRODUCT_URL ;
 	}
+#endif
 
 	// if a player reconnects quickly after a disconnect, the client disconnect may never be called, thus flag can get lost in the ether
 	if (ent->inuse) {
