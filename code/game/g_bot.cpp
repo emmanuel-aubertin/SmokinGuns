@@ -52,13 +52,14 @@ vmCvar_t bot_minplayers;
 vmCvar_t bot_noBR; // no bots in BR
 vmCvar_t bot_noDuel; // no bots in duel
 
+#if 0
 float trap_Cvar_VariableValue( const char *var_name ) {
 	char buf[128];
 
 	trap_Cvar_VariableStringBuffer(var_name, buf, sizeof(buf));
 	return atof(buf);
 }
-
+#endif
 
 
 /*

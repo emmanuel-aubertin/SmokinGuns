@@ -834,7 +834,7 @@ void trap_AdjustAreaPortalState( gentity_t *ent, qboolean open ) {
 SV_EntityContact
 ==================
 */
-qboolean	trap_EntityContact( vec3_t mins, vec3_t maxs, const gentity_t *gEnt ) {
+qboolean	trap_EntityContact( const vec3_t mins, const vec3_t maxs, gentity_t *gEnt ) {
 	const float	*origin, *angles;
 	clipHandle_t	ch;
 	trace_t			trace;

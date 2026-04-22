@@ -29,6 +29,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 level_locals_t	level;
 
+botlib_export_t bx;
+
 typedef struct {
 	vmCvar_t	*vmCvar;
 	char		*cvarName;

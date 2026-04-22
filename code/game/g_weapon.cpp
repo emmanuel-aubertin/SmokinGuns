@@ -1283,7 +1283,7 @@ void CalcMuzzlePointOrigin ( gentity_t *ent, vec3_t origin, vec3_t forward, vec3
 FireWeapon
 ===============
 */
-void FireWeapon( gentity_t *ent, qboolean altfire, weapon_t weapon ) {
+void FireWeapon( gentity_t *ent, qboolean altfire, int weapon ) {
 	float spread = bg_weaponlist[weapon].spread;
 	float damage = bg_weaponlist[weapon].damage;
 
@@ -1304,7 +1304,7 @@ void FireWeapon( gentity_t *ent, qboolean altfire, weapon_t weapon ) {
 		if(weapon == WP_PEACEMAKER)
 			damage *= 0.9f;
 	} else if(weapon != WP_NONE){
-		gitem_t *item = BG_FindItemForWeapon(weapon);
+		gitem_t *item = BG_FindItemForWeapon((weapon_t)weapon);
 
 		spread *= 0.8f;
 

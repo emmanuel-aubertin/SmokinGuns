@@ -1001,7 +1001,7 @@ ConsoleCommand
 
 =================
 */
-qboolean	ConsoleCommand( void ) {
+bool	ConsoleCommand( void ) {
 	char	cmd[MAX_TOKEN_CHARS];
 
 	trap_Argv( 0, cmd, sizeof( cmd ) );

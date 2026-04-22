@@ -778,7 +778,6 @@ qboolean SpotWouldTelefrag( gentity_t *spot );
 //
 // g_svcmds.c
 //
-qboolean	ConsoleCommand( void );
 void G_ProcessIPBans(void);
 qboolean G_FilterPacket (const char *from);
 gclient_t	*ClientForString( const char *s );
@@ -1091,7 +1090,7 @@ qboolean trap_InPVS( const vec3_t p1, const vec3_t p2 );
 qboolean trap_InPVSIgnorePortals( const vec3_t p1, const vec3_t p2 );
 void	trap_AdjustAreaPortalState( gentity_t *ent, qboolean open );
 int		trap_EntitiesInBox( const vec3_t mins, const vec3_t maxs, int *entityList, int maxcount );
-qboolean trap_EntityContact( const vec3_t mins, const vec3_t maxs, const gentity_t *ent );
+qboolean trap_EntityContact( const vec3_t mins, const vec3_t maxs, gentity_t *ent );
 #if 0
 qboolean trap_AreasConnected( int area1, int area2 );
 int		trap_BotAllocateClient( void );
