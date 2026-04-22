@@ -25,6 +25,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 // g_local.h -- local definitions for game module
 
 #include "engine/qcommon/q_shared.h"
+#include "shared/server/sg_api.h"
 #include "bg_public.h"
 #include "g_public.h"
 
@@ -662,7 +663,7 @@ void	G_SetMovedir ( vec3_t angles, vec3_t movedir);
 
 void	G_InitGentity( gentity_t *e );
 gentity_t	*G_Spawn (void);
-gentity_t *G_TempEntity( vec3_t origin, int event );
+gentity_t *G_TempEntity( const vec3_t origin, int event );
 void	G_Sound( gentity_t *ent, soundChannel_t channel, int soundIndex );
 void	G_FreeEntity( gentity_t *e );
 qboolean	G_EntitiesFree( void );
@@ -759,7 +760,7 @@ int TeamCount( int ignoreClientNum, team_t team );
 int TeamLeader( int team );
 team_t PickTeam( int ignoreClientNum );
 void SetClientViewAngle( gentity_t *ent, vec3_t angle );
-gentity_t *SelectSpawnPoint ( vec3_t avoidPoint, vec3_t origin, vec3_t angles, qboolean isbot, int mappart, gclient_t *client );
+gentity_t *SelectSpawnPoint ( const vec3_t avoidPoint, const vec3_t origin, vec3_t angles, qboolean isbot, int mappart, gclient_t *client );
 void CopyToBodyQue( gentity_t *ent );
 void ClientRespawn(gentity_t *ent);
 void BeginIntermission (void);
@@ -1049,6 +1050,7 @@ extern	vmCvar_t	m_teamwin;
 extern	vmCvar_t	m_teamlose;
 extern  minilog_t	g_minilog;
 
+#if 0
 void	trap_Print( const char *text );
 void	trap_Error( const char *text ) __attribute__((noreturn));
 int		trap_Milliseconds( void );
@@ -1253,6 +1255,7 @@ void	trap_BotResetWeaponState(int weaponstate);
 int		trap_GeneticParentsAndChildSelection(int numranks, float *ranks, int *parent1, int *parent2, int *child);
 
 void	trap_SnapVector( float *v );
+#endif
 
 //g_sg_utils.c
 void G_SetItemBox (gentity_t *ent);

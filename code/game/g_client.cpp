@@ -209,7 +209,7 @@ SelectRandomFurthestSpawnPoint
 Chooses a player start, deathmatch start, etc
 ============
 */
-gentity_t *SelectRandomFurthestSpawnPoint ( vec3_t avoidPoint, vec3_t origin, vec3_t angles, qboolean isbot,
+gentity_t *SelectRandomFurthestSpawnPoint ( const vec3_t avoidPoint, const vec3_t origin, vec3_t angles, qboolean isbot,
 										   int mappart, gclient_t *client) {
 	gentity_t	*spot;
 	vec3_t		delta;
@@ -474,7 +474,7 @@ SelectSpawnPoint
 Chooses a player start, deathmatch start, etc
 ============
 */
-gentity_t *SelectSpawnPoint ( vec3_t avoidPoint, vec3_t origin, vec3_t angles, qboolean isbot, int mappart, gclient_t *client ) {
+gentity_t *SelectSpawnPoint ( const vec3_t avoidPoint, const vec3_t origin, vec3_t angles, qboolean isbot, int mappart, gclient_t *client ) {
 	return SelectRandomFurthestSpawnPoint( avoidPoint, origin, angles, isbot, mappart, client );
 
 	/*

@@ -1283,7 +1283,7 @@ void CalcMuzzlePointOrigin ( gentity_t *ent, vec3_t origin, vec3_t forward, vec3
 FireWeapon
 ===============
 */
-void FireWeapon( gentity_t *ent, qboolean altfire, int weapon ) {
+void FireWeapon( gentity_t *ent, qboolean altfire, weapon_t weapon ) {
 	float spread = bg_weaponlist[weapon].spread;
 	float damage = bg_weaponlist[weapon].damage;
 

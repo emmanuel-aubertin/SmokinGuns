@@ -329,7 +329,7 @@ char *G_NewString( const char *string ) {
 
 	l = strlen(string) + 1;
 
-	newb = G_Alloc( l );
+	newb = (char*)G_Alloc( l );
 
 	new_p = newb;
 
@@ -559,7 +559,7 @@ qboolean G_ParseSpawnVars( void ) {
 
 qboolean G_ParseSpawnString( char *string ) {
 	char	keyname[MAX_TOKEN_CHARS];
-	char	*token;
+	const char	*token;
 	int		developer = trap_Cvar_VariableIntegerValue("developer");
 
 	level.numSpawnVars = 0;

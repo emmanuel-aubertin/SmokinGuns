@@ -502,7 +502,7 @@ void G_UpdateCvars( void ) {
 shaderInfo_t shaderInfo[MAX_BRUSHSIDES];
 int	shaderInfoNum;
 
-qboolean Keyword( char *key, char *token, const char* filename){
+qboolean Keyword( const char *key, const char *token, const char* filename){
 	if(Q_stricmp(key, token)){
 		G_Printf( "\nno \"%s\" in %s\n", key, filename  );
 		return qfalse;
@@ -523,8 +523,8 @@ qboolean G_ParseTexFile(const char *filename){
 	int	len, i;
 	fileHandle_t f;
 	char buf[MAX_TEXINFOFILE];
-	char **p, *ptr;
-	char *token;
+	const char **p, *ptr;
+	const char *token;
 
 	len = trap_FS_FOpenFile( filename, &f, fsMode_t::FS_READ );
 	if ( !f ) {

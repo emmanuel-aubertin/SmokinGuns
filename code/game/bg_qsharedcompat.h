@@ -21,6 +21,8 @@ typedef enum {
 
 #define KEYCATCH_CGAME (KEYCATCH_UI_KEY | KEYCATCH_UI_MOUSE) // DAEMON_TODO
 
+#define CVAR_NORESTART 0 // DAEMON_TODO
+
 extern	vec4_t		colorBlack;
 extern	vec4_t		colorRed;
 extern	vec4_t		colorGreen;
@@ -297,6 +299,17 @@ inline void VectorRotate( vec3_t in, vec3_t matrix[3], vec3_t out )
         out[1] = DotProduct( in, matrix[1] );
         out[2] = DotProduct( in, matrix[2] );
 }
+inline void SnapVectorTowards( vec3_t v, vec3_t to ) {
+	int		i;
+
+	for ( i = 0 ; i < 3 ; i++ ) {
+		if ( to[i] <= v[i] ) {
+			v[i] = (int)v[i];
+		} else {
+			v[i] = (int)v[i] + 1;
+		}
+	}
+}
 
 inline char *Q_CleanStr( char *string ) {
 	char*	d;
@@ -335,5 +348,13 @@ typedef struct pc_token_s
 #define	CIN_hold	4
 #define CIN_silent	8
 #define CIN_shader	16
+
+typedef enum _flag_status {
+	FLAG_ATBASE = 0,
+	FLAG_TAKEN,			// CTF
+	FLAG_TAKEN_RED,		// One Flag CTF
+	FLAG_TAKEN_BLUE,	// One Flag CTF
+	FLAG_DROPPED
+} flagStatus_t;
 
 #endif //QSHAREDCOMPAT_H_
