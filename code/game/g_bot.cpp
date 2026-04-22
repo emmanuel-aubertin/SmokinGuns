@@ -597,7 +597,7 @@ static void G_AddBot( const char *name, float skill, const char *team, int delay
 	char			userinfo[MAX_INFO_STRING];
 
 	// have the server allocate a client slot
-	clientNum = trap_BotAllocateClient();
+	clientNum = trap_Bot_AllocateClient();
 	if ( clientNum == -1 ) {
 		G_Printf( S_COLOR_RED "Unable to add bot. All player slots are in use.\n" );
 		G_Printf( S_COLOR_RED "Start server with more 'open' slots (or check setting of sv_maxclients cvar).\n" );
@@ -608,7 +608,7 @@ static void G_AddBot( const char *name, float skill, const char *team, int delay
 	botinfo = G_GetBotInfoByName( name );
 	if ( !botinfo ) {
 		G_Printf( S_COLOR_RED "Error: Bot '%s' not defined\n", name );
-		trap_BotFreeClient( clientNum );
+		trap_Bot_FreeClient( clientNum );
 		return;
 	}
 
@@ -666,7 +666,7 @@ static void G_AddBot( const char *name, float skill, const char *team, int delay
 	s = Info_ValueForKey(botinfo, "aifile");
 	if (!*s ) {
 		trap_Print( S_COLOR_RED "Error: bot has no aifile specified\n" );
-		trap_BotFreeClient( clientNum );
+		trap_Bot_FreeClient( clientNum );
 		return;
 	}
 	Info_SetValueForKey( userinfo, "characterfile", s );

@@ -1998,7 +1998,7 @@ void Cmd_Stats_f( gentity_t *ent ) {
 /*
 	int max, n, i;
 
-	max = trap_AAS_PointReachabilityAreaIndex( NULL );
+	max = bx.aas.AAS_PointReachabilityAreaIndex( NULL );
 
 	n = 0;
 	for ( i = 0; i < max; i++ ) {

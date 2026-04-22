@@ -147,7 +147,7 @@ void BotVoiceChat_Patrol(bot_state_t *bs, int client, int mode) {
 	bs->lastgoal_ltgtype = 0;
 	//
 	BotAI_BotInitialChat(bs, "dismissed", NULL);
-	trap_BotEnterChat(bs->cs, client, CHAT_TELL);
+	bx.ai.BotEnterChat(bs->cs, client, CHAT_TELL);
 	BotVoiceChatOnly(bs, -1, VOICECHAT_ONPATROL);
 	//
 	BotSetTeamStatus(bs);
@@ -172,7 +172,7 @@ void BotVoiceChat_Camp(bot_state_t *bs, int client, int mode) {
 	//if info is valid (in PVS)
 	if (entinfo.valid) {
 		areanum = BotPointAreaNum(entinfo.origin);
-		if (areanum) { // && trap_AAS_AreaReachability(areanum)) {
+		if (areanum) { // && bx.aas.AAS_AreaReachability(areanum)) {
 			//NOTE: just assume the bot knows where the person is
 			//if (BotEntityVisible(bs->entitynum, bs->eye, bs->viewangles, 360, client)) {
 				bs->teamgoal.entitynum = client;
@@ -186,7 +186,7 @@ void BotVoiceChat_Camp(bot_state_t *bs, int client, int mode) {
 	//if the other is not visible
 	if (bs->teamgoal.entitynum < 0) {
 		BotAI_BotInitialChat(bs, "whereareyou", EasyClientName(client, netname, sizeof(netname)), NULL);
-		trap_BotEnterChat(bs->cs, client, CHAT_TELL);
+		bx.ai.BotEnterChat(bs->cs, client, CHAT_TELL);
 		return;
 	}
 	//
@@ -227,7 +227,7 @@ void BotVoiceChat_FollowMe(bot_state_t *bs, int client, int mode) {
 	//if info is valid (in PVS)
 	if (entinfo.valid) {
 		areanum = BotPointAreaNum(entinfo.origin);
-		if (areanum) { // && trap_AAS_AreaReachability(areanum)) {
+		if (areanum) { // && bx.aas.AAS_AreaReachability(areanum)) {
 			bs->teamgoal.entitynum = client;
 			bs->teamgoal.areanum = areanum;
 			VectorCopy(entinfo.origin, bs->teamgoal.origin);
@@ -238,7 +238,7 @@ void BotVoiceChat_FollowMe(bot_state_t *bs, int client, int mode) {
 	//if the other is not visible
 	if (bs->teamgoal.entitynum < 0) {
 		BotAI_BotInitialChat(bs, "whereareyou", EasyClientName(client, netname, sizeof(netname)), NULL);
-		trap_BotEnterChat(bs->cs, client, CHAT_TELL);
+		bx.ai.BotEnterChat(bs->cs, client, CHAT_TELL);
 		return;
 	}
 	//

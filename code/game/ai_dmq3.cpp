@@ -300,7 +300,7 @@ void BotRefuseOrder(bot_state_t *bs) {
 		return;
 	// if the bot was ordered to do something
 	if ( bs->order_time && bs->order_time > FloatTime() - 10 ) {
-		trap_EA_Action(bs->client, ACTION_NEGATIVE);
+		bx.ea.EA_Action(bs->client, ACTION_NEGATIVE);
 		BotVoiceChat(bs, bs->decisionmaker, VOICECHAT_NO);
 		bs->order_time = 0;
 	}
@@ -339,11 +339,11 @@ int BotPointAreaNum(vec3_t origin) {
 	int areanum, numareas, areas[10];
 	vec3_t end;
 
-	areanum = trap_AAS_PointAreaNum(origin);
+	areanum = bx.aas.AAS_PointAreaNum(origin);
 	if (areanum) return areanum;
 	VectorCopy(origin, end);
 	end[2] += 10;
-	numareas = trap_AAS_TraceAreas(origin, end, areas, NULL, 10);
+	numareas = bx.aas.AAS_TraceAreas(origin, end, areas, NULL, 10);
 	if (numareas > 0) return areas[0];
 	return 0;
 }
@@ -614,8 +614,8 @@ void BotSetupForMovement(bot_state_t *bs) {
 		Com_Printf("escaping: %f %f %f\n", bs->escape_point[0],
 			bs->escape_point[1], bs->escape_point[2]);
 
-		trap_BotResetLastAvoidReach(bs->ms);
-		trap_BotEmptyGoalStack(bs->gs);
+		bx.ai.BotResetLastAvoidReach(bs->ms);
+		bx.ai.BotEmptyGoalStack(bs->gs);
 		BotClearActivateGoalStack(bs);
 	} else if(!bs->cur_ps.powerups[PW_GOLD])*/
 		bs->flags &= ~BFL_ESCAPE;
@@ -650,7 +650,7 @@ void BotSetupForMovement(bot_state_t *bs) {
 	//
 	VectorCopy(bs->viewangles, initmove.viewangles);
 	//
-	trap_BotInitMoveState(bs->ms, &initmove);
+	bx.ai.BotInitMoveState(bs->ms, &initmove);
 }
 
 /*
@@ -782,7 +782,7 @@ qboolean BotInLavaOrSlime(bot_state_t *bs) {
 
 	VectorCopy(bs->origin, feet);
 	feet[2] -= 23;
-	return (trap_AAS_PointContents(feet) & (CONTENTS_LAVA|CONTENTS_SLIME));
+	return (bx.aas.AAS_PointContents(feet) & (CONTENTS_LAVA|CONTENTS_SLIME));
 }
 
 /*
@@ -1063,8 +1063,8 @@ int BotWantsToCamp(bot_state_t *bs) {
 	}
 	//find the closest camp spot
 	besttraveltime = 99999;
-	for (cs = trap_BotGetNextCampSpotGoal(0, &goal); cs; cs = trap_BotGetNextCampSpotGoal(cs, &goal)) {
-		traveltime = trap_AAS_AreaTravelTimeToGoalArea(bs->areanum, bs->origin, goal.areanum, TFL_DEFAULT);
+	for (cs = bx.ai.BotGetNextCampSpotGoal(0, &goal); cs; cs = bx.ai.BotGetNextCampSpotGoal(cs, &goal)) {
+		traveltime = bx.aas.AAS_AreaTravelTimeToGoalArea(bs->areanum, bs->origin, goal.areanum, TFL_DEFAULT);
 		if (traveltime && traveltime < besttraveltime) {
 			besttraveltime = traveltime;
 			memcpy(&bestgoal, &goal, sizeof(bot_goal_t));
@@ -1087,10 +1087,10 @@ void BotDontAvoid(bot_state_t *bs, char *itemname) {
 	bot_goal_t goal;
 	int num;
 
-	num = trap_BotGetLevelItemGoal(-1, itemname, &goal);
+	num = bx.ai.BotGetLevelItemGoal(-1, itemname, &goal);
 	while(num >= 0) {
-		trap_BotRemoveFromAvoidGoals(bs->gs, goal.number);
-		num = trap_BotGetLevelItemGoal(num, itemname, &goal);
+		bx.ai.BotRemoveFromAvoidGoals(bs->gs, goal.number);
+		num = bx.ai.BotGetLevelItemGoal(num, itemname, &goal);
 	}
 }
 
@@ -1176,7 +1176,7 @@ int BotMoveInDir(bot_moveresult_t *moveresult, bot_state_t *bs, vec3_t direction
 	//initialize the movement state
 	BotSetupForMovement(bs);
 	//move towards the goal
-	trap_BotMoveToGoal(moveresult, bs->ms, &goal, tfl);
+	bx.ai.BotMoveToGoal(moveresult, bs->ms, &goal, tfl);
 	return !moveresult->blocked;
 }
 
@@ -1219,7 +1219,7 @@ bot_moveresult_t BotAttackMove(bot_state_t *bs, int tfl) {
 		//initialize the movement state
 		BotSetupForMovement(bs);
 		//move towards the goal
-		trap_BotMoveToGoal(&moveresult, bs->ms, &goal, tfl);
+		bx.ai.BotMoveToGoal(&moveresult, bs->ms, &goal, tfl);
 		return moveresult;
 	}
 	//
@@ -1292,21 +1292,21 @@ bot_moveresult_t BotAttackMove(bot_state_t *bs, int tfl) {
 			if (dist<20) {
 				g_entities[bs->client].client->ps.stats[STAT_WP_MODE]=0;
 			}
-			trap_EA_Attack(bs->client);
+			bx.ea.EA_Attack(bs->client);
 		}
 		if (dist>40 || random() > 0.66) {
 			goback = qfalse;
 			if (BotMoveInDir(&moveresult, bs, forward, 400, movetype, tfl)) {
 				return moveresult;
 			}
-//			if (trap_BotMoveInDirection(bs->ms, forward, 400, movetype)) {
+//			if (bx.ai.BotMoveInDirection(bs->ms, forward, 400, movetype)) {
 //				return moveresult;
 //			}
 		} else {
 			if (BotMoveInDir(&moveresult, bs, backward, 400, movetype, tfl)) {
 		return moveresult;
 	}
-//			if (trap_BotMoveInDirection(bs->ms, backward, 400, movetype)) {
+//			if (bx.ai.BotMoveInDirection(bs->ms, backward, 400, movetype)) {
 //				return moveresult;
 //			}
 		}
@@ -1378,7 +1378,7 @@ bot_moveresult_t BotAttackMove(bot_state_t *bs, int tfl) {
 			return moveresult;
 		}
 	}
-//	if (trap_BotMoveInDirection(bs->ms, sideward, 400, movetype)) {
+//	if (bx.ai.BotMoveInDirection(bs->ms, sideward, 400, movetype)) {
 //		return moveresult;
 //	} else {
 //		//movement failed, flip the strafe direction
@@ -1393,9 +1393,9 @@ bot_moveresult_t BotAttackMove(bot_state_t *bs, int tfl) {
 //		else if (dist < attack_dist - attack_range) {
 //			VectorAdd(sideward, backward, sideward);
 //		}
-//		if (trap_BotMoveInDirection(bs->ms, sideward, 400, movetype)) {
+//		if (bx.ai.BotMoveInDirection(bs->ms, sideward, 400, movetype)) {
 //			return moveresult;
-//		} else if (trap_BotMoveInDirection(bs->ms, forward, 400, movetype)) {
+//		} else if (bx.ai.BotMoveInDirection(bs->ms, forward, 400, movetype)) {
 //			return moveresult;
 //		}
 //	}
@@ -1537,7 +1537,7 @@ float BotEntityVisible(int viewer, vec3_t eye, vec3_t viewangles, float fov, int
 	vectoangles(dir, entangles);
 	if (!InFieldOfVision(viewangles, fov, entangles, ent)) return 0;
 	//
-	pc = trap_AAS_PointContents(eye);
+	pc = bx.aas.AAS_PointContents(eye);
 	infog = (pc & CONTENTS_FOG);
 	inwater = (pc & (CONTENTS_LAVA|CONTENTS_SLIME|CONTENTS_WATER));
 	//
@@ -1552,7 +1552,7 @@ float BotEntityVisible(int viewer, vec3_t eye, vec3_t viewangles, float fov, int
 		VectorCopy(eye, start);
 		VectorCopy(middle, end);
 		//if the entity is in water, lava or slime
-		if (trap_AAS_PointContents(middle) & (CONTENTS_LAVA|CONTENTS_SLIME|CONTENTS_WATER)) {
+		if (bx.aas.AAS_PointContents(middle) & (CONTENTS_LAVA|CONTENTS_SLIME|CONTENTS_WATER)) {
 			contents_mask |= (CONTENTS_LAVA|CONTENTS_SLIME|CONTENTS_WATER);
 		}
 		//if eye is in water, lava or slime
@@ -1618,7 +1618,7 @@ float BotEntityVisible(int viewer, vec3_t eye, vec3_t viewangles, float fov, int
 			// with fog (and water)
 			// Note also, that the current glass detection logic
 			// also overwrites trace.
-			otherinfog = (trap_AAS_PointContents(middle) & CONTENTS_FOG);
+			otherinfog = (bx.aas.AAS_PointContents(middle) & CONTENTS_FOG);
 			if (infog && otherinfog) {
 				VectorSubtract(middle, eye, dir);
 				squaredfogdist = VectorLengthSquared(dir);
@@ -1841,7 +1841,7 @@ void BotAimAtEnemy(bot_state_t *bs) {
 	}
 
 	//get the weapon information
-	trap_BotGetWeaponInfo(bs->ws, bs->weaponnum, &wi);
+	bx.ai.BotGetWeaponInfo(bs->ws, bs->weaponnum, &wi);
 	//get the weapon specific aim accuracy and or aim skill
 	if (aim_accuracy <= 0) aim_accuracy = 0.2f;
 	//get the enemy entity information
@@ -1919,7 +1919,7 @@ void BotAimAtEnemy(bot_state_t *bs) {
 					//
 					VectorClear(cmdmove);
 					//AAS_ClearShownDebugLines();
-					trap_AAS_PredictClientMovement(&move, bs->enemy, origin,
+					bx.aas.AAS_PredictClientMovement(&move, bs->enemy, origin,
 														PRESENCE_CROUCH, qfalse,
 														dir, cmdmove, 0,
 														dist * 10 / wi.speed, 0.1f, 0, 0, qfalse);
@@ -1998,7 +1998,7 @@ void BotAimAtEnemy(bot_state_t *bs) {
 				VectorSet(goal.mins, -8, -8, -8);
 				VectorSet(goal.maxs, 8, 8, 8);
 				//
-				if (trap_BotPredictVisiblePosition(bs->lastenemyorigin, bs->lastenemyareanum, &goal, TFL_DEFAULT, target)) {
+				if (bx.ai.BotPredictVisiblePosition(bs->lastenemyorigin, bs->lastenemyareanum, &goal, TFL_DEFAULT, target)) {
 					VectorSubtract(target, bs->eye, dir);
 					if (VectorLengthSquared(dir) > Square(80)) {
 						VectorCopy(target, bestorigin);
@@ -2049,7 +2049,7 @@ void BotAimAtEnemy(bot_state_t *bs) {
 			//set the view angles directly
 			if (bs->ideal_viewangles[PITCH] > 180) bs->ideal_viewangles[PITCH] -= 360;
 			VectorCopy(bs->ideal_viewangles, bs->viewangles);
-			trap_EA_View(bs->client, bs->viewangles);
+			bx.ea.EA_View(bs->client, bs->viewangles);
 		}
 	}
 	VectorSubtract(entinfo.origin, bs->origin, forward);
@@ -2073,7 +2073,7 @@ void BotAimAtEnemy(bot_state_t *bs) {
 		if (g_entities[bs->client].client->ps.ammo[WP_KNIFE]>1) {
 			g_entities[bs->client].client->ps.stats[STAT_WP_MODE]=1;
 		}
-		trap_EA_View(bs->client, bs->viewangles);
+		bx.ea.EA_View(bs->client, bs->viewangles);
 	}
 	if (bs->weaponnum == WP_DYNAMITE) {// throw dynamite
 		angle = 0.5*atan2( (dist*DEFAULT_GRAVITY),140000 );
@@ -2082,7 +2082,7 @@ void BotAimAtEnemy(bot_state_t *bs) {
 		bs->viewangles[0]=360-angle;
 		bs->ideal_viewangles[PITCH]=bs->viewangles[0];
 		g_entities[bs->client].client->ps.stats[STAT_WP_MODE]=-5;
-		trap_EA_View(bs->client, bs->viewangles);
+		bx.ea.EA_View(bs->client, bs->viewangles);
 	}
 	if (bs->weaponnum == WP_MOLOTOV) {// throw molotov
 		angle = 0.5*atan2( (dist*DEFAULT_GRAVITY),70000 );
@@ -2090,7 +2090,7 @@ void BotAimAtEnemy(bot_state_t *bs) {
 		bs->viewangles[0]=360-angle;
 		bs->ideal_viewangles[PITCH]=bs->viewangles[0];
 		g_entities[bs->client].client->ps.stats[STAT_WP_MODE]=-1;
-		trap_EA_View(bs->client, bs->viewangles);
+		bx.ea.EA_View(bs->client, bs->viewangles);
 	}
 //	if (bot_rocketjump.integer>0) {
 //		bs->viewangles[0]=ANGLE2SHORT(bot_rocketjump.integer);
@@ -2195,7 +2195,7 @@ void BotCheckBuy(bot_state_t *bs){
 		item = bg_itemlist+mark2;
 
 	if(mark != -1 || mark2 != -1){
-		trap_EA_Command(bs->client, va("cg_buy %s", item->classname));
+		bx.ea.EA_Command(bs->client, va("cg_buy %s", item->classname));
 		money -= item->prize;
 		bought = qtrue ;
 	}
@@ -2203,7 +2203,7 @@ void BotCheckBuy(bot_state_t *bs){
 	// now look if we have enough money to buy some ammo
 	if(money >= 5){
 		item = BG_FindItemForAmmo(WP_CART_CLIP);
-		trap_EA_Command(bs->client, va("cg_buy %s", item->classname));
+		bx.ea.EA_Command(bs->client, va("cg_buy %s", item->classname));
 		money -= item->prize;
 		bought = qtrue ;
 	}
@@ -2254,7 +2254,7 @@ void BotCheckBuy(bot_state_t *bs){
 		item = bg_itemlist+mark2;
 
 	if(mark != -1 || mark2 != -1){
-		trap_EA_Command(bs->client, va("cg_buy %s", item->classname));
+		bx.ea.EA_Command(bs->client, va("cg_buy %s", item->classname));
 		money -= item->prize;
 		bought = qtrue ;
 	}
@@ -2262,7 +2262,7 @@ void BotCheckBuy(bot_state_t *bs){
 	// if we have got some more money now, buy pistol ammo
 	if(money >= 5){
 		item = BG_FindItemForAmmo(WP_BULLETS_CLIP);
-		trap_EA_Command(bs->client, va("cg_buy %s", item->classname));
+		bx.ea.EA_Command(bs->client, va("cg_buy %s", item->classname));
 		money -= item->prize;
 		bought = qtrue ;
 	}
@@ -2404,7 +2404,7 @@ void BotCheckAttack(bot_state_t *bs) {
 		return;
 
 	//get the weapon info
-	trap_BotGetWeaponInfo(bs->ws, bs->weaponnum, &wi);
+	bx.ai.BotGetWeaponInfo(bs->ws, bs->weaponnum, &wi);
 	//get the start point shooting from
 	VectorCopy(bs->origin, start);
 	start[2] += bs->cur_ps.viewheight;
@@ -2529,7 +2529,7 @@ void BotMapScripts(bot_state_t *bs) {
 			bs->ideal_viewangles[YAW] = AngleMod(bs->ideal_viewangles[YAW]);
 			//
 			if (InFieldOfVision(bs->viewangles, 20, bs->ideal_viewangles)) {
-				trap_EA_Attack(bs->client);
+				bx.ea.EA_Attack(bs->client);
 			}
 		}
 	}
@@ -2616,7 +2616,7 @@ int BotFuncButtonActivateGoal(bot_state_t *bs, int bspent, bot_activategoal_t *a
 	activategoal->shoot = qfalse;
 	VectorClear(activategoal->target);
 	//create a bot goal towards the button
-	trap_AAS_ValueForBSPEpairKey(bspent, "model", model, sizeof(model));
+	bx.aas.AAS_ValueForBSPEpairKey(bspent, "model", model, sizeof(model));
 	if (!*model)
 		return qfalse;
 	modelindex = atoi(model+1);
@@ -2625,10 +2625,10 @@ int BotFuncButtonActivateGoal(bot_state_t *bs, int bspent, bot_activategoal_t *a
 	VectorClear(angles);
 	entitynum = BotModelMinsMaxs(modelindex, ET_MOVER, 0, mins, maxs);
 	//get the lip of the button
-	trap_AAS_FloatForBSPEpairKey(bspent, "lip", &lip);
+	bx.aas.AAS_FloatForBSPEpairKey(bspent, "lip", &lip);
 	if (!lip) lip = 4;
 	//get the move direction from the angle
-	trap_AAS_FloatForBSPEpairKey(bspent, "angle", &angle);
+	bx.aas.AAS_FloatForBSPEpairKey(bspent, "angle", &angle);
 	VectorSet(angles, 0, angle, 0);
 	BotSetMovedir(angles, movedir);
 	//button size
@@ -2640,7 +2640,7 @@ int BotFuncButtonActivateGoal(bot_state_t *bs, int bspent, bot_activategoal_t *a
 	dist = fabs(movedir[0]) * size[0] + fabs(movedir[1]) * size[1] + fabs(movedir[2]) * size[2];
 	dist *= 0.5;
 	//
-	trap_AAS_FloatForBSPEpairKey(bspent, "health", &health);
+	bx.aas.AAS_FloatForBSPEpairKey(bspent, "health", &health);
 	//if the button is shootable
 	if (health) {
 		//calculate the shoot target
@@ -2666,7 +2666,7 @@ int BotFuncButtonActivateGoal(bot_state_t *bs, int bspent, bot_activategoal_t *a
 		else {
 			//create a goal from where the button is visible and shoot at the button from there
 			//add bounding box size to the dist
-			trap_AAS_PresenceTypeBoundingBox(PRESENCE_CROUCH, bboxmins, bboxmaxs);
+			bx.aas.AAS_PresenceTypeBoundingBox(PRESENCE_CROUCH, bboxmins, bboxmaxs);
 			for (i = 0; i < 3; i++) {
 				if (movedir[i] < 0) dist += fabs(movedir[i]) * fabs(bboxmaxs[i]);
 				else dist += fabs(movedir[i]) * fabs(bboxmins[i]);
@@ -2678,10 +2678,10 @@ int BotFuncButtonActivateGoal(bot_state_t *bs, int bspent, bot_activategoal_t *a
 			start[2] += 24;
 			VectorCopy(start, end);
 			end[2] -= 512;
-			numareas = trap_AAS_TraceAreas(start, end, areas, points, 10);
+			numareas = bx.aas.AAS_TraceAreas(start, end, areas, points, 10);
 			//
 			for (i = numareas-1; i >= 0; i--) {
-				if (trap_AAS_AreaReachability(areas[i])) {
+				if (bx.aas.AAS_AreaReachability(areas[i])) {
 					break;
 				}
 			}
@@ -2711,7 +2711,7 @@ int BotFuncButtonActivateGoal(bot_state_t *bs, int bspent, bot_activategoal_t *a
 	}
 	else {
 		//add bounding box size to the dist
-		trap_AAS_PresenceTypeBoundingBox(PRESENCE_CROUCH, bboxmins, bboxmaxs);
+		bx.aas.AAS_PresenceTypeBoundingBox(PRESENCE_CROUCH, bboxmins, bboxmaxs);
 		for (i = 0; i < 3; i++) {
 			if (movedir[i] < 0) dist += fabs(movedir[i]) * fabs(bboxmaxs[i]);
 			else dist += fabs(movedir[i]) * fabs(bboxmins[i]);
@@ -2723,10 +2723,10 @@ int BotFuncButtonActivateGoal(bot_state_t *bs, int bspent, bot_activategoal_t *a
 		start[2] += 24;
 		VectorCopy(start, end);
 		end[2] -= 100;
-		numareas = trap_AAS_TraceAreas(start, end, areas, NULL, 10);
+		numareas = bx.aas.AAS_TraceAreas(start, end, areas, NULL, 10);
 		//
 		for (i = 0; i < numareas; i++) {
-			if (trap_AAS_AreaReachability(areas[i])) {
+			if (bx.aas.AAS_AreaReachability(areas[i])) {
 				break;
 			}
 		}
@@ -2803,7 +2803,7 @@ int BotFuncDoorActivateGoal(bot_state_t *bs, int bspent, bot_activategoal_t *act
 	vec3_t mins, maxs, origin, angles;
 
 	//shoot at the shootable door
-	trap_AAS_ValueForBSPEpairKey(bspent, "model", model, sizeof(model));
+	bx.aas.AAS_ValueForBSPEpairKey(bspent, "model", model, sizeof(model));
 	if (!*model)
 		return qfalse;
 	modelindex = atoi(model+1);
@@ -2842,7 +2842,7 @@ int BotTriggerMultipleActivateGoal(bot_state_t *bs, int bspent, bot_activategoal
 	activategoal->shoot = qfalse;
 	VectorClear(activategoal->target);
 	//create a bot goal towards the trigger
-	trap_AAS_ValueForBSPEpairKey(bspent, "model", model, sizeof(model));
+	bx.aas.AAS_ValueForBSPEpairKey(bspent, "model", model, sizeof(model));
 	if (!*model)
 		return qfalse;
 	modelindex = atoi(model+1);
@@ -2859,10 +2859,10 @@ int BotTriggerMultipleActivateGoal(bot_state_t *bs, int bspent, bot_activategoal
 	start[2] += 24;
 	VectorCopy(start, end);
 	end[2] -= 100;
-	numareas = trap_AAS_TraceAreas(start, end, areas, NULL, 10);
+	numareas = bx.aas.AAS_TraceAreas(start, end, areas, NULL, 10);
 	//
 	for (i = 0; i < numareas; i++) {
-		if (trap_AAS_AreaReachability(areas[i])) {
+		if (bx.aas.AAS_AreaReachability(areas[i])) {
 			break;
 		}
 	}
@@ -2946,7 +2946,7 @@ void BotEnableActivateGoalAreas(bot_activategoal_t *activategoal, int enable) {
 	if (activategoal->areasdisabled == !enable)
 		return;
 	for (i = 0; i < activategoal->numareas; i++)
-		trap_AAS_EnableRoutingArea( activategoal->areas[i], enable );
+		bx.aas.AAS_EnableRoutingArea( activategoal->areas[i], enable );
 	activategoal->areasdisabled = !enable;
 }
 
@@ -3093,22 +3093,22 @@ int BotGetActivateGoal(bot_state_t *bs, int entitynum, bot_activategoal_t *activ
 	memset(activategoal, 0, sizeof(bot_activategoal_t));
 	BotEntityInfo(entitynum, &entinfo);
 	Com_sprintf(model, sizeof( model ), "*%d", entinfo.modelindex);
-	for (ent = trap_AAS_NextBSPEntity(0); ent; ent = trap_AAS_NextBSPEntity(ent)) {
-		if (!trap_AAS_ValueForBSPEpairKey(ent, "model", tmpmodel, sizeof(tmpmodel))) continue;
+	for (ent = bx.aas.AAS_NextBSPEntity(0); ent; ent = bx.aas.AAS_NextBSPEntity(ent)) {
+		if (!bx.aas.AAS_ValueForBSPEpairKey(ent, "model", tmpmodel, sizeof(tmpmodel))) continue;
 		if (!strcmp(model, tmpmodel)) break;
 	}
 	if (!ent) {
 		BotAI_Print(PRT_ERROR, "BotGetActivateGoal: no entity found with model %s\n", model);
 		return 0;
 	}
-	trap_AAS_ValueForBSPEpairKey(ent, "classname", classname, sizeof(classname));
+	bx.aas.AAS_ValueForBSPEpairKey(ent, "classname", classname, sizeof(classname));
 	if (!*classname) {
 		BotAI_Print(PRT_ERROR, "BotGetActivateGoal: entity with model %s has no classname\n", model);
 		return 0;
 	}
 	//if it is a door
 	if (!Q_stricmp(classname, "func_door") || !Q_stricmp(classname, "func_door_rotating")) {
-		if (trap_AAS_FloatForBSPEpairKey(ent, "health", &health)) {
+		if (bx.aas.AAS_FloatForBSPEpairKey(ent, "health", &health)) {
 			//if the door has health then the door must be shot to open
 			if (health) {
 				BotFuncDoorActivateGoal(bs, ent, activategoal);
@@ -3116,34 +3116,34 @@ int BotGetActivateGoal(bot_state_t *bs, int entitynum, bot_activategoal_t *activ
 			}
 		}
 		//
-		trap_AAS_IntForBSPEpairKey(ent, "spawnflags", &spawnflags);
+		bx.aas.AAS_IntForBSPEpairKey(ent, "spawnflags", &spawnflags);
 		// if the door starts open then just wait for the door to return
 		if ( spawnflags & 1 )
 			return 0;
 		//get the door origin
-		if (!trap_AAS_VectorForBSPEpairKey(ent, "origin", origin)) {
+		if (!bx.aas.AAS_VectorForBSPEpairKey(ent, "origin", origin)) {
 			VectorClear(origin);
 		}
 		//if the door is open or opening already
 		if (!VectorCompare(origin, entinfo.origin))
 			return 0;
 		// store all the areas the door is in
-		trap_AAS_ValueForBSPEpairKey(ent, "model", model, sizeof(model));
+		bx.aas.AAS_ValueForBSPEpairKey(ent, "model", model, sizeof(model));
 		if (*model) {
 			modelindex = atoi(model+1);
 			if (modelindex) {
 				VectorClear(angles);
 				BotModelMinsMaxs(modelindex, ET_MOVER, 0, absmins, absmaxs);
 				//
-				numareas = trap_AAS_BBoxAreas(absmins, absmaxs, areas, MAX_ACTIVATEAREAS*2);
+				numareas = bx.aas.AAS_BBoxAreas(absmins, absmaxs, areas, MAX_ACTIVATEAREAS*2);
 				// store the areas with reachabilities first
 				for (i = 0; i < numareas; i++) {
 					if (activategoal->numareas >= MAX_ACTIVATEAREAS)
 						break;
-					if ( !trap_AAS_AreaReachability(areas[i]) ) {
+					if ( !bx.aas.AAS_AreaReachability(areas[i]) ) {
 						continue;
 					}
-					trap_AAS_AreaInfo(areas[i], &areainfo);
+					bx.aas.AAS_AreaInfo(areas[i], &areainfo);
 					if (areainfo.contents & AREACONTENTS_MOVER) {
 						activategoal->areas[activategoal->numareas++] = areas[i];
 					}
@@ -3152,10 +3152,10 @@ int BotGetActivateGoal(bot_state_t *bs, int entitynum, bot_activategoal_t *activ
 				for (i = 0; i < numareas; i++) {
 					if (activategoal->numareas >= MAX_ACTIVATEAREAS)
 						break;
-					if ( trap_AAS_AreaReachability(areas[i]) ) {
+					if ( bx.aas.AAS_AreaReachability(areas[i]) ) {
 						continue;
 					}
-					trap_AAS_AreaInfo(areas[i], &areainfo);
+					bx.aas.AAS_AreaInfo(areas[i], &areainfo);
 					if (areainfo.contents & AREACONTENTS_MOVER) {
 						activategoal->areas[activategoal->numareas++] = areas[i];
 					}
@@ -3180,19 +3180,19 @@ int BotGetActivateGoal(bot_state_t *bs, int entitynum, bot_activategoal_t *activ
 		return 0;
 	}
 	// get the targetname so we can find an entity with a matching target
-	if (!trap_AAS_ValueForBSPEpairKey(ent, "targetname", targetname[0], sizeof(targetname[0]))) {
+	if (!bx.aas.AAS_ValueForBSPEpairKey(ent, "targetname", targetname[0], sizeof(targetname[0]))) {
 		if (bot_developer.integer) {
 			BotAI_Print(PRT_ERROR, "BotGetActivateGoal: entity with model \"%s\" has no targetname\n", model);
 		}
 		return 0;
 	}
 	// allow tree-like activation
-	cur_entities[0] = trap_AAS_NextBSPEntity(0);
+	cur_entities[0] = bx.aas.AAS_NextBSPEntity(0);
 	for (i = 0; i >= 0 && i < 10;) {
-		for (ent = cur_entities[i]; ent; ent = trap_AAS_NextBSPEntity(ent)) {
-			if (!trap_AAS_ValueForBSPEpairKey(ent, "target", target, sizeof(target))) continue;
+		for (ent = cur_entities[i]; ent; ent = bx.aas.AAS_NextBSPEntity(ent)) {
+			if (!bx.aas.AAS_ValueForBSPEpairKey(ent, "target", target, sizeof(target))) continue;
 			if (!strcmp(targetname[i], target)) {
-				cur_entities[i] = trap_AAS_NextBSPEntity(ent);
+				cur_entities[i] = bx.aas.AAS_NextBSPEntity(ent);
 				break;
 			}
 		}
@@ -3203,7 +3203,7 @@ int BotGetActivateGoal(bot_state_t *bs, int entitynum, bot_activategoal_t *activ
 			i--;
 			continue;
 		}
-		if (!trap_AAS_ValueForBSPEpairKey(ent, "classname", classname, sizeof(classname))) {
+		if (!bx.aas.AAS_ValueForBSPEpairKey(ent, "classname", classname, sizeof(classname))) {
 			if (bot_developer.integer) {
 				BotAI_Print(PRT_ERROR, "BotGetActivateGoal: entity with target \"%s\" has no classname\n", targetname[i]);
 			}
@@ -3221,11 +3221,11 @@ int BotGetActivateGoal(bot_state_t *bs, int entitynum, bot_activategoal_t *activ
 				 bs->activatestack->start_time < FloatTime() - 2)
 				continue;
 			// if the bot is in a reachability area
-			if ( trap_AAS_AreaReachability(bs->areanum) ) {
+			if ( bx.aas.AAS_AreaReachability(bs->areanum) ) {
 				// disable all areas the blocking entity is in
 				BotEnableActivateGoalAreas( activategoal, qfalse );
 				//
-				t = trap_AAS_AreaTravelTimeToGoalArea(bs->areanum, bs->origin, activategoal->goal.areanum, bs->tfl);
+				t = bx.aas.AAS_AreaTravelTimeToGoalArea(bs->areanum, bs->origin, activategoal->goal.areanum, bs->tfl);
 				// if the button is not reachable
 				if (!t) {
 					continue;
@@ -3246,11 +3246,11 @@ int BotGetActivateGoal(bot_state_t *bs, int entitynum, bot_activategoal_t *activ
 				 bs->activatestack->start_time < FloatTime() - 2)
 				continue;
 			// if the bot is in a reachability area
-			if ( trap_AAS_AreaReachability(bs->areanum) ) {
+			if ( bx.aas.AAS_AreaReachability(bs->areanum) ) {
 				// disable all areas the blocking entity is in
 				BotEnableActivateGoalAreas( activategoal, qfalse );
 				//
-				t = trap_AAS_AreaTravelTimeToGoalArea(bs->areanum, bs->origin, activategoal->goal.areanum, bs->tfl);
+				t = bx.aas.AAS_AreaTravelTimeToGoalArea(bs->areanum, bs->origin, activategoal->goal.areanum, bs->tfl);
 				// if the trigger is not reachable
 				if (!t) {
 					continue;
@@ -3265,9 +3265,9 @@ int BotGetActivateGoal(bot_state_t *bs, int entitynum, bot_activategoal_t *activ
 		}
 		// the actual button or trigger might be linked through a target_relay or target_delay
 		else if (!strcmp(classname, "target_relay") || !strcmp(classname, "target_delay")) {
-			if (trap_AAS_ValueForBSPEpairKey(ent, "targetname", targetname[i+1], sizeof(targetname[0]))) {
+			if (bx.aas.AAS_ValueForBSPEpairKey(ent, "targetname", targetname[i+1], sizeof(targetname[0]))) {
 				i++;
-				cur_entities[i] = trap_AAS_NextBSPEntity(0);
+				cur_entities[i] = bx.aas.AAS_NextBSPEntity(0);
 			}
 		}
 	}
@@ -3315,7 +3315,7 @@ void BotPrintActivateGoalInfo(bot_state_t *bs, bot_activategoal_t *activategoal,
 	char buf[128];
 
 	ClientName(bs->client, netname, sizeof(netname));
-	trap_AAS_ValueForBSPEpairKey(bspent, "classname", classname, sizeof(classname));
+	bx.aas.AAS_ValueForBSPEpairKey(bspent, "classname", classname, sizeof(classname));
 	if (activategoal->shoot) {
 		Com_sprintf(buf, sizeof(buf), "%s: I have to shoot at a %s from %1.1f %1.1f %1.1f in area %d\n",
 						netname, classname,
@@ -3332,7 +3332,7 @@ void BotPrintActivateGoalInfo(bot_state_t *bs, bot_activategoal_t *activategoal,
 						activategoal->goal.origin[2],
 						activategoal->goal.areanum);
 	}
-	trap_EA_Say(bs->client, buf);
+	bx.ea.EA_Say(bs->client, buf);
 }
 
 /*
@@ -3348,7 +3348,7 @@ void BotRandomMove(bot_state_t *bs, bot_moveresult_t *moveresult) {
 	angles[2] = 0;
 	AngleVectors(angles, dir, NULL, NULL);
 
-	trap_BotMoveInDirection(bs->ms, dir, 400, MOVE_WALK);
+	bx.ai.BotMoveInDirection(bs->ms, dir, 400, MOVE_WALK);
 
 	moveresult->failure = qfalse;
 	VectorCopy(dir, moveresult->movedir);
@@ -3451,8 +3451,8 @@ void BotAIBlocked(bot_state_t *bs, bot_moveresult_t *moveresult, int activate) {
 		direction[2]=0;
 		VectorNormalize(direction);
 		vectoangles(direction, bs->viewangles);
-		trap_EA_View(bs->client, bs->viewangles);
-		trap_EA_Attack(bs->client);
+		bx.ea.EA_View(bs->client, bs->viewangles);
+		bx.ea.EA_Attack(bs->client);
 
 	} else if (bs->origin[0]!=bs->myorigin[0] && bs->origin[1]!=bs->myorigin[1]) {// DEBUG DOCTOR
 		// generally, look into the direction of the breakable
@@ -3460,7 +3460,7 @@ void BotAIBlocked(bot_state_t *bs, bot_moveresult_t *moveresult, int activate) {
 		direction[2]=0;
 		VectorNormalize(direction);
 		vectoangles(direction, bs->ideal_viewangles);
-		//trap_EA_View(bs->client, bs->ideal_viewangles);
+		//bx.ea.EA_View(bs->client, bs->ideal_viewangles);
 		BotRandomMove(bs, moveresult);
 	}
 
@@ -3481,7 +3481,7 @@ void BotAIBlocked(bot_state_t *bs, bot_moveresult_t *moveresult, int activate) {
 //			// if the bot is not in a reachability area it'll still
 //			// need some dynamic obstacle avoidance, otherwise return
 //			if (!(moveresult->flags & MOVERESULT_ONTOPOFOBSTACLE) &&
-//				trap_AAS_AreaReachability(bs->areanum))
+//				bx.aas.AAS_AreaReachability(bs->areanum))
 //				return;
 //		} else {
 //			// enable any routing areas that were disabled
@@ -3522,7 +3522,7 @@ int BotAIPredictObstacles(bot_state_t *bs, bot_goal_t *goal) {
 	bs->predictobstacles_time = FloatTime();
 
 	// predict at most 100 areas or 10 seconds ahead
-	trap_AAS_PredictRoute(&route, bs->areanum, bs->origin,
+	bx.aas.AAS_PredictRoute(&route, bs->areanum, bs->origin,
 							goal->areanum, bs->tfl, 100, 1000,
 							RSE_USETRAVELTYPE|RSE_ENTERCONTENTS,
 							AREACONTENTS_MOVER, TFL_BRIDGE, 0);
@@ -3582,9 +3582,9 @@ void BotCheckConsoleMessages(bot_state_t *bs) {
 	//the name of this bot
 	ClientName(bs->client, botname, sizeof(botname));
 	//
-	while((handle = trap_BotNextConsoleMessage(bs->cs, &m)) != 0) {
+	while((handle = bx.ai.BotNextConsoleMessage(bs->cs, &m)) != 0) {
 		//if the chat state is flooded with messages the bot will read them quickly
-		if (trap_BotNumConsoleMessages(bs->cs) < 10) {
+		if (bx.ai.BotNumConsoleMessages(bs->cs) < 10) {
 			//if it is a chat message the bot needs some time to read it
 			if (m.type == CMS_CHAT && m.time > FloatTime() - (1 + random())) break;
 		}
@@ -3594,7 +3594,7 @@ void BotCheckConsoleMessages(bot_state_t *bs) {
 		//replace synonyms in the netname
 		if (m.type == CMS_CHAT) {
 			//
-			if (trap_BotFindMatch(m.message, &match, MTCONTEXT_REPLYCHAT)) {
+			if (bx.ai.BotFindMatch(m.message, &match, MTCONTEXT_REPLYCHAT)) {
 				ptr = m.message + match.variables[MESSAGE].offset;
 			}
 		}
@@ -3602,27 +3602,27 @@ void BotCheckConsoleMessages(bot_state_t *bs) {
 		trap_UnifyWhiteSpaces(ptr);
 		//replace synonyms in the right context
 		context = BotSynonymContext(bs);
-		trap_BotReplaceSynonyms(ptr, context);
+		bx.ai.BotReplaceSynonyms(ptr, context);
 		//if there's no match
 		if (!BotMatchMessage(bs, m.message)) {
 			//if it is a chat message
 			if (m.type == CMS_CHAT && !bot_nochat.integer) {
 				//
-				if (!trap_BotFindMatch(m.message, &match, MTCONTEXT_REPLYCHAT)) {
-					trap_BotRemoveConsoleMessage(bs->cs, handle);
+				if (!bx.ai.BotFindMatch(m.message, &match, MTCONTEXT_REPLYCHAT)) {
+					bx.ai.BotRemoveConsoleMessage(bs->cs, handle);
 					continue;
 				}
 				//don't use eliza chats with team messages
 				if (match.subtype & ST_TEAM) {
-					trap_BotRemoveConsoleMessage(bs->cs, handle);
+					bx.ai.BotRemoveConsoleMessage(bs->cs, handle);
 					continue;
 				}
 				//
-				trap_BotMatchVariable(&match, NETNAME, netname, sizeof(netname));
-				trap_BotMatchVariable(&match, MESSAGE, message, sizeof(message));
+				bx.ai.BotMatchVariable(&match, NETNAME, netname, sizeof(netname));
+				bx.ai.BotMatchVariable(&match, MESSAGE, message, sizeof(message));
 				//if this is a message from the bot self
 				if (bs->client == ClientFromName(netname)) {
-					trap_BotRemoveConsoleMessage(bs->cs, handle);
+					bx.ai.BotRemoveConsoleMessage(bs->cs, handle);
 					continue;
 				}
 				//unify the message
@@ -3631,9 +3631,9 @@ void BotCheckConsoleMessages(bot_state_t *bs) {
 				trap_Cvar_Update(&bot_testrchat);
 				if (bot_testrchat.integer) {
 					//
-					trap_BotLibVarSet("bot_testrchat", "1");
+					bx.BotLibVarSet("bot_testrchat", "1");
 					//if bot replies with a chat message
-					if (trap_BotReplyChat(bs->cs, message, context, CONTEXT_REPLY,
+					if (bx.ai.BotReplyChat(bs->cs, message, context, CONTEXT_REPLY,
 															NULL, NULL,
 															NULL, NULL,
 															NULL, NULL,
@@ -3649,13 +3649,13 @@ void BotCheckConsoleMessages(bot_state_t *bs) {
 					chat_reply = trap_Characteristic_BFloat(bs->character, CHARACTERISTIC_CHAT_REPLY, 0, 1);
 					if (random() < 1.5 / (NumBots()+1) && random() < chat_reply) {
 						//if bot replies with a chat message
-						if (trap_BotReplyChat(bs->cs, message, context, CONTEXT_REPLY,
+						if (bx.ai.BotReplyChat(bs->cs, message, context, CONTEXT_REPLY,
 																NULL, NULL,
 																NULL, NULL,
 																NULL, NULL,
 																botname, netname)) {
 							//remove the console message
-							trap_BotRemoveConsoleMessage(bs->cs, handle);
+							bx.ai.BotRemoveConsoleMessage(bs->cs, handle);
 							bs->stand_time = FloatTime() + BotChatTime(bs);
 							AIEnter_Stand(bs, "BotCheckConsoleMessages: reply chat");
 							//EA_Say(bs->client, bs->cs.chatmessage);
@@ -3666,7 +3666,7 @@ void BotCheckConsoleMessages(bot_state_t *bs) {
 			}
 		}
 		//remove the console message
-		trap_BotRemoveConsoleMessage(bs->cs, handle);
+		bx.ai.BotRemoveConsoleMessage(bs->cs, handle);
 	}
 }
 
@@ -3681,9 +3681,9 @@ void BotCheckForGrenades(bot_state_t *bs, entityState_t *state) {
 
 	// if this is not a grenade
 	if (state->eType == ET_MISSILE && state->weapon == WP_DYNAMITE && state->apos.trDelta[0]){
-		trap_BotAddAvoidSpot(bs->ms, state->pos.trBase, 600, AVOID_ALWAYS);
+		bx.ai.BotAddAvoidSpot(bs->ms, state->pos.trBase, 600, AVOID_ALWAYS);
 	} else if ((!Q_stricmp(g_entities[state->number].classname, "whiskey_pool")) && state->apos.trDelta[0] == 1) {
-		trap_BotAddAvoidSpot(bs->ms, state->pos.trBase, 100, AVOID_ALWAYS);
+		bx.ai.BotAddAvoidSpot(bs->ms, state->pos.trBase, 100, AVOID_ALWAYS);
 	} else return;
 
 	// add to list
@@ -3850,7 +3850,7 @@ void BotCheckSnapshot(bot_state_t *bs) {
 	entityState_t state;
 
 	//remove all avoid spots
-	trap_BotAddAvoidSpot(bs->ms, vec3_origin, 0, AVOID_CLEAR);
+	bx.ai.BotAddAvoidSpot(bs->ms, vec3_origin, 0, AVOID_CLEAR);
 	//reset kamikaze body
 	bs->kamikazebody = 0;
 	bs->flags &= ~BFL_ATTACK;
@@ -3878,7 +3878,7 @@ BotCheckAir
 ==================
 */
 void BotCheckAir(bot_state_t *bs) {
-	if (trap_AAS_PointContents(bs->eye) & (CONTENTS_WATER|CONTENTS_SLIME|CONTENTS_LAVA)) {
+	if (bx.aas.AAS_PointContents(bs->eye) & (CONTENTS_WATER|CONTENTS_SLIME|CONTENTS_LAVA)) {
 		return;
 	}
 	bs->lastair_time = FloatTime();
@@ -3898,7 +3898,7 @@ bot_goal_t *BotAlternateRoute(bot_state_t *bs, bot_goal_t *goal) {
 		if (bs->reachedaltroutegoal_time)
 			return goal;
 		// travel time towards alternative route goal
-		t = trap_AAS_AreaTravelTimeToGoalArea(bs->areanum, bs->origin, bs->altroutegoal.areanum, bs->tfl);
+		t = bx.aas.AAS_AreaTravelTimeToGoalArea(bs->areanum, bs->origin, bs->altroutegoal.areanum, bs->tfl);
 		if (t && t < 20) {
 			//BotAI_Print(PRT_MESSAGE, "reached alternate route goal\n");
 			bs->reachedaltroutegoal_time = FloatTime();
@@ -3981,15 +3981,15 @@ void BotDeathmatchAI(bot_state_t *bs, float thinktime) {
 		//set the team
 		if ( !bs->map_restart && g_gametype.integer != GT_DUEL ) {
 			Com_sprintf(buf, sizeof(buf), "team %s", bs->settings.team);
-			trap_EA_Command(bs->client, buf);
+			bx.ea.EA_Command(bs->client, buf);
 		}
 		//set the chat gender
-		if (gender[0] == 'm') trap_BotSetChatGender(bs->cs, CHAT_GENDERMALE);
-		else if (gender[0] == 'f')  trap_BotSetChatGender(bs->cs, CHAT_GENDERFEMALE);
-		else  trap_BotSetChatGender(bs->cs, CHAT_GENDERLESS);
+		if (gender[0] == 'm') bx.ai.BotSetChatGender(bs->cs, CHAT_GENDERMALE);
+		else if (gender[0] == 'f')  bx.ai.BotSetChatGender(bs->cs, CHAT_GENDERFEMALE);
+		else  bx.ai.BotSetChatGender(bs->cs, CHAT_GENDERLESS);
 		//set the chat name
 		ClientName(bs->client, name, sizeof(name));
-		trap_BotSetChatName(bs->cs, name, bs->client);
+		bx.ai.BotSetChatName(bs->cs, name, bs->client);
 		//
 		bs->lastframe_health = bs->inventory[INVENTORY_HEALTH];
 		bs->lasthitcount = bs->cur_ps.persistant[PERS_HITS];
@@ -4041,8 +4041,8 @@ void BotDeathmatchAI(bot_state_t *bs, float thinktime) {
 	if (!bs->inuse) return;
 	//if the bot executed too many AI nodes
 	if (i >= MAX_NODESWITCHES) {
-		trap_BotDumpGoalStack(bs->gs);
-		trap_BotDumpAvoidGoals(bs->gs);
+		bx.ai.BotDumpGoalStack(bs->gs);
+		bx.ai.BotDumpAvoidGoals(bs->gs);
 		BotDumpNodeSwitches(bs);
 		ClientName(bs->client, name, sizeof(name));
 		BotAI_Print(PRT_ERROR, "%s at %1.1f switched more than %d AI nodes\n", name, FloatTime(), MAX_NODESWITCHES);
@@ -4119,18 +4119,18 @@ int BotGoalForBSPEntity( char *classname, bot_goal_t *goal ) {
 	int ent, numareas, areas[10];
 
 	memset(goal, 0, sizeof(bot_goal_t));
-	for (ent = trap_AAS_NextBSPEntity(0); ent; ent = trap_AAS_NextBSPEntity(ent)) {
-		if (!trap_AAS_ValueForBSPEpairKey(ent, "classname", value, sizeof(value)))
+	for (ent = bx.aas.AAS_NextBSPEntity(0); ent; ent = bx.aas.AAS_NextBSPEntity(ent)) {
+		if (!bx.aas.AAS_ValueForBSPEpairKey(ent, "classname", value, sizeof(value)))
 			continue;
 		if (!strcmp(value, classname)) {
-			if (!trap_AAS_VectorForBSPEpairKey(ent, "origin", origin))
+			if (!bx.aas.AAS_VectorForBSPEpairKey(ent, "origin", origin))
 				return qfalse;
 			VectorCopy(origin, goal->origin);
 			VectorCopy(origin, start);
 			start[2] -= 32;
 			VectorCopy(origin, end);
 			end[2] += 32;
-			numareas = trap_AAS_TraceAreas(start, end, areas, NULL, 10);
+			numareas = bx.aas.AAS_TraceAreas(start, end, areas, NULL, 10);
 			if (!numareas)
 				return qfalse;
 			goal->areanum = areas[0];
@@ -4163,8 +4163,8 @@ void BotSetupDeathmatchAI(void) {
 	//
 
 	max_bspmodelindex = 0;
-	for (ent = trap_AAS_NextBSPEntity(0); ent; ent = trap_AAS_NextBSPEntity(ent)) {
-		if (!trap_AAS_ValueForBSPEpairKey(ent, "model", model, sizeof(model))) continue;
+	for (ent = bx.aas.AAS_NextBSPEntity(0); ent; ent = bx.aas.AAS_NextBSPEntity(ent)) {
+		if (!bx.aas.AAS_ValueForBSPEpairKey(ent, "model", model, sizeof(model))) continue;
 		if (model[0] == '*') {
 			modelnum = atoi(model+1);
 			if (modelnum > max_bspmodelindex)

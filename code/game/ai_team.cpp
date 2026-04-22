@@ -109,7 +109,7 @@ int BotClientTravelTimeToGoal(int client, bot_goal_t *goal) {
 	BotAI_GetClientState(client, &ps);
 	areanum = BotPointAreaNum(ps.origin);
 	if (!areanum) return 1;
-	return trap_AAS_AreaTravelTimeToGoalArea(areanum, ps.origin, goal->areanum, TFL_DEFAULT);
+	return bx.aas.AAS_AreaTravelTimeToGoalArea(areanum, ps.origin, goal->areanum, TFL_DEFAULT);
 }
 
 /*
@@ -189,13 +189,13 @@ void BotSayTeamOrderAlways(bot_state_t *bs, int toclient) {
 	//if the bot is talking to itself
 	if (bs->client == toclient) {
 		//don't show the message just put it in the console message queue
-		trap_BotGetChatMessage(bs->cs, buf, sizeof(buf));
+		bx.ai.BotGetChatMessage(bs->cs, buf, sizeof(buf));
 		ClientName(bs->client, name, sizeof(name));
 		Com_sprintf(teamchat, sizeof(teamchat), EC "(%s" EC ")" EC ": %s", name, buf);
-		trap_BotQueueConsoleMessage(bs->cs, CMS_CHAT, teamchat);
+		bx.ai.BotQueueConsoleMessage(bs->cs, CMS_CHAT, teamchat);
 	}
 	else {
-		trap_BotEnterChat(bs->cs, toclient, CHAT_TELL);
+		bx.ai.BotEnterChat(bs->cs, toclient, CHAT_TELL);
 	}
 }
 

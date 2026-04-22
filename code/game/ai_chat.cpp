@@ -378,7 +378,7 @@ int BotValidChatPosition(bot_state_t *bs) {
 	VectorCopy(bs->origin, end);
 	start[2] += 1;
 	end[2] -= 10;
-	trap_AAS_PresenceTypeBoundingBox(PRESENCE_CROUCH, mins, maxs);
+	bx.aas.AAS_PresenceTypeBoundingBox(PRESENCE_CROUCH, mins, maxs);
 	BotAI_Trace(&trace, start, mins, maxs, end, bs->client, MASK_SOLID);
 	if (trace.ent != ENTITYNUM_WORLD) return qfalse;
 	//the bot is in a position where it can chat
@@ -892,7 +892,7 @@ float BotChatTime(bot_state_t *bs) {
 
 	//cpm = trap_Characteristic_BInteger(bs->character, CHARACTERISTIC_CHAT_CPM, 1, 4000);
 
-	return 2.0;	//(float) trap_BotChatLength(bs->cs) * 30 / cpm;
+	return 2.0;	//(float) bx.ai.BotChatLength(bs->cs) * 30 / cpm;
 }
 
 /*
@@ -906,7 +906,7 @@ void BotChatTest(bot_state_t *bs) {
 	char *weap;
 	int num, i;
 
-	num = trap_BotNumInitialChats(bs->cs, "game_enter");
+	num = bx.ai.BotNumInitialChats(bs->cs, "game_enter");
 	for (i = 0; i < num; i++)
 	{
 		BotAI_BotInitialChat(bs, "game_enter",
@@ -916,9 +916,9 @@ void BotChatTest(bot_state_t *bs) {
 					"[invalid var]",						// 3
 					BotMapTitle(),							// 4
 					NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
-	num = trap_BotNumInitialChats(bs->cs, "game_exit");
+	num = bx.ai.BotNumInitialChats(bs->cs, "game_exit");
 	for (i = 0; i < num; i++)
 	{
 		BotAI_BotInitialChat(bs, "game_exit",
@@ -928,17 +928,17 @@ void BotChatTest(bot_state_t *bs) {
 					"[invalid var]",						// 3
 					BotMapTitle(),							// 4
 					NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
-	num = trap_BotNumInitialChats(bs->cs, "level_start");
+	num = bx.ai.BotNumInitialChats(bs->cs, "level_start");
 	for (i = 0; i < num; i++)
 	{
 		BotAI_BotInitialChat(bs, "level_start",
 					EasyClientName(bs->client, name, 32),	// 0
 					NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
-	num = trap_BotNumInitialChats(bs->cs, "level_end_victory");
+	num = bx.ai.BotNumInitialChats(bs->cs, "level_end_victory");
 	for (i = 0; i < num; i++)
 	{
 		BotAI_BotInitialChat(bs, "level_end_victory",
@@ -948,9 +948,9 @@ void BotChatTest(bot_state_t *bs) {
 				BotLastClientInRankings(),				// 3
 				BotMapTitle(),							// 4
 				NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
-	num = trap_BotNumInitialChats(bs->cs, "level_end_lose");
+	num = bx.ai.BotNumInitialChats(bs->cs, "level_end_lose");
 	for (i = 0; i < num; i++)
 	{
 		BotAI_BotInitialChat(bs, "level_end_lose",
@@ -960,9 +960,9 @@ void BotChatTest(bot_state_t *bs) {
 				BotLastClientInRankings(),				// 3
 				BotMapTitle(),							// 4
 				NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
-	num = trap_BotNumInitialChats(bs->cs, "level_end");
+	num = bx.ai.BotNumInitialChats(bs->cs, "level_end");
 	for (i = 0; i < num; i++)
 	{
 		BotAI_BotInitialChat(bs, "level_end",
@@ -972,150 +972,150 @@ void BotChatTest(bot_state_t *bs) {
 				BotLastClientInRankings(),				// 3
 				BotMapTitle(),							// 4
 				NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
 	EasyClientName(bs->lastkilledby, name, sizeof(name));
-	num = trap_BotNumInitialChats(bs->cs, "death_drown");
+	num = bx.ai.BotNumInitialChats(bs->cs, "death_drown");
 	for (i = 0; i < num; i++)
 	{
 		//
 		BotAI_BotInitialChat(bs, "death_drown", name, NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
-	num = trap_BotNumInitialChats(bs->cs, "death_slime");
+	num = bx.ai.BotNumInitialChats(bs->cs, "death_slime");
 	for (i = 0; i < num; i++)
 	{
 		BotAI_BotInitialChat(bs, "death_slime", name, NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
-	num = trap_BotNumInitialChats(bs->cs, "death_lava");
+	num = bx.ai.BotNumInitialChats(bs->cs, "death_lava");
 	for (i = 0; i < num; i++)
 	{
 		BotAI_BotInitialChat(bs, "death_lava", name, NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
-	num = trap_BotNumInitialChats(bs->cs, "death_cratered");
+	num = bx.ai.BotNumInitialChats(bs->cs, "death_cratered");
 	for (i = 0; i < num; i++)
 	{
 		BotAI_BotInitialChat(bs, "death_cratered", name, NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
-	num = trap_BotNumInitialChats(bs->cs, "death_suicide");
+	num = bx.ai.BotNumInitialChats(bs->cs, "death_suicide");
 	for (i = 0; i < num; i++)
 	{
 		BotAI_BotInitialChat(bs, "death_suicide", name, NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
-	num = trap_BotNumInitialChats(bs->cs, "death_telefrag");
+	num = bx.ai.BotNumInitialChats(bs->cs, "death_telefrag");
 	for (i = 0; i < num; i++)
 	{
 		BotAI_BotInitialChat(bs, "death_telefrag", name, NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
-	num = trap_BotNumInitialChats(bs->cs, "death_gauntlet");
+	num = bx.ai.BotNumInitialChats(bs->cs, "death_gauntlet");
 	for (i = 0; i < num; i++)
 	{
 		BotAI_BotInitialChat(bs, "death_gauntlet",
 				name,												// 0
 				BotWeaponNameForMeansOfDeath(bs->botdeathtype),		// 1
 				NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
-	num = trap_BotNumInitialChats(bs->cs, "death_rail");
+	num = bx.ai.BotNumInitialChats(bs->cs, "death_rail");
 	for (i = 0; i < num; i++)
 	{
 		BotAI_BotInitialChat(bs, "death_rail",
 				name,												// 0
 				BotWeaponNameForMeansOfDeath(bs->botdeathtype),		// 1
 				NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
-	num = trap_BotNumInitialChats(bs->cs, "death_bfg");
+	num = bx.ai.BotNumInitialChats(bs->cs, "death_bfg");
 	for (i = 0; i < num; i++)
 	{
 		BotAI_BotInitialChat(bs, "death_bfg",
 				name,												// 0
 				BotWeaponNameForMeansOfDeath(bs->botdeathtype),		// 1
 				NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
-	num = trap_BotNumInitialChats(bs->cs, "death_insult");
+	num = bx.ai.BotNumInitialChats(bs->cs, "death_insult");
 	for (i = 0; i < num; i++)
 	{
 		BotAI_BotInitialChat(bs, "death_insult",
 					name,												// 0
 					BotWeaponNameForMeansOfDeath(bs->botdeathtype),		// 1
 					NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
-	num = trap_BotNumInitialChats(bs->cs, "death_praise");
+	num = bx.ai.BotNumInitialChats(bs->cs, "death_praise");
 	for (i = 0; i < num; i++)
 	{
 		BotAI_BotInitialChat(bs, "death_praise",
 					name,												// 0
 					BotWeaponNameForMeansOfDeath(bs->botdeathtype),		// 1
 					NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
 	//
 	EasyClientName(bs->lastkilledplayer, name, 32);
 	//
-	num = trap_BotNumInitialChats(bs->cs, "kill_gauntlet");
+	num = bx.ai.BotNumInitialChats(bs->cs, "kill_gauntlet");
 	for (i = 0; i < num; i++)
 	{
 		//
 		BotAI_BotInitialChat(bs, "kill_gauntlet", name, NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
-	num = trap_BotNumInitialChats(bs->cs, "kill_rail");
+	num = bx.ai.BotNumInitialChats(bs->cs, "kill_rail");
 	for (i = 0; i < num; i++)
 	{
 		BotAI_BotInitialChat(bs, "kill_rail", name, NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
-	num = trap_BotNumInitialChats(bs->cs, "kill_telefrag");
+	num = bx.ai.BotNumInitialChats(bs->cs, "kill_telefrag");
 	for (i = 0; i < num; i++)
 	{
 		BotAI_BotInitialChat(bs, "kill_telefrag", name, NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
-	num = trap_BotNumInitialChats(bs->cs, "kill_insult");
+	num = bx.ai.BotNumInitialChats(bs->cs, "kill_insult");
 	for (i = 0; i < num; i++)
 	{
 		BotAI_BotInitialChat(bs, "kill_insult", name, NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
-	num = trap_BotNumInitialChats(bs->cs, "kill_praise");
+	num = bx.ai.BotNumInitialChats(bs->cs, "kill_praise");
 	for (i = 0; i < num; i++)
 	{
 		BotAI_BotInitialChat(bs, "kill_praise", name, NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
-	num = trap_BotNumInitialChats(bs->cs, "enemy_suicide");
+	num = bx.ai.BotNumInitialChats(bs->cs, "enemy_suicide");
 	for (i = 0; i < num; i++)
 	{
 		BotAI_BotInitialChat(bs, "enemy_suicide", name, NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
 	ClientName(g_entities[bs->client].client->lasthurt_client, name, sizeof(name));
 	weap = BotWeaponNameForMeansOfDeath(g_entities[bs->client].client->lasthurt_client);
-	num = trap_BotNumInitialChats(bs->cs, "hit_talking");
+	num = bx.ai.BotNumInitialChats(bs->cs, "hit_talking");
 	for (i = 0; i < num; i++)
 	{
 		BotAI_BotInitialChat(bs, "hit_talking", name, weap, NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
-	num = trap_BotNumInitialChats(bs->cs, "hit_nodeath");
+	num = bx.ai.BotNumInitialChats(bs->cs, "hit_nodeath");
 	for (i = 0; i < num; i++)
 	{
 		BotAI_BotInitialChat(bs, "hit_nodeath", name, weap, NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
-	num = trap_BotNumInitialChats(bs->cs, "hit_nokill");
+	num = bx.ai.BotNumInitialChats(bs->cs, "hit_nokill");
 	for (i = 0; i < num; i++)
 	{
 		BotAI_BotInitialChat(bs, "hit_nokill", name, weap, NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
 	//
 	if (bs->lastkilledplayer == bs->client) {
@@ -1125,7 +1125,7 @@ void BotChatTest(bot_state_t *bs) {
 		EasyClientName(bs->lastkilledplayer, name, sizeof(name));
 	}
 	//
-	num = trap_BotNumInitialChats(bs->cs, "random_misc");
+	num = bx.ai.BotNumInitialChats(bs->cs, "random_misc");
 	for (i = 0; i < num; i++)
 	{
 		//
@@ -1137,9 +1137,9 @@ void BotChatTest(bot_state_t *bs) {
 					BotMapTitle(),				// 4
 					BotRandomWeaponName(),		// 5
 					NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
-	num = trap_BotNumInitialChats(bs->cs, "random_insult");
+	num = bx.ai.BotNumInitialChats(bs->cs, "random_insult");
 	for (i = 0; i < num; i++)
 	{
 		BotAI_BotInitialChat(bs, "random_insult",
@@ -1150,6 +1150,6 @@ void BotChatTest(bot_state_t *bs) {
 					BotMapTitle(),				// 4
 					BotRandomWeaponName(),		// 5
 					NULL);
-		trap_BotEnterChat(bs->cs, 0, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, 0, CHAT_ALL);
 	}
 }

@@ -1294,3 +1294,6 @@ inline void trap_SendConsoleCommand(cbufExec_t when, const char* cmd) {
 	trap_SendConsoleCommand(cmd);
 }
 
+#include "../botlib/botlib.h"
+extern botlib_export_t bx;
+

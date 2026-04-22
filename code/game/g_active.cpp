@@ -1588,7 +1588,7 @@ void ClientEndFrame( gentity_t *ent ) {
 //unlagged - backward reconciliation #1
 
 	// set the bit for the reachability area the client is currently in
-//	i = trap_AAS_PointReachabilityAreaIndex( ent->client->ps.origin );
+//	i = bx.aas.AAS_PointReachabilityAreaIndex( ent->client->ps.origin );
 //	ent->client->areabits[i >> 3] |= 1 << (i & 7);
 }
 

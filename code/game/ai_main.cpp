@@ -239,7 +239,7 @@ void QDECL BotAI_BotInitialChat( bot_state_t *bs, char *type, ... ) {
 
 	mcontext = BotSynonymContext(bs);
 
-	trap_BotInitialChat( bs->cs, type, mcontext, vars[0], vars[1], vars[2], vars[3], vars[4], vars[5], vars[6], vars[7] );
+	bx.ai.BotInitialChat( bs->cs, type, mcontext, vars[0], vars[1], vars[2], vars[3], vars[4], vars[5], vars[6], vars[7] );
 }
 
 
@@ -255,18 +255,18 @@ void BotTestAAS(vec3_t origin) {
 	trap_Cvar_Update(&bot_testsolid);
 	trap_Cvar_Update(&bot_testclusters);
 	if (bot_testsolid.integer) {
-		if (!trap_AAS_Initialized()) return;
+		if (!bx.aas.AAS_Initialized()) return;
 		areanum = BotPointAreaNum(origin);
 		if (areanum) BotAI_Print(PRT_MESSAGE, "\remtpy area");
 		else BotAI_Print(PRT_MESSAGE, "\r^1SOLID area");
 	}
 	else if (bot_testclusters.integer) {
-		if (!trap_AAS_Initialized()) return;
+		if (!bx.aas.AAS_Initialized()) return;
 		areanum = BotPointAreaNum(origin);
 		if (!areanum)
 			BotAI_Print(PRT_MESSAGE, "\r^1Solid!                              ");
 		else {
-			trap_AAS_AreaInfo(areanum, &info);
+			bx.aas.AAS_AreaInfo(areanum, &info);
 			BotAI_Print(PRT_MESSAGE, "\rarea %d, cluster %d       ", areanum, info.cluster);
 		}
 	}
@@ -301,13 +301,13 @@ void BotReportStatus(bot_state_t *bs) {
 		}
 		case LTG_DEFENDKEYAREA:
 		{
-			trap_BotGoalName(bs->teamgoal.number, goalname, sizeof(goalname));
+			bx.ai.BotGoalName(bs->teamgoal.number, goalname, sizeof(goalname));
 			BotAI_Print(PRT_MESSAGE, "%-20s%s%s: defending %s\n", netname, leader, flagstatus, goalname);
 			break;
 		}
 		case LTG_GETITEM:
 		{
-			trap_BotGoalName(bs->teamgoal.number, goalname, sizeof(goalname));
+			bx.ai.BotGoalName(bs->teamgoal.number, goalname, sizeof(goalname));
 			BotAI_Print(PRT_MESSAGE, "%-20s%s%s: getting item %s\n", netname, leader, flagstatus, goalname);
 			break;
 		}
@@ -429,13 +429,13 @@ void BotSetInfoConfigString(bot_state_t *bs) {
 		}
 		case LTG_DEFENDKEYAREA:
 		{
-			trap_BotGoalName(bs->teamgoal.number, goalname, sizeof(goalname));
+			bx.ai.BotGoalName(bs->teamgoal.number, goalname, sizeof(goalname));
 			Com_sprintf(action, sizeof(action), "defending %s", goalname);
 			break;
 		}
 		case LTG_GETITEM:
 		{
-			trap_BotGoalName(bs->teamgoal.number, goalname, sizeof(goalname));
+			bx.ai.BotGoalName(bs->teamgoal.number, goalname, sizeof(goalname));
 			Com_sprintf(action, sizeof(action), "getting item %s", goalname);
 			break;
 		}
@@ -483,8 +483,8 @@ void BotSetInfoConfigString(bot_state_t *bs) {
 		}
 		default:
 		{
-			trap_BotGetTopGoal(bs->gs, &goal);
-			trap_BotGoalName(goal.number, goalname, sizeof(goalname));
+			bx.ai.BotGetTopGoal(bs->gs, &goal);
+			bx.ai.BotGoalName(goal.number, goalname, sizeof(goalname));
 			Com_sprintf(action, sizeof(action), "roaming %s", goalname);
 			break;
 		}
@@ -539,8 +539,8 @@ void BotInterbreedBots(void) {
 	}
 
 	if (trap_GeneticParentsAndChildSelection(MAX_CLIENTS, ranks, &parent1, &parent2, &child)) {
-		trap_BotInterbreedGoalFuzzyLogic(botstates[parent1]->gs, botstates[parent2]->gs, botstates[child]->gs);
-		trap_BotMutateGoalFuzzyLogic(botstates[child]->gs, 1);
+		bx.ai.BotInterbreedGoalFuzzyLogic(botstates[parent1]->gs, botstates[parent2]->gs, botstates[child]->gs);
+		bx.ai.BotMutateGoalFuzzyLogic(botstates[child]->gs, 1);
 	}
 	// reset the kills and deaths
 	for (i = 0; i < MAX_CLIENTS; i++) {
@@ -577,7 +577,7 @@ void BotWriteInterbreeded(char *filename) {
 	}
 	if (bestbot >= 0) {
 		//write out the new goal fuzzy logic
-		trap_BotSaveGoalFuzzyLogic(botstates[bestbot]->gs, filename);
+		bx.ai.BotSaveGoalFuzzyLogic(botstates[bestbot]->gs, filename);
 	}
 }
 
@@ -627,7 +627,7 @@ void BotInterbreeding(void) {
 		}
 	}
 	//make sure all item weight configs are reloaded and Not shared
-	trap_BotLibVarSet("bot_reloadcharacters", "1");
+	bx.BotLibVarSet("bot_reloadcharacters", "1");
 	//add a number of bots using the desired bot character
 	for (i = 0; i < bot_interbreedbots.integer; i++) {
 		trap_SendConsoleCommand( EXEC_INSERT, va("addbot %s 4 free %i %s%d\n",
@@ -644,7 +644,7 @@ BotEntityInfo
 ==============
 */
 void BotEntityInfo(int entnum, aas_entityinfo_t *info) {
-	trap_AAS_EntityInfo(entnum, info);
+	bx.aas.AAS_EntityInfo(entnum, info);
 }
 
 /*
@@ -769,7 +769,7 @@ void BotChangeViewAngles(bot_state_t *bs, float thinktime) {
 	//bs->viewangles[PITCH] = 0;
 	if (bs->viewangles[PITCH] > 180) bs->viewangles[PITCH] -= 360;
 	//elementary action: view
-	trap_EA_View(bs->client, bs->viewangles);
+	bx.ea.EA_View(bs->client, bs->viewangles);
 }
 
 /*
@@ -901,7 +901,7 @@ void BotUpdateInput(bot_state_t *bs, int time, int elapsed_time) {
 	//change the bot view angles
 	BotChangeViewAngles(bs, (float) elapsed_time / 1000);
 	//retrieve the bot input
-	trap_EA_GetInput(bs->client, (float) time / 1000, &bi);
+	bx.ea.EA_GetInput(bs->client, (float) time / 1000, &bi);
 	//respawn hack
 	if (bi.actionflags & ACTION_RESPAWN) {
 		if (usercmdButtonPressed(bs->lastucmd.buttons, BTN_ATTACK)) bi.actionflags &= ~(ACTION_RESPAWN|ACTION_ATTACK);
@@ -921,7 +921,7 @@ BotAIRegularUpdate
 */
 void BotAIRegularUpdate(void) {
 	if (regularupdate_time < FloatTime()) {
-		trap_BotUpdateEntityItems();
+		bx.ai.BotUpdateEntityItems();
 		regularupdate_time = FloatTime() + 0.3;
 	}
 }
@@ -957,7 +957,7 @@ int BotAI(int client, float thinktime) {
 	char buf[1024], *args;
 	int j;
 
-	trap_EA_ResetInput(client);
+	bx.ea.EA_ResetInput(client);
 	//
 	bs = botstates[client];
 	if (!bs || !bs->inuse) {
@@ -986,19 +986,19 @@ int BotAI(int client, float thinktime) {
 			//remove first and last quote from the chat message
 			memmove(args, args+1, strlen(args));
 			args[strlen(args)-1] = '\0';
-			trap_BotQueueConsoleMessage(bs->cs, CMS_NORMAL, args);
+			bx.ai.BotQueueConsoleMessage(bs->cs, CMS_NORMAL, args);
 		}
 		else if (!Q_stricmp(buf, "chat")) {
 			//remove first and last quote from the chat message
 			memmove(args, args+1, strlen(args));
 			args[strlen(args)-1] = '\0';
-			trap_BotQueueConsoleMessage(bs->cs, CMS_CHAT, args);
+			bx.ai.BotQueueConsoleMessage(bs->cs, CMS_CHAT, args);
 		}
 		else if (!Q_stricmp(buf, "tchat")) {
 			//remove first and last quote from the chat message
 			memmove(args, args+1, strlen(args));
 			args[strlen(args)-1] = '\0';
-			trap_BotQueueConsoleMessage(bs->cs, CMS_CHAT, args);
+			bx.ai.BotQueueConsoleMessage(bs->cs, CMS_CHAT, args);
 		}
 		else if (!Q_stricmp(buf, "scores"))
 			{ /*FIXME: parse scores?*/ }
@@ -1145,13 +1145,13 @@ int BotAISetupClient(int client, struct bot_settings_s *settings, qboolean resta
 		return qfalse;
 	}
 
-	if (!trap_AAS_Initialized()) {
+	if (!bx.aas.AAS_Initialized()) {
 		BotAI_Print(PRT_FATAL, "AAS not initialized\n");
 		return qfalse;
 	}
 
 	//load the bot character
-	bs->character = trap_BotLoadCharacter(settings->characterfile, settings->skill);
+	bs->character = bx.ai.BotLoadCharacter(settings->characterfile, settings->skill);
 	if (!bs->character) {
 		BotAI_Print(PRT_FATAL, "couldn't load skill %f from %s\n", settings->skill, settings->characterfile);
 		return qfalse;
@@ -1159,61 +1159,61 @@ int BotAISetupClient(int client, struct bot_settings_s *settings, qboolean resta
 	//copy the settings
 	memcpy(&bs->settings, settings, sizeof(bot_settings_t));
 	//allocate a goal state
-	bs->gs = trap_BotAllocGoalState(client);
+	bs->gs = bx.ai.BotAllocGoalState(client);
 	//load the item weights
 	trap_Characteristic_String(bs->character, CHARACTERISTIC_ITEMWEIGHTS, filename, MAX_PATH);
-	errnum = trap_BotLoadItemWeights(bs->gs, filename);
+	errnum = bx.ai.BotLoadItemWeights(bs->gs, filename);
 	if (errnum != BLERR_NOERROR) {
-		trap_BotFreeGoalState(bs->gs);
+		bx.ai.BotFreeGoalState(bs->gs);
 		return qfalse;
 	}
 	//allocate a weapon state
-	bs->ws = trap_BotAllocWeaponState();
+	bs->ws = bx.ai.BotAllocWeaponState();
 	//load the weapon weights
 	trap_Characteristic_String(bs->character, CHARACTERISTIC_WEAPONWEIGHTS, filename, MAX_PATH);
-	errnum = trap_BotLoadWeaponWeights(bs->ws, filename);
+	errnum = bx.ai.BotLoadWeaponWeights(bs->ws, filename);
 	if (errnum != BLERR_NOERROR) {
-		trap_BotFreeGoalState(bs->gs);
-		trap_BotFreeWeaponState(bs->ws);
+		bx.ai.BotFreeGoalState(bs->gs);
+		bx.ai.BotFreeWeaponState(bs->ws);
 		return qfalse;
 	}
 	//allocate a chat state
-	bs->cs = trap_BotAllocChatState();
+	bs->cs = bx.ai.BotAllocChatState();
 	//load the chat file
 	trap_Characteristic_String(bs->character, CHARACTERISTIC_CHAT_FILE, filename, MAX_PATH);
 	trap_Characteristic_String(bs->character, CHARACTERISTIC_CHAT_NAME, name, MAX_PATH);
-	errnum = trap_BotLoadChatFile(bs->cs, filename, name);
+	errnum = bx.ai.BotLoadChatFile(bs->cs, filename, name);
 	if (errnum != BLERR_NOERROR) {
-		trap_BotFreeChatState(bs->cs);
-		trap_BotFreeGoalState(bs->gs);
-		trap_BotFreeWeaponState(bs->ws);
+		bx.ai.BotFreeChatState(bs->cs);
+		bx.ai.BotFreeGoalState(bs->gs);
+		bx.ai.BotFreeWeaponState(bs->ws);
 		return qfalse;
 	}
 	//get the gender characteristic
 	trap_Characteristic_String(bs->character, CHARACTERISTIC_GENDER, gender, MAX_PATH);
 	//set the chat gender
-	if (*gender == 'f' || *gender == 'F') trap_BotSetChatGender(bs->cs, CHAT_GENDERFEMALE);
-	else if (*gender == 'm' || *gender == 'M') trap_BotSetChatGender(bs->cs, CHAT_GENDERMALE);
-	else trap_BotSetChatGender(bs->cs, CHAT_GENDERLESS);
+	if (*gender == 'f' || *gender == 'F') bx.ai.BotSetChatGender(bs->cs, CHAT_GENDERFEMALE);
+	else if (*gender == 'm' || *gender == 'M') bx.ai.BotSetChatGender(bs->cs, CHAT_GENDERMALE);
+	else bx.ai.BotSetChatGender(bs->cs, CHAT_GENDERLESS);
 
 	bs->inuse = qtrue;
 	bs->client = client;
 	bs->entitynum = client;
 	bs->setupcount = 4;
 	bs->entergame_time = FloatTime();
-	bs->ms = trap_BotAllocMoveState();
+	bs->ms = bx.ai.BotAllocMoveState();
 	bs->walker = trap_Characteristic_BFloat(bs->character, CHARACTERISTIC_WALKER, 0, 1);
 	numbots++;
 
 	if (trap_Cvar_VariableIntegerValue("bot_testichat")) {
-		trap_BotLibVarSet("bot_testichat", "1");
+		bx.BotLibVarSet("bot_testichat", "1");
 		BotChatTest(bs);
 	}
 	//NOTE: reschedule the bot thinking
 	BotScheduleBotThink();
 	//if interbreeding start with a mutation
 	if (bot_interbreed) {
-		trap_BotMutateGoalFuzzyLogic(bs->gs, 1);
+		bx.ai.BotMutateGoalFuzzyLogic(bs->gs, 1);
 	}
 	// if we kept the bot client
 	if (restart) {
@@ -1242,18 +1242,18 @@ int BotAIShutdownClient(int client, qboolean restart) {
 	}
 
 	if (BotChat_ExitGame(bs)) {
-		trap_BotEnterChat(bs->cs, bs->client, CHAT_ALL);
+		bx.ai.BotEnterChat(bs->cs, bs->client, CHAT_ALL);
 	}
 
-	trap_BotFreeMoveState(bs->ms);
+	bx.ai.BotFreeMoveState(bs->ms);
 	//free the goal state
-	trap_BotFreeGoalState(bs->gs);
+	bx.ai.BotFreeGoalState(bs->gs);
 	//free the chat file
-	trap_BotFreeChatState(bs->cs);
+	bx.ai.BotFreeChatState(bs->cs);
 	//free the weapon weights
-	trap_BotFreeWeaponState(bs->ws);
+	bx.ai.BotFreeWeaponState(bs->ws);
 	//free the bot character
-	trap_BotFreeCharacter(bs->character);
+	bx.ai.BotFreeCharacter(bs->character);
 	//
 	BotFreeWaypoints(bs->checkpoints);
 	BotFreeWaypoints(bs->patrolpoints);
@@ -1315,11 +1315,11 @@ void BotResetState(bot_state_t *bs) {
 	bs->character = character;
 	bs->entergame_time = entergame_time;
 	//reset several states
-	if (bs->ms) trap_BotResetMoveState(bs->ms);
-	if (bs->gs) trap_BotResetGoalState(bs->gs);
-	if (bs->ws) trap_BotResetWeaponState(bs->ws);
-	if (bs->gs) trap_BotResetAvoidGoals(bs->gs);
-	if (bs->ms) trap_BotResetAvoidReach(bs->ms);
+	if (bs->ms) bx.ai.BotResetMoveState(bs->ms);
+	if (bs->gs) bx.ai.BotResetGoalState(bs->gs);
+	if (bs->ws) bx.ai.BotResetWeaponState(bs->ws);
+	if (bs->gs) bx.ai.BotResetAvoidGoals(bs->gs);
+	if (bs->ms) bx.ai.BotResetAvoidReach(bs->ms);
 }
 
 /*
@@ -1333,7 +1333,7 @@ int BotAILoadMap( int restart ) {
 
 	if (!restart) {
 		trap_Cvar_Register( &mapname, "mapname", "", CVAR_SERVERINFO | CVAR_ROM );
-		trap_BotLibLoadMap( mapname.string );
+		bx.BotLibLoadMap( mapname.string );
 	}
 
 	for (i = 0; i < MAX_CLIENTS; i++) {
@@ -1385,9 +1385,9 @@ int BotAIStartFrame(int time) {
 
 #if BOT_AUTOPAUSABLE
 	// TheDoctor: make bots auto-pausable
-	if (bot_pause.integer && trap_AAS_Initialized()) || (bot_pause.integer == 2 && g_humancount==0) {
+	if (bot_pause.integer && bx.aas.AAS_Initialized()) || (bot_pause.integer == 2 && g_humancount==0) {
 #else
-	if (bot_pause.integer && trap_AAS_Initialized()) {
+	if (bot_pause.integer && bx.aas.AAS_Initialized()) {
 #endif
 		// execute bot user commands every frame
 		for( i = 0; i < MAX_CLIENTS; i++ ) {
@@ -1408,11 +1408,11 @@ int BotAIStartFrame(int time) {
 	}
 
 	if (bot_memorydump.integer) {
-		trap_BotLibVarSet("memorydump", "1");
+		bx.BotLibVarSet("memorydump", "1");
 		trap_Cvar_Set("bot_memorydump", "0");
 	}
 	if (bot_saveroutingcache.integer) {
-		trap_BotLibVarSet("saveroutingcache", "1");
+		bx.BotLibVarSet("saveroutingcache", "1");
 		trap_Cvar_Set("bot_saveroutingcache", "0");
 	}
 	//check if bot interbreeding is activated
@@ -1439,33 +1439,33 @@ int BotAIStartFrame(int time) {
 	if ( botlib_residual >= thinktime ) {
 		botlib_residual -= thinktime;
 
-		trap_BotLibStartFrame((float) time / 1000);
+		bx.BotLibStartFrame((float) time / 1000);
 
-		if (!trap_AAS_Initialized()) return qfalse;
+		if (!bx.aas.AAS_Initialized()) return qfalse;
 
 		//update entities in the botlib
 		for (i = 0; i < MAX_GENTITIES; i++) {
 			ent = &g_entities[i];
 			if (!ent->inuse) {
-				trap_BotLibUpdateEntity(i, NULL);
+				bx.BotLibUpdateEntity(i, NULL);
 				continue;
 			}
 			if (!ent->r.linked) {
-				trap_BotLibUpdateEntity(i, NULL);
+				bx.BotLibUpdateEntity(i, NULL);
 				continue;
 			}
 			if (ent->r.svFlags & SVF_NOCLIENT) {
-				trap_BotLibUpdateEntity(i, NULL);
+				bx.BotLibUpdateEntity(i, NULL);
 				continue;
 			}
 			// do not update missiles
 			if (ent->s.eType == ET_MISSILE) {
-				trap_BotLibUpdateEntity(i, NULL);
+				bx.BotLibUpdateEntity(i, NULL);
 				continue;
 			}
 			// do not update event only entities
 			if (ent->s.eType > ET_EVENTS) {
-				trap_BotLibUpdateEntity(i, NULL);
+				bx.BotLibUpdateEntity(i, NULL);
 				continue;
 			}
 			//
@@ -1495,13 +1495,13 @@ int BotAIStartFrame(int time) {
 			state.torsoAnim = ent->s.torsoAnim;
 			state.weapon = ent->s.weapon;
 			//
-			trap_BotLibUpdateEntity(i, &state);
+			bx.BotLibUpdateEntity(i, &state);
 		}
 
 		BotAIRegularUpdate();
 	}
 
-	floattime = trap_AAS_Time();
+	floattime = bx.aas.AAS_Time();
 
 	// execute scheduled bot AI
 	for( i = 0; i < MAX_CLIENTS; i++ ) {
@@ -1514,7 +1514,7 @@ int BotAIStartFrame(int time) {
 		if ( botstates[i]->botthink_residual >= thinktime ) {
 			botstates[i]->botthink_residual -= thinktime;
 
-			if (!trap_AAS_Initialized()) return qfalse;
+			if (!bx.aas.AAS_Initialized()) return qfalse;
 
 			if (g_entities[i].client->pers.connected == CON_CONNECTED) {
 				BotAI(i, (float) thinktime / 1000);
@@ -1550,63 +1550,63 @@ int BotInitLibrary(void) {
 	//set the maxclients and maxentities library variables before calling BotSetupLibrary
 	trap_Cvar_VariableStringBuffer("sv_maxclients", buf, sizeof(buf));
 	if (!strlen(buf)) strcpy(buf, "8");
-	trap_BotLibVarSet("maxclients", buf);
+	bx.BotLibVarSet("maxclients", buf);
 	Com_sprintf(buf, sizeof(buf), "%d", MAX_GENTITIES);
-	trap_BotLibVarSet("maxentities", buf);
+	bx.BotLibVarSet("maxentities", buf);
 	//bsp checksum
 	trap_Cvar_VariableStringBuffer("sv_mapChecksum", buf, sizeof(buf));
-	if (strlen(buf)) trap_BotLibVarSet("sv_mapChecksum", buf);
+	if (strlen(buf)) bx.BotLibVarSet("sv_mapChecksum", buf);
 	//maximum number of aas links
 	trap_Cvar_VariableStringBuffer("max_aaslinks", buf, sizeof(buf));
-	if (strlen(buf)) trap_BotLibVarSet("max_aaslinks", buf);
+	if (strlen(buf)) bx.BotLibVarSet("max_aaslinks", buf);
 	//maximum number of items in a level
 	trap_Cvar_VariableStringBuffer("max_levelitems", buf, sizeof(buf));
-	if (strlen(buf)) trap_BotLibVarSet("max_levelitems", buf);
+	if (strlen(buf)) bx.BotLibVarSet("max_levelitems", buf);
 	//game type
 	trap_Cvar_VariableStringBuffer("g_gametype", buf, sizeof(buf));
 	if (!strlen(buf)) strcpy(buf, "0");
-	trap_BotLibVarSet("g_gametype", buf);
+	bx.BotLibVarSet("g_gametype", buf);
 	//bot developer mode and log file
-	trap_BotLibVarSet("bot_developer", bot_developer.string);
+	bx.BotLibVarSet("bot_developer", bot_developer.string);
 	trap_Cvar_VariableStringBuffer("logfile", buf, sizeof(buf));
-	trap_BotLibVarSet("log", buf);
+	bx.BotLibVarSet("log", buf);
 	//no chatting
 	trap_Cvar_VariableStringBuffer("bot_nochat", buf, sizeof(buf));
-	if (strlen(buf)) trap_BotLibVarSet("nochat", buf);
+	if (strlen(buf)) bx.BotLibVarSet("nochat", buf);
 	//visualize jump pads
 	trap_Cvar_VariableStringBuffer("bot_visualizejumppads", buf, sizeof(buf));
-	if (strlen(buf)) trap_BotLibVarSet("bot_visualizejumppads", buf);
+	if (strlen(buf)) bx.BotLibVarSet("bot_visualizejumppads", buf);
 	//forced clustering calculations
 	trap_Cvar_VariableStringBuffer("bot_forceclustering", buf, sizeof(buf));
-	if (strlen(buf)) trap_BotLibVarSet("forceclustering", buf);
+	if (strlen(buf)) bx.BotLibVarSet("forceclustering", buf);
 	//forced reachability calculations
 	trap_Cvar_VariableStringBuffer("bot_forcereachability", buf, sizeof(buf));
-	if (strlen(buf)) trap_BotLibVarSet("forcereachability", buf);
+	if (strlen(buf)) bx.BotLibVarSet("forcereachability", buf);
 	//force writing of AAS to file
 	trap_Cvar_VariableStringBuffer("bot_forcewrite", buf, sizeof(buf));
-	if (strlen(buf)) trap_BotLibVarSet("forcewrite", buf);
+	if (strlen(buf)) bx.BotLibVarSet("forcewrite", buf);
 	//no AAS optimization
 	trap_Cvar_VariableStringBuffer("bot_aasoptimize", buf, sizeof(buf));
-	if (strlen(buf)) trap_BotLibVarSet("aasoptimize", buf);
+	if (strlen(buf)) bx.BotLibVarSet("aasoptimize", buf);
 	//
 	trap_Cvar_VariableStringBuffer("bot_saveroutingcache", buf, sizeof(buf));
-	if (strlen(buf)) trap_BotLibVarSet("saveroutingcache", buf);
+	if (strlen(buf)) bx.BotLibVarSet("saveroutingcache", buf);
 	//reload instead of cache bot character files
 	trap_Cvar_VariableStringBuffer("bot_reloadcharacters", buf, sizeof(buf));
 	if (!strlen(buf)) strcpy(buf, "0");
-	trap_BotLibVarSet("bot_reloadcharacters", buf);
+	bx.BotLibVarSet("bot_reloadcharacters", buf);
 	//base directory
 	trap_Cvar_VariableStringBuffer("fs_basepath", buf, sizeof(buf));
-	if (strlen(buf)) trap_BotLibVarSet("basedir", buf);
+	if (strlen(buf)) bx.BotLibVarSet("basedir", buf);
 	//game directory
 	trap_Cvar_VariableStringBuffer("fs_game", buf, sizeof(buf));
-	if (strlen(buf)) trap_BotLibVarSet("gamedir", buf);
+	if (strlen(buf)) bx.BotLibVarSet("gamedir", buf);
 	//home directory
 	trap_Cvar_VariableStringBuffer("fs_homepath", buf, sizeof(buf));
-	if (strlen(buf)) trap_BotLibVarSet("homedir", buf);
+	if (strlen(buf)) bx.BotLibVarSet("homedir", buf);
 	//
 	//setup the bot library
-	return trap_BotLibSetup();
+	return bx.BotLibSetup();
 }
 
 /*
@@ -1668,7 +1668,7 @@ int BotAIShutdown( int restart ) {
 		//don't shutdown the bot library
 	}
 	else {
-		trap_BotLibShutdown();
+		bx.BotLibShutdown();
 	}
 	return qtrue;
 }
