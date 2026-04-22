@@ -31,6 +31,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 qboolean		m_entersound;		// after a frame, so caching won't disrupt the sound
 
+#if 0
 void QDECL Com_Error( int level, const char *error, ... ) {
 	va_list		argptr;
 	char		text[1024];
@@ -52,6 +53,7 @@ void QDECL Com_Printf( const char *msg, ... ) {
 
 	trap_Print( text );
 }
+#endif
 
 qboolean newUI = qfalse;
 

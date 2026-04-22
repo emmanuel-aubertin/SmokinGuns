@@ -3254,3 +3254,13 @@ vec4_t  g_color_table[NUM_COLORS] =
         {1.0, 1.0, 0.75, 1.0},
         {1.0, 1.0, 0.5, 1.0},
 };
+
+void CompleteCommand(int) {}
+
+namespace VM {
+void GetNetcodeTables(NetcodeTable& playerStateTable, int& playerStateSize) {
+	//DAEMON_TODO
+	playerStateTable = {};
+	playerStateSize = 0;
+}
+}

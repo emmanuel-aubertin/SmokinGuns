@@ -770,7 +770,6 @@ bool ConsoleCommand( void ) {
 	return UI_ConsoleCommand(trap_Milliseconds());
 }
 
-
 /*
 =================
 CG_InitConsoleCommands
