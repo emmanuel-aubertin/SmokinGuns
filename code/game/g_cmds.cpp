@@ -2240,7 +2240,7 @@ void Cmd_BuyItem_f( gentity_t *ent, qboolean cgame) {
 				return;
 			}
 
-			item = BG_FindItemForAmmo(item->giTag);
+			item = BG_FindItemForAmmo((weapon_t)item->giTag);
 		}
 
 		//give ammo to player

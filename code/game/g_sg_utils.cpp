@@ -204,7 +204,7 @@ void G_ThrowWeapon( int weapon, gentity_t *ent )
 	if(weapon == WP_NONE)
 		return;
 
-	item = BG_FindItemForWeapon( weapon );
+	item = BG_FindItemForWeapon( (weapon_t)weapon );
 
 	drop = G_dropWeapon( ent, item, 0, FL_DROPPED_ITEM | FL_THROWN_ITEM );
 

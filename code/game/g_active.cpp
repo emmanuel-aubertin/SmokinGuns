@@ -514,7 +514,7 @@ void SpectatorThink( gentity_t *ent, usercmd_t *ucmd ) {
 		}
 
 		if(level.clients[client->sess.spectatorClient].sess.sessionTeam >= TEAM_SPECTATOR){
-			if(TeamCount( -1, ent->client->sess.sessionTeam - 3) && g_gametype.integer >= GT_RTP
+			if(TeamCount( -1, team_t(ent->client->sess.sessionTeam - 3)) && g_gametype.integer >= GT_RTP
 				&& g_chaseonly.integer && ent->client->sess.sessionTeam != TEAM_SPECTATOR){
 				ent->client->sess.spectatorState = SPECTATOR_FREE;
 				ent->client->ps.pm_type = PM_FREEZE;

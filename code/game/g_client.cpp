@@ -1039,8 +1039,9 @@ if desired.
 */
 void ClientUserinfoChanged( int clientNum ) {
 	gentity_t *ent;
-	int		teamTask, teamLeader, team, health;
-	char	*s;
+	int		teamTask, teamLeader, health;
+	team_t team;
+	const char	*s;
 	char	model[MAX_QPATH];
 	char	headModel[MAX_QPATH];
 	char	oldname[MAX_STRING_CHARS];
@@ -1364,7 +1365,7 @@ restarts.
 ============
 */
 char *ClientConnect( int clientNum, qboolean firstTime, qboolean isBot ) {
-	char		*value;
+	const char		*value;
 //	char		*areabits;
 	gclient_t	*client;
 	char		userinfo[MAX_INFO_STRING];
@@ -1694,7 +1695,7 @@ static int AddDefaultWeapons( playerState_t *ps ) {
 			ps->ammo[clip] = bg_weaponlist[startingWeapon].maxAmmo;
 		} else {
 			// add ammo for weapons that don't use clip ammo
-			gitem_t *item = BG_FindItemForAmmo( startingWeapon );
+			gitem_t *item = BG_FindItemForAmmo( (weapon_t)startingWeapon );
 			ps->ammo[startingWeapon] = item->quantity;
 		}
 	}

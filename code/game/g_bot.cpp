@@ -66,8 +66,8 @@ float trap_Cvar_VariableValue( const char *var_name ) {
 G_ParseInfos
 ===============
 */
-int G_ParseInfos( char *buf, int max, char *infos[] ) {
-	char	*token;
+int G_ParseInfos( const char *buf, int max, char *infos[] ) {
+	const char	*token;
 	int		count;
 	char	key[MAX_TOKEN_CHARS];
 	char	info[MAX_INFO_STRING];
@@ -103,12 +103,12 @@ int G_ParseInfos( char *buf, int max, char *infos[] ) {
 
 			token = COM_ParseExt( &buf, qfalse );
 			if ( !token[0] ) {
-				strcpy( token, "<NULL>" );
+				token = "<NULL>";
 			}
-			Info_SetValueForKey( info, key, token );
+			Info_SetValueForKey( info, key, *token ? token : "<NULL>" );
 		}
 		//NOTE: extra space for arena number
-		infos[count] = G_Alloc(strlen(info) + strlen("\\num\\") + strlen(va("%d", MAX_ARENAS)) + 1);
+		infos[count] = (char*)G_Alloc(strlen(info) + strlen("\\num\\") + strlen(va("%d", MAX_ARENAS)) + 1);
 		if (infos[count]) {
 			strcpy(infos[count], info);
 			count++;
@@ -161,7 +161,7 @@ static void G_LoadArenas( void ) {
 
 	g_numArenas = 0;
 
-	trap_Cvar_Register( &arenasFile, "g_arenasFile", "", CVAR_INIT|CVAR_ROM );
+	trap_Cvar_Register( &arenasFile, "g_arenasFile", "", CVAR_ROM );
 	if( *arenasFile.string ) {
 		G_LoadArenasFromFile(arenasFile.string);
 	}
@@ -237,12 +237,12 @@ G_AddRandomBot
 void G_AddRandomBot( int team ) {
 	int		i, n, num;
 	float	skill;
-	char	*value, netname[36], *teamstr;
+	char	netname[36], *teamstr;
 	gclient_t	*cl;
 
 	num = 0;
 	for ( n = 0; n < g_numBots ; n++ ) {
-		value = Info_ValueForKey( g_botInfos[n], "name" );
+		const char *value = Info_ValueForKey( g_botInfos[n], "name" );
 		//
 		for ( i=0 ; i< g_maxclients.integer ; i++ ) {
 			cl = level.clients + i;
@@ -265,7 +265,7 @@ void G_AddRandomBot( int team ) {
 	}
 	num = random() * num;
 	for ( n = 0; n < g_numBots ; n++ ) {
-		value = Info_ValueForKey( g_botInfos[n], "name" );
+		const char *value = Info_ValueForKey( g_botInfos[n], "name" );
 		//
 		for ( i=0 ; i< g_maxclients.integer ; i++ ) {
 			cl = level.clients + i;
@@ -590,10 +590,10 @@ static void G_AddBot( const char *name, float skill, const char *team, int delay
 	int				clientNum;
 	char			*botinfo;
 	char			*key;
-	char			*s;
-	char			*botname;
-	char			*model;
-	char			*headmodel;
+	const char			*s;
+	const char			*botname;
+	const char			*model;
+	const char			*headmodel;
 	char			userinfo[MAX_INFO_STRING];
 
 	// have the server allocate a client slot
@@ -908,7 +908,7 @@ static void G_LoadBots( void ) {
 
 	g_numBots = 0;
 
-	trap_Cvar_Register( &botsFile, "g_botsFile", "", CVAR_INIT|CVAR_ROM );
+	trap_Cvar_Register( &botsFile, "g_botsFile", "", CVAR_ROM );
 	if( *botsFile.string ) {
 		G_LoadBotsFromFile(botsFile.string);
 	}
@@ -951,7 +951,7 @@ G_GetBotInfoByName
 */
 char *G_GetBotInfoByName( const char *name ) {
 	int		n;
-	char	*value;
+	const char	*value;
 
 	for ( n = 0; n < g_numBots ; n++ ) {
 		value = Info_ValueForKey( g_botInfos[n], "name" );

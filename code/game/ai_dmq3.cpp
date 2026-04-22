@@ -2162,7 +2162,7 @@ void BotCheckBuy(bot_state_t *bs){
 		while(BG_FindPlayerWeapon(j, WP_MOLOTOV+1, &bs->cur_ps)){
 			j = BG_FindPlayerWeapon(j, WP_MOLOTOV+1, &bs->cur_ps);
 
-			temp = BG_FindItemForWeapon(j);
+			temp = BG_FindItemForWeapon((weapon_t)j);
 
 			// if it's a WPS_GUN
 			if(bg_itemlist[j].weapon_sort == WPS_GUN &&

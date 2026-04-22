@@ -108,7 +108,7 @@ void TossClientItems( gentity_t *self ) {
 			continue;
 
 		// find the item type for this weapon
-		item = BG_FindItemForWeapon( i );
+		item = BG_FindItemForWeapon( (weapon_t)i );
 
 		angle += 66.6f;
 

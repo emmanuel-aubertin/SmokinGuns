@@ -637,7 +637,7 @@ void ClearRegisteredItems( void ) {
 			&& i != WP_KNIFE)
 			continue;
 
-		RegisterItem(BG_FindItemForWeapon( i ));
+		RegisterItem(BG_FindItemForWeapon( (weapon_t)i ));
 	}
 
 	// additional items
