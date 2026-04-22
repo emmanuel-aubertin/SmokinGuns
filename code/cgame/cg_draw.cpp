@@ -255,7 +255,7 @@ void CG_DrawField (int x, int y, int width, int value) {
 	l = strlen(num);
 	if (l > width)
 		l = width;
-	x += 2 + CHAR_WIDTH*(width - l);
+	x += 2 + CHAR_WIDTH_*(width - l);
 
 	ptr = num;
 	while (*ptr && l)
@@ -265,8 +265,8 @@ void CG_DrawField (int x, int y, int width, int value) {
 		else
 			frame = *ptr -'0';
 
-		CG_DrawPic( x,y, CHAR_WIDTH, CHAR_HEIGHT, cgs.media.numberShaders[frame] );
-		x += CHAR_WIDTH;
+		CG_DrawPic( x,y, CHAR_WIDTH_, CHAR_HEIGHT, cgs.media.numberShaders[frame] );
+		x += CHAR_WIDTH_;
 		ptr++;
 		l--;
 	}

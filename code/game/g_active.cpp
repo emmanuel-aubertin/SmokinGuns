@@ -398,7 +398,7 @@ if the player can buy something
 void G_TouchStartpoint( gentity_t *ent ) {
 	int			i;
 	gentity_t	*hit;
-	char		*classname;
+	const char		*classname;
 	static vec3_t	range = {300, 300, 300};
 	int			spawnnum=3;
 

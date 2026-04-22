@@ -260,7 +260,7 @@ body_die
 
 // these are just for logging, the client prints its own messages
 // Tequila comment: enum should match meansOfDeath_t in bg_public.h
-char	*modNames[] = {
+const char	*modNames[] = {
 	"MOD_UNKNOWN",
 	//melee
 	"MOD_KNIFE",
@@ -322,7 +322,7 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 	int			contents;
 	int			killer;
 	int			i;
-	char		*killerName, *obit;
+	const char		*killerName, *obit;
 	char		log[MAX_TOKEN_CHARS];
 	int fallanim = 0;
 

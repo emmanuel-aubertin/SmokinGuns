@@ -33,8 +33,8 @@ botlib_export_t bx;
 
 typedef struct {
 	vmCvar_t	*vmCvar;
-	char		*cvarName;
-	char		*defaultString;
+	const char		*cvarName;
+	const char		*defaultString;
 	int			cvarFlags;
 	int			modificationCount;	// for tracking changes
 	qboolean	trackChange;		// track this variable, and announce if changed

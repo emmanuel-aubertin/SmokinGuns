@@ -526,7 +526,7 @@ void BroadcastTeamChange( gclient_t *client, int oldTeam )
 SetTeam
 =================
 */
-void SetTeam( gentity_t *ent, char *s ) {
+void SetTeam( gentity_t *ent, const char *s ) {
 	int					team, oldTeam;
 	gclient_t			*client;
 	int					clientNum;
@@ -1378,7 +1378,7 @@ static qboolean IsAvailableMap(const char *mapname) {
 }
 
 
-static char	*gc_orders[] = {
+static const char	*gc_orders[] = {
 	"hold your position",
 	"hold this position",
 	"come here",

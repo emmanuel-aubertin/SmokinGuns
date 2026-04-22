@@ -86,7 +86,7 @@ typedef enum {
 
 typedef struct
 {
-	char	*name;
+	const char	*name;
 	size_t	ofs;
 	fieldtype_t	type;
 } field_t;
@@ -126,7 +126,7 @@ field_t fields[] = {
 
 
 typedef struct {
-	char	*name;
+	const char	*name;
 	void	(*spawn)(gentity_t *ent);
 } spawn_t;
 
@@ -418,8 +418,9 @@ level.spawnVars[], then call the class specific spawn function
 void G_SpawnGEntityFromSpawnVars( void ) {
 	int			i;
 	gentity_t	*ent;
-	char		*s, *value, *gametypeName;
-	static char *gametypeNames[] = {"ffa", "duel", "single", "team", "rtp", "br"};
+	const char		*s, *gametypeName;
+	char *value;
+	static const char *gametypeNames[] = {"ffa", "duel", "single", "team", "rtp", "br"};
 
 	// get the next free entity
 	ent = G_Spawn();

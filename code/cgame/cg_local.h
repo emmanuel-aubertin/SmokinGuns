@@ -68,7 +68,7 @@ using namespace CGAME_NS;
 #define STAT_MINUS			10	// num frame for '-' stats digit
 
 #define	ICON_SIZE			32
-#define	CHAR_WIDTH			20
+#define	CHAR_WIDTH_			20
 #define	CHAR_HEIGHT			30
 #define	TEXT_ICON_SPACE		4
 

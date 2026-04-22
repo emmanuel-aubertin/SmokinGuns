@@ -621,7 +621,7 @@ void Svcmd_AddEntity_f( void );
 void Cmd_Score_f (gentity_t *ent);
 void StopFollowing( gentity_t *ent );
 void BroadcastTeamChange( gclient_t *client, int oldTeam );
-void SetTeam( gentity_t *ent, char *s );
+void SetTeam( gentity_t *ent, const char *s );
 void Cmd_FollowCycle_f( gentity_t *ent, int dir );
 //Spoon
 void ChaseCam_Start( gentity_t *ent, int dir );
@@ -654,8 +654,8 @@ void SaveRegisteredItems( void );
 //
 // g_utils.c
 //
-int G_ModelIndex( char *name );
-int		G_SoundIndex( char *name );
+int G_ModelIndex( const char *name );
+int		G_SoundIndex( const char *name );
 void	G_TeamCommand( team_t team, char *cmd );
 void	G_KillBox (gentity_t *ent);
 gentity_t *G_Find (gentity_t *from, int fieldofs, const char *match);
@@ -1289,7 +1289,7 @@ int trap_Trace_New2( trace_t *results, const vec3_t start, const vec3_t mins, co
 
 // Joe Kari: Minilog functions
 void PopMinilog( char *str ) ;
-void PushMinilog( char *str ) ;
+void PushMinilog( const char *str ) ;
 void PushMinilogf( const char *msg, ... ) ;
 
 inline void trap_SendConsoleCommand(cbufExec_t when, const char* cmd) {
