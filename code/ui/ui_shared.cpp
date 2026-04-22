@@ -25,6 +25,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 // string allocation/managment
 
 #include "ui_shared.h"
+#include "ui_local.h"
 
 #define K_CHAR_FLAG 0 //DAEMON_TODO
 
@@ -1219,7 +1220,7 @@ void Script_SetCvar(itemDef_t *item, const char **args) {
 void Script_Exec(itemDef_t *item, const char **args) {
 	const char *val;
 	if (String_Parse(args, &val)) {
-		DC->executeText(EXEC_APPEND, va("%s ; ", val));
+		trap_Cmd_ExecuteText(EXEC_APPEND, va("%s ; ", val));
 	}
 }
 
@@ -2667,7 +2668,7 @@ void Menu_HandleKey(menuDef_t *menu, int key, qboolean down) {
 
 		case K_F12:
 			if (DC->getCVarValue("developer")) {
-				DC->executeText(EXEC_APPEND, "screenshot\n");
+				trap_Cmd_ExecuteText(EXEC_APPEND, "screenshot\n");
 			}
 			break;
 		case K_KP_UPARROW:
@@ -3282,8 +3283,7 @@ void Controls_SetConfig(qboolean restart)
 	//trap_Cvar_SetValue( "in_joystick", s_controls.joyenable.curvalue );
 	//trap_Cvar_SetValue( "joy_threshold", s_controls.joythreshold.curvalue );
 	//trap_Cvar_SetValue( "cl_freelook", s_controls.freelook.curvalue );
-	DC->executeText(EXEC_APPEND, "in_restart\n");
-	//trap_Cmd_ExecuteText( EXEC_APPEND, "in_restart\n" );
+	trap_Cmd_ExecuteText( EXEC_APPEND, "in_restart\n" );
 }
 
 /*

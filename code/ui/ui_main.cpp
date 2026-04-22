@@ -142,41 +142,15 @@ vmCvar_t  ui_initialized;
 vmCvar_t  ui_sgFirstRun;
 vmCvar_t  ui_farclip;
 
-void _UI_Init( qboolean );
-void _UI_Shutdown( void );
-void _UI_KeyEvent( int key, qboolean down );
-void _UI_MouseEvent( int dx, int dy );
-void _UI_Refresh( int realtime );
 qboolean _UI_IsFullscreen( void );
 void Send_KeyBindings(void);
+
+#ifdef DAEMON_TODO
 Q_EXPORT intptr_t vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9, int arg10, int arg11 ) {
 #ifndef _WIN32
 	Send_KeyBindings();
 #endif
 	switch ( command ) {
-		case UI_GETAPIVERSION:
-			return UI_API_VERSION;
-
-		case UI_INIT:
-			_UI_Init(arg0);
-			return 0;
-
-		case UI_SHUTDOWN:
-			_UI_Shutdown();
-			return 0;
-
-		case UI_KEY_EVENT:
-			_UI_KeyEvent( arg0, arg1 );
-			return 0;
-
-		case UI_MOUSE_EVENT:
-			_UI_MouseEvent( arg0, arg1 );
-			return 0;
-
-		case UI_REFRESH:
-			_UI_Refresh( arg0 );
-			return 0;
-
 		case UI_IS_FULLSCREEN:
 			return _UI_IsFullscreen();
 
@@ -184,19 +158,14 @@ Q_EXPORT intptr_t vmMain( int command, int arg0, int arg1, int arg2, int arg3, i
 			_UI_SetActiveMenu( arg0 );
 			return 0;
 
-		case UI_CONSOLE_COMMAND:
-			return UI_ConsoleCommand(arg0);
-
 		case UI_DRAW_CONNECT_SCREEN:
 			UI_DrawConnectScreen( arg0 );
 			return 0;
-		case UI_HASUNIQUECDKEY: // mod authors need to observe this
-			return qfalse;
-
 	}
 
 	return -1;
 }
+#endif
 
 static void Controls_GetKeyBindings (char *command, int *twokeys)
 {
@@ -1964,7 +1933,9 @@ static void UI_BuildPlayerList( void ) {
 	int		n, count, team, team2, playerTeamNumber;
 	char	info[MAX_INFO_STRING];
 
+#ifdef DAEMON_TODO
 	trap_GetClientState( &cs );
+#endif
 	trap_GetConfigString( CS_PLAYERS + cs.clientNum, info, MAX_INFO_STRING );
 	uiInfo.playerNumber = cs.clientNum;
 	uiInfo.teamLeader = atoi(Info_ValueForKey(info, "tl"));
@@ -2972,7 +2943,7 @@ UI_ServersSort
 =================
 */
 void UI_ServersSort(int column, qboolean force) {
-
+#ifdef DAEMON_TODO
 	if ( !force ) {
 		if ( uiInfo.serverStatus.sortKey == column ) {
 			return;
@@ -2981,6 +2952,7 @@ void UI_ServersSort(int column, qboolean force) {
 
 	uiInfo.serverStatus.sortKey = column;
 	qsort( &uiInfo.serverStatus.displayServers[0], uiInfo.serverStatus.numDisplayServers, sizeof(int), UI_ServersQsortCompare);
+#endif
 }
 
 /*
@@ -4958,7 +4930,7 @@ static void UI_BuildQ3Model_List( void )
 UI_Init
 =================
 */
-void _UI_Init( qboolean inGameLoad ) {
+void _UI_Init() {
 	const char *menuSet;
 
 	Com_Printf( "UI version: %s, %s, %s\n", Q3_VERSION, PRODUCT_RELEASE, __TIME__ );
@@ -4967,8 +4939,10 @@ void _UI_Init( qboolean inGameLoad ) {
 	UI_RegisterCvars();
 	UI_InitMemory();
 
+#ifdef DAEMON_TODO
 	// cache redundant calulations
 	trap_GetGlconfig( &uiInfo.uiDC.glconfig );
+#endif
 
 	// for 640x480 virtualized screen
 	uiInfo.uiDC.yscale = uiInfo.uiDC.glconfig.vidHeight * (1.0/480.0);
@@ -5448,8 +5422,10 @@ void UI_DrawConnectScreen( qboolean overlay ) {
 		return;
 	}
 
+#ifdef DAEMON_TODO
 	// see what information we should display
 	trap_GetClientState( &cstate );
+#endif
 
 	info[0] = '\0';
 	trap_GetConfigString( CS_SERVERINFO, info, sizeof(info) );

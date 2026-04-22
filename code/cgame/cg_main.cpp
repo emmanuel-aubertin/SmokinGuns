@@ -35,6 +35,11 @@ int forceModelModificationCount = -1;
 void CG_Init( int serverMessageNum, int clientNum, const GameStateCSs &gamestate, const WindowConfig &glconf );
 void CG_Shutdown( void );
 
+void _UI_Init();
+void _UI_Shutdown( void );
+void _UI_KeyEvent( int key, qboolean down );
+void _UI_MouseEvent( int dx, int dy );
+void _UI_Refresh( int realtime );
 
 /*
 ================
@@ -67,6 +72,7 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 			case CG_SHUTDOWN:
 				IPC::HandleMsg<CGameShutdownMsg>(VM::rootChannel, std::move(reader), [] {
 					CG_Shutdown();
+					_UI_Shutdown();
 				});
 				break;
 
@@ -86,6 +92,7 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 				IPC::HandleMsg<CGameKeyDownEventMsg>(VM::rootChannel, std::move(reader), [] (Keyboard::Key key, bool /*repeat*/, bool& consumed) {
 					// DAEMON_TODO does AsLegacyInt really work?
 					CG_KeyEvent(key.AsLegacyInt(), true);
+					_UI_KeyEvent(key.AsLegacyInt(), true);
 					consumed = false;
 					cmdBuffer.TryFlush();
 				});
@@ -94,6 +101,7 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 			case CG_KEY_UP_EVENT:
 				IPC::HandleMsg<CGameKeyUpEventMsg>(VM::rootChannel, std::move(reader), [] (Keyboard::Key key) {
 					CG_KeyEvent(key.AsLegacyInt(), false);
+					_UI_KeyEvent(key.AsLegacyInt(), false);
 					cmdBuffer.TryFlush();
 				});
 				break;
@@ -102,8 +110,8 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 			cgDC.cursorx = cgs.cursorX;
 			cgDC.cursory = cgs.cursorY;
 				IPC::HandleMsg<CGameMouseEventMsg>(VM::rootChannel, std::move(reader), [] (int dx, int dy) {
-
 					CG_MouseEvent(dx, dy);
+					_UI_MouseEvent(dx, dy);
 					cmdBuffer.TryFlush();
 				});
 				break;
@@ -116,11 +124,15 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 
 			case CG_ROCKET_VM_INIT:
 				IPC::HandleMsg<CGameRocketInitMsg>(VM::rootChannel, std::move(reader), [] (const WindowConfig& windowConfig) {
+					_UI_Init();
+					cmdBuffer.TryFlush();
 				});
 				break;
 
 			case CG_ROCKET_FRAME:
 				IPC::HandleMsg<CGameRocketFrameMsg>(VM::rootChannel, std::move(reader), [] (cgClientState_t cs) {
+					_UI_Refresh(trap_Milliseconds());
+					cmdBuffer.TryFlush();
 				});
 				break;
 			case CG_MOUSE_POS_EVENT:

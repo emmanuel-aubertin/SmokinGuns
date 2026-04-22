@@ -766,7 +766,8 @@ bool ConsoleCommand( void ) {
 		}
 	}
 
-	return qfalse;
+	extern qboolean		UI_ConsoleCommand( int realTime );
+	return UI_ConsoleCommand(trap_Milliseconds());
 }
 
 
