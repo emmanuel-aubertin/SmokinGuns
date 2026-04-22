@@ -1821,6 +1821,7 @@ inline int trap_CM_MarkFragments(int numPoints, const vec3_t* points,
 	std::copy_n(out[0].second.begin(), out[0].second.size(), fragmentBuffer);
 	return out[0].second.size();
 }
+#define trap_PointContents CM_PointContents
 
 inline int trap_MemoryRemaining() { return 1 << 30; }
 inline void trap_Args( char *buf, int len ) { Q_strncpyz( buf, trap_Args().ConcatArgs(1).c_str(), len ); }

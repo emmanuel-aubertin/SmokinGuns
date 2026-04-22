@@ -188,7 +188,7 @@ SV_UnlinkEntity
 
 ===============
 */
-void SV_UnlinkEntity( gentity_t *gEnt ) {
+void trap_UnlinkEntity( gentity_t *gEnt ) {
 	svEntity_t		*ent;
 	svEntity_t		*scan;
 	worldSector_t	*ws;
@@ -226,7 +226,7 @@ SV_LinkEntity
 ===============
 */
 #define MAX_TOTAL_ENT_LEAFS		128
-void SV_LinkEntity( gentity_t *gEnt ) {
+void trap_LinkEntity( gentity_t *gEnt ) {
 	worldSector_t	*node;
 	int			leafs[MAX_TOTAL_ENT_LEAFS];
 	int			cluster;
@@ -240,7 +240,7 @@ void SV_LinkEntity( gentity_t *gEnt ) {
 	ent = SV_SvEntityForGentity( gEnt );
 
 	if ( ent->worldSector ) {
-		SV_UnlinkEntity( gEnt );	// unlink from old position
+		trap_UnlinkEntity( gEnt );	// unlink from old position
 	}
 
 	// encode the size into the entityState_t for client prediction
@@ -618,7 +618,7 @@ Moves the given mins/maxs volume through the world from start to end.
 passEntityNum and entities owned by passEntityNum are explicitly not checked.
 ==================
 */
-void SV_Trace( trace_t *results, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int passEntityNum, int contentmask ) {
+void trap_Trace( trace_t *results, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int passEntityNum, int contentmask ) {
 	moveclip_t	clip;
 	int			i;
 
@@ -674,7 +674,7 @@ void SV_Trace( trace_t *results, const vec3_t start, const vec3_t mins, const ve
 SV_PointContents
 =============
 */
-int SV_PointContents( const vec3_t p, int passEntityNum ) {
+int trap_PointContents( const vec3_t p, int passEntityNum ) {
 	int			touch[MAX_GENTITIES];
 	gentity_t *hit;
 	int			i, num;

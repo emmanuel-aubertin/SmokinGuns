@@ -1342,7 +1342,7 @@ extern	vmCvar_t	cg_maxMoney;
 #define trap_CM_PointContents CM_PointContents
 #define trap_CM_TransformedPointContents CM_TransformedPointContents
 #define trap_CM_NumInlineModels CM_NumInlineModels
-#define trap_PointContents CM_PointContents // DAEMON_TODO for sgame it should be SV_PointContents that includes entities
+
 inline void trap_CM_BoxTrace(trace_t* results, const vec3_t start, const vec3_t end,
 	const vec3_t mins, const vec3_t maxs, clipHandle_t model, int brushmask) {
 	CM_BoxTrace(results, start, end, mins, maxs, model, brushmask, 0, traceType_t::TT_AABB);
