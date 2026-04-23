@@ -32,11 +32,10 @@ int irefEntity_t::counter;
 
 void RenderScene( const refdef_t *def ) {
 	trap_R_RenderScene(def);
-	// DAEMON_TODO this cache clear isn't working. on steamboat the wheel gets stuck in place if i turn sv_novis back off
 	std::vector<EntityUpdate> clear(irefEntity_t::counter);
 	for (int i = irefEntity_t::counter; i--;) {
 		clear[i].ent.active = false;
-		clear[i].id = irefEntity_t::counter;
+		clear[i].id = i;
 	}
 	cmdBuffer.SendMsg<Render::SyncRefEntitiesMsg>( clear ); // must NOT be SyncMsg - should happen after RenderScene
 	irefEntity_t::counter = 0;
