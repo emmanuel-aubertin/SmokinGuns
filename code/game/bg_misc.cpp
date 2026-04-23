@@ -3260,6 +3260,9 @@ void CompleteCommand(int) {}
 #define PSF( x ) # x, offsetof( playerState_t, x )
 NetcodeTable	playerStateFields =
 {
+{ PSF(stats), STATS_GROUP_FIELD, 0 },
+{ PSF(persistant), STATS_GROUP_FIELD, 0 },
+{ PSF(ammo), STATS_GROUP_FIELD, 0 },
 { PSF(commandTime), 32, 0 },
 { PSF(origin[0]), 0, 0 },
 { PSF(origin[1]), 0, 0 },
@@ -3307,7 +3310,26 @@ NetcodeTable	playerStateFields =
 { PSF(grapplePoint[1]), 0, 0 },
 { PSF(grapplePoint[2]), 0, 0 },
 //{ PSF(jumppad_ent), GENTITYNUM_BITS, 0 },
-{ PSF(loopSound), 16, 0 }
+{ PSF(loopSound), 16, 0 },
+{ PSF(ammo[16]), 16, 0 },
+{ PSF(ammo[17]), 16, 0 },
+{ PSF(ammo[18]), 16, 0 },
+{ PSF(ammo[19]), 16, 0 },
+{ PSF(ammo[20]), 16, 0 },
+// 15 bits would be too small for a time
+{ PSF(powerups[0]), 32, 0 },
+{ PSF(powerups[1]), 32, 0 },
+{ PSF(powerups[2]), 32, 0 },
+{ PSF(powerups[3]), 32, 0 },
+{ PSF(powerups[4]), 32, 0 },
+{ PSF(powerups[5]), 32, 0 },
+{ PSF(powerups[6]), 32, 0 },
+{ PSF(powerups[7]), 32, 0 },
+{ PSF(powerups[8]), 32, 0 },
+{ PSF(powerups[9]), 32, 0 },
+{ PSF(powerups[10]), 32, 0 },
+{ PSF(powerups[11]), 32, 0 },
+{ PSF(powerups[12]), 32, 0 },
 };
 
 namespace VM {
