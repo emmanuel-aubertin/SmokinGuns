@@ -2413,6 +2413,12 @@ static qboolean CG_CursorIsInRect(rectDef_t *rect){
 	return qfalse;
 }
 
+bool ButtonPressed(int btn) {
+	usercmd_t uc;
+	trap_GetUserCmd(trap_GetCurrentCmdNumber(), &uc);
+	return usercmdButtonPressed(uc.buttons, btn);
+}
+
 // movement control disabled
 static qboolean Menu_IsKeyDown(const char *cmd){
 	int i;
@@ -2483,11 +2489,13 @@ static qboolean Menu_IsKeyDown(const char *cmd){
 
 	if(!Q_stricmp(cmd, "+attack")){
 		for(i=0; i<2; i++)
-			if(trap_Key_IsDown(cg_button_attack[i].integer))
+			//if(trap_Key_IsDown(cg_button_attack[i].integer))
+			if(ButtonPressed(BTN_ATTACK))
 				return qtrue;
 	} else if(!Q_stricmp(cmd, "+button6")){
 		for(i=0; i<2; i++){
-			if(trap_Key_IsDown(cg_button_altattack[i].integer))
+			//if(trap_Key_IsDown(cg_button_altattack[i].integer))
+			if(ButtonPressed(BTN_ALT_ATTACK))
 				return qtrue;
 		}
 	}/* else if(!Q_stricmp(cmd, "+forward")){
