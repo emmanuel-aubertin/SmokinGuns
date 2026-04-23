@@ -1023,6 +1023,11 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 		CG_Printf( "cg.clientFrame:%i\n", cg.clientFrame );
 	}
 
-
+	// DAEMON_TODO how is this supposed to be managed?
+	if ( trap_Key_GetCatcher() & KEYCATCH_CONSOLE ) {
+		trap_SetMouseMode(MouseMode::SystemCursor);
+	} else {
+		trap_SetMouseMode(MouseMode::Deltas);
+	}
 }
 
