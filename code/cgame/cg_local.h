@@ -1621,7 +1621,7 @@ void CG_Turret( centity_t *cent );
 void CG_Fly( centity_t *cent);
 void CG_Player( centity_t *cent );
 void CG_ResetPlayerEntity( centity_t *cent );
-void CG_AddRefEntityWithPowerups( refEntity_t *ent, entityState_t *state, int team );
+void CG_AddRefEntityWithPowerups( irefEntity_t *ent, entityState_t *state, int team );
 void CG_NewClientInfo( int clientNum );
 sfxHandle_t	CG_CustomSound( int clientNum, const char *soundName );
 
@@ -1669,7 +1669,7 @@ void CG_PositionEntityOnTag( refEntity_t *entity, const refEntity_t *parent,
 							qhandle_t parentModel, const char *tagName );
 void CG_PositionViewWeaponOnTag( refEntity_t *entity, const refEntity_t *parent,
 							qhandle_t parentModel, const char *tagName );
-void CG_PositionRotatedEntityOnTag( refEntity_t *entity, const refEntity_t *parent,
+void CG_PositionRotatedEntityOnTag( refEntity_t *entity, const irefEntity_t *parent,
 							qhandle_t parentModel, const char *tagName );
 
 

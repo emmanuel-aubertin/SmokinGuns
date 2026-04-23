@@ -1634,7 +1634,7 @@ static void CG_PlayerFloatSprite( centity_t *cent, qhandle_t shader ) {
 		rf = 0;
 	}
 
-	refEntity_t		ent{};
+	irefEntity_t		ent{};
 	VectorCopy( cent->lerpOrigin, ent.origin );
 	ent.origin[2] += 48;
 	ent.reType = refEntityType_t::RT_SPRITE;
@@ -1865,7 +1865,7 @@ Adds a piece with modifications or duplications for powerups
 Also called by CG_Missile for quad rockets, but nobody can tell...
 ===============
 */
-void CG_AddRefEntityWithPowerups( refEntity_t *ent, entityState_t *state, int team ) {
+void CG_AddRefEntityWithPowerups( irefEntity_t *ent, entityState_t *state, int team ) {
 
 	trap_R_AddRefEntityToScene( ent );
 }
@@ -1901,12 +1901,12 @@ void CG_Turret( centity_t *cent ){
 		eFlags = player->currentState.eFlags;
 	}
 
-	refEntity_t		tripod{};
-	refEntity_t		middle{};
-	refEntity_t		gatling{};
-	refEntity_t		barrel{};
-	refEntity_t		crank{};
-	refEntity_t		mag{};
+	irefEntity_t		tripod{};
+	irefEntity_t		middle{};
+	irefEntity_t		gatling{};
+	irefEntity_t		barrel{};
+	irefEntity_t		crank{};
+	irefEntity_t		mag{};
 
 	//gatling will be picked up
 	if(cent->currentState.time2 < 0){
@@ -2187,7 +2187,7 @@ void CG_Turret( centity_t *cent ){
 	if(cent->currentState.eventParm == cg.snap->ps.clientNum
 		&& !cg_thirdPerson.integer && cg.snap->ps.weapon == WP_GATLING &&
 		cg.snap->ps.stats[STAT_GATLING_MODE]){
-		refEntity_t		hand{};
+		irefEntity_t		hand{};
 		float angle;
 
 		hand.hModel = cgs.media.g_hand;
@@ -2230,7 +2230,7 @@ void CG_Turret( centity_t *cent ){
 	}
 
 	if (eFlags & EF_FIRING){
-		refEntity_t		flash{};
+		irefEntity_t		flash{};
 		weaponInfo_t	*weapon = &cg_weapons[WP_GATLING];
 
 		flash.shadowPlane = gatling.shadowPlane;
@@ -2265,7 +2265,7 @@ void CG_Turret( centity_t *cent ){
 
 	if(	cg.time >= cg.predictedPlayerEntity.lastSmokeTime &&
 		cg.predictedPlayerEntity.lastSmokeTime && cg_gunsmoke.integer && thisplayer){
-		refEntity_t		re;
+		irefEntity_t		re;
 
 		if(cg.predictedPlayerEntity.lastSmokeTime - cg.predictedPlayerEntity.smokeTime > SMOKE_TIME){
 			cg.predictedPlayerEntity.lastSmokeTime = 0;
@@ -2287,7 +2287,7 @@ by: Spoon
 adds holster with pistols to the player
 ===============
 */
-static int CG_AddHolster(refEntity_t *holster, refEntity_t *legs, centity_t *cent,
+static int CG_AddHolster(irefEntity_t *holster, irefEntity_t *legs, centity_t *cent,
 						  clientInfo_t *ci, int h_pistol, int renderfx, float shadowPlane,
 						  qboolean left){
 	int i;
@@ -2359,7 +2359,7 @@ static int CG_AddHolster(refEntity_t *holster, refEntity_t *legs, centity_t *cen
 			continue;
 */
 		if(cent->currentState.time2 & (1 << i)){
-			refEntity_t	pistol{};
+			irefEntity_t	pistol{};
 
 			h_pistol = i;
 
@@ -2391,7 +2391,7 @@ by: Spoon
 adds weapon on the back
 ===============
 */
-static void AddBackWeapon(refEntity_t *torso, centity_t *cent,
+static void AddBackWeapon(irefEntity_t *torso, centity_t *cent,
 						  clientInfo_t *ci, int renderfx, float shadowPlane){
 	int i;
 
@@ -2408,7 +2408,7 @@ static void AddBackWeapon(refEntity_t *torso, centity_t *cent,
 			continue;
 
 		if(cent->currentState.time2 & (1 << i)){
-			refEntity_t	weapon{};
+			irefEntity_t	weapon{};
 
 			weapon.hModel = cg_weapons[i].weaponModel;
 
@@ -2446,7 +2446,7 @@ void CG_Fly( centity_t *cent) {
 	if(!cgs.specsareflies)
 		return;
 
-	refEntity_t fly{};
+	irefEntity_t fly{};
 
 	if(Distance(cent->lerpOrigin, cg.refdef.vieworg) > 200){
 		fly.customShader = cgs.media.bpoint;
@@ -2495,7 +2495,7 @@ CG_Player
 */
 void CG_Player( centity_t *cent ) {
 	clientInfo_t	*ci;
-	refEntity_t		money;
+	irefEntity_t		money;
 	int				clientNum;
 	int				renderfx;
 	qboolean		shadow;
@@ -2532,9 +2532,9 @@ void CG_Player( centity_t *cent ) {
 	}
 
 
-	refEntity_t		legs{};
-	refEntity_t		torso{};
-	refEntity_t		head{};
+	irefEntity_t		legs{};
+	irefEntity_t		torso{};
+	irefEntity_t		head{};
 
 	// get the rotation information
 	CG_PlayerAngles( cent, legs.axis, torso.axis, head.axis );
@@ -2826,12 +2826,12 @@ void CG_Player( centity_t *cent ) {
 
 	// add the holsters
 	if(cgs.media.holster_l && addguns){
-		refEntity_t		holster_l{};
+		irefEntity_t		holster_l{};
 
 		h_pistol = CG_AddHolster( &holster_l, &legs, cent, ci, h_pistol, renderfx, shadowPlane, qtrue);
 	}
 	if(cgs.media.holster_r && addguns){
-		refEntity_t		holster_r{};
+		irefEntity_t		holster_r{};
 
 		CG_AddHolster( &holster_r, &legs, cent, ci, h_pistol, renderfx, shadowPlane, qfalse);
 	}
@@ -2875,7 +2875,7 @@ void CG_Player( centity_t *cent ) {
 		if(cg.time < cent->currentState.time + FIRE_DURATION - FIRE_SHRINK)
 			factor = 1.0f;
 
-		refEntity_t fire{};
+		irefEntity_t fire{};
 		fire.reType = refEntityType_t::RT_SPRITE;
 		fire.customShader = cgs.media.wqfx_fire;
 		fire.radius = 8*factor;
@@ -3010,7 +3010,7 @@ void CG_Player( centity_t *cent ) {
 
 			if(t->currentState.eType == ET_TURRET &&
 				t->currentState.eventParm == cent->currentState.clientNum){
-				refEntity_t	mag{};
+				irefEntity_t	mag{};
 
 				mag.hModel = cgs.media.g_mag;
 

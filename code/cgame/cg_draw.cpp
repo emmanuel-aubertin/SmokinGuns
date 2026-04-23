@@ -411,7 +411,7 @@ void CG_Draw3DModel( float x, float y, float w, float h, qhandle_t model, qhandl
 
 	trap_R_ClearScene();
 	trap_R_AddRefEntityToScene( &ent );
-	trap_R_RenderScene( &refdef );
+	RenderScene( &refdef );
 }
 
 /*
@@ -3246,7 +3246,7 @@ void CG_DrawActive( stereoFrame_t stereoView ) {
 	cg.refdef.gradingWeights[0] = 1.0f;
 
 	// draw 3D view
-	trap_R_RenderScene( &cg.refdef );
+	RenderScene( &cg.refdef );
 
 	// draw status bar and other floating elements
  	CG_Draw2D(stereoView);

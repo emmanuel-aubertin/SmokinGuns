@@ -26,6 +26,28 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "cg_local.h"
 
+#include "engine/client/cg_msgdef.h"
+
+int irefEntity_t::counter;
+
+void RenderScene( const refdef_t *def ) {
+	trap_R_RenderScene(def);
+	std::vector<EntityUpdate> clear(irefEntity_t::counter);
+	for (int i = irefEntity_t::counter; i--;) {
+		clear[i].ent.active = false;
+		clear[i].id = irefEntity_t::counter;
+	}
+	cmdBuffer.SendMsg<Render::SyncRefEntitiesMsg>( clear ); // must NOT be SyncMsg - should happen after RenderScene
+	irefEntity_t::counter = 0;
+}
+
+void trap_R_AddRefEntityToScene(const irefEntity_t* ent) {
+	std::vector<EntityUpdate> update(1);
+	update[0].ent = *ent;
+	update[0].ent.active = true;
+	update[0].id = ent->id;
+	trap_R_SyncRefEntities(update);
+}
 
 /*
 ======================
@@ -85,8 +107,9 @@ Modifies the entities position and axis by the given
 tag location
 ======================
 */
-void CG_PositionRotatedEntityOnTag( refEntity_t *entity, const refEntity_t *parent,
+void CG_PositionRotatedEntityOnTag( refEntity_t *entity, const irefEntity_t *parent,
 							qhandle_t parentModel, const char *tagName ) {
+#if 0
 	int				i;
 	orientation_t	lerped;
 	vec3_t			tempAxis[3];
@@ -105,8 +128,12 @@ void CG_PositionRotatedEntityOnTag( refEntity_t *entity, const refEntity_t *pare
 	// had to cast away the const to avoid compiler problems...
 	MatrixMultiply( entity->axis, lerped.axis, tempAxis );
 	MatrixMultiply( tempAxis, ((refEntity_t *)parent)->axis, entity->axis );
+#else
+	entity->positionOnTag = EntityTag::ON_TAG_ROTATED;
+	entity->attachmentEntity = parent->id;
+	entity->tag = tagName;
+#endif
 }
-
 
 
 /*
@@ -246,7 +273,7 @@ CG_Item
 ==================
 */
 static void CG_Item( centity_t *cent ) {
-	refEntity_t		ent;
+	irefEntity_t		ent;
 	entityState_t	*es;
 	gitem_t			*item;
 	int				msec;
@@ -420,7 +447,7 @@ CG_Missile
 ===============
 */
 static void CG_Missile( centity_t *cent ) {
-	refEntity_t			ent;
+	irefEntity_t			ent;
 	entityState_t		*s1;
 	const weaponInfo_t		*weapon;
 //	int	col;

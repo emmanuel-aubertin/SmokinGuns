@@ -543,9 +543,9 @@ sound should only be done on the world model case.
 =============
 */
 void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent, int team ) {
-	refEntity_t	gun;
-	refEntity_t	gun2;
-	refEntity_t	flash;
+	irefEntity_t	gun;
+	irefEntity_t	gun2;
+	irefEntity_t	flash;
 	vec3_t		angles;
 	weapon_t	weaponNum, weapon2Num;
 	weaponInfo_t	*weapon, *weapon2=NULL;
