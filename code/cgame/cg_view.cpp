@@ -710,7 +710,7 @@ static void CG_DamageBlendBlob( void ) {
 	}
 
 
-	refEntity_t ent{};
+	irefEntity_t ent{};
 	ent.reType = refEntityType_t::RT_SPRITE;
 	ent.renderfx = RF_FIRST_PERSON;
 

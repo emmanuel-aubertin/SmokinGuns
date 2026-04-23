@@ -32,6 +32,7 @@ int irefEntity_t::counter;
 
 void RenderScene( const refdef_t *def ) {
 	trap_R_RenderScene(def);
+	// DAEMON_TODO this cache clear isn't working. on steamboat the wheel gets stuck in place if i turn sv_novis back off
 	std::vector<EntityUpdate> clear(irefEntity_t::counter);
 	for (int i = irefEntity_t::counter; i--;) {
 		clear[i].ent.active = false;
@@ -57,8 +58,9 @@ Modifies the entities position and axis by the given
 tag location
 ======================
 */
-void CG_PositionEntityOnTag( refEntity_t *entity, const refEntity_t *parent,
+void CG_PositionEntityOnTag( refEntity_t *entity, const irefEntity_t *parent,
 							qhandle_t parentModel, const char *tagName ) {
+#if 0
 	int				i;
 	orientation_t	lerped;
 
@@ -75,10 +77,16 @@ void CG_PositionEntityOnTag( refEntity_t *entity, const refEntity_t *parent,
 	// had to cast away the const to avoid compiler problems...
 	MatrixMultiply( lerped.axis, ((refEntity_t *)parent)->axis, entity->axis );
 	entity->backlerp = parent->backlerp;
+#else
+	entity->positionOnTag = EntityTag::ON_TAG;
+	entity->attachmentEntity = parent->id;
+	entity->tag = tagName;
+#endif
 }
 
-void CG_PositionViewWeaponOnTag( refEntity_t *entity, const refEntity_t *parent,
+void CG_PositionViewWeaponOnTag( refEntity_t *entity, const irefEntity_t *parent,
 							qhandle_t parentModel, const char *tagName ) {
+#if 0
 	int				i;
 	orientation_t	lerped;
 	//vec3_t			tempAxis[3];
@@ -97,6 +105,12 @@ void CG_PositionViewWeaponOnTag( refEntity_t *entity, const refEntity_t *parent,
 	MatrixMultiply( lerped.axis, ((refEntity_t *)parent)->axis, entity->axis );
 	//MatrixMultiply( entity->axis, lerped.axis, tempAxis );
 	//MatrixMultiply( tempAxis, ((refEntity_t *)parent)->axis, entity->axis );
+#else
+	entity->positionOnTag = EntityTag::ON_TAG;
+	entity->attachmentEntity = parent->id;
+	entity->tag = tagName;
+	// DAEMON_TODO: difference from above function is `entity->backlerp = parent->backlerp;` removed
+#endif
 }
 
 /*
@@ -211,7 +225,7 @@ CG_General
 ==================
 */
 static void CG_General( centity_t *cent ) {
-	refEntity_t			ent{};
+	irefEntity_t			ent{};
 	entityState_t		*s1;
 
 	s1 = &cent->currentState;
@@ -395,7 +409,7 @@ static void CG_Item( centity_t *cent ) {
 	trap_R_AddRefEntityToScene(&ent);
 
 	if ( item->giType == IT_WEAPON && wi->barrelModel ) {
-		refEntity_t	barrel{};
+		irefEntity_t	barrel{};
 
 		barrel.hModel = wi->barrelModel;
 
@@ -553,7 +567,7 @@ static void CG_Missile( centity_t *cent ) {
 
 	//add the sparks to the dynamite
 	if(s1->weapon == WP_DYNAMITE && (int)s1->apos.trDelta[0]){
-		refEntity_t		sparks{};
+		irefEntity_t		sparks{};
 		vec3_t			origin;
 
 		sparks.reType = refEntityType_t::RT_SPRITE;
@@ -576,7 +590,7 @@ static void CG_Missile( centity_t *cent ) {
 	}
 
 	if(s1->weapon == WP_MOLOTOV && s1->apos.trDelta[0] != 0.0f){
-		refEntity_t		fire{};
+		irefEntity_t		fire{};
 		vec3_t			origin;
 
 		fire.reType = refEntityType_t::RT_SPRITE;
@@ -712,7 +726,7 @@ Generates a flare
 #define NO_GLOW	1
 #define	NO_LENSFLARES	2
 static void CG_Flare( centity_t *cent ){
-	refEntity_t			ent{};
+	irefEntity_t			ent{};
 	entityState_t		*s1;
 
 	s1 = &cent->currentState;
@@ -771,7 +785,7 @@ static void CG_Flare( centity_t *cent ){
 		distance = Distance(s1->origin, cg.refdef.vieworg);
 
 		if(!(cent->currentState.eFlags & NO_GLOW)){
-			refEntity_t	ent2{};
+			irefEntity_t	ent2{};
 
 			VectorCopy( s1->origin, ent2.origin );
 			ent2.reType = refEntityType_t::RT_SPRITE;
@@ -827,7 +841,7 @@ static void CG_Mover( centity_t *cent ) {
 	s1 = &cent->currentState;
 	
 	// create the render entity
-	refEntity_t ent{};
+	irefEntity_t ent{};
 	VectorCopy( cent->lerpOrigin, ent.origin);
 	VectorCopy( cent->lerpOrigin, ent.oldorigin);
 	AnglesToAxis( cent->lerpAngles, ent.axis );
@@ -910,7 +924,7 @@ CG_Portal
 ===============
 */
 static void CG_Portal( centity_t *cent ) {
-	refEntity_t			ent{};
+	irefEntity_t			ent{};
 	entityState_t		*s1;
 
 	s1 = &cent->currentState;

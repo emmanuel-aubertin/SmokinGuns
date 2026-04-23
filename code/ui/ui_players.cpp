@@ -568,7 +568,7 @@ UI_PlayerFloatSprite
 ===============
 */
 static void UI_PlayerFloatSprite( playerInfo_t *pi, vec3_t origin, qhandle_t shader ) {
-	refEntity_t		ent{};
+	irefEntity_t		ent{};
 
 	VectorCopy( origin, ent.origin );
 	ent.origin[2] += 48;
@@ -623,8 +623,8 @@ UI_DrawPlayer
 ===============
 */
 void UI_DrawPlayer( float x, float y, float w, float h, playerInfo_t *pi, int time ) {
-	refEntity_t		gun;
-	refEntity_t		flash;
+	irefEntity_t		gun;
+	irefEntity_t		flash;
 	vec3_t			origin;
 	int				renderfx;
 	vec3_t			mins = {-16, -16, -24};
@@ -658,9 +658,9 @@ void UI_DrawPlayer( float x, float y, float w, float h, playerInfo_t *pi, int ti
 	y -= jumpHeight;
 
 	refdef_t		refdef{};
-	refEntity_t		legs{};
-	refEntity_t		torso{};
-	refEntity_t		head{};
+	irefEntity_t		legs{};
+	irefEntity_t		torso{};
+	irefEntity_t		head{};
 
 	refdef.rdflags = RDF_NOWORLDMODEL;
 

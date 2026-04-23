@@ -415,7 +415,7 @@ void CG_AddFragment( localEntity_t *le ) {
 	// make it burning on the floor
 	if((le->leFlags & LEF_WHISKEY) && (le->leFlags & LEF_FIRE) &&
 		le->lightColor[0] == 2){
-		refEntity_t		fire{};
+		irefEntity_t		fire{};
 		//vec3_t			origin;
 
 		fire.reType = refEntityType_t::RT_SPRITE;
@@ -573,7 +573,7 @@ void CG_AddFragment( localEntity_t *le ) {
 
 		// make it burning
 		if (le->leFlags & LEF_FIRE){
-			refEntity_t		fire{};
+			irefEntity_t		fire{};
 			vec3_t			origin;
 
 			fire.reType = refEntityType_t::RT_SPRITE;

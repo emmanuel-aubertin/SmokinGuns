@@ -387,7 +387,7 @@ void CG_Draw3DModel( float x, float y, float w, float h, qhandle_t model, qhandl
 
 	memset( &refdef, 0, sizeof( refdef ) );
 
-	refEntity_t ent{};
+	irefEntity_t ent{};
 	AnglesToAxis( angles, ent.axis );
 	VectorCopy( origin, ent.origin );
 	ent.hModel = model;
@@ -1873,7 +1873,7 @@ static void CG_DrawCrosshair3D(void)
 	vec3_t endpos;
 	float stereoSep, zProj, maxdist, xmax;
 	char rendererinfos[128];
-	refEntity_t ent;
+	irefEntity_t ent;
 
 	if ( !cg_drawCrosshair.integer ) {
 		return;
@@ -3189,7 +3189,7 @@ static void CG_AddNumber( refEntity_t *re, int number, int size ) {
 }
 
 static void CG_DrawNodes(void){
-	refEntity_t		node{};
+	irefEntity_t		node{};
 	int i;
 
 	for(i=0; i < ai_nodepointer; i++){

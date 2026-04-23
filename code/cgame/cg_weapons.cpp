@@ -542,7 +542,7 @@ The main player will have this called for BOTH cases, so effects like light and
 sound should only be done on the world model case.
 =============
 */
-void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent, int team ) {
+void CG_AddPlayerWeapon( irefEntity_t *parent, playerState_t *ps, centity_t *cent, int team ) {
 	irefEntity_t	gun;
 	irefEntity_t	gun2;
 	irefEntity_t	flash;
@@ -741,11 +741,11 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 	// add scope if nessecary
 	if(ps && ps->weapon == WP_SHARPS &&
 		(ps->powerups[PW_SCOPE] == 2 || ps->powerups[PW_SCOPE] == -1 )){
-		refEntity_t scope;
+		irefEntity_t scope;
 
 		// make a move from the scope to the eye
 		if(cg.scopetime + SCOPE_TIME > cg.time && cg.scopetime){
-			refEntity_t temp;
+			irefEntity_t temp;
 			vec3_t	dist;
 			int		delta;
 			float factor;
@@ -818,7 +818,7 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 		cg_thirdPerson.integer)){
 
 		if(weaponNum == WP_DYNAMITE){
-			refEntity_t		sparks{};
+			irefEntity_t		sparks{};
 			vec3_t			origin;
 
 			sparks.reType = refEntityType_t::RT_SPRITE;
@@ -841,7 +841,7 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 
 		// add burning flame to the molotov
 		} else if(weaponNum == WP_MOLOTOV){
-			refEntity_t		fire{};
+			irefEntity_t		fire{};
 			vec3_t			origin;
 
 			fire.reType = refEntityType_t::RT_SPRITE;
@@ -871,7 +871,7 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 
 	// add smoke if nessecary
 	if(cg.time >= cent->lastSmokeTime && cent->lastSmokeTime && cg_gunsmoke.integer){
-		refEntity_t		re;
+		irefEntity_t		re;
 		int contents;
 
 		if(!cg_thirdPerson.integer && !ps)
@@ -899,7 +899,7 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 	}
 
 	if(	cg.time >= cent->lastSmokeTime2 && cent->lastSmokeTime2 && cg_gunsmoke.integer){
-		refEntity_t		re;
+		irefEntity_t		re;
 		int contents;
 
 		if(!cg_thirdPerson.integer && !ps)
@@ -1036,7 +1036,7 @@ void CG_AddViewWeapon( playerState_t *ps ) {
 	CG_RegisterWeapon( ps->weapon );
 	weapon = &cg_weapons[ ps->weapon ];
 
-	refEntity_t hand{};
+	irefEntity_t hand{};
 
 	// set up gun position
 	CG_CalculateWeaponPosition( hand.origin, angles );
