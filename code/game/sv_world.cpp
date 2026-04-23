@@ -68,11 +68,6 @@ typedef struct svEntity_s {
         struct svEntity_s *nextEntityInWorldSector;
 
         entityState_t   baseline;               // for delta compression of initial sighting
-        int                     numClusters;            // if -1, use headnode instead
-        int                     clusternums[MAX_ENT_CLUSTERS];
-        int                     lastCluster;            // if all the clusters don't fit in clusternums
-        int                     areanum, areanum2;
-        int                     snapshotCounter;        // used to prevent double adding from portal views
 } svEntity_t;
 
 typedef struct worldSector_s {
@@ -311,10 +306,10 @@ void trap_LinkEntity( gentity_t *gEnt ) {
 	gEnt->r.absmax[2] += 1;
 
 	// link to PVS leafs
-	ent->numClusters = 0;
-	ent->lastCluster = 0;
-	ent->areanum = -1;
-	ent->areanum2 = -1;
+	gEnt->r.numClusters = 0;
+	gEnt->r.lastCluster = 0;
+	gEnt->r.areanum = -1;
+	gEnt->r.areanum2 = -1;
 
 	//get all leafs, including solids
 	num_leafs = CM_BoxLeafnums( gEnt->r.absmin, gEnt->r.absmax,
@@ -332,7 +327,7 @@ void trap_LinkEntity( gentity_t *gEnt ) {
 		if (area != -1) {
 			// doors may legally straggle two areas,
 			// but nothing should evern need more than that
-			if (ent->areanum != -1 && ent->areanum != area) {
+			if (gEnt->r.areanum != -1 && gEnt->r.areanum != area) {
 #ifdef DAEMON_TODO
 				if (ent->areanum2 != -1 && ent->areanum2 != area && sv.state == SS_LOADING) {
 					Com_DPrintf ("Object %i touching 3 areas at %f %f %f\n",
@@ -340,20 +335,20 @@ void trap_LinkEntity( gentity_t *gEnt ) {
 					gEnt->r.absmin[0], gEnt->r.absmin[1], gEnt->r.absmin[2]);
 				}
 #endif
-				ent->areanum2 = area;
+				gEnt->r.areanum2 = area;
 			} else {
-				ent->areanum = area;
+				gEnt->r.areanum = area;
 			}
 		}
 	}
 
 	// store as many explicit clusters as we can
-	ent->numClusters = 0;
+	gEnt->r.numClusters = 0;
 	for (i=0 ; i < num_leafs ; i++) {
 		cluster = CM_LeafCluster( leafs[i] );
 		if ( cluster != -1 ) {
-			ent->clusternums[ent->numClusters++] = cluster;
-			if ( ent->numClusters == MAX_ENT_CLUSTERS ) {
+			gEnt->r.clusternums[gEnt->r.numClusters++] = cluster;
+			if ( gEnt->r.numClusters == MAX_ENT_CLUSTERS ) {
 				break;
 			}
 		}
@@ -361,7 +356,7 @@ void trap_LinkEntity( gentity_t *gEnt ) {
 
 	// store off a last cluster if we need to
 	if ( i != num_leafs ) {
-		ent->lastCluster = CM_LeafCluster( lastLeaf );
+		gEnt->r.lastCluster = CM_LeafCluster( lastLeaf );
 	}
 
 	gEnt->r.linkcount++;
@@ -820,13 +815,10 @@ SV_AdjustAreaPortalState
 ========================
 */
 void trap_AdjustAreaPortalState( gentity_t *ent, qboolean open ) {
-	svEntity_t	*svEnt;
-
-	svEnt = SV_SvEntityForGentity( ent );
-	if ( svEnt->areanum2 == -1 ) {
+	if ( ent->r.areanum2 == -1 ) {
 		return;
 	}
-	CM_AdjustAreaPortalState( svEnt->areanum, svEnt->areanum2, open );
+	CM_AdjustAreaPortalState( ent->r.areanum, ent->r.areanum2, open );
 }
 
 
