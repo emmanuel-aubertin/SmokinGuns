@@ -1609,9 +1609,7 @@ int BotAIStartFrame(int time) {
 		}
 
 		BotUpdateInput(botstates[i], time, elapsed_time);
-#ifdef DAEMON_TODO
-		trap_BotUserCommand(botstates[i]->client, &botstates[i]->lastucmd);
-#endif
+		g_entities[i].client->pers.cmd = botstates[i]->lastucmd;
 	}
 
 	return qtrue;
