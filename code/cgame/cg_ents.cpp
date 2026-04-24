@@ -841,14 +841,6 @@ static void CG_Mover( centity_t *cent ) {
 	
 	s1 = &cent->currentState;
 	
-	// create the render entity
-	irefEntity_t ent{};
-	VectorCopy( cent->lerpOrigin, ent.origin);
-	VectorCopy( cent->lerpOrigin, ent.oldorigin);
-	AnglesToAxis( cent->lerpAngles, ent.axis );
-
-	ent.renderfx = RF_NOSHADOW;
-	
 	// Joe Kari: for func_static (yes there are classified as mover)
 	// if a LOD is specified for this entity, then try to clip it !!!
 	if ( cent->currentState.powerups & MAPLOD_BINARY_MASK ) {
@@ -867,6 +859,14 @@ static void CG_Mover( centity_t *cent ) {
 		if ( !invert_clip && CG_Farclip_Tester[farclip_type]( s1->origin , cg.refdef.vieworg , farclip_dist , farclip_alt_dist ) )  return;
 		else if ( invert_clip && !CG_Farclip_Tester[farclip_type]( s1->origin , cg.refdef.vieworg , farclip_dist , farclip_alt_dist ) )  return;
 	}
+
+	// create the render entity
+	irefEntity_t ent{};
+	VectorCopy( cent->lerpOrigin, ent.origin);
+	VectorCopy( cent->lerpOrigin, ent.oldorigin);
+	AnglesToAxis( cent->lerpAngles, ent.axis );
+
+	ent.renderfx = RF_NOSHADOW;
 	
 	// flicker between two skins (FIXME?)
 	ent.skinNum = ( cg.time >> 6 ) & 1;
