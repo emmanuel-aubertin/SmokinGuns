@@ -1063,6 +1063,10 @@ void CG_AddViewWeapon( playerState_t *ps ) {
 	hand.hModel = weapon->handsModel;
 	hand.renderfx = RF_DEPTHHACK | RF_FIRST_PERSON;
 
+	// there's no hand model (possible exception of gatling?) but this dummy
+	// ent must be added to the cache for relative positioning
+	trap_R_AddRefEntityToScene(&hand);
+
 	// add everything onto the hand
 	CG_AddPlayerWeapon( &hand, ps, &cg.predictedPlayerEntity, ps->persistant[PERS_TEAM] );
 }
