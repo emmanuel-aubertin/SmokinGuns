@@ -623,8 +623,6 @@ UI_DrawPlayer
 ===============
 */
 void UI_DrawPlayer( float x, float y, float w, float h, playerInfo_t *pi, int time ) {
-	irefEntity_t		gun;
-	irefEntity_t		flash;
 	vec3_t			origin;
 	int				renderfx;
 	vec3_t			mins = {-16, -16, -24};
@@ -746,12 +744,15 @@ void UI_DrawPlayer( float x, float y, float w, float h, playerInfo_t *pi, int ti
 	//
 	// add the gun
 	//
+	irefEntity_t gun = {};
 	if ( pi->currentWeapon != WP_NONE ) {
-		gun = {};
 		gun.hModel = pi->weaponModel;
 		UI_PositionEntityOnTag( &gun, &torso, pi->torsoModel, "tag_weapon");
 		gun.renderfx = renderfx;
 		trap_R_AddRefEntityToScene( &gun );
+	}
+	else {
+		gun.added = true;
 	}
 
 	//
@@ -762,13 +763,14 @@ void UI_DrawPlayer( float x, float y, float w, float h, playerInfo_t *pi, int ti
 	// add muzzle flash
 	//
 	if ( dp_realtime <= pi->muzzleFlashTime ) {
+		irefEntity_t flash = {};
 		if ( pi->flashModel ) {
-			flash = {};
 			flash.hModel = pi->flashModel;
 			UI_PositionEntityOnTag( &flash, &gun, pi->weaponModel, "tag_flash");
 			flash.renderfx = renderfx;
 			trap_R_AddRefEntityToScene( &flash );
 		}
+		else flash.added = true;
 
 		// make a dlight for the flash
 		if ( pi->flashDlightColor[0] || pi->flashDlightColor[1] || pi->flashDlightColor[2] ) {

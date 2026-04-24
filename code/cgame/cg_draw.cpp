@@ -1873,7 +1873,6 @@ static void CG_DrawCrosshair3D(void)
 	vec3_t endpos;
 	float stereoSep, zProj, maxdist, xmax;
 	char rendererinfos[128];
-	irefEntity_t ent;
 
 	if ( !cg_drawCrosshair.integer ) {
 		return;
@@ -1919,7 +1918,7 @@ static void CG_DrawCrosshair3D(void)
 	VectorMA(cg.refdef.vieworg, maxdist, cg.refdef.viewaxis[0], endpos);
 	CG_Trace(&trace, cg.refdef.vieworg, NULL, NULL, endpos, 0, MASK_SHOT);
 
-	ent = {};
+	irefEntity_t ent = {};
 	ent.reType = refEntityType_t::RT_SPRITE;
 	ent.renderfx = RF_DEPTHHACK 
 #ifdef DAEMON_TODO
@@ -3197,12 +3196,11 @@ static void CG_AddNumber( refEntity_t *re, int number, int size ) {
 }
 
 static void CG_DrawNodes(void){
-	irefEntity_t		node{};
 	int i;
 
 	for(i=0; i < ai_nodepointer; i++){
 		vec3_t angles;
-
+		irefEntity_t node{};
 		node.customShader = 0;
 		node.hModel = cgs.media.ai_node;
 		VectorCopy( ai_nodes[i], node.origin );

@@ -543,9 +543,6 @@ sound should only be done on the world model case.
 =============
 */
 void CG_AddPlayerWeapon( irefEntity_t *parent, playerState_t *ps, centity_t *cent, int team ) {
-	irefEntity_t	gun;
-	irefEntity_t	gun2;
-	irefEntity_t	flash;
 	vec3_t		angles;
 	weapon_t	weaponNum, weapon2Num;
 	weaponInfo_t	*weapon, *weapon2=NULL;
@@ -641,17 +638,18 @@ void CG_AddPlayerWeapon( irefEntity_t *parent, playerState_t *ps, centity_t *cen
 	}
 
 	// add the weapon
-	gun = {};
+	irefEntity_t gun = {};
 	gun.shadowPlane = parent->shadowPlane;
 	gun.renderfx = parent->renderfx;
 
+	irefEntity_t gun2{};
 	//2nd weapon if akimbo
 	if((ps && ps->weapon2) || weapon2Num){
 
-		gun2 = {};
 		gun2.shadowPlane = parent->shadowPlane;
 		gun2.renderfx = parent->renderfx;
 	}
+	else gun2.added = true;
 
 	if(ps && bg_weaponlist[weaponNum].v_model){
 		clientInfo_t	*ci;
@@ -741,11 +739,8 @@ void CG_AddPlayerWeapon( irefEntity_t *parent, playerState_t *ps, centity_t *cen
 	// add scope if nessecary
 	if(ps && ps->weapon == WP_SHARPS &&
 		(ps->powerups[PW_SCOPE] == 2 || ps->powerups[PW_SCOPE] == -1 )){
-		irefEntity_t scope;
-
 		// make a move from the scope to the eye
 		if(cg.scopetime + SCOPE_TIME > cg.time && cg.scopetime){
-			irefEntity_t temp;
 			vec3_t	dist;
 			int		delta;
 			float factor;
@@ -758,7 +753,7 @@ void CG_AddPlayerWeapon( irefEntity_t *parent, playerState_t *ps, centity_t *cen
 				factor = (float)(SCOPE_TIME-delta)/(float)SCOPE_TIME;
 				factor = factor*factor;
 			}
-			temp = {};
+			irefEntity_t temp = {};
 			CG_PositionViewWeaponOnTag( &temp, &gun, gun.hModel, "tag_eye");
 
 			VectorSubtract(cg.refdef.vieworg, temp.origin, dist);
@@ -767,7 +762,7 @@ void CG_AddPlayerWeapon( irefEntity_t *parent, playerState_t *ps, centity_t *cen
 			VectorMA(gun.origin, factor, dist, gun.origin);
 		}
 
-		scope = {};
+		irefEntity_t scope = {};
 		scope.shadowPlane = gun.shadowPlane;
 		scope.renderfx = gun.renderfx;
 
@@ -871,7 +866,7 @@ void CG_AddPlayerWeapon( irefEntity_t *parent, playerState_t *ps, centity_t *cen
 
 	// add smoke if nessecary
 	if(cg.time >= cent->lastSmokeTime && cent->lastSmokeTime && cg_gunsmoke.integer){
-		irefEntity_t		re;
+		refEntity_t		re;
 		int contents;
 
 		if(!cg_thirdPerson.integer && !ps)
@@ -891,6 +886,7 @@ void CG_AddPlayerWeapon( irefEntity_t *parent, playerState_t *ps, centity_t *cen
 				goto muzzle;
 			}
 
+			// DAEMON_TODO this is like the attachment_t unvanquished case
 			// get position of tag_flash
 			CG_PositionRotatedEntityOnTag( &re, &gun, gun.hModel, "tag_flash");
 
@@ -899,7 +895,7 @@ void CG_AddPlayerWeapon( irefEntity_t *parent, playerState_t *ps, centity_t *cen
 	}
 
 	if(	cg.time >= cent->lastSmokeTime2 && cent->lastSmokeTime2 && cg_gunsmoke.integer){
-		irefEntity_t		re;
+		refEntity_t		re;
 		int contents;
 
 		if(!cg_thirdPerson.integer && !ps)
@@ -918,6 +914,7 @@ void CG_AddPlayerWeapon( irefEntity_t *parent, playerState_t *ps, centity_t *cen
 				goto muzzle;
 			}
 
+			// DAEMON_TODO this is like the attachment_t unvanquished case
 			// get position of tag_flash
 			CG_PositionRotatedEntityOnTag( &re, &gun2, gun2.hModel, "tag_flash");
 
@@ -935,7 +932,7 @@ muzzle:
 
 	// decide which weapon to add the flash
 	for(i = 0; i < 2; i++){
-		flash = {};
+		irefEntity_t flash = {};
 		flash.shadowPlane = parent->shadowPlane;
 		flash.renderfx = parent->renderfx;
 
@@ -949,6 +946,7 @@ muzzle:
 			i = 2;
 		}
 		if (!flash.hModel) {
+			flash.added = true;
 			if(!i)
 				return;
 			else

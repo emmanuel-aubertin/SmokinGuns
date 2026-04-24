@@ -478,9 +478,23 @@ struct irefEntity_t : public refEntity_t {
 	static int counter;
 
 	uint16_t id = counter++;
+	bool added = false;
+
+	irefEntity_t() = default;
+
+	irefEntity_t(const irefEntity_t&) = delete;
+	irefEntity_t(irefEntity_t&&) = delete;
+	irefEntity_t& operator=(const irefEntity_t&) = delete;
+	irefEntity_t& operator=(irefEntity_t&&) = delete;
+
+	~irefEntity_t() {
+		if (!added)
+			Log::Warn("irefEntity_t not added");
+	}
 };
 
-void trap_R_AddRefEntityToScene( const irefEntity_t *ent );
+void trap_R_AddRefEntityToScene( const irefEntity_t *ent ) = delete;
+void trap_R_AddRefEntityToScene( irefEntity_t *ent );
 
 void RenderScene( const refdef_t *def );
 

@@ -2495,7 +2495,6 @@ CG_Player
 */
 void CG_Player( centity_t *cent ) {
 	clientInfo_t	*ci;
-	irefEntity_t		money;
 	int				clientNum;
 	int				renderfx;
 	qboolean		shadow;
@@ -2978,7 +2977,7 @@ void CG_Player( centity_t *cent ) {
 
 		VectorClear(angles);
 
-		money = {};
+		irefEntity_t money = {};
 
 		money.hModel = cgs.media.e_moneybag;
 

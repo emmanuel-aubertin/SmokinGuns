@@ -41,7 +41,10 @@ void RenderScene( const refdef_t *def ) {
 	irefEntity_t::counter = 0;
 }
 
-void trap_R_AddRefEntityToScene(const irefEntity_t* ent) {
+void trap_R_AddRefEntityToScene(irefEntity_t* ent) {
+	if (ent->added)
+		Log::Warn("irefEntity_t double add");
+	ent->added = true;
 	std::vector<EntityUpdate> update(1);
 	update[0].ent = *ent;
 	update[0].ent.active = true;
@@ -286,7 +289,6 @@ CG_Item
 ==================
 */
 static void CG_Item( centity_t *cent ) {
-	irefEntity_t		ent;
 	entityState_t	*es;
 	gitem_t			*item;
 	int				msec;
@@ -305,7 +307,7 @@ static void CG_Item( centity_t *cent ) {
 
 	item = &bg_itemlist[ es->modelindex ];
 	if ( cg_simpleItems.integer && item->giType != IT_TEAM ) {
-		ent = {};
+		irefEntity_t ent = {};
 		ent.reType = refEntityType_t::RT_SPRITE;
 		VectorCopy( cent->lerpOrigin, ent.origin );
 		ent.radius = 7;
@@ -326,7 +328,7 @@ static void CG_Item( centity_t *cent ) {
 
 	// items bob up and down continuously
 
-	ent = {};
+	irefEntity_t ent = {};
 
 	//angle assignment, new by Spoon
 	AnglesToAxis( cent->lerpAngles, ent.axis );
@@ -460,7 +462,6 @@ CG_Missile
 ===============
 */
 static void CG_Missile( centity_t *cent ) {
-	irefEntity_t			ent;
 	entityState_t		*s1;
 	const weaponInfo_t		*weapon;
 //	int	col;
@@ -519,7 +520,7 @@ static void CG_Missile( centity_t *cent ) {
 	}
 
 	// create the render entity
-	ent = {};
+	irefEntity_t ent = {};
 	VectorCopy( cent->lerpOrigin, ent.origin);
 	VectorCopy( cent->lerpOrigin, ent.oldorigin);
 

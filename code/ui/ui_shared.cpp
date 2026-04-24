@@ -3526,7 +3526,6 @@ void AdjustFrom640(float *x, float *y, float *w, float *h) {
 void Item_Model_Paint(itemDef_t *item) {
 	float x, y, w, h;
 	refdef_t refdef;
-	irefEntity_t		ent;
 	vec3_t			mins, maxs, origin;
 	vec3_t			angles;
 	modelDef_t *modelPtr = (modelDef_t*)item->typeData;
@@ -3578,7 +3577,7 @@ void Item_Model_Paint(itemDef_t *item) {
 
 	// add the model
 
-	ent = {};
+	irefEntity_t ent = {};
 
 	//adjust = 5.0 * sin( (float)uis.realtime / 500 );
 	//adjust = 360 % (int)((float)uis.realtime / 1000);
