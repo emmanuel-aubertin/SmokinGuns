@@ -2486,6 +2486,8 @@ void CG_Fly( centity_t *cent) {
 
 	if(cent->currentState.clientNum != cg.snap->ps.clientNum || cg.renderingThirdPerson)
 		trap_R_AddRefEntityToScene( &fly );
+	else
+		fly.added = true;
 }
 
 /*

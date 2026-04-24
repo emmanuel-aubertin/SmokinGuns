@@ -489,7 +489,7 @@ struct irefEntity_t : public refEntity_t {
 
 	~irefEntity_t() {
 		if (!added)
-			Log::Warn("irefEntity_t not added");
+			Log::Verbose("irefEntity_t not added");
 	}
 };
 

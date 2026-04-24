@@ -697,6 +697,9 @@ void CG_AddPlayerWeapon( irefEntity_t *parent, playerState_t *ps, centity_t *cen
 	}
 
 	if (!gun.hModel) {
+		gun.added = true;
+		parent->added = true;
+		parentMirror.added = true;
 		return;
 	}
 
