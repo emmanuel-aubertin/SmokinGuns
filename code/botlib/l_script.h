@@ -240,7 +240,7 @@ void FreeScript(script_t *script);
 //set the base folder to load files from
 void PS_SetBaseFolder(const char *path);
 //print a script error with filename and line number
-void QDECL PRINTF_LIKE(2) ScriptError(script_t *script, char *str, ...);
+void QDECL PRINTF_LIKE(2) ScriptError(script_t *script, const char *str, ...);
 //print a script warning with filename and line number
 void QDECL PRINTF_LIKE(2) ScriptWarning(script_t *script, char *str, ...);
 

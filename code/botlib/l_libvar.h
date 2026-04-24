@@ -43,7 +43,7 @@ typedef struct libvar_s
 //removes all library variables
 void LibVarDeAllocAll(void);
 //gets the library variable with the given name
-libvar_t *LibVarGet(char *var_name);
+libvar_t *LibVarGet(const char *var_name);
 //gets the string of the library variable with the given name
 char *LibVarGetString(char *var_name);
 //gets the value of the library variable with the given name

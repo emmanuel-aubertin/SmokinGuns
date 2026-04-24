@@ -152,9 +152,9 @@ source_t *LoadSourceMemory(char *ptr, int length, char *name);
 //free the given source
 void FreeSource(source_t *source);
 //print a source error
-void QDECL PRINTF_LIKE(2) SourceError(source_t *source, char *str, ...);
+void QDECL PRINTF_LIKE(2) SourceError(source_t *source, const char *str, ...);
 //print a source warning
-void QDECL PRINTF_LIKE(2) SourceWarning(source_t *source, char *str, ...);
+void QDECL PRINTF_LIKE(2) SourceWarning(source_t *source, const char *str, ...);
 
 #ifdef BSPC
 // some of BSPC source does include game/q_shared.h and some does not

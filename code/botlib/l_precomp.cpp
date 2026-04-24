@@ -132,6 +132,7 @@ static void QDECL BotImport_Print(int type, const char *fmt, ...)
 
 
 //DAEMON_TODO
+#ifdef CGAME
 #include "shared/CommonProxies.h"
 botlib_import_t botimport = [] {
 	botlib_import_t imp{};
@@ -147,7 +148,7 @@ botlib_import_t botimport = [] {
 	imp.Print = BotImport_Print;
 	return imp;
 }();
-
+#endif
 
 
 #define operator operator_
