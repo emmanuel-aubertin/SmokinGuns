@@ -434,14 +434,14 @@ static cvarTable_t		cvarTable[] = {
 	{ &cg_predictItems, "cg_predictItems", "1", CVAR_ARCHIVE },
 	{ &cg_deferPlayers, "cg_deferPlayers", "1", CVAR_ARCHIVE },
 	{ &cg_drawTeamOverlay, "cg_drawTeamOverlay", "0", CVAR_ARCHIVE },
-	{ &cg_teamOverlayUserinfo, "teamoverlay", "0", CVAR_ROM | CVAR_USERINFO },
+	{ &cg_teamOverlayUserinfo, "teamoverlay", "0", GAMELOGIC_CVAR_ROM | CVAR_USERINFO },
 	{ &cg_stats, "cg_stats", "0", 0 },
 	{ &cg_drawFriend, "cg_drawFriend", "1", CVAR_ARCHIVE },
 	// the following variables are created in other parts of the system,
 	// but we also reference them here
 	{ &cg_buildScript, "com_buildScript", "0", 0 },	// force loading of all possible data amd error on failures
-	{ &cg_paused, "cl_paused", "0", CVAR_ROM },
-	{ &cg_menu, "cl_menu", "0", CVAR_ROM },
+	{ &cg_paused, "cl_paused", "0", GAMELOGIC_CVAR_ROM },
+	{ &cg_menu, "cl_menu", "0", GAMELOGIC_CVAR_ROM },
 	{ &cg_blood, "com_blood", "1", CVAR_ARCHIVE },
 	{ &cg_synchronousClients, "g_synchronousClients", "0", CVAR_SYSTEMINFO },
 	{ &cg_redTeamName, "g_redteam", DEFAULT_REDTEAM_NAME, CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_USERINFO },
@@ -461,10 +461,10 @@ static cvarTable_t		cvarTable[] = {
 
 	{ &cg_mapLOD, "cg_mapLOD", "2", CVAR_ARCHIVE},
 
-	{ &cg_newShotgunPattern, "cg_newShotgunPattern", "0", CVAR_ROM},
-	{ &cg_maxMoney, "cg_maxMoney", "0", CVAR_ROM},
-//	{ &cg_availablePlaylist, "cg_availablePlaylist", "0", CVAR_ROM},
-	{ &cg_roundNoMoveTime, "cg_roundNoMoveTime", "3", CVAR_ROM},
+	{ &cg_newShotgunPattern, "cg_newShotgunPattern", "0", GAMELOGIC_CVAR_ROM},
+	{ &cg_maxMoney, "cg_maxMoney", "0", GAMELOGIC_CVAR_ROM},
+//	{ &cg_availablePlaylist, "cg_availablePlaylist", "0", GAMELOGIC_CVAR_ROM},
+	{ &cg_roundNoMoveTime, "cg_roundNoMoveTime", "3", GAMELOGIC_CVAR_ROM},
 	{ &cg_cameraOrbit, "cg_cameraOrbit", "0", CVAR_CHEAT},
 	{ &cg_cameraOrbitDelay, "cg_cameraOrbitDelay", "50", CVAR_ARCHIVE},
 	{ &cg_timescaleFadeEnd, "cg_timescaleFadeEnd", "1", 0},
@@ -496,12 +496,12 @@ static cvarTable_t		cvarTable[] = {
 
 	{ &cg_buydebug, "cg_buydebug", "0", CVAR_ARCHIVE },
 	// used by the scoreboard, in score.menu
-	{ &cg_serverfraglimit, "cg_serverfraglimit", "0", CVAR_ROM },
-	{ &cg_serverduellimit, "cg_serverduellimit", "0", CVAR_ROM },
+	{ &cg_serverfraglimit, "cg_serverfraglimit", "0", GAMELOGIC_CVAR_ROM },
+	{ &cg_serverduellimit, "cg_serverduellimit", "0", GAMELOGIC_CVAR_ROM },
 
 	//to get amount of players in ui
-	//{ &cg_teamredcount, "cg_teamredcount", "0", CVAR_ROM },
-	//{ &cg_teambluecount, "cg_teambluecount", "0", CVAR_ROM },
+	//{ &cg_teamredcount, "cg_teamredcount", "0", GAMELOGIC_CVAR_ROM },
+	//{ &cg_teambluecount, "cg_teambluecount", "0", GAMELOGIC_CVAR_ROM },
 
 //	{ &cg_roundmusic, "cg_roundmusic", "1", CVAR_ARCHIVE },
 	{ &cg_impactparticles, "cg_impactparticles", "2", CVAR_ARCHIVE },
@@ -526,29 +526,29 @@ static cvarTable_t		cvarTable[] = {
 	{ &cg_warmupmessage, "cg_warmupmessage", "1", CVAR_ARCHIVE|CVAR_CHEAT },
 
 	//important key bindings
-	{ &cg_button_attack[0], "cl_button_attack1", "0", CVAR_ROM },
-	{ &cg_button_attack[1], "cl_button_attack2", "0", CVAR_ROM },
+	{ &cg_button_attack[0], "cl_button_attack1", "0", GAMELOGIC_CVAR_ROM },
+	{ &cg_button_attack[1], "cl_button_attack2", "0", GAMELOGIC_CVAR_ROM },
 
-	{ &cg_button_altattack[0], "cl_button_altattack1", "0", CVAR_ROM },
-	{ &cg_button_altattack[1], "cl_button_altattack2", "0", CVAR_ROM },
+	{ &cg_button_altattack[0], "cl_button_altattack1", "0", GAMELOGIC_CVAR_ROM },
+	{ &cg_button_altattack[1], "cl_button_altattack2", "0", GAMELOGIC_CVAR_ROM },
 
-	/*{ &cg_button_forward[0], "cl_button_forward1", "0", CVAR_ROM },
-	{ &cg_button_forward[1], "cl_button_forward2", "0", CVAR_ROM },
+	/*{ &cg_button_forward[0], "cl_button_forward1", "0", GAMELOGIC_CVAR_ROM },
+	{ &cg_button_forward[1], "cl_button_forward2", "0", GAMELOGIC_CVAR_ROM },
 
-	{ &cg_button_back[0], "cl_button_back1", "0", CVAR_ROM },
-	{ &cg_button_back[1], "cl_button_back2", "0", CVAR_ROM },
+	{ &cg_button_back[0], "cl_button_back1", "0", GAMELOGIC_CVAR_ROM },
+	{ &cg_button_back[1], "cl_button_back2", "0", GAMELOGIC_CVAR_ROM },
 
-	{ &cg_button_moveleft[0], "cl_button_moveleft1", "0", CVAR_ROM },
-	{ &cg_button_moveleft[1], "cl_button_moveleft2", "0", CVAR_ROM },
+	{ &cg_button_moveleft[0], "cl_button_moveleft1", "0", GAMELOGIC_CVAR_ROM },
+	{ &cg_button_moveleft[1], "cl_button_moveleft2", "0", GAMELOGIC_CVAR_ROM },
 
-	{ &cg_button_moveright[0], "cl_button_moveright1", "0", CVAR_ROM },
-	{ &cg_button_moveright[1], "cl_button_moveright2", "0", CVAR_ROM },
+	{ &cg_button_moveright[0], "cl_button_moveright1", "0", GAMELOGIC_CVAR_ROM },
+	{ &cg_button_moveright[1], "cl_button_moveright2", "0", GAMELOGIC_CVAR_ROM },
 
-	{ &cg_button_turnleft[0], "cl_button_turnleft1", "0", CVAR_ROM },
-	{ &cg_button_turnleft[1], "cl_button_turnleft2", "0", CVAR_ROM },
+	{ &cg_button_turnleft[0], "cl_button_turnleft1", "0", GAMELOGIC_CVAR_ROM },
+	{ &cg_button_turnleft[1], "cl_button_turnleft2", "0", GAMELOGIC_CVAR_ROM },
 
-	{ &cg_button_turnright[0], "cl_button_turnright1", "0", CVAR_ROM },
-	{ &cg_button_turnright[1], "cl_button_turnright2", "0", CVAR_ROM },*/
+	{ &cg_button_turnright[0], "cl_button_turnright1", "0", GAMELOGIC_CVAR_ROM },
+	{ &cg_button_turnright[1], "cl_button_turnright2", "0", GAMELOGIC_CVAR_ROM },*/
 
 //	{ &cg_pmove_fixed, "cg_pmove_fixed", "0", CVAR_USERINFO | CVAR_ARCHIVE }
 };
@@ -2364,7 +2364,7 @@ void CG_Init( int serverMessageNum, int clientNum, const GameStateCSs &gamestate
 		"button12,"
 		"button13,"
 		"button14,"
-		"button15,"
+		"button15"
 	);
 }
 

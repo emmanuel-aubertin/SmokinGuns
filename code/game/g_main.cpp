@@ -192,9 +192,9 @@ static cvarTable_t		gameCvarTable[] = {
 	//{ &g_cheats, "sv_cheats", "", 0, 0, qfalse },
 
 	// noset vars
-	{ NULL, "gamename", GAMEVERSION , CVAR_SERVERINFO | CVAR_ROM, 0, qfalse  },
-	{ NULL, "gamedate", __DATE__ , CVAR_ROM, 0, qfalse  },
-	{ &g_restarted, "g_restarted", "0", CVAR_ROM, 0, qfalse  },
+	{ NULL, "gamename", GAMEVERSION , CVAR_SERVERINFO | GAMELOGIC_CVAR_ROM, 0, qfalse  },
+	{ NULL, "gamedate", __DATE__ , GAMELOGIC_CVAR_ROM, 0, qfalse  },
+	{ &g_restarted, "g_restarted", "0", GAMELOGIC_CVAR_ROM, 0, qfalse  },
 
 	// latched vars
 	{ &g_gametype, "g_gametype", "0", CVAR_SERVERINFO | CVAR_USERINFO | CVAR_LATCH, 0, qfalse  },
@@ -240,7 +240,7 @@ static cvarTable_t		gameCvarTable[] = {
 	{ &g_banIPs, "g_banIPs", "", CVAR_ARCHIVE, 0, qfalse  },
 	{ &g_filterBan, "g_filterBan", "1", CVAR_ARCHIVE, 0, qfalse  },
 
-	{ &g_needpass, "g_needpass", "0", CVAR_SERVERINFO | CVAR_ROM, 0, qfalse },
+	{ &g_needpass, "g_needpass", "0", CVAR_SERVERINFO | GAMELOGIC_CVAR_ROM, 0, qfalse },
 
 	{ &g_dedicated, "dedicated", "0", 0, 0, qfalse  },
 
@@ -280,7 +280,7 @@ static cvarTable_t		gameCvarTable[] = {
 //unlagged - server options
 		//Spoon
 	{ &g_roundtime, "g_roundtime", "4", CVAR_ARCHIVE|CVAR_SERVERINFO, 0, qtrue },
-	{ &sg_rtppoints, "sg_rtppoints", "4", CVAR_ROM, 0, qtrue },
+	{ &sg_rtppoints, "sg_rtppoints", "4", GAMELOGIC_CVAR_ROM, 0, qtrue },
 	{ &g_deathcam, "g_deathcam", "1", CVAR_ARCHIVE|CVAR_SERVERINFO, 0, qtrue },
 	{ &g_chaseonly, "g_chaseonly", "0", CVAR_ARCHIVE|CVAR_SERVERINFO, 0, qtrue  },
 	{ &g_specsareflies, "g_specsareflies", "1", CVAR_ARCHIVE|CVAR_SERVERINFO, 0, qtrue  },
@@ -300,7 +300,7 @@ static cvarTable_t		gameCvarTable[] = {
 	{ &m_teamwin, "m_teamwin", ROUND_WIN_MONEY, CVAR_CHEAT, 0, qtrue },
 	{ &m_teamlose, "m_teamlose", ROUND_LOSE_MONEY, CVAR_CHEAT, 0, qtrue },
 
-	{ &g_version, "sg_version", PRODUCT_VERSION " " PRODUCT_RELEASE, CVAR_ROM | CVAR_SERVERINFO , 0, qtrue },
+	{ &g_version, "sg_version", PRODUCT_VERSION " " PRODUCT_RELEASE, GAMELOGIC_CVAR_ROM | CVAR_SERVERINFO , 0, qtrue },
 	{ &g_checkClients, "g_checkClients", "1", CVAR_ARCHIVE, 0, qfalse  },
 
 	// If g_breakspawndelay == 0, use BREAK_RESPAWN_TIME instead in g_mover.c

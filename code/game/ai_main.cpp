@@ -1334,7 +1334,7 @@ int BotAILoadMap( int restart ) {
 	vmCvar_t	mapname;
 
 	if (!restart) {
-		trap_Cvar_Register( &mapname, "mapname", "", CVAR_SERVERINFO | CVAR_ROM );
+		trap_Cvar_Register( &mapname, "mapname", "", CVAR_SERVERINFO | GAMELOGIC_CVAR_ROM );
 		bx.BotLibLoadMap( mapname.string );
 	}
 

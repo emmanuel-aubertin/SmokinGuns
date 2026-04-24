@@ -162,7 +162,7 @@ static void G_LoadArenas( void ) {
 
 	g_numArenas = 0;
 
-	trap_Cvar_Register( &arenasFile, "g_arenasFile", "", CVAR_ROM );
+	trap_Cvar_Register( &arenasFile, "g_arenasFile", "", GAMELOGIC_CVAR_ROM );
 	if( *arenasFile.string ) {
 		G_LoadArenasFromFile(arenasFile.string);
 	}
@@ -909,7 +909,7 @@ static void G_LoadBots( void ) {
 
 	g_numBots = 0;
 
-	trap_Cvar_Register( &botsFile, "g_botsFile", "", CVAR_ROM );
+	trap_Cvar_Register( &botsFile, "g_botsFile", "", GAMELOGIC_CVAR_ROM );
 	if( *botsFile.string ) {
 		G_LoadBotsFromFile(botsFile.string);
 	}

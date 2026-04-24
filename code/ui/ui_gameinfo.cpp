@@ -285,7 +285,7 @@ void UI_LoadBots( void ) {
 
 	ui_numBots = 0;
 
-	trap_Cvar_Register( &botsFile, "g_botsFile", "", CVAR_ROM );
+	trap_Cvar_Register( &botsFile, "g_botsFile", "", GAMELOGIC_CVAR_ROM );
 	if( *botsFile.string ) {
 		UI_LoadBotsFromFile(botsFile.string);
 	}
