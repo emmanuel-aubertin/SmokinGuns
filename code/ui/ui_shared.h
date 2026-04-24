@@ -487,6 +487,11 @@ struct irefEntity_t : public refEntity_t {
 	irefEntity_t& operator=(const irefEntity_t&) = delete;
 	irefEntity_t& operator=(irefEntity_t&&) = delete;
 
+	void copy(const refEntity_t& other) {
+		refEntity_t &me(*this);
+		me = other;
+	}
+
 	~irefEntity_t() {
 		if (!added)
 			Log::Verbose("irefEntity_t not added");

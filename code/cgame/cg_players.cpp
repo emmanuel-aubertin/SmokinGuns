@@ -2889,15 +2889,19 @@ void CG_Player( centity_t *cent ) {
 		trap_R_AddRefEntityToScene( &fire );
 
 		// on the legs 2
-		fire.radius = 10*factor;
-		CG_PositionRotatedEntityOnTag( &fire, &legs, legs.hModel, "tag_holsterl");
-		fire.origin[2] -= 15;
-		trap_R_AddRefEntityToScene( &fire );
+		irefEntity_t fire2;
+		fire2.copy(fire);
+		fire2.radius = 10*factor;
+		CG_PositionRotatedEntityOnTag( &fire2, &legs, legs.hModel, "tag_holsterl");
+		fire2.origin[2] -= 15; // DAEMON_TODO probably doesn't work?
+		trap_R_AddRefEntityToScene( &fire2 );
 
 		// on the torso
-		fire.radius = 6*factor;
-		CG_PositionRotatedEntityOnTag( &fire, &torso, torso.hModel, "tag_back");
-		trap_R_AddRefEntityToScene( &fire );
+		irefEntity_t fire3;
+		fire3.copy(fire2);
+		fire3.radius = 6*factor;
+		CG_PositionRotatedEntityOnTag( &fire3, &torso, torso.hModel, "tag_back");
+		trap_R_AddRefEntityToScene( &fire3 );
 	}
 
 	//

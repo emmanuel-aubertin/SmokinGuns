@@ -227,7 +227,6 @@ CG_General
 ==================
 */
 static void CG_General( centity_t *cent ) {
-	irefEntity_t			ent{};
 	entityState_t		*s1;
 
 	s1 = &cent->currentState;
@@ -236,6 +235,8 @@ static void CG_General( centity_t *cent ) {
 	if (!s1->modelindex) {
 		return;
 	}
+
+	irefEntity_t			ent{};
 
 	// set frame
 
