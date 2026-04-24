@@ -1300,7 +1300,7 @@ static void Cmd_Secret_f( gentity_t *ent ) {
 
 static void G_VoiceTo( gentity_t *ent, gentity_t *other, int mode, const char *id, qboolean voiceonly ) {
 	int color;
-	char *cmd;
+	const char *cmd;
 
 	if (!other) {
 		return;

@@ -319,7 +319,7 @@ gentity_t *SelectRandomTeamSpawnPoint( int teamstate, team_t team ) {
 	// a random spawnpoint for delayed respawn, so we need to know the badspots list
 	gentity_t	*badspots[MAX_TEAM_SPAWN_POINTS];
 	int badcount = 0;
-	char		*classname;
+	const char		*classname;
 
 	if(g_gametype.integer == GT_BR){
 
