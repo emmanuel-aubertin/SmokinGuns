@@ -81,7 +81,7 @@ float LibVarStringValue(char *string)
 // Returns:					-
 // Changes Globals:		-
 //===========================================================================
-libvar_t *LibVarAlloc(char *var_name)
+libvar_t *LibVarAlloc(const char *var_name)
 {
 	libvar_t *v;
 
@@ -129,7 +129,7 @@ void LibVarDeAllocAll(void)
 // Returns:					-
 // Changes Globals:		-
 //===========================================================================
-libvar_t *LibVarGet(char *var_name)
+libvar_t *LibVarGet(const char *var_name)
 {
 	libvar_t *v;
 
@@ -237,7 +237,7 @@ float LibVarValue(char *var_name, char *value)
 // Returns:					-
 // Changes Globals:		-
 //===========================================================================
-void LibVarSet(char *var_name, char *value)
+void LibVarSet(const char *var_name, const char *value)
 {
 	libvar_t *v;
 
