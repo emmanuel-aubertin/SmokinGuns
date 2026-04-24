@@ -872,7 +872,7 @@ static void G_LoadBotsFromFile( const char *filename ) {
 	fileHandle_t	f;
 	char			buf[MAX_BOTS_TEXT];
 
-	len = trap_FS_FOpenFile( filename, &f, fsMode_t::FS_READ );
+	len = BG_FOpenGameOrPakPath( filename, f );
 	if ( !f ) {
 		trap_Print( va( S_COLOR_RED "file not found: %s\n", filename ) );
 		return;

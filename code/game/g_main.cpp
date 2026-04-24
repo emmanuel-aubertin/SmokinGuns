@@ -29,6 +29,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 level_locals_t	level;
 
+Cvar::Cvar<int> bot_enable("bot_enable", "enable bots", Cvar::NONE, 1);
+
 botlib_export_t bx;
 
 typedef struct {
@@ -323,25 +325,6 @@ void G_RunFrame( int levelTime );
 void G_ShutdownGame( int restart );
 void CheckExitRules( void );
 
-
-/*
-================
-vmMain
-
-This is the only way control passes into the module.
-This must be the very first function compiled into the .q3vm file
-================
-*/
-#ifdef DAEMON_TODO
-Q_EXPORT intptr_t vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9, int arg10, int arg11  ) {
-	switch ( command ) {
-	case BOTAI_START_FRAME:
-		return BotAIStartFrame( arg0 );
-	}
-
-	return -1;
-}
-#endif
 
 void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 
@@ -832,6 +815,7 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 		G_ModelIndex( SP_PODIUM_MODEL );
 	}
 
+	//DAEMON_TODO latch
 	if ( trap_Cvar_VariableIntegerValue( "bot_enable" ) ) {
 		BotAISetup( restart );
 		BotAILoadMap( restart );
@@ -3582,6 +3566,8 @@ void G_RunFrame( int levelTime ) {
 	if ( level.restarted ) {
 		return;
 	}
+
+	BotAIStartFrame(levelTime);
 
 	level.framenum++;
 	level.previousTime = level.time;

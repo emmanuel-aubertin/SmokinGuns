@@ -90,6 +90,10 @@ vmCvar_t bot_interbreedwrite;
 
 void ExitLevel( void );
 
+void FixUpPlane(cplane_t &plane) {
+	SetPlaneSignbits(&plane);
+	plane.type = PLANE_NON_AXIAL;
+}
 
 /*
 ==================
@@ -132,6 +136,75 @@ void QDECL BotAI_Print(int type, const char *fmt, ...) {
 	}
 }
 
+static void BotImport_Trace(bsp_trace_t *bsptrace, vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int passent, int contentmask) {
+        trace_t trace;
+
+        trap_Trace(&trace, start, mins, maxs, end, passent, contentmask);
+        //copy the trace information
+        bsptrace->allsolid = trace.allsolid;
+        bsptrace->startsolid = trace.startsolid;
+        bsptrace->fraction = trace.fraction;
+        VectorCopy(trace.endpos, bsptrace->endpos);
+        bsptrace->plane.dist = trace.plane.dist;
+        VectorCopy(trace.plane.normal, bsptrace->plane.normal);
+        FixUpPlane(bsptrace->plane);
+        bsptrace->surface.value = trace.surfaceFlags;
+        bsptrace->ent = trace.entityNum;
+        bsptrace->exp_dist = 0;
+        bsptrace->sidenum = 0;
+        bsptrace->contents = 0;
+}
+
+static void BotImport_EntityTrace(bsp_trace_t *bsptrace, vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int entnum, int contentmask) {
+        trace_t trace;
+		  void SV_ClipToEntity( trace_t *trace, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int entityNum, int contentmask );
+
+        SV_ClipToEntity(&trace, start, mins, maxs, end, entnum, contentmask);
+        //copy the trace information
+        bsptrace->allsolid = trace.allsolid;
+        bsptrace->startsolid = trace.startsolid;
+        bsptrace->fraction = trace.fraction;
+        VectorCopy(trace.endpos, bsptrace->endpos);
+        bsptrace->plane.dist = trace.plane.dist;
+        VectorCopy(trace.plane.normal, bsptrace->plane.normal);
+        FixUpPlane(bsptrace->plane);
+        bsptrace->surface.value = trace.surfaceFlags;
+        bsptrace->ent = trace.entityNum;
+        bsptrace->exp_dist = 0;
+        bsptrace->sidenum = 0;
+        bsptrace->contents = 0;
+}
+
+static void BotImport_BSPModelMinsMaxsOrigin(int modelnum, vec3_t angles, vec3_t outmins, vec3_t outmaxs, vec3_t origin) {
+        clipHandle_t h;
+        vec3_t mins, maxs;
+        float max;
+        int     i;
+
+        h = CM_InlineModel(modelnum);
+        CM_ModelBounds(h, mins, maxs);
+        //if the model is rotated
+        if ((angles[0] || angles[1] || angles[2])) {
+                // expand for rotation
+
+                max = RadiusFromBounds(mins, maxs);
+                for (i = 0; i < 3; i++) {
+                        mins[i] = -max;
+                        maxs[i] = max;
+                }
+        }
+        if (outmins) VectorCopy(mins, outmins);
+        if (outmaxs) VectorCopy(maxs, outmaxs);
+        if (origin) VectorClear(origin);
+}
+
+//DAEMON_TODO: are there are "server level commands" that might be missing?
+static void BotClientCommand(int num, const char *cmd) {
+	Cmd::PushArgs(cmd);
+	ClientCommand(num);
+	Cmd::PopArgs();
+}
+
 
 /*
 ==================
@@ -149,8 +222,7 @@ void BotAI_Trace(bsp_trace_t *bsptrace, vec3_t start, vec3_t mins, vec3_t maxs, 
 	VectorCopy(trace.endpos, bsptrace->endpos);
 	bsptrace->plane.dist = trace.plane.dist;
 	VectorCopy(trace.plane.normal, bsptrace->plane.normal);
-	SetPlaneSignbits(&bsptrace->plane);
-	bsptrace->plane.type = PLANE_NON_AXIAL; // always works?
+	FixUpPlane(bsptrace->plane);
 	bsptrace->surface.value = trace.surfaceFlags;
 	bsptrace->ent = trace.entityNum;
 	bsptrace->exp_dist = 0;
@@ -1333,11 +1405,9 @@ BotAILoadMap
 */
 int BotAILoadMap( int restart ) {
 	int			i;
-	vmCvar_t	mapname;
 
 	if (!restart) {
-		trap_Cvar_Register( &mapname, "mapname", "", CVAR_SERVERINFO | GAMELOGIC_CVAR_ROM );
-		bx.BotLibLoadMap( mapname.string );
+		bx.BotLibLoadMap( Cvar::GetValue("mapname").c_str() );
 	}
 
 	for (i = 0; i < MAX_CLIENTS; i++) {
@@ -1547,13 +1617,35 @@ int BotAIStartFrame(int time) {
 	return qtrue;
 }
 
+static std::vector<std::unique_ptr<char[]> > hunkchunks;
 /*
 ==============
 BotInitLibrary
 ==============
 */
+void QDECL BotImport_Print(int type, const char *fmt, ...);
 int BotInitLibrary(void) {
 	char buf[144];
+
+	botlib_import_t imp;
+	//imp.FS_FOpenFile = trap_FS_FOpenFile;
+	imp.FS_FCloseFile = trap_FS_FCloseFile;
+	imp.FS_Read = trap_FS_Read;
+	//imp.FS_Seek = trap_FS_Seek;
+	imp.FS_Write = trap_FS_Write;
+	imp.GetMemory = [](int n) { return malloc(n); };
+	imp.FreeMemory = free;
+	imp.HunkAlloc = [](int n) { hunkchunks.emplace_back(new char[n]{}); return (void*)hunkchunks.back().get(); };
+	imp.Print = BotImport_Print;
+	imp.BSPEntityData = CM_EntityString;
+	imp.Trace = BotImport_Trace;
+	imp.BSPModelMinsMaxsOrigin = BotImport_BSPModelMinsMaxsOrigin;
+	imp.BotClientCommand = BotClientCommand;
+	imp.PointContents = [](vec3_t p) { return trap_PointContents(p, ENTITYNUM_NONE); };
+	imp.AvailableMemory = [] { return 1<<30; };
+	imp.EntityTrace = BotImport_EntityTrace;
+
+	bx = *GetBotLibAPI(BOTLIB_API_VERSION, &imp);
 
 	//set the maxclients and maxentities library variables before calling BotSetupLibrary
 	trap_Cvar_VariableStringBuffer("sv_maxclients", buf, sizeof(buf));
@@ -1622,6 +1714,7 @@ int BotInitLibrary(void) {
 BotAISetup
 ==============
 */
+// DAEMON_TODO remove restart arg, because sgame restarts
 int BotAISetup( int restart ) {
 	int			errnum;
 

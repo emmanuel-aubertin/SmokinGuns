@@ -93,7 +93,7 @@ typedef enum {qfalse, qtrue}	qboolean;
 #include "l_utils.h"
 #endif //QUAKE
 
-static void QDECL BotImport_Print(int type, const char *fmt, ...)
+void QDECL BotImport_Print(int type, const char *fmt, ...)
 {
         char str[2048];
         va_list ap;

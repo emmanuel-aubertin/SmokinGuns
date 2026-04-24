@@ -31,6 +31,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "engine/qcommon/q_shared.h"
 #include "../game/bg_qsharedcompat.h"
+#include "../game/bg_public.h"
+#include "shared/CommonProxies.h"
 #include "l_memory.h"
 #include "l_script.h"
 #include "l_precomp.h"
@@ -351,7 +353,7 @@ int AAS_LoadAASFile(char *filename)
 	//dump current loaded aas file
 	AAS_DumpAASData();
 	//open the file
-	botimport.FS_FOpenFile( filename, &fp, fsMode_t::FS_READ );
+	BG_FOpenGameOrPakPath( filename, fp );
 	if (!fp)
 	{
 		AAS_Error("can't open %s\n", filename);
@@ -383,6 +385,7 @@ int AAS_LoadAASFile(char *filename)
 		AAS_DData((unsigned char *) &header + 8, sizeof(aas_header_t) - 8);
 	} //end if
 	//
+#if DAEMON_TODO
 	aasworld.bspchecksum = atoi(LibVarGetString( "sv_mapChecksum"));
 	if (LittleLong(header.bspchecksum) != aasworld.bspchecksum)
 	{
@@ -390,6 +393,7 @@ int AAS_LoadAASFile(char *filename)
 		botimport.FS_FCloseFile(fp);
 		return BLERR_WRONGAASFILEVERSION;
 	} //end if
+#endif
 	//load the lumps:
 	//bounding boxes
 	offset = LittleLong(header.lumps[AASLUMP_BBOXES].fileofs);
@@ -535,7 +539,7 @@ qboolean AAS_WriteAASFile(char *filename)
 	header.version = LittleLong(AASVERSION);
 	header.bspchecksum = LittleLong(aasworld.bspchecksum);
 	//open a new file
-	botimport.FS_FOpenFile( filename, &fp, fsMode_t::FS_WRITE );
+	trap_FS_FOpenFile( filename, &fp, fsMode_t::FS_WRITE );
 	if (!fp)
 	{
 		botimport.Print(PRT_ERROR, "error opening %s\n", filename);

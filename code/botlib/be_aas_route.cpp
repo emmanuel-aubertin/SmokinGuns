@@ -31,6 +31,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "engine/qcommon/q_shared.h"
 #include "../game/bg_qsharedcompat.h"
+#include <shared/CommonProxies.h>
 #include "l_utils.h"
 #include "l_memory.h"
 #include "l_log.h"
@@ -968,7 +969,7 @@ void AAS_WriteRouteCache(void)
 	} //end for
 	// open the file for writing
 	Com_sprintf(filename, MAX_QPATH, "maps/%s.rcd", aasworld.mapname);
-	botimport.FS_FOpenFile( filename, &fp, fsMode_t::FS_WRITE );
+	trap_FS_FOpenFile( filename, &fp, fsMode_t::FS_WRITE );
 	if (!fp)
 	{
 		AAS_Error("Unable to open file: %s\n", filename);
@@ -1062,7 +1063,7 @@ int AAS_ReadRouteCache(void)
 	aas_routingcache_t *cache;
 
 	Com_sprintf(filename, MAX_QPATH, "maps/%s.rcd", aasworld.mapname);
-	botimport.FS_FOpenFile( filename, &fp, fsMode_t::FS_READ );
+	trap_FS_FOpenFile( filename, &fp, fsMode_t::FS_READ );
 	if (!fp)
 	{
 		return qfalse;
