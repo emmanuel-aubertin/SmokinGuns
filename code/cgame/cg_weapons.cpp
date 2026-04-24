@@ -643,6 +643,7 @@ void CG_AddPlayerWeapon( irefEntity_t *parent, playerState_t *ps, centity_t *cen
 	gun.renderfx = parent->renderfx;
 
 	irefEntity_t gun2{};
+	irefEntity_t parentMirror;
 	//2nd weapon if akimbo
 	if((ps && ps->weapon2) || weapon2Num){
 
@@ -722,6 +723,7 @@ void CG_AddPlayerWeapon( irefEntity_t *parent, playerState_t *ps, centity_t *cen
 			VectorScale(gun.axis[1], 0.65, gun.axis[1]);
 			VectorScale(gun.axis[2], 0.65, gun.axis[2]);
 		}
+		parentMirror.added = true;
 	} else {
 		vec3_t forward;
 
@@ -732,9 +734,16 @@ void CG_AddPlayerWeapon( irefEntity_t *parent, playerState_t *ps, centity_t *cen
 		AngleVectors(cg.refdefViewAngles, forward, NULL, NULL);
 		VectorMA(gun.origin, -2, forward, gun.origin);
 
-		if(ps->weapon2)
-			VectorNegate(gun.axis[1], gun.axis[1]);
+		if(ps->weapon2) {
+			refEntity_t &mirrorBase = parentMirror;
+			mirrorBase = *parent;
+			VectorNegate(parent->axis[1], parent->axis[1]);
+			trap_R_AddRefEntityToScene(&parentMirror);
+		}
+		else parentMirror.added = true;
 	}
+
+	if (ps) trap_R_AddRefEntityToScene(parent);
 
 	// add scope if nessecary
 	if(ps && ps->weapon == WP_SHARPS &&
@@ -779,7 +788,7 @@ void CG_AddPlayerWeapon( irefEntity_t *parent, playerState_t *ps, centity_t *cen
 	// 2nd weapon
 	if(ps && ps->weapon2){
 
-		CG_PositionViewWeaponOnTag( &gun2, parent, gun2.hModel, "tag_weapon");
+		CG_PositionViewWeaponOnTag( &gun2, &parentMirror, gun2.hModel, "tag_weapon");
 
 		if(render)
 		CG_AddWeaponWithPowerups( &gun2, cent->currentState.powerups );
@@ -1063,7 +1072,6 @@ void CG_AddViewWeapon( playerState_t *ps ) {
 
 	// there's no hand model (possible exception of gatling?) but this dummy
 	// ent must be added to the cache for relative positioning
-	trap_R_AddRefEntityToScene(&hand);
 
 	// add everything onto the hand
 	CG_AddPlayerWeapon( &hand, ps, &cg.predictedPlayerEntity, ps->persistant[PERS_TEAM] );
