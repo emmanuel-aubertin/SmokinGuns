@@ -58,6 +58,62 @@ set(BGDEFS
 
 if (BUILD_SGAME)
     set(SGAMELIST
+        code/botlib/aasfile.h
+        code/botlib/be_aas.h
+        code/botlib/be_aas_bsp.h
+        code/botlib/be_aas_bspq3.cpp
+        code/botlib/be_aas_cluster.cpp
+        code/botlib/be_aas_cluster.h
+        code/botlib/be_aas_debug.cpp
+        code/botlib/be_aas_debug.h
+        code/botlib/be_aas_def.h
+        code/botlib/be_aas_entity.cpp
+        code/botlib/be_aas_entity.h
+        code/botlib/be_aas_file.cpp
+        code/botlib/be_aas_file.h
+        code/botlib/be_aas_funcs.h
+        code/botlib/be_aas_main.cpp
+        code/botlib/be_aas_main.h
+        code/botlib/be_aas_move.cpp
+        code/botlib/be_aas_move.h
+        code/botlib/be_aas_optimize.cpp
+        code/botlib/be_aas_optimize.h
+        code/botlib/be_aas_reach.cpp
+        code/botlib/be_aas_reach.h
+        code/botlib/be_aas_route.cpp
+        code/botlib/be_aas_route.h
+        code/botlib/be_aas_routealt.cpp
+        code/botlib/be_aas_routealt.h
+        code/botlib/be_aas_sample.cpp
+        code/botlib/be_aas_sample.h
+        code/botlib/be_ai_char.cpp
+        code/botlib/be_ai_char.h
+        code/botlib/be_ai_chat.cpp
+        code/botlib/be_ai_chat.h
+        code/botlib/be_ai_gen.cpp
+        code/botlib/be_ai_gen.h
+        code/botlib/be_ai_goal.cpp
+        code/botlib/be_ai_goal.h
+        code/botlib/be_ai_move.cpp
+        code/botlib/be_ai_move.h
+        code/botlib/be_ai_weap.cpp
+        code/botlib/be_ai_weap.h
+        code/botlib/be_ai_weight.cpp
+        code/botlib/be_ai_weight.h
+        code/botlib/be_ea.cpp
+        code/botlib/be_ea.h
+        code/botlib/be_interface.cpp
+        code/botlib/be_interface.h
+        code/botlib/botlib.h
+        code/botlib/l_crc.cpp
+        code/botlib/l_crc.h
+        code/botlib/l_libvar.cpp
+        code/botlib/l_libvar.h
+        code/botlib/l_log.cpp
+        code/botlib/l_log.h
+        code/botlib/l_struct.cpp
+        code/botlib/l_struct.h
+        code/botlib/l_utils.h
         code/game/ai_chat.cpp
         code/game/ai_chat.h
         code/game/ai_cmd.cpp
