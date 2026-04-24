@@ -278,7 +278,7 @@ BotWeaponNameForMeansOfDeath
 ==================
 */
 
-char *BotWeaponNameForMeansOfDeath(int mod) {
+const char *BotWeaponNameForMeansOfDeath(int mod) {
 	switch(mod) {
 		case MOD_KNIFE: return "Knife";
 		case MOD_REM58: return "Remington 58";
@@ -302,7 +302,7 @@ char *BotWeaponNameForMeansOfDeath(int mod) {
 BotRandomWeaponName
 ==================
 */
-char *BotRandomWeaponName(void) {
+const char *BotRandomWeaponName(void) {
 	int rnd;
 
 	rnd = random() * 8.9;
@@ -703,7 +703,8 @@ BotChat_HitTalking
 ==================
 */
 int BotChat_HitTalking(bot_state_t *bs) {
-	char name[32], *weap;
+	char name[32];
+	const char *weap;
 	int lasthurt_client;
 	float rnd;
 
@@ -742,7 +743,8 @@ BotChat_HitNoDeath
 ==================
 */
 int BotChat_HitNoDeath(bot_state_t *bs) {
-	char name[32], *weap;
+	char name[32];
+	const char *weap;
 	float rnd;
 	int lasthurt_client;
 	aas_entityinfo_t entinfo;
@@ -787,7 +789,8 @@ BotChat_HitNoKill
 ==================
 */
 int BotChat_HitNoKill(bot_state_t *bs) {
-	char name[32], *weap;
+	char name[32];
+	const char *weap;
 	float rnd;
 	aas_entityinfo_t entinfo;
 
@@ -903,7 +906,7 @@ BotChatTest
 void BotChatTest(bot_state_t *bs) {
 
 	char name[32];
-	char *weap;
+	const char *weap;
 	int num, i;
 
 	num = bx.ai.BotNumInitialChats(bs->cs, "game_enter");

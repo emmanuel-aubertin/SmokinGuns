@@ -123,7 +123,7 @@ int G_ParseInfos( const char *buf, int max, char *infos[] ) {
 G_LoadArenasFromFile
 ===============
 */
-static void G_LoadArenasFromFile( char *filename ) {
+static void G_LoadArenasFromFile( const char *filename ) {
 	int				len;
 	fileHandle_t	f;
 	char			buf[MAX_ARENAS_TEXT];
@@ -238,7 +238,8 @@ G_AddRandomBot
 void G_AddRandomBot( int team ) {
 	int		i, n, num;
 	float	skill;
-	char	netname[36], *teamstr;
+	char	netname[36];
+	const char *teamstr;
 	gclient_t	*cl;
 
 	num = 0;
@@ -590,7 +591,7 @@ G_AddBot
 static void G_AddBot( const char *name, float skill, const char *team, int delay, char *altname) {
 	int				clientNum;
 	char			*botinfo;
-	char			*key;
+	const char			*key;
 	const char			*s;
 	const char			*botname;
 	const char			*model;
@@ -866,7 +867,7 @@ static void G_SpawnBots( const char *botList, int baseDelay ) {
 G_LoadBotsFromFile
 ===============
 */
-static void G_LoadBotsFromFile( char *filename ) {
+static void G_LoadBotsFromFile( const char *filename ) {
 	int				len;
 	fileHandle_t	f;
 	char			buf[MAX_BOTS_TEXT];

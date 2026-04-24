@@ -353,7 +353,7 @@ int BotPointAreaNum(vec3_t origin) {
 ClientName
 ==================
 */
-char *ClientName(int client, char *name, int size) {
+const char *ClientName(int client, char *name, int size) {
 	char buf[MAX_INFO_STRING];
 
 	if (client < 0 || client >= MAX_CLIENTS) {
@@ -372,7 +372,7 @@ char *ClientName(int client, char *name, int size) {
 ClientSkin
 ==================
 */
-char *ClientSkin(int client, char *skin, int size) {
+const char *ClientSkin(int client, char *skin, int size) {
 	char buf[MAX_INFO_STRING];
 
 	if (client < 0 || client >= MAX_CLIENTS) {

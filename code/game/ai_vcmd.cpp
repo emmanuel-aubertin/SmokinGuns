@@ -62,7 +62,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 typedef struct voiceCommand_s
 {
-	char *cmd;
+	const char *cmd;
 	void (*func)(bot_state_t *bs, int client, int mode);
 } voiceCommand_t;
 
