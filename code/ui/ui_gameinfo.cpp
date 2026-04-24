@@ -249,7 +249,7 @@ static void UI_LoadBotsFromFile( const char *filename ) {
 	fileHandle_t	f;
 	char			buf[MAX_BOTS_TEXT];
 
-	len = trap_FS_FOpenFile( filename, &f, fsMode_t::FS_READ );
+	len = BG_FOpenGameOrPakPath( filename, f );
 	if ( !f ) {
 		trap_Print( va( S_COLOR_RED "file not found: %s\n", filename ) );
 		return;
@@ -275,7 +275,6 @@ UI_LoadBots
 ===============
 */
 void UI_LoadBots( void ) {
-	vmCvar_t	botsFile;
 	int			numdirs;
 	char		filename[128];
 	char		dirlist[1024];
@@ -285,9 +284,10 @@ void UI_LoadBots( void ) {
 
 	ui_numBots = 0;
 
-	trap_Cvar_Register( &botsFile, "g_botsFile", "", GAMELOGIC_CVAR_ROM );
-	if( *botsFile.string ) {
-		UI_LoadBotsFromFile(botsFile.string);
+	//trap_Cvar_Register( &botsFile, "g_botsFile", "", GAMELOGIC_CVAR_ROM );
+	std::string botsfile = Cvar::GetValue("g_botsFile");
+	if( !botsfile.empty() ) {
+		UI_LoadBotsFromFile(botsfile.c_str());
 	}
 	else {
 		UI_LoadBotsFromFile("scripts/bots.txt");

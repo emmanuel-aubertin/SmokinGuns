@@ -5653,7 +5653,7 @@ static cvarTable_t		cvarTable[] = {
 	{ &ui_team_timelimit, "ui_team_timelimit", "0", CVAR_ARCHIVE },
 	{ &ui_team_friendly, "ui_team_friendly", "1", CVAR_ARCHIVE },
 
-	{ &ui_botsFile, "g_botsFile", "", GAMELOGIC_CVAR_ROM },
+	//{ &ui_botsFile, "g_botsFile", "", GAMELOGIC_CVAR_ROM },
 	{ &ui_spScores1, "g_spScores1", "", CVAR_ARCHIVE },
 	{ &ui_spScores2, "g_spScores2", "", CVAR_ARCHIVE },
 	{ &ui_spScores3, "g_spScores3", "", CVAR_ARCHIVE },

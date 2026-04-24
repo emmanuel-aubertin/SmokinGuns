@@ -1362,6 +1362,18 @@ inline int myOpenPakFile(const char* f, int& handle) {
 	return trap_FS_OpenPakFile(name.c_str(), handle);
 }
 
+inline int BG_FOpenGameOrPakPath( Str::StringRef filename, fileHandle_t &handle )
+{
+	// Try homepath
+	int length = trap_FS_FOpenFile( filename.c_str(), &handle, fsMode_t::FS_READ );
+	if ( length < 0 )
+	{
+		// Try pakpath
+		length = trap_FS_OpenPakFile( filename, handle );
+	}
+	return length;
+}
+
 //vmcvar.cpp
 void            trap_Cvar_Register( vmCvar_t *vmCvar, const char *varName, const char *defaultValue, int flags );
 void            trap_Cvar_Update( vmCvar_t *vmCvar );
