@@ -68,22 +68,22 @@ void CG_CheckOrderPending(void) {
 			case TEAMTASK_OFFENSE:
 				p1 = VOICECHAT_ONOFFENSE;
 				p2 = VOICECHAT_OFFENSE;
-				b = "+button7; wait; -button7";
+				b = "+button7; delay 1f -button7";
 			break;
 			case TEAMTASK_DEFENSE:
 				p1 = VOICECHAT_ONDEFENSE;
 				p2 = VOICECHAT_DEFEND;
-				b = "+button8; wait; -button8";
+				b = "+button8; delay 1f -button8";
 			break;
 			case TEAMTASK_PATROL:
 				p1 = VOICECHAT_ONPATROL;
 				p2 = VOICECHAT_PATROL;
-				b = "+button9; wait; -button9";
+				b = "+button9; delay 1f -button9";
 			break;
 			case TEAMTASK_FOLLOW:
 				p1 = VOICECHAT_ONFOLLOW;
 				p2 = VOICECHAT_FOLLOWME;
-				b = "+button10; wait; -button10";
+				b = "+button10; delay 1f -button10";
 			break;
 			case TEAMTASK_CAMP:
 				p1 = VOICECHAT_ONCAMPING;

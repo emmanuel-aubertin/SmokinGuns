@@ -1476,7 +1476,7 @@ void CG_NextWeapon_f( void ) {
 
 	if(first_time) { // signal BTN_CHOOSE_MODE to the server
 		// Tequila comment: By torhu, see http://www.quake3world.com/forum/viewtopic.php?f=16&t=17815
-		trap_SendConsoleCommand("+button14; wait; -button14");
+		trap_SendConsoleCommand("+button14; delay 1f -button14");
 	}
 
 	if(!cg.markedweapon)
@@ -1606,7 +1606,7 @@ void CG_PrevWeapon_f( void ) {
 
 	if(first_time) { // signal BTN_CHOOSE_MODE to the server
 		// Tequila comment: By torhu, see http://www.quake3world.com/forum/viewtopic.php?f=16&t=17815
-		trap_SendConsoleCommand("+button14; wait; -button14");
+		trap_SendConsoleCommand("+button14; delay 1f -button14");
 	}
 
 	if(!cg.markedweapon)
@@ -1736,7 +1736,7 @@ void CG_Weapon_f( void ) {
 
 	if(first_time) { // signal BTN_CHOOSE_MODE to the server
 		// Tequila comment: By torhu, see http://www.quake3world.com/forum/viewtopic.php?f=16&t=17815
-		trap_SendConsoleCommand("+button14; wait; -button14");
+		trap_SendConsoleCommand("+button14; delay 1f -button14");
 	}
 
 	if(!cg.markedweapon)

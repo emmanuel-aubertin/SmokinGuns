@@ -3114,7 +3114,7 @@ static void CheckWeaponChange(void){
 			cg.markedweapon = 0;
 			trap_Cvar_Set("cl_menu", "0");
 			// signal BTN_CHOOSE_CANCEL to the server
-			trap_SendConsoleCommand("+button13; wait; -button13");
+			trap_SendConsoleCommand("+button13; delay 1f -button13");
 		}
 
 		if((Menu_IsKeyDown("+button6") || ps->stats[STAT_GATLING_MODE])) {

@@ -555,6 +555,7 @@ static void CG_Missile( centity_t *cent ) {
 			ent.frame++;
 
 		if(ent.frame > num){
+			ent.added = true;
 			return;
 		}
 
