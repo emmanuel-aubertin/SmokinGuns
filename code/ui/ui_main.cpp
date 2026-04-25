@@ -3308,7 +3308,7 @@ static void UI_RunMenuScript(const char **args) {
 			trap_Cvar_SetValue( "g_gametype", Com_Clamp( 0, GT_MAX_GAME_TYPE-1, uiInfo.gameTypes[ui_netGameType.integer].gtEnum ) );
 			trap_Cvar_Set("g_redteam", UI_Cvar_VariableString("ui_redteam"));
 			trap_Cvar_Set("g_blueteam", UI_Cvar_VariableString("ui_blueteam"));
-			trap_Cmd_ExecuteText( EXEC_APPEND, va( "wait ; wait ; map %s\n", uiInfo.mapList[ui_currentNetMap.integer].mapLoadName ) );
+			trap_Cmd_ExecuteText( EXEC_APPEND, va( "delay 2f map %s\n", uiInfo.mapList[ui_currentNetMap.integer].mapLoadName ) );
 			skill = trap_Cvar_VariableValue( "g_spSkill" );
 			// set max clients based on spots
 			oldclients = trap_Cvar_VariableValue( "sv_maxClients" );

@@ -1101,7 +1101,7 @@ bool	ConsoleCommand( void ) {
 	}
 
 	// Joe Kari: game version of clientkick
-	if (Q_stricmp (cmd, "kicknum") == 0) {
+	if (Q_stricmp (cmd, "kicknum") == 0 || Q_stricmp(cmd, "clientkick") == 0) {
 		Svcmd_KickNum_f();
 		return qtrue;
 	}
@@ -1164,6 +1164,7 @@ void G_RegisterCommands()
 	trap_AddCommand("giveitem");
 	trap_AddCommand("forceteamnum");
 	trap_AddCommand("kicknum");
+	trap_AddCommand("clientkick");
 	trap_AddCommand("sendaway");
 	trap_AddCommand("cancelvote");
 	trap_AddCommand("playerstatus");
