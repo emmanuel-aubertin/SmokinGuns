@@ -29,8 +29,9 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 // Daemon one is disabled by CMakeLists
 #include "../qcommon/surfaceflags.h"
 
-// DAEMON_TODO engine doesn't support ROM in gamelogic yet...
+// DAEMON_TODO engine doesn't support ROM or LATCH in gamelogic yet...
 #define GAMELOGIC_CVAR_ROM 0
+#define GAMELOGIC_CVAR_LATCH 0
 
 // because games can change separately from the main system version, we need a
 // second version that must match between game and cgame
