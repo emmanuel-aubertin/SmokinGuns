@@ -3299,17 +3299,17 @@ NetcodeTable	playerStateFields =
 { PSF(externalEvent), 10, 0 },
 { PSF(gravity), 16, 0 },
 { PSF(speed), 16, 0 },
-{ PSF(delta_angles[1]), 16, 0 },
+{ "!" PSF(delta_angles[1]), 16, 0 }, // modulo 65536, it's ok
 { PSF(externalEventParm), 8, 0 },
 { PSF(viewheight), -8, 0 },
 { PSF(damageEvent), 8, 0 },
 { PSF(damageYaw), 8, 0 },
-{ PSF(damagePitch), 8, 0 },
+{ "!" PSF(damagePitch), 8, 0}, // modulo 256, it's ok
 { PSF(damageCount), 8, 0 },
 { PSF(weapon2Anim), 8, 0 }, // WAS: generic1
 { PSF(pm_type), 8, 0 },
-{ PSF(delta_angles[0]), 16, 0 },
-{ PSF(delta_angles[2]), 16, 0 },
+{ "!" PSF(delta_angles[0]), 16, 0},
+{ "!" PSF(delta_angles[2]), 16, 0},
 { PSF(torsoTimer), 12, 0 },
 { PSF(eventParms[0]), 8, 0 },
 { PSF(eventParms[1]), 8, 0 },
