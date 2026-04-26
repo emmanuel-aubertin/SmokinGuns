@@ -18,6 +18,7 @@ if (MSVC)
         /wd4244 # loss of precision conversion
         /wd4267 # more loss of precision
         /wd4100 # unreferenced argument
+        /we4700 # use of definitely uninitialized var
     )
 else()
     set(WARNINGS
