@@ -121,7 +121,7 @@ static_assert(MAX_POWERUPS <= MAX_MISC, "");
 
 typedef struct playerState_s {
 	vec3_t		origin;
-	int			persistant[MAX_PERSISTANT];	// stats that aren't cleared on death
+	int			persistant[MAX_PERSISTANT];	// stats that aren't cleared on death. only 10 are used
 	int			viewheight;
 	int			clientNum;		// ranges from 0 to MAX_CLIENTS-1
 	int			delta_angles[3];	// add to command angles to get view direction
@@ -177,8 +177,8 @@ typedef struct playerState_s {
 	int			damagePitch;
 	int			damageCount;
 
-	int			stats[MAX_STATS];
-	int			powerups[MAX_POWERUPS];	// level.time that the powerup runs out
+	int			stats[STATS_GROUP_NUM_STATS];
+	int			powerups[STATS_GROUP_NUM_STATS];	// level.time that the powerup runs out
 	int			ammo[MAX_WEAPONS];
 
 #ifdef SMOKINGUNS_MOD	// Only used by SG mod
@@ -190,7 +190,7 @@ typedef struct playerState_s {
 	int			weaponAnim;
 	int			weapon2Anim;
 #endif
-	int			generic1;
+	int			generic1; // not communicated over net
 	int			loopSound;
 #ifndef SMOKINGUNS_MOD	// Not used by SG mod
 	int			jumppad_ent;	// jumppad entity hit this frame
@@ -199,13 +199,13 @@ typedef struct playerState_s {
 	// not communicated over the net at all
 	int			ping;			// server to game info for scoreboard
 #ifdef SMOKINGUNS_MOD	// Only used by SG mod
-	byte oldbuttons[ USERCMD_BUTTONS / 8 ];
+	byte oldbuttons[ USERCMD_BUTTONS / 8 ]; // not communicated over net
 #endif
 	int			pmove_framecount;
 #ifndef SMOKINGUNS_MOD	// Not used by SG mod
 	int			jumppad_frame;
 #endif
-	int			entityEventSequence;
+	int			entityEventSequence; // not communicated over net
 } playerState_t;
 
 #define TR_GRAVITY_LOW ((trType_t)6)
