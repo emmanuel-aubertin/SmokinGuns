@@ -663,15 +663,6 @@ static void CG_LoadClientInfo( int clientNum, clientInfo_t *ci ) {
 		modelloaded = qfalse;
 	}
 
-	ci->newAnims = qfalse;
-	if ( ci->torsoModel ) {
-		orientation_t tag;
-		// if the torso model has the "tag_flag"
-		if ( trap_R_LerpTag( &tag, ci->torsoModel, 0, 0, 1, "tag_flag" ) ) {
-			ci->newAnims = qtrue;
-		}
-	}
-
 	// sounds
 	dir = ci->modelName;
 	fallback = DEFAULT_MODEL;
@@ -729,8 +720,6 @@ static void CG_CopyClientInfoModel( clientInfo_t *from, clientInfo_t *to ) {
 	to->headSkin_damage_2 = from->headSkin_damage_2;
 	to->legsSkin_damage_1 = from->legsSkin_damage_1;
 	to->legsSkin_damage_2 = from->legsSkin_damage_2;
-
-	to->newAnims = from->newAnims;
 
 	memcpy( to->animations, from->animations, sizeof( to->animations ) );
 	memcpy( to->sounds, from->sounds, sizeof( to->sounds ) );
