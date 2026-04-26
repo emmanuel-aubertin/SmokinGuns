@@ -5108,8 +5108,9 @@ void _UI_KeyEvent( int key, qboolean down ) {
 				Menu_HandleKey(menu, key, down );
 			}
 		} else {
-			trap_Key_SetCatcher( trap_Key_GetCatcher() & ~KEYCATCH_UI );
 #ifdef DAEMON_TODO
+			trap_Key_SetCatcher( trap_Key_GetCatcher() & ~KEYCATCH_UI );
+			// this makes movement keys get stuck
 			trap_Key_ClearStates();
 			trap_Cvar_Set( "cl_paused", "0" );
 #endif
