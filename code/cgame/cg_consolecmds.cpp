@@ -816,8 +816,6 @@ void CG_InitConsoleCommands( void ) {
 	trap_AddCommand ("follownext");
 	trap_AddCommand ("followprev");
 	trap_AddCommand ("levelshot");
-	trap_AddCommand ("addbot");
-	trap_AddCommand ("kickbots");
 	trap_AddCommand ("setviewpos");
 	trap_AddCommand ("callvote");
 	trap_AddCommand ("vote");
@@ -826,6 +824,11 @@ void CG_InitConsoleCommands( void ) {
 	trap_AddCommand ("stats");
 	trap_AddCommand ("teamtask");
 	trap_AddCommand ("loaddefered");	// spelled wrong, but not changing for demo
+
+	if ( !trap_Cvar_VariableIntegerValue( "sv_running" ) ) {
+		trap_AddCommand ("addbot");
+		trap_AddCommand ("kickbots");
+	}
 
 	//new console commands
 	trap_AddCommand ("dropweapon");
