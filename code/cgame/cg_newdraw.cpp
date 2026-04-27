@@ -821,9 +821,9 @@ static void CG_Text_Paint_Limit(float *maxX, float x, float y, float scale, vec4
 		float max = *maxX;
 		float useScale;
 		fontInfo_t *font = &cgDC.Assets.textFont;
-		if (scale <= cg_smallFont.value) {
+		if (scale <= ui_smallFont.value) {
 			font = &cgDC.Assets.smallFont;
-		} else if (scale > cg_bigFont.value) {
+		} else if (scale > ui_bigFont.value) {
 			font = &cgDC.Assets.bigFont;
 		}
 		useScale = scale * font->glyphScale;

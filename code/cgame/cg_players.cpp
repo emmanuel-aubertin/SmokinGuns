@@ -2782,6 +2782,7 @@ void CG_Player( centity_t *cent ) {
 		VectorSubtract(legs.origin, cg.legOffset, legs.origin);
 	}
 
+#if 0
 	// A temporary solution to disable shadow projection bug
 	// in the Quake 3 engine, as it is a form of cheating.
 	if (cg_shadows.integer == 2 && !cg_cheats
@@ -2790,6 +2791,7 @@ void CG_Player( centity_t *cent ) {
 		cg_shadows.integer = 1;
 		trap_Cvar_Set("cg_shadows", "1");
 	}
+#endif
 
 	// add the shadow
 	shadow = CG_PlayerShadow( cent, &shadowPlane, legs.origin );

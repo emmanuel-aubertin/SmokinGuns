@@ -137,7 +137,6 @@ vmCvar_t	g_doWarmup;
 vmCvar_t	g_restarted;
 vmCvar_t	g_logfile;
 vmCvar_t	g_logfileSync;
-vmCvar_t	g_blood;
 vmCvar_t	g_allowVote;
 vmCvar_t	g_allowVoteKick;
 vmCvar_t	g_voteMinLevelTime;
@@ -201,7 +200,7 @@ static cvarTable_t		gameCvarTable[] = {
 	// latched vars
 	{ &g_gametype, "g_gametype", "0", CVAR_SERVERINFO | CVAR_USERINFO | GAMELOGIC_CVAR_LATCH, 0, qfalse  },
 
-	{ &g_maxclients, "sv_maxclients", "8", CVAR_SERVERINFO | GAMELOGIC_CVAR_LATCH | CVAR_ARCHIVE, 0, qfalse  },
+	//{ &g_maxclients, "sv_maxclients", "8", CVAR_SERVERINFO | GAMELOGIC_CVAR_LATCH | CVAR_ARCHIVE, 0, qfalse  },
 	{ &g_maxGameClients, "g_maxGameClients", "0", CVAR_SERVERINFO | GAMELOGIC_CVAR_LATCH | CVAR_ARCHIVE, 0, qfalse  },
 
 	// change anytime vars
@@ -258,7 +257,6 @@ static cvarTable_t		gameCvarTable[] = {
 	{ &g_debugWeapon, "g_debugWeapon", "0", 0, 0, qfalse },
 	{ &g_debugAlloc, "g_debugAlloc", "0", 0, 0, qfalse },
 	{ &g_motd, "g_motd", "", 0, 0, qfalse },
-	{ &g_blood, "com_blood", "1", 0, 0, qfalse },
 
 	{ &g_allowVote, "g_allowVote", "1", CVAR_ARCHIVE | CVAR_SERVERINFO, 0, qfalse },
 	{ &g_allowVoteKick, "g_allowVoteKick", "1", CVAR_ARCHIVE | CVAR_SERVERINFO, 0, qfalse },
@@ -508,6 +506,8 @@ void G_RegisterCvars( void ) {
 			cv->modificationCount = cv->vmCvar->modificationCount;
 
 	}
+
+	g_maxclients.integer = trap_Cvar_VariableIntegerValue( "sv_maxclients" );
 
 	// check some things
 	if ( g_gametype.integer < 0 || g_gametype.integer >= GT_MAX_GAME_TYPE ) {

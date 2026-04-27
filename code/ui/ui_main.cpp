@@ -731,6 +731,8 @@ void _UI_Refresh( int realtime )
 
 
 	UI_UpdateCvars();
+	void CG_UpdateCvars();
+	CG_UpdateCvars();
 
 	if (Menu_Count() > 0) {
 		// paint all the menus
@@ -4945,6 +4947,8 @@ void _UI_Init(const WindowConfig & wc) {
 	//uiInfo.inGameLoad = inGameLoad;
 
 	UI_RegisterCvars();
+	void CG_RegisterCvars();
+	CG_RegisterCvars();
 	UI_InitMemory();
 
 	// cache redundant calulations
@@ -5543,9 +5547,6 @@ vmCvar_t	ui_browserShowFull;
 vmCvar_t	ui_browserShowEmpty;
 
 vmCvar_t	ui_brassTime;
-vmCvar_t	ui_drawCrosshair;
-vmCvar_t	ui_drawCrosshairNames;
-vmCvar_t	ui_marks;
 
 vmCvar_t	ui_server1;
 vmCvar_t	ui_server2;
@@ -5621,7 +5622,6 @@ vmCvar_t	ui_smallFont;
 vmCvar_t	ui_bigFont;
 vmCvar_t	ui_findPlayer;
 vmCvar_t	ui_Q3Model;
-vmCvar_t	ui_recordSPDemo;
 vmCvar_t	ui_realWarmUp;
 vmCvar_t	ui_serverStatusTimeOut;
 // Custom Cvar *ONLY* for ServerInfo UI menu
@@ -5672,11 +5672,6 @@ static cvarTable_t		cvarTable[] = {
 	{ &ui_browserGameType, "ui_browserGameType", "0", CVAR_ARCHIVE },
 	{ &ui_browserShowFull, "ui_browserShowFull", "1", CVAR_ARCHIVE },
 	{ &ui_browserShowEmpty, "ui_browserShowEmpty", "1", CVAR_ARCHIVE },
-
-	{ &ui_brassTime, "cg_brassTime", "2500", CVAR_ARCHIVE },
-	{ &ui_drawCrosshair, "cg_drawCrosshair", "2", CVAR_ARCHIVE },
-	{ &ui_drawCrosshairNames, "cg_drawCrosshairNames", "1", CVAR_ARCHIVE },
-	{ &ui_marks, "cg_marks", "1", CVAR_ARCHIVE },
 
 	{ &ui_server1, "server1", "", CVAR_ARCHIVE },
 	{ &ui_server2, "server2", "", CVAR_ARCHIVE },
@@ -5751,7 +5746,6 @@ static cvarTable_t		cvarTable[] = {
 	{ &ui_bigFont, "ui_bigFont", "0.4", CVAR_ARCHIVE},
 	{ &ui_findPlayer, "ui_findPlayer", "Sarge", CVAR_ARCHIVE},
 	{ &ui_Q3Model, "ui_q3model", "0", CVAR_ARCHIVE},
-	{ &ui_recordSPDemo, "ui_recordSPDemo", "0", CVAR_ARCHIVE},
 	{ &ui_sgFirstRun, "ui_sgFirstRun", "0", CVAR_ARCHIVE},
 	{ &ui_farclip, "ui_farclip", "3", CVAR_ARCHIVE},
 	{ &ui_realWarmUp, "g_warmup", "20", CVAR_ARCHIVE},

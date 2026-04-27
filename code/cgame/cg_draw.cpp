@@ -55,9 +55,9 @@ int CG_Text_Width(const char *text, float scale, int limit) {
 //	const unsigned char *s = text;
 	const char *s = text;
 	fontInfo_t *font = &cgDC.Assets.textFont;
-	if (scale <= cg_smallFont.value) {
+	if (scale <= ui_smallFont.value) {
 		font = &cgDC.Assets.smallFont;
-	} else if (scale > cg_bigFont.value) {
+	} else if (scale > ui_bigFont.value) {
 		font = &cgDC.Assets.bigFont;
 	}
 	useScale = scale * font->glyphScale;
@@ -92,9 +92,9 @@ int CG_Text_Height(const char *text, float scale, int limit) {
 //	const unsigned char *s = text;
 	const char *s = text;
 	fontInfo_t *font = &cgDC.Assets.textFont;
-	if (scale <= cg_smallFont.value) {
+	if (scale <= ui_smallFont.value) {
 		font = &cgDC.Assets.smallFont;
-	} else if (scale > cg_bigFont.value) {
+	} else if (scale > ui_bigFont.value) {
 		font = &cgDC.Assets.bigFont;
 	}
 	useScale = scale * font->glyphScale;
@@ -136,9 +136,9 @@ void CG_Text_Paint(float x, float y, float scale, vec4_t color, const char *text
 	glyphInfo_t *glyph;
 	float useScale;
 	fontInfo_t *font = &cgDC.Assets.textFont;
-	if (scale <= cg_smallFont.value) {
+	if (scale <= ui_smallFont.value) {
 		font = &cgDC.Assets.smallFont;
-	} else if (scale > cg_bigFont.value) {
+	} else if (scale > ui_bigFont.value) {
 		font = &cgDC.Assets.bigFont;
 	}
 	useScale = scale * font->glyphScale;
