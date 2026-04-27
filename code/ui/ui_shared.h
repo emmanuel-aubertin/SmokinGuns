@@ -470,8 +470,7 @@ inline int trap_R_RegisterShader(const char* s) { return trap_R_RegisterShader(s
 inline int trap_R_RegisterShaderNoMip(const char* s) { return trap_R_RegisterShader(s, RSF_NOMIP); }
 inline void trap_R_SetColor(const vec4_t c) { trap_R_SetColor( c ? Color::Color(c[0],c[1],c[2],c[3]) : Color::White ); }
 inline void trap_R_AddLightToScene( const vec3_t org, float intensity, float r, float g, float b ) { /*DAEMON_TODO*/ }
-// DAEMON_TODO this is already different in unv vs sg initial commits
-inline int	trap_R_LerpTag( orientation_t *tag, clipHandle_t mod, int startFrame, int endFrame,float frac, const char *tagName ) { return 0; }
+void trap_R_LerpTag( orientation_t *tag, clipHandle_t mod, int startFrame, int endFrame,float frac, const char *tagName );
 
 // ONLY ALLOC ON STACK
 struct irefEntity_t : public refEntity_t {
@@ -499,7 +498,7 @@ struct irefEntity_t : public refEntity_t {
 };
 
 void trap_R_AddRefEntityToScene( const irefEntity_t *ent ) = delete;
-void trap_R_AddRefEntityToScene( irefEntity_t *ent );
+void trap_R_AddRefEntityToScene( irefEntity_t *ent, bool active = true );
 
 void RenderScene( const refdef_t *def );
 

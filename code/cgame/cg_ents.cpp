@@ -41,17 +41,38 @@ void RenderScene( const refdef_t *def ) {
 	irefEntity_t::counter = 0;
 }
 
-void trap_R_AddRefEntityToScene(irefEntity_t* ent) {
+void trap_R_AddRefEntityToScene(irefEntity_t* ent, bool active) {
 	if (ent->added)
 		Log::Warn("irefEntity_t double add");
 	ent->added = true;
 	std::vector<EntityUpdate> update(1);
 	update[0].ent = *ent;
-	update[0].ent.active = true;
+	update[0].ent.active = active;
 	update[0].id = ent->id;
 	trap_R_SyncRefEntities(update);
 }
 
+void trap_R_LerpTag( orientation_t *tag, clipHandle_t mod, int startFrame, int endFrame,float frac, const char *tagName ) {
+	irefEntity_t carrier{};
+	carrier.hModel = mod;
+	carrier.frame = endFrame;
+	carrier.oldframe = startFrame;
+	carrier.backlerp = 1.0f - frac;
+
+	LerpTagUpdate tagup;
+	tagup.tag = tagName;
+	tagup.id = carrier.id;
+	
+	trap_R_AddRefEntityToScene(&carrier, false);
+	cmdBuffer.TryFlush();
+	auto response = trap_R_SyncLerpTags({tagup});
+	if (response.size() != 1)
+		return;
+	*tag = response[0].orientation;
+}
+
+// DAEMON_TODO use the new style implementation with EntityTag::ON_TAG for
+// PositionEntity variants that don't read out of the axis or whatever
 /*
 ======================
 CG_PositionEntityOnTag
@@ -62,7 +83,7 @@ tag location
 */
 void CG_PositionEntityOnTag( refEntity_t *entity, const irefEntity_t *parent,
 							qhandle_t parentModel, const char *tagName ) {
-#if 0
+#if 1
 	int				i;
 	orientation_t	lerped;
 
@@ -88,7 +109,7 @@ void CG_PositionEntityOnTag( refEntity_t *entity, const irefEntity_t *parent,
 
 void CG_PositionViewWeaponOnTag( refEntity_t *entity, const irefEntity_t *parent,
 							qhandle_t parentModel, const char *tagName ) {
-#if 0
+#if 1
 	int				i;
 	orientation_t	lerped;
 	//vec3_t			tempAxis[3];
@@ -125,7 +146,7 @@ tag location
 */
 void CG_PositionRotatedEntityOnTag( refEntity_t *entity, const irefEntity_t *parent,
 							qhandle_t parentModel, const char *tagName ) {
-#if 0
+#if 1
 	int				i;
 	orientation_t	lerped;
 	vec3_t			tempAxis[3];
