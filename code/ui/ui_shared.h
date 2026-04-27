@@ -467,7 +467,7 @@ int	trap_PC_SourceFileAndLine( int handle, char *filename, int *line );
 
 #include "shared/client/cg_api.h"
 inline int trap_R_RegisterShader(const char* s) { return trap_R_RegisterShader(s, RSF_DEFAULT); }
-inline int trap_R_RegisterShaderNoMip(const char* s) { return trap_R_RegisterShader(s, RSF_NOMIP); }
+inline int trap_R_RegisterShaderNoMip(const char* s) { return trap_R_RegisterShader(s, RSF_NOMIP | RSF_2D); }
 inline void trap_R_SetColor(const vec4_t c) { trap_R_SetColor( c ? Color::Color(c[0],c[1],c[2],c[3]) : Color::White ); }
 inline void trap_R_AddLightToScene( const vec3_t org, float intensity, float r, float g, float b ) { /*DAEMON_TODO*/ }
 void trap_R_LerpTag( orientation_t *tag, clipHandle_t mod, int startFrame, int endFrame,float frac, const char *tagName );
