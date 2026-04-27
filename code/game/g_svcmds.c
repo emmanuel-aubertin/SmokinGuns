@@ -75,10 +75,8 @@ typedef struct ipFilter_s
 static ipFilter_t	ipFilters[MAX_IPFILTERS];
 static int			numIPFilters;
 
-#ifdef SMOKINGUNS
 // Just to be disabled by Svcmd_BigText_f() to avoid unwanted verbose message
 static qboolean verbose = qtrue ;
-#endif
 
 /*
 =================
@@ -370,11 +368,6 @@ void	Svcmd_EntityList_f (void) {
 		case ET_INVISIBLE:
 			G_Printf("ET_INVISIBLE        ");
 			break;
-#ifndef SMOKINGUNS
-		case ET_GRAPPLE:
-			G_Printf("ET_GRAPPLE          ");
-			break;
-#else
 		case ET_FLY:
 			G_Printf("ET_FLY              ");
 			break;
@@ -396,7 +389,6 @@ void	Svcmd_EntityList_f (void) {
 		case ET_ESCAPE:
 			G_Printf("ET_ESCAPE           ");
 			break;
-#endif
 		default:
 			G_Printf("%3i                 ", check->s.eType);
 			break;
@@ -436,19 +428,13 @@ gclient_t	*ClientForString( const char *s ) {
 		if ( cl->pers.connected == CON_DISCONNECTED ) {
 			continue;
 		}
-#ifndef SMOKINGUNS
-		if ( !Q_stricmp( cl->pers.netname, s ) ) {
-#else
 		// Tequila: netname should match an unique name, so name can't be stolen
 		if ( !strcmp( cl->pers.netname, s ) ) {
-#endif
 			return cl;
 		}
 	}
 
-#ifdef SMOKINGUNS
 	if (verbose)
-#endif
 		G_Printf( "User %s is not on the server\n", s );
 
 	return NULL;
@@ -483,7 +469,6 @@ void	Svcmd_ForceTeam_f( void ) {
 }
 
 
-#ifdef SMOKINGUNS
 /*
 ===================
 Svcmd_ForceTeamNum_f
@@ -1010,8 +995,6 @@ static void Svcmd_Mute_f( int muted ) {
 	if ( cl->pers.muted < 0 )  cl->pers.muted = 0 ;
 }
 
-#endif
-
 /*
 =================
 ConsoleCommand
@@ -1043,24 +1026,15 @@ qboolean	ConsoleCommand( void ) {
 		return qtrue;
 	}
 
-#ifdef SMOKINGUNS
 	if (Q_stricmp (cmd, "kickbots") == 0) {
 		Svcmd_KickBots_f();
 		return qtrue;
 	}
-#endif
 
 	if (Q_stricmp (cmd, "botlist") == 0) {
 		Svcmd_BotList_f();
 		return qtrue;
 	}
-
-#ifndef SMOKINGUNS
-	if (Q_stricmp (cmd, "abort_podium") == 0) {
-		Svcmd_AbortPodium_f();
-		return qtrue;
-	}
-#endif
 
 	if (Q_stricmp (cmd, "addip") == 0) {
 		Svcmd_AddIP_f();
@@ -1077,7 +1051,6 @@ qboolean	ConsoleCommand( void ) {
 		return qtrue;
 	}
 
-#ifdef SMOKINGUNS
 	// Tequila: Big text announcement command
 	if (Q_stricmp (cmd, "bigtext") == 0 || Q_stricmp (cmd, "cp") == 0) {
 		Svcmd_BigText_f();
@@ -1156,8 +1129,6 @@ qboolean	ConsoleCommand( void ) {
 		Svcmd_AddEntity_f();
 		return qtrue;
 	}
-
-#endif
 
 	if (g_dedicated.integer) {
 		if (Q_stricmp (cmd, "say") == 0) {

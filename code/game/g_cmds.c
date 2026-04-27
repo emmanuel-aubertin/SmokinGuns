@@ -24,10 +24,6 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 //
 #include "g_local.h"
 
-#ifdef MISSIONPACK
-#include "../../ui/menudef.h"			// for the voice chats
-#endif
-
 /*
 ==================
 DeathmatchScoreboardMessage
@@ -40,11 +36,7 @@ void DeathmatchScoreboardMessage( gentity_t *ent ) {
 	int			stringlength;
 	int			i, j;
 	gclient_t	*cl;
-#ifndef SMOKINGUNS
-	int			numSorted, scoreFlags, accuracy, perfect;
-#else
 	int			numSorted, scoreFlags;
-#endif
 
 	// send the latest information on all clients
 	string[0] = 0;
@@ -61,43 +53,17 @@ void DeathmatchScoreboardMessage( gentity_t *ent ) {
 		if ( cl->pers.connected == CON_CONNECTING ) {
 			ping = -1;
 		} else {
-#ifndef SMOKINGUNS
-			ping = cl->ps.ping < 999 ? cl->ps.ping : 999;
-#else
 //unlagged - true ping
 			ping = cl->pers.realPing < 999 ? cl->pers.realPing : 999;
 //unlagged - true ping
-#endif
 		}
 
-#ifndef SMOKINGUNS
-		if( cl->accuracy_shots ) {
-			accuracy = cl->accuracy_hits * 100 / cl->accuracy_shots;
-		}
-		else {
-			accuracy = 0;
-		}
-		perfect = ( cl->ps.persistant[PERS_RANK] == 0 && cl->ps.persistant[PERS_KILLED] == 0 ) ? 1 : 0;
-
-		Com_sprintf (entry, sizeof(entry),
-			" %i %i %i %i %i %i %i %i %i %i %i %i %i %i", level.sortedClients[i],
-			cl->ps.persistant[PERS_SCORE], ping, (level.time - cl->pers.enterTime)/60000,
-			scoreFlags, g_entities[level.sortedClients[i]].s.powerups, accuracy,
-			cl->ps.persistant[PERS_IMPRESSIVE_COUNT],
-			cl->ps.persistant[PERS_EXCELLENT_COUNT],
-			cl->ps.persistant[PERS_GAUNTLET_FRAG_COUNT],
-			cl->ps.persistant[PERS_DEFEND_COUNT],
-			cl->ps.persistant[PERS_ASSIST_COUNT],
-			perfect,
-			cl->ps.persistant[PERS_CAPTURES]);
-#else
 		Com_sprintf (entry, sizeof(entry),
 			" %i %i %i %i %i %i %i %i", level.sortedClients[i],
 			cl->ps.persistant[PERS_SCORE], ping, (level.time - cl->pers.enterTime)/60000,
 			scoreFlags, g_entities[level.sortedClients[i]].s.powerups,
 			cl->realspec,
 			cl->won);
-#endif
 		j = strlen(entry);
 		if (stringlength + j >= sizeof(string))
 			break;
@@ -307,24 +273,14 @@ void Cmd_Give_f (gentity_t *ent)
 
 	if (give_all || Q_stricmp(name, "weapons") == 0)
 	{
-#ifndef SMOKINGUNS
-		ent->client->ps.stats[STAT_WEAPONS] = (1 << WP_NUM_WEAPONS) - 1 -
-			( 1 << WP_GRAPPLING_HOOK ) - ( 1 << WP_NONE );
-#else
 		ent->client->ps.stats[STAT_WEAPONS] = (1 << WP_NUM_WEAPONS) - 1 -
 			( 1 << WP_NONE );
-#endif
 		if (!give_all)
 			return;
 	}
 
 	if (give_all || Q_stricmp(name, "ammo") == 0)
 	{
-#ifndef SMOKINGUNS
-		for ( i = 0 ; i < MAX_WEAPONS ; i++ ) {
-			ent->client->ps.ammo[i] = 999;
-		}
-#else
 		for ( i = 0 ; i < WP_NUM_WEAPONS ; i++ ) {
 			if(bg_weaponlist[i].clip)
 				ent->client->ps.ammo[i] = bg_weaponlist[i].clipAmmo;
@@ -338,45 +294,18 @@ void Cmd_Give_f (gentity_t *ent)
 		ent->client->ps.ammo[WP_CART_CLIP] = bg_weaponlist[WP_WINCHESTER66].maxAmmo*2;
 		ent->client->ps.ammo[WP_GATLING_CLIP] = bg_weaponlist[WP_GATLING].maxAmmo*2;
 		ent->client->ps.ammo[WP_SHARPS_CLIP] = bg_weaponlist[WP_SHARPS].maxAmmo*2;
-#endif
 		if (!give_all)
 			return;
 	}
 
 	if (give_all || Q_stricmp(name, "armor") == 0)
 	{
-#ifndef SMOKINGUNS
-		ent->client->ps.stats[STAT_ARMOR] = 200;
-#else
 		ent->client->ps.stats[STAT_ARMOR] = BOILER_PLATE;
-#endif
 
 		if (!give_all)
 			return;
 	}
 
-#ifndef SMOKINGUNS
-	if (Q_stricmp(name, "excellent") == 0) {
-		ent->client->ps.persistant[PERS_EXCELLENT_COUNT]++;
-		return;
-	}
-	if (Q_stricmp(name, "impressive") == 0) {
-		ent->client->ps.persistant[PERS_IMPRESSIVE_COUNT]++;
-		return;
-	}
-	if (Q_stricmp(name, "gauntletaward") == 0) {
-		ent->client->ps.persistant[PERS_GAUNTLET_FRAG_COUNT]++;
-		return;
-	}
-	if (Q_stricmp(name, "defend") == 0) {
-		ent->client->ps.persistant[PERS_DEFEND_COUNT]++;
-		return;
-	}
-	if (Q_stricmp(name, "assist") == 0) {
-		ent->client->ps.persistant[PERS_ASSIST_COUNT]++;
-		return;
-	}
-#else
 	if (give_all || Q_stricmp(name, "money") == 0)
 		ent->client->ps.stats[STAT_MONEY] = g_maxMoney.integer;
 
@@ -390,7 +319,6 @@ void Cmd_Give_f (gentity_t *ent)
 	if(!Q_stricmp( name, "gold")){
 		ent->client->ps.powerups[PW_GOLD] = 1;
 	}
-#endif
 
 	// spawn a specific item right on the player
 	if ( !give_all ) {
@@ -410,11 +338,9 @@ void Cmd_Give_f (gentity_t *ent)
 			G_FreeEntity( it_ent );
 		}
 
-#ifdef SMOKINGUNS
 		if(it->giType == IT_WEAPON){
 			ent->client->ps.ammo[it->giTag] = bg_weaponlist[it->giTag].clipAmmo;
 		}
-#endif
 	}
 }
 
@@ -520,14 +446,6 @@ void Cmd_LevelShot_f(gentity_t *ent)
 		return;
 
 	// doesn't work in single player
-#ifndef SMOKINGUNS
-	if(g_gametype.integer == GT_SINGLE_PLAYER)
-	{
-		trap_SendServerCommand(ent-g_entities,
-			"print \"Must not be in singleplayer mode for levelshot\n\"" );
-		return;
-	}
-#endif
 
 	BeginIntermission();
 	trap_SendServerCommand(ent-g_entities, "clientLevelShot");
@@ -564,11 +482,7 @@ Cmd_Kill_f
 =================
 */
 void Cmd_Kill_f( gentity_t *ent ) {
-#ifndef SMOKINGUNS
-	if ( ent->client->sess.sessionTeam == TEAM_SPECTATOR ) {
-#else
 	if ( ent->client->sess.sessionTeam >= TEAM_SPECTATOR ) {
-#endif
 		return;
 	}
 	if (ent->health <= 0) {
@@ -619,27 +533,21 @@ void SetTeam( gentity_t *ent, char *s ) {
 	spectatorState_t	specState;
 	int					specClient;
 	int					teamLeader;
-#ifdef SMOKINGUNS
 	vec3_t				viewangles;
 	vec3_t				origin;
-#endif
 
 	//
 	// see what change is requested
 	//
 	client = ent->client;
 
-#ifdef SMOKINGUNS
 	VectorCopy(ent->client->ps.viewangles, viewangles);
 	VectorCopy(ent->client->ps.origin, origin);
-#endif
 
 	clientNum = client - level.clients;
 	specClient = 0;
 	specState = SPECTATOR_NOT;
-#ifdef SMOKINGUNS
 	oldTeam = client->sess.sessionTeam;
-#endif
 	//blue & red spectators
 	if ( !Q_stricmp( s, "scoreboard" ) || !Q_stricmp( s, "score" )  ) {
 		team = TEAM_SPECTATOR;
@@ -655,7 +563,6 @@ void SetTeam( gentity_t *ent, char *s ) {
 	} else if ( !Q_stricmp( s, "spectator" ) || !Q_stricmp( s, "s" ) ) {
 		team = TEAM_SPECTATOR;
 		specState = SPECTATOR_FREE;
-#ifdef SMOKINGUNS
 		if ( g_gametype.integer == GT_DUEL && oldTeam != TEAM_SPECTATOR ) {
 			client->pers.savedMoney = client->ps.stats[STAT_MONEY];
 			client->pers.savedWins = client->ps.stats[STAT_WINS];
@@ -666,18 +573,14 @@ void SetTeam( gentity_t *ent, char *s ) {
 				client->pers.savedScore = client->ps.persistant[PERS_SCORE];
 			}
 		}
-#endif
 	} else if ( g_gametype.integer >= GT_TEAM ) {
 		// if running a team game, assign player to one of the teams
 		specState = SPECTATOR_NOT;
 		if ( !Q_stricmp( s, "red" ) || !Q_stricmp( s, "r" ) ) {
 			team = TEAM_RED;
-#ifdef SMOKINGUNS
 			client->ps.stats[STAT_MONEY] = client->pers.savedMoney;
-#endif
 		} else if ( !Q_stricmp( s, "blue" ) || !Q_stricmp( s, "b" ) ) {
 			team = TEAM_BLUE;
-#ifdef SMOKINGUNS
 			client->ps.stats[STAT_MONEY] = client->pers.savedMoney;
 		}else if ( !Q_stricmp( s, "bluespec" ) || !Q_stricmp( s, "bs") ) {
 			team = TEAM_BLUE_SPECTATOR;
@@ -704,26 +607,19 @@ void SetTeam( gentity_t *ent, char *s ) {
 			} else {
 				client->pers.savedMoney = client->ps.stats[STAT_MONEY];
 			}
-#endif
 		} else {
 			// pick the team with the least number of players
 			team = PickTeam( clientNum );
 
-#ifdef SMOKINGUNS
 			if ( g_gametype.integer >= GT_RTP ) {
 				trap_SendServerCommand( clientNum, "print \"team: Invalid argument\n\"" );
 				return;
 			}
-#endif
 		}
 
 		if ( g_teamForceBalance.integer  ) {
 			int		counts[TEAM_NUM_TEAMS];
 
-#ifndef SMOKINGUNS
-			counts[TEAM_BLUE] = TeamCount( clientNum, TEAM_BLUE );
-			counts[TEAM_RED] = TeamCount( clientNum, TEAM_RED );
-#else
 			if(g_gametype.integer >= GT_RTP){
 				counts[TEAM_BLUE] = TeamCount( clientNum, TEAM_BLUE )+
 					TeamCount( clientNum, TEAM_BLUE_SPECTATOR );
@@ -733,27 +629,16 @@ void SetTeam( gentity_t *ent, char *s ) {
 				counts[TEAM_BLUE] = TeamCount( clientNum, TEAM_BLUE );
 				counts[TEAM_RED] = TeamCount( clientNum, TEAM_RED );
 			}
-#endif
 
 			// We allow a spread of two
 			if ( team == TEAM_RED && counts[TEAM_RED] - counts[TEAM_BLUE] > 1 ) {
-#ifndef SMOKINGUNS
-				trap_SendServerCommand( clientNum,
-					"cp \"Red team has too many players.\n\"" );
-#else
 				trap_SendServerCommand( clientNum,
 					va("cp \"%s has too many players.\n\"", g_redteam.string) );
-#endif
 				return; // ignore the request
 			}
 			if ( team == TEAM_BLUE && counts[TEAM_BLUE] - counts[TEAM_RED] > 1 ) {
-#ifndef SMOKINGUNS
-				trap_SendServerCommand( clientNum,
-					"cp \"Blue team has too many players.\n\"" );
-#else
 				trap_SendServerCommand( clientNum,
 					va("cp \"%s has too many players.\n\"", g_blueteam.string) );
-#endif
 				return; // ignore the request
 			}
 
@@ -763,36 +648,21 @@ void SetTeam( gentity_t *ent, char *s ) {
 	} else {
 		// force them to spectators if there aren't any spots free
 		team = TEAM_FREE;
-#ifdef SMOKINGUNS
 		if ( g_gametype.integer == GT_DUEL ) {
 			client->ps.stats[STAT_MONEY] = client->pers.savedMoney;
 			client->ps.stats[STAT_WINS] = client->pers.savedWins;
 		}
-#endif
 	}
 
 	// override decision if limiting the players
-#ifndef SMOKINGUNS
-	if ( (g_gametype.integer == GT_TOURNAMENT)
-		&& level.numNonSpectatorClients >= 2 ) {
-		team = TEAM_SPECTATOR;
-	} else if ( g_maxGameClients.integer > 0 &&
-		level.numNonSpectatorClients >= g_maxGameClients.integer ) {
-		team = TEAM_SPECTATOR;
-	}
-#else
 	if ( g_maxGameClients.integer > 0 &&
 		level.numNonSpectatorClients >= g_maxGameClients.integer ) {
 		team = TEAM_SPECTATOR;
 	}
-#endif
 
 	//
 	// decide if we will allow the change
 	//
-#ifndef SMOKINGUNS
-	oldTeam = client->sess.sessionTeam;
-#endif
 	if ( team == oldTeam && team != TEAM_SPECTATOR ) {
 		return;
 	}
@@ -801,12 +671,6 @@ void SetTeam( gentity_t *ent, char *s ) {
 	// execute the team change
 	//
 
-#ifndef SMOKINGUNS
-	// if the player was dead leave the body
-	if ( client->ps.stats[STAT_HEALTH] <= 0 ) {
-		CopyToBodyQue(ent);
-	}
-#else
 	if ((!ent->teamchange && client->sess.sessionTeam < TEAM_SPECTATOR) ||
 		ent->client->specwatch){ //make dead bodys
 		CopyToBodyQue (ent);
@@ -815,17 +679,11 @@ void SetTeam( gentity_t *ent, char *s ) {
 	else if ( client->ps.stats[STAT_HEALTH] <= 0 ) {
 		CopyToBodyQue(ent);
 	}
-#endif
 
 	// he starts at 'base'
 	client->pers.teamState.state = TEAM_BEGIN;
-#ifndef SMOKINGUNS
-	if ( oldTeam != TEAM_SPECTATOR ) {
-		// Kill him (makes sure he loses flags, etc)
-#else
 	if ( oldTeam < TEAM_SPECTATOR && !ent->client->specwatch  && ent->client->ps.stats[STAT_HEALTH] > 0) {
 		ent->client->ps.persistant[PERS_SCORE] += 1; // switching team is not suicide
-#endif
 		ent->flags &= ~FL_GODMODE;
 		ent->client->ps.stats[STAT_HEALTH] = ent->health = 0;
 		player_die (ent, ent, ent, 100000, MOD_SUICIDE);
@@ -833,11 +691,7 @@ void SetTeam( gentity_t *ent, char *s ) {
 	}
 
 	// they go to the end of the line for tournements
-#ifndef SMOKINGUNS
-	if ( team == TEAM_SPECTATOR && oldTeam != team)
-#else
 	if ( team >= TEAM_SPECTATOR && oldTeam != team)
-#endif
 		AddTournamentQueue(client);
 
 	client->sess.sessionTeam = team;
@@ -845,14 +699,10 @@ void SetTeam( gentity_t *ent, char *s ) {
 	client->sess.spectatorClient = specClient;
 
 	client->sess.teamLeader = qfalse;
-#ifndef SMOKINGUNS
-	if ( team == TEAM_RED || team == TEAM_BLUE ) {
-#else
 	if ( ( team == TEAM_RED && oldTeam != TEAM_RED_SPECTATOR )
 		|| (team == TEAM_BLUE && oldTeam != TEAM_BLUE_SPECTATOR)
 		|| (oldTeam != TEAM_RED && team == TEAM_RED_SPECTATOR)
 		|| (oldTeam != TEAM_BLUE && team == TEAM_BLUE_SPECTATOR)) {
-#endif
 		teamLeader = TeamLeader( team );
 		// if there is no team leader or the team leader is a bot and this client is not a bot
 		if ( teamLeader == -1 || ( !(g_entities[clientNum].r.svFlags & SVF_BOT) && (g_entities[teamLeader].r.svFlags & SVF_BOT) ) ) {
@@ -861,14 +711,11 @@ void SetTeam( gentity_t *ent, char *s ) {
 	}
 	// make sure there is a team leader on the team the player came from
 	if ( oldTeam == TEAM_RED || oldTeam == TEAM_BLUE ) {
-#ifdef SMOKINGUNS
 		if(g_gametype.integer >= GT_RTP && oldTeam == team +3){
 		} else
-#endif
 			CheckTeamLeader( oldTeam );
 	}
 
-#ifdef SMOKINGUNS
 	if ( team == TEAM_FREE && oldTeam != TEAM_FREE ) {
 		PushMinilogf( "JOIN: %i => free" , clientNum ) ;
 	}
@@ -881,16 +728,12 @@ void SetTeam( gentity_t *ent, char *s ) {
 	else if ( ( team == TEAM_BLUE || team == TEAM_BLUE_SPECTATOR ) && ! ( oldTeam == TEAM_BLUE || oldTeam == TEAM_BLUE_SPECTATOR ) ) {
 		PushMinilogf( "JOIN: %i => outlaws" , clientNum ) ;
 	}
-#endif
 	
 	BroadcastTeamChange( client, oldTeam );
 
 	// get and distribute relevent paramters
 	ClientUserinfoChanged( clientNum );
 
-#ifndef SMOKINGUNS
-	ClientBegin( clientNum );
-#else
 	VectorCopy(viewangles, ent->client->ps.viewangles);
 	VectorCopy(origin, ent->client->ps.origin);
 
@@ -916,7 +759,6 @@ void SetTeam( gentity_t *ent, char *s ) {
 			client->ps.persistant[PERS_SCORE] = client->pers.savedScore;
 		}
 	}
-#endif
 }
 
 /*
@@ -929,21 +771,11 @@ to free floating spectator mode
 */
 void StopFollowing( gentity_t *ent ) {
 	ent->client->ps.persistant[ PERS_TEAM ] = TEAM_SPECTATOR;
-#ifndef SMOKINGUNS
-	ent->client->sess.sessionTeam = TEAM_SPECTATOR;
-#endif
 	ent->client->sess.spectatorState = SPECTATOR_FREE;
 	ent->client->ps.pm_flags &= ~PMF_FOLLOW;
-#ifndef SMOKINGUNS
-	// Tequila comment: Fix by torhu a long time ago
-	// Check http://www.quake3world.com/forum/viewtopic.php?f=16&t=9220
-	// and http://bugzilla.icculus.org/show_bug.cgi?id=3418
-	ent->r.svFlags &= ~SVF_BOT;
-#endif
 	ent->client->ps.clientNum = ent - g_entities;
 }
 
-#ifdef SMOKINGUNS
 qboolean ChaseCam_CheckClient(int clientnum, gentity_t *ent){
 
 	// can only follow connected clients
@@ -1058,7 +890,6 @@ void ChaseCam_Change( gentity_t *ent ) {
 			ent->s.angles);
 	}
 }
-#endif
 
 /*
 =================
@@ -1073,20 +904,12 @@ void Cmd_Team_f( gentity_t *ent ) {
 		oldTeam = ent->client->sess.sessionTeam;
 		switch ( oldTeam ) {
 		case TEAM_BLUE:
-#ifndef SMOKINGUNS
-			trap_SendServerCommand( ent-g_entities, "print \"Blue team\n\"" );
-#else
 		case TEAM_BLUE_SPECTATOR:
 			trap_SendServerCommand( ent-g_entities, va("print \"Team: %s\n\"", g_blueteam.string) );
-#endif
 			break;
 		case TEAM_RED:
-#ifndef SMOKINGUNS
-			trap_SendServerCommand( ent-g_entities, "print \"Red team\n\"" );
-#else
 		case TEAM_RED_SPECTATOR:
 			trap_SendServerCommand( ent-g_entities, va("print \"Team: %s\n\"", g_redteam.string) );
-#endif
 			break;
 		case TEAM_FREE:
 			trap_SendServerCommand( ent-g_entities, "print \"Free team\n\"" );
@@ -1104,16 +927,9 @@ void Cmd_Team_f( gentity_t *ent ) {
 	}
 
 	// if they are playing a tournement game, count as a loss
-#ifndef SMOKINGUNS
-	if ( (g_gametype.integer == GT_TOURNAMENT )
-		&& ent->client->sess.sessionTeam == TEAM_FREE ) {
-		ent->client->sess.losses++;
-	}
-#endif
 
 	trap_Argv( 1, s, sizeof( s ) );
 
-#ifdef SMOKINGUNS
 	// change to the spectators
 	if ( g_gametype.integer >= GT_RTP) {
 		if(s[0] == 'b' || s[0] == 'B'){
@@ -1166,7 +982,6 @@ void Cmd_Team_f( gentity_t *ent ) {
 			ent->client->realspec = qtrue;
 		}
 	}
-#endif
 
 	SetTeam( ent, s );
 
@@ -1202,21 +1017,11 @@ void Cmd_Follow_f( gentity_t *ent ) {
 	}
 
 	// can't follow another spectator
-#ifndef SMOKINGUNS
-	if ( level.clients[ i ].sess.sessionTeam == TEAM_SPECTATOR ) {
-#else
 	if ( level.clients[ i ].sess.sessionTeam >= TEAM_SPECTATOR ) {
-#endif
 		return;
 	}
 
 	// if they are playing a tournement game, count as a loss
-#ifndef SMOKINGUNS
-	if ( (g_gametype.integer == GT_TOURNAMENT )
-		&& ent->client->sess.sessionTeam == TEAM_FREE ) {
-		ent->client->sess.losses++;
-	}
-#endif
 
 	// first set them to spectator
 	if ( ent->client->sess.sessionTeam != TEAM_SPECTATOR ) {
@@ -1237,12 +1042,6 @@ void Cmd_FollowCycle_f( gentity_t *ent, int dir ) {
 	int		original;
 
 	// if they are playing a tournement game, count as a loss
-#ifndef SMOKINGUNS
-	if ( (g_gametype.integer == GT_TOURNAMENT )
-		&& ent->client->sess.sessionTeam == TEAM_FREE ) {
-		ent->client->sess.losses++;
-	}
-#endif
 	// first set them to spectator
 	if ( ent->client->sess.spectatorState == SPECTATOR_NOT ) {
 		SetTeam( ent, "spectator" );
@@ -1316,13 +1115,6 @@ static void G_SayTo( gentity_t *ent, gentity_t *other, int mode, int color, cons
 		return;
 	}
 	// no chatting to players in tournements
-#ifndef SMOKINGUNS
-	if ( (g_gametype.integer == GT_TOURNAMENT )
-		&& other->client->sess.sessionTeam == TEAM_FREE
-		&& ent->client->sess.sessionTeam != TEAM_FREE ) {
-		return;
-	}
-#endif
 
 	trap_SendServerCommand( other-g_entities, va("%s \"%s%c%c%s\"",
 		mode == SAY_TEAM ? "tchat" : "chat",
@@ -1336,9 +1128,7 @@ void G_Say( gentity_t *ent, gentity_t *target, int mode, const char *chatText ) 
 	gentity_t	*other;
 	int			color;
 	char		name[64];
-#ifdef SMOKINGUNS
 	char		endname[64];
-#endif
 	// don't let text be too long for malicious reasons
 	char		text[MAX_SAY_TEXT];
 	char		location[64];
@@ -1348,14 +1138,12 @@ void G_Say( gentity_t *ent, gentity_t *target, int mode, const char *chatText ) 
 	}
 	
 	
-#ifdef SMOKINGUNS
 	// Joe Kari: new feature that allow admin to mute someone
 	// It is probably more funny to display "(muted)" than turn it off completely ^^ 
 	if ( ent->client->pers.muted ) {
 		if ( ent->client->pers.muted > 1 )  return ;
 		chatText = "^9(muted)" ;
 	}
-#endif
 	
 	switch ( mode ) {
 	default:
@@ -1363,9 +1151,7 @@ void G_Say( gentity_t *ent, gentity_t *target, int mode, const char *chatText ) 
 		G_LogPrintf( "say: %s: %s\n", ent->client->pers.netname, chatText );
 		Com_sprintf (name, sizeof(name), "%s%c%c"EC": ", ent->client->pers.netname, Q_COLOR_ESCAPE, COLOR_WHITE );
 		color = COLOR_GREEN;
-#ifdef SMOKINGUNS
 		PushMinilogf( "SAY: %i > %s" , ent->s.number , chatText ) ;
-#endif
 		break;
 	case SAY_TEAM:
 		G_LogPrintf( "sayteam: %s: %s\n", ent->client->pers.netname, chatText );
@@ -1376,9 +1162,7 @@ void G_Say( gentity_t *ent, gentity_t *target, int mode, const char *chatText ) 
 			Com_sprintf (name, sizeof(name), EC"(%s%c%c"EC")"EC": ",
 				ent->client->pers.netname, Q_COLOR_ESCAPE, COLOR_WHITE );
 		color = COLOR_CYAN;
-#ifdef SMOKINGUNS
 		PushMinilogf( "SAYTEAM: %i > %s" , ent->s.number , chatText ) ;
-#endif
 		break;
 	case SAY_TELL:
 		if (target && target->inuse && target->client && g_gametype.integer >= GT_TEAM &&
@@ -1388,11 +1172,9 @@ void G_Say( gentity_t *ent, gentity_t *target, int mode, const char *chatText ) 
 		else
 			Com_sprintf (name, sizeof(name), EC"[%s%c%c"EC"]"EC": ", ent->client->pers.netname, Q_COLOR_ESCAPE, COLOR_WHITE );
 		color = COLOR_MAGENTA;
-#ifdef SMOKINGUNS
 		// Joe Kari: "tell" call G_Say() twice, one for the target and one for self... but we don't need to log twice.
 		if ( ent->s.number != target->s.number )
 			PushMinilogf( "SAYTELL: %i => %i > %s" , ent->s.number , target->s.number , chatText ) ;
-#endif
 		break;
 	}
 
@@ -1404,11 +1186,6 @@ void G_Say( gentity_t *ent, gentity_t *target, int mode, const char *chatText ) 
 	}
 
 	// echo the text to the console
-#ifndef SMOKINGUNS
-	if ( g_dedicated.integer ) {
-		G_Printf( "%s%s\n", name, text);
-	}
-#else
 
 	if(ent->client->sess.sessionTeam == TEAM_SPECTATOR){
 
@@ -1420,14 +1197,10 @@ void G_Say( gentity_t *ent, gentity_t *target, int mode, const char *chatText ) 
 		Com_sprintf(endname, sizeof(endname), "[DEAD]%s", name);
 	else
 		Com_sprintf(endname, sizeof(endname), "%s", name);
-#endif
 
 	// send it to all the apropriate clients
 	for (j = 0; j < level.maxclients; j++) {
 		other = &g_entities[j];
-#ifndef SMOKINGUNS
-		G_SayTo( ent, other, mode, color, name, text );
-#else
 		if(g_splitChat.integer && g_gametype.integer >= GT_RTP){
 
 			if(ent->client->sess.sessionTeam >= TEAM_SPECTATOR &&
@@ -1438,7 +1211,6 @@ void G_Say( gentity_t *ent, gentity_t *target, int mode, const char *chatText ) 
 			color = COLOR_WHITE;
 
 		G_SayTo( ent, other, mode, color, endname, text );
-#endif
 	}
 }
 
@@ -1506,7 +1278,6 @@ static void Cmd_Tell_f( gentity_t *ent ) {
 }
 
 
-#ifdef SMOKINGUNS
 /*
 ==================
 Cmd_Secret_f
@@ -1525,10 +1296,8 @@ static void Cmd_Secret_f( gentity_t *ent ) {
 	// Do not even log it with G_Printf(), this should be as discreet as it could...
 	PushMinilogf( "SECRET: %i > %s" , ent->s.number , str );
 }
-#endif
 
 
-#ifdef SMOKINGUNS
 static void G_VoiceTo( gentity_t *ent, gentity_t *other, int mode, const char *id, qboolean voiceonly ) {
 	int color;
 	char *cmd;
@@ -1545,27 +1314,13 @@ static void G_VoiceTo( gentity_t *ent, gentity_t *other, int mode, const char *i
 	if ( mode == SAY_TEAM && !OnSameTeam(ent, other) ) {
 		return;
 	}
-#ifndef SMOKINGUNS
-	// no chatting to players in tournements
-	if ( g_gametype.integer == GT_TOURNAMENT ) {
-		return;
-	}
-#endif
 
 	if (mode == SAY_TEAM) {
-#ifndef SMOKINGUNS
-		color = COLOR_CYAN;
-#else
 		color = COLOR_YELLOW;
-#endif
 		cmd = "vtchat";
 	}
 	else if (mode == SAY_TELL) {
-#ifndef SMOKINGUNS
-		color = COLOR_MAGENTA;
-#else
 		color = COLOR_RED;
-#endif
 		cmd = "vtell";
 	}
 	else {
@@ -1600,144 +1355,12 @@ void G_Voice( gentity_t *ent, gentity_t *target, int mode, const char *id, qbool
 		G_VoiceTo( ent, other, mode, id, voiceonly );
 	}
 }
-#endif
 
 /*
 ==================
 Cmd_Voice_f
 ==================
 */
-#ifndef SMOKINGUNS
-static void Cmd_Voice_f( gentity_t *ent, int mode, qboolean arg0, qboolean voiceonly ) {
-	char		*p;
-
-	if ( trap_Argc () < 2 && !arg0 ) {
-		return;
-	}
-
-	if (arg0)
-	{
-		p = ConcatArgs( 0 );
-	}
-	else
-	{
-		p = ConcatArgs( 1 );
-	}
-
-	G_Voice( ent, NULL, mode, p, voiceonly );
-}
-
-/*
-==================
-Cmd_VoiceTell_f
-==================
-*/
-static void Cmd_VoiceTell_f( gentity_t *ent, qboolean voiceonly ) {
-	int			targetNum;
-	gentity_t	*target;
-	char		*id;
-	char		arg[MAX_TOKEN_CHARS];
-
-	if ( trap_Argc () < 3 ) {
-		trap_SendServerCommand( ent-g_entities, va( "print \"Usage: %s <player id> <voice id>\n\"", voiceonly ? "votell" : "vtell" ) );
-		return;
-	}
-
-	trap_Argv( 1, arg, sizeof( arg ) );
-	targetNum = ClientNumberFromString( ent, arg );
-	if ( targetNum == -1 ) {
-		return;
-	}
-
-	target = &g_entities[targetNum];
-	if ( !target->inuse || !target->client ) {
-		return;
-	}
-
-	id = ConcatArgs( 2 );
-
-	G_LogPrintf( "vtell: %s to %s: %s\n", ent->client->pers.netname, target->client->pers.netname, id );
-	G_Voice( ent, target, SAY_TELL, id, voiceonly );
-	// don't tell to the player self if it was already directed to this player
-	// also don't send the chat back to a bot
-	if ( ent != target && !(ent->r.svFlags & SVF_BOT)) {
-		G_Voice( ent, ent, SAY_TELL, id, voiceonly );
-	}
-}
-
-
-/*
-==================
-Cmd_VoiceTaunt_f
-==================
-*/
-static void Cmd_VoiceTaunt_f( gentity_t *ent ) {
-	gentity_t *who;
-	int i;
-
-	if (!ent->client) {
-		return;
-	}
-
-	// insult someone who just killed you
-	if (ent->enemy && ent->enemy->client && ent->enemy->client->lastkilled_client == ent->s.number) {
-		// i am a dead corpse
-		if (!(ent->enemy->r.svFlags & SVF_BOT)) {
-			G_Voice( ent, ent->enemy, SAY_TELL, VOICECHAT_DEATHINSULT, qfalse );
-		}
-		if (!(ent->r.svFlags & SVF_BOT)) {
-			G_Voice( ent, ent,        SAY_TELL, VOICECHAT_DEATHINSULT, qfalse );
-		}
-		ent->enemy = NULL;
-		return;
-	}
-	// insult someone you just killed
-	if (ent->client->lastkilled_client >= 0 && ent->client->lastkilled_client != ent->s.number) {
-		who = g_entities + ent->client->lastkilled_client;
-		if (who->client) {
-			// who is the person I just killed
-			if (who->client->lasthurt_mod == MOD_GAUNTLET) {
-				if (!(who->r.svFlags & SVF_BOT)) {
-					G_Voice( ent, who, SAY_TELL, VOICECHAT_KILLGAUNTLET, qfalse );	// and I killed them with a gauntlet
-				}
-				if (!(ent->r.svFlags & SVF_BOT)) {
-					G_Voice( ent, ent, SAY_TELL, VOICECHAT_KILLGAUNTLET, qfalse );
-				}
-			} else {
-				if (!(who->r.svFlags & SVF_BOT)) {
-					G_Voice( ent, who, SAY_TELL, VOICECHAT_KILLINSULT, qfalse );	// and I killed them with something else
-				}
-				if (!(ent->r.svFlags & SVF_BOT)) {
-					G_Voice( ent, ent, SAY_TELL, VOICECHAT_KILLINSULT, qfalse );
-				}
-			}
-			ent->client->lastkilled_client = -1;
-			return;
-		}
-	}
-
-	if (g_gametype.integer >= GT_TEAM) {
-		// praise a team mate who just got a reward
-		for(i = 0; i < MAX_CLIENTS; i++) {
-			who = g_entities + i;
-			if (who->client && who != ent && who->client->sess.sessionTeam == ent->client->sess.sessionTeam) {
-				if (who->client->rewardTime > level.time) {
-					if (!(who->r.svFlags & SVF_BOT)) {
-						G_Voice( ent, who, SAY_TELL, VOICECHAT_PRAISE, qfalse );
-					}
-					if (!(ent->r.svFlags & SVF_BOT)) {
-						G_Voice( ent, ent, SAY_TELL, VOICECHAT_PRAISE, qfalse );
-					}
-					return;
-				}
-			}
-		}
-	}
-
-	// just say something
-	G_Voice( ent, NULL, SAY_ALL, VOICECHAT_TAUNT, qfalse );
-}
-#else
 /*
 ==================
 IsAvailableMap
@@ -1753,7 +1376,6 @@ static qboolean IsAvailableMap(const char *mapname) {
 
 	return f ? qtrue : qfalse ;
 }
-#endif
 
 
 static char	*gc_orders[] = {
@@ -1817,23 +1439,12 @@ void Cmd_Where_f( gentity_t *ent ) {
 }
 
 static const char *gameNames[] = {
-#ifndef SMOKINGUNS
-	"Free For All",
-	"Tournament",
-	"Single Player",
-	"Team Deathmatch",
-	"Capture the Flag",
-	"One Flag CTF",
-	"Overload",
-	"Harvester"
-#else
 	"Deathmatch",
 	"Duel",
 	"Single Player",
 	"Team Deathmatch",
 	"Round Teamplay",
 	"Bank Robbery",
-#endif
 };
 
 /*
@@ -1856,7 +1467,6 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 		return;
 	}
 
-#ifdef SMOKINGUNS
 	// Joe Kari: muted player can't callvote... hihihi ^^ 
 	if ( ent->client->pers.muted ) {
 		trap_SendServerCommand( ent-g_entities, "print \"You try to call a vote, but nobody can hear your voice.\n\"" );
@@ -1872,7 +1482,6 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 		trap_SendServerCommand( ent-g_entities, va("cp \"Level has just begun, wait %i seconds\n\"", diff ) );
 		return;
 	}
-#endif
 	if ( level.voteTime ) {
 		trap_SendServerCommand( ent-g_entities, "print \"A vote is already in progress.\n\"" );
 		trap_SendServerCommand( ent-g_entities, "cp \"A vote is already in progress\n\"" );
@@ -1885,9 +1494,6 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 		return;
 	}
 	
-#ifndef SMOKINGUNS
-	if ( ent->client->sess.sessionTeam == TEAM_SPECTATOR ) {
-#else
 	// Tequila: g_voteDelay can now be set to the number of seconds a player must wait between 2 votes
 	if ( ent->client->pers.lastVoteTime > 0 && level.time < ent->client->pers.lastVoteTime + g_voteDelay.integer * 1000 ) {
 		diff = ( ent->client->pers.lastVoteTime + g_voteDelay.integer * 1000 - level.time ) / 1000 ;
@@ -1897,7 +1503,6 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 	}
 	
 	if ( ent->client->sess.sessionTeam == TEAM_SPECTATOR && (g_gametype.integer != GT_DUEL || ent->client->realspec)) {
-#endif
 		trap_SendServerCommand( ent-g_entities, "print \"Can't call a vote as spectator.\n\"" );
 		trap_SendServerCommand( ent-g_entities, "cp \"Can't call a vote as spectator\n\"" );
 		return;
@@ -1919,23 +1524,6 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 		}
 	}
 
-#ifndef SMOKINGUNS
-	if ( !Q_stricmp( arg1, "map_restart" ) ) {
-	} else if ( !Q_stricmp( arg1, "nextmap" ) ) {
-	} else if ( !Q_stricmp( arg1, "map" ) ) {
-	} else if ( !Q_stricmp( arg1, "g_gametype" ) ) {
-	} else if ( !Q_stricmp( arg1, "kick" ) ) {
-	} else if ( !Q_stricmp( arg1, "clientkick" ) ) {
-	} else if ( !Q_stricmp( arg1, "g_doWarmup" ) ) {
-	} else if ( !Q_stricmp( arg1, "timelimit" ) ) {
-	} else if ( !Q_stricmp( arg1, "fraglimit" ) ) {
-	} else {
-		trap_SendServerCommand( ent-g_entities, "print \"Invalid vote string.\n\"" );
-		trap_SendServerCommand( ent-g_entities, va("print \"Invalid vote string command: %s\n\"",arg1) );
-		trap_SendServerCommand( ent-g_entities, "print \"Vote commands are: map_restart, nextmap, map <mapname>, g_gametype <n>, kick <player>, clientkick <clientnum>, g_doWarmup, timelimit <time>, fraglimit <frags>.\n\"" );
-		return;
-	}
-#else
 	// Validate argument, it can be an integer
 	if ( !Q_stricmp( arg1, "map_restart" ) && (!strlen(arg2) || !strcmp(arg2,va("%i",atoi(arg2)))) ) {
 	} else if ( !Q_stricmp( arg1, "nextmap" ) ) {
@@ -1979,7 +1567,6 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 		trap_SendServerCommand( ent-g_entities, "cp \"No vote kick here\n\"" );
 		return;
 	}
-#endif
 
 	// if there is still a vote to be executed
 	if ( level.voteExecuteTime ) {
@@ -1990,13 +1577,8 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 	// special case for g_gametype, check for bad values
 	if ( !Q_stricmp( arg1, "g_gametype" ) ) {
 		i = atoi( arg2 );
-#ifndef SMOKINGUNS
-		if( i == GT_SINGLE_PLAYER || i < GT_FFA || i >= GT_MAX_GAME_TYPE) {
-			trap_SendServerCommand( ent-g_entities, "print \"Invalid gametype.\n\"" );
-#else
 		if( i == GT_SINGLE_PLAYER || i < GT_FFA || i > GT_RTP) {
 			trap_SendServerCommand( ent-g_entities, va("print \"Invalid gametype: %s\n\"",arg2) );
-#endif
 			return;
 		}
 
@@ -2005,23 +1587,11 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 	} else if ( !Q_stricmp( arg1, "map" ) ) {
 		// special case for map changes, we want to reset the nextmap setting
 		// this allows a player to change maps, but not upset the map rotation
-#ifndef SMOKINGUNS
-		char	s[MAX_STRING_CHARS];
-
-		trap_Cvar_VariableStringBuffer( "nextmap", s, sizeof(s) );
-		if (*s) {
-			Com_sprintf( level.voteString, sizeof( level.voteString ), "%s %s; set nextmap \"%s\"", arg1, arg2, s );
-		} else {
-			Com_sprintf( level.voteString, sizeof( level.voteString ), "%s %s", arg1, arg2 );
-		}
-#else
 		// Joe Kari : calling a vote for a /map command is not supposed to change 'nextmap' cvar
 		// We removed this code, this is not usefull anymore since I have modified server/sv_init.c to never
 		// turn 'nextmap' to 'map_restart 0'
 		Com_sprintf( level.voteString, sizeof( level.voteString ), "%s %s", arg1, arg2 );
-#endif
 		Com_sprintf( level.voteDisplayString, sizeof( level.voteDisplayString ), "%s", level.voteString );
-#ifdef SMOKINGUNS
 	} else if ( !Q_stricmp( arg1, "mapcycle" ) ) {	// Joe Kari: allow player to vote for a mapcycle
 
 		char mapcycles[ MAX_STRING_CHARS ];
@@ -2099,7 +1669,6 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 
 		Com_sprintf( level.voteString, sizeof( level.voteString ), "%s %d", arg1, i );
 		Com_sprintf( level.voteDisplayString, sizeof( level.voteDisplayString ), "%s minutes", level.voteString );
-#endif
 	} else if ( !Q_stricmp( arg1, "nextmap" ) ) {
 		char	s[MAX_STRING_CHARS];
 
@@ -2117,11 +1686,9 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 
 	trap_SendServerCommand( -1, va("print \"%s called a vote.\n\"", ent->client->pers.netname ) );
 
-#ifdef SMOKINGUNS
 	// Tequila: Log the callvote string
 	G_LogPrintf( "callvote: %s : %s\n", ent->client->pers.netname, level.voteString);
 	PushMinilogf( "CALLVOTE: %i > %s", ent->s.number , level.voteString );
-#endif
 
 	// start the voting, the caller automatically votes yes
 	level.voteTime = level.time;
@@ -2158,11 +1725,7 @@ void Cmd_Vote_f( gentity_t *ent ) {
 		trap_SendServerCommand( ent-g_entities, "print \"Vote already cast.\n\"" );
 		return;
 	}
-#ifndef SMOKINGUNS
-	if ( ent->client->sess.sessionTeam == TEAM_SPECTATOR ) {
-#else
 	if ( ent->client->sess.sessionTeam == TEAM_SPECTATOR && (g_gametype.integer != GT_DUEL || ent->client->realspec)) {
-#endif
 		trap_SendServerCommand( ent-g_entities, "print \"Not allowed to vote as spectator.\n\"" );
 		return;
 	}
@@ -2210,7 +1773,6 @@ void Cmd_CallTeamVote_f( gentity_t *ent ) {
 		return;
 	}
 
-#ifdef SMOKINGUNS
 	// Joe Kari: muted player can't callvote... hihihi ^^ 
 	if ( ent->client->pers.muted ) {
 		trap_SendServerCommand( ent-g_entities, "print \"You try to call a vote, but nobody can hear your voice.\n\"" );
@@ -2226,7 +1788,6 @@ void Cmd_CallTeamVote_f( gentity_t *ent ) {
 		trap_SendServerCommand( ent-g_entities, va("cp \"Level has just begun, wait %i seconds\n\"", diff ) );
 		return;
 	}
-#endif
 	if ( level.teamVoteTime[cs_offset] ) {
 		trap_SendServerCommand( ent-g_entities, "print \"A team vote is already in progress.\n\"" );
 		trap_SendServerCommand( ent-g_entities, "cp \"A team vote is already in progress\n\"" );
@@ -2239,9 +1800,6 @@ void Cmd_CallTeamVote_f( gentity_t *ent ) {
 		return;
 	}
 	
-#ifndef SMOKINGUNS
-	if ( ent->client->sess.sessionTeam == TEAM_SPECTATOR ) {
-#else
 	// Tequila: g_voteDelay can now be set to the number of seconds a player must wait between 2 votes
 	if ( level.time <= ent->client->pers.lastVoteTime + g_voteDelay.integer * 1000 ) {
 		diff = ( ent->client->pers.lastVoteTime + g_voteDelay.integer * 1000 - level.time ) / 1000 ;
@@ -2250,7 +1808,6 @@ void Cmd_CallTeamVote_f( gentity_t *ent ) {
 		return;
 	}
 	if ( ent->client->sess.sessionTeam == TEAM_SPECTATOR && (g_gametype.integer != GT_DUEL || ent->client->realspec)) {
-#endif
 		trap_SendServerCommand( ent-g_entities, "print \"Can't call a vote as spectator.\n\"" );
 		trap_SendServerCommand( ent-g_entities, "cp \"Can't call a vote as spectator\n\"" );
 		return;
@@ -2375,11 +1932,7 @@ void Cmd_TeamVote_f( gentity_t *ent ) {
 		trap_SendServerCommand( ent-g_entities, "print \"Team vote already cast.\n\"" );
 		return;
 	}
-#ifndef SMOKINGUNS
-	if ( ent->client->sess.sessionTeam == TEAM_SPECTATOR ) {
-#else
 	if ( ent->client->sess.sessionTeam == TEAM_SPECTATOR && (g_gametype.integer != GT_DUEL || ent->client->realspec)) {
-#endif
 		trap_SendServerCommand( ent-g_entities, "print \"Not allowed to vote as spectator.\n\"" );
 		return;
 	}
@@ -2463,7 +2016,6 @@ void Cmd_Stats_f( gentity_t *ent ) {
 Cmd_DropWeapon_f
 =================
 */
-#ifdef SMOKINGUNS
 void Cmd_DropWeapon_f( gentity_t *ent, int weapon ) {
 
 	gclient_t	*client;
@@ -2772,7 +2324,6 @@ void Cmd_BuyItem_f( gentity_t *ent, qboolean cgame) {
 	}
 	ent->client->ps.stats[STAT_MONEY] -= prize;
 }
-#endif
 
 
 /*
@@ -2804,41 +2355,10 @@ void ClientCommand( int clientNum ) {
 		Cmd_Tell_f ( ent );
 		return;
 	}
-#ifdef SMOKINGUNS
 	if (Q_stricmp (cmd, "secret") == 0) {
 		Cmd_Secret_f ( ent );
 		return;
 	}
-#else
-	if (Q_stricmp (cmd, "vsay") == 0) {
-		Cmd_Voice_f (ent, SAY_ALL, qfalse, qfalse);
-		return;
-	}
-	if (Q_stricmp (cmd, "vsay_team") == 0) {
-		Cmd_Voice_f (ent, SAY_TEAM, qfalse, qfalse);
-		return;
-	}
-	if (Q_stricmp (cmd, "vtell") == 0) {
-		Cmd_VoiceTell_f ( ent, qfalse );
-		return;
-	}
-	if (Q_stricmp (cmd, "vosay") == 0) {
-		Cmd_Voice_f (ent, SAY_ALL, qfalse, qtrue);
-		return;
-	}
-	if (Q_stricmp (cmd, "vosay_team") == 0) {
-		Cmd_Voice_f (ent, SAY_TEAM, qfalse, qtrue);
-		return;
-	}
-	if (Q_stricmp (cmd, "votell") == 0) {
-		Cmd_VoiceTell_f ( ent, qtrue );
-		return;
-	}
-	if (Q_stricmp (cmd, "vtaunt") == 0) {
-		Cmd_VoiceTaunt_f ( ent );
-		return;
-	}
-#endif
 	if (Q_stricmp (cmd, "score") == 0) {
 		Cmd_Score_f (ent);
 		return;
@@ -2867,17 +2387,9 @@ void ClientCommand( int clientNum ) {
 	else if (Q_stricmp (cmd, "follow") == 0)
 		Cmd_Follow_f (ent);
 	else if (Q_stricmp (cmd, "follownext") == 0)
-#ifndef SMOKINGUNS
-		Cmd_FollowCycle_f (ent, 1);
-#else
 		ChaseCam_Start(ent, 1);
-#endif
 	else if (Q_stricmp (cmd, "followprev") == 0)
-#ifndef SMOKINGUNS
-		Cmd_FollowCycle_f (ent, -1);
-#else
 		ChaseCam_Start(ent, -1);
-#endif
 	else if (Q_stricmp (cmd, "team") == 0)
 		Cmd_Team_f (ent);
 	else if (Q_stricmp (cmd, "where") == 0)
@@ -2896,7 +2408,6 @@ void ClientCommand( int clientNum ) {
 		Cmd_SetViewpos_f( ent );
 	else if (Q_stricmp (cmd, "stats") == 0)
 		Cmd_Stats_f( ent );
-#ifdef SMOKINGUNS
 	else if (Q_stricmp (cmd, "dropweapon") == 0)
 		Cmd_DropWeapon_f( ent, 0 );
 	else if (Q_stricmp(cmd, "buy" ) == 0)
@@ -2912,7 +2423,6 @@ void ClientCommand( int clientNum ) {
 		if(CheatsOk( ent ))
 			SetTeam(ent, "b");
 	}
-#endif
 	else
 		trap_SendServerCommand( clientNum, va("print \"unknown cmd %s\n\"", cmd ) );
 }

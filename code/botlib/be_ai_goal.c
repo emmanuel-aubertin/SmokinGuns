@@ -99,11 +99,6 @@ typedef enum {
 
 	GT_TEAM,			// team deathmatch
 	GT_CTF,				// capture the flag
-#ifdef MISSIONPACK
-	GT_1FCTF,
-	GT_OBELISK,
-	GT_HARVESTER,
-#endif
 	GT_MAX_GAME_TYPE
 } gametype_t;
 
@@ -1301,15 +1296,11 @@ int BotChooseLTGItem(int goalstate, vec3_t origin, int *inventory, int travelfla
 	if (!areanum || !AAS_AreaReachability(areanum))
 	{
 		//use the last valid area the bot was in
-#ifndef SMOKINGUNS
-		areanum = gs->lastreachabilityarea;
-#else
 		// Bugfix by The Doctor
 		// http://www.smokin-guns.org/viewtopic.php?t=2382&start=15
 		if (gs->lastreachabilityarea>0) {
 			areanum = gs->lastreachabilityarea;
 		}
-#endif
 	} //end if
 	//remember the last area with reachabilities the bot was in
 	gs->lastreachabilityarea = areanum;

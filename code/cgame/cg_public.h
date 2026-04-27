@@ -184,9 +184,6 @@ typedef enum {
 	CG_CEIL,
 	CG_TESTPRINTINT,
 	CG_TESTPRINTFLOAT,
-#ifndef SMOKINGUNS
-	CG_ACOS
-#else
 	CG_ACOS,
 
 	/// Smokin' Guns specific syscalls
@@ -194,7 +191,6 @@ typedef enum {
 	CG_R_CULL_SPHERE,
 	CG_R_FRUSTUM_PLANE,
 	CG_GETENV
-#endif
 } cgameImport_t;
 
 
@@ -249,7 +245,6 @@ typedef enum {
 
 //----------------------------------------------
 // hika comments: this part Spoon added is only for the mod
-#ifdef SMOKINGUNS
 
 //mapinfo ny Spoon
 
@@ -285,4 +280,3 @@ int	trap_CM_BoxTrace_New( trace_t *results, const vec3_t start, const vec3_t end
 #define COINS 7
 #define	BILLS 15
 
-#endif

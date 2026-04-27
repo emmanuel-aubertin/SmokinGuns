@@ -26,11 +26,6 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 // g_client.c -- client functions that don't happen every frame
 
-#ifndef SMOKINGUNS
-static vec3_t	playerMins = {-15, -15, -24};
-static vec3_t	playerMaxs = {15, 15, 32};
-#endif
-
 /*QUAKED info_player_deathmatch (1 0 1) (-16 -16 -24) (16 16 32) initial
 potential spawning position for deathmatch games.
 The first time a player enters the game, they will be at an 'initial' spot.
@@ -64,7 +59,6 @@ The intermission will be viewed from this point.  Target an info_notnull for the
 */
 void SP_info_player_intermission( gentity_t *ent ) {
 
-#ifdef SMOKINGUNS
 	if(g_gametype.integer != GT_DUEL)
 		return;
 
@@ -75,7 +69,6 @@ void SP_info_player_intermission( gentity_t *ent ) {
 	G_SpawnInt( "part", "0", &ent->s.eventParm);
 
 	trap_LinkEntity(ent);
-#endif
 }
 /*
 ==========================
@@ -83,7 +76,6 @@ G_AnimLength
 by Spoon
 ==========================
 */
-#ifdef SMOKINGUNS
 int G_AnimLength( int anim, int weapon) {
 	int length;
 
@@ -98,7 +90,6 @@ int G_AnimLength( int anim, int weapon) {
 
 	return length;
 }
-#endif
 
 
 
@@ -218,20 +209,13 @@ SelectRandomFurthestSpawnPoint
 Chooses a player start, deathmatch start, etc
 ============
 */
-#ifndef SMOKINGUNS
-gentity_t *SelectRandomFurthestSpawnPoint ( vec3_t avoidPoint, vec3_t origin, vec3_t angles, qboolean isbot ) {
-#else
 gentity_t *SelectRandomFurthestSpawnPoint ( vec3_t avoidPoint, vec3_t origin, vec3_t angles, qboolean isbot,
 										   int mappart, gclient_t *client) {
-#endif
 	gentity_t	*spot;
 	vec3_t		delta;
 	float		dist;
 	float		list_dist[MAX_SPAWN_POINTS];
 	gentity_t	*list_spot[MAX_SPAWN_POINTS];
-#ifndef SMOKINGUNS
-	int			numSpots, rnd, i, j;
-#else
 	int			numSpots, rnd, i, j, ignoreTeam;
 	gentity_t	*allSpot[MAX_SPAWN_POINTS];
 	qboolean	telefragSpot[MAX_SPAWN_POINTS];
@@ -240,17 +224,11 @@ gentity_t *SelectRandomFurthestSpawnPoint ( vec3_t avoidPoint, vec3_t origin, ve
 	int			numAvailSpots;
 	qboolean perfectSpot = qfalse, telefrag;
 	int developer;
-#endif
 
 	numSpots = 0;
 	spot = NULL;
 
 	while ((spot = G_Find (spot, FOFS(classname), "info_player_deathmatch")) != NULL) {
-#ifndef SMOKINGUNS
-		if ( SpotWouldTelefrag( spot ) ) {
-			continue;
-		}
-#else
 		telefrag = SpotWouldTelefrag( spot );
 		if (g_gametype.integer != GT_DUEL) {
 			if (numAllSpots < MAX_SPAWN_POINTS) {
@@ -290,7 +268,6 @@ gentity_t *SelectRandomFurthestSpawnPoint ( vec3_t avoidPoint, vec3_t origin, ve
 			continue;
 
 		// spots are inserted in sorted order, furthest away first
-#endif
 
 		if(((spot->flags & FL_NO_BOTS) && isbot) ||
 		   ((spot->flags & FL_NO_HUMANS) && !isbot))
@@ -331,12 +308,10 @@ gentity_t *SelectRandomFurthestSpawnPoint ( vec3_t avoidPoint, vec3_t origin, ve
 		}
 	}
 
-#ifdef SMOKINGUNS
 	if(g_gametype.integer == GT_DUEL){
 		G_Printf("bug! couldn't find duel-spawnpoint!\n");
 		return NULL;
 	}
-#endif
 
 	if (!numSpots)
 	{
@@ -346,23 +321,10 @@ gentity_t *SelectRandomFurthestSpawnPoint ( vec3_t avoidPoint, vec3_t origin, ve
 			G_Error( "Couldn't find a spawn point" );
 
 		VectorCopy (spot->s.origin, origin);
-#ifndef SMOKINGUNS
-		origin[2] += 9;
-#endif
 		VectorCopy (spot->s.angles, angles);
 		return spot;
 	}
 
-#ifndef SMOKINGUNS
-	// select a random spot from the spawn points furthest away
-	rnd = random() * (numSpots / 2);
-
-	VectorCopy (list_spot[rnd]->s.origin, origin);
-	origin[2] += 9;
-	VectorCopy (list_spot[rnd]->s.angles, angles);
-
-	return list_spot[rnd];
-#else
 	ignoreTeam = (g_gametype.integer == GT_TEAM)
 	             ? client->ps.persistant[PERS_TEAM] : -1;
 
@@ -503,7 +465,6 @@ gentity_t *SelectRandomFurthestSpawnPoint ( vec3_t avoidPoint, vec3_t origin, ve
 	}
 
 	return spot;
-#endif
 }
 
 /*
@@ -513,13 +474,8 @@ SelectSpawnPoint
 Chooses a player start, deathmatch start, etc
 ============
 */
-#ifndef SMOKINGUNS
-gentity_t *SelectSpawnPoint ( vec3_t avoidPoint, vec3_t origin, vec3_t angles, qboolean isbot ) {
-	return SelectRandomFurthestSpawnPoint( avoidPoint, origin, angles, isbot );
-#else
 gentity_t *SelectSpawnPoint ( vec3_t avoidPoint, vec3_t origin, vec3_t angles, qboolean isbot, int mappart, gclient_t *client ) {
 	return SelectRandomFurthestSpawnPoint( avoidPoint, origin, angles, isbot, mappart, client );
-#endif
 
 	/*
 	gentity_t	*spot;
@@ -558,11 +514,7 @@ Try to find a spawn point marked 'initial', otherwise
 use normal spawn selection.
 ============
 */
-#ifndef SMOKINGUNS
-gentity_t *SelectInitialSpawnPoint( vec3_t origin, vec3_t angles, qboolean isbot ) {
-#else
 gentity_t *SelectInitialSpawnPoint( vec3_t origin, vec3_t angles, qboolean isbot, int mappart, gclient_t *client) {
-#endif
 	gentity_t	*spot;
 
 	spot = NULL;
@@ -580,16 +532,9 @@ gentity_t *SelectInitialSpawnPoint( vec3_t origin, vec3_t angles, qboolean isbot
 	}
 
 	if (!spot || SpotWouldTelefrag(spot))
-#ifndef SMOKINGUNS
-		return SelectSpawnPoint(vec3_origin, origin, angles, isbot);
-#else
 		return SelectSpawnPoint( vec3_origin, origin, angles, isbot, mappart, client );
-#endif
 
 	VectorCopy (spot->s.origin, origin);
-#ifndef SMOKINGUNS
-	origin[2] += 9;
-#endif
 	VectorCopy (spot->s.angles, angles);
 
 	return spot;
@@ -601,13 +546,8 @@ SelectSpectatorSpawnPoint
 
 ============
 */
-#ifndef SMOKINGUNS
-gentity_t *SelectSpectatorSpawnPoint( vec3_t origin, vec3_t angles ) {
-	FindIntermissionPoint();
-#else
 gentity_t *SelectSpectatorSpawnPoint( vec3_t origin, vec3_t angles, int mappart) {
 	FindIntermissionPoint(mappart);
-#endif
 
 	VectorCopy( level.intermission_origin, origin );
 	VectorCopy( level.intermission_angle, angles );
@@ -641,25 +581,6 @@ void InitBodyQue (void) {
 	}
 }
 
-#ifndef SMOKINGUNS
-/*
-=============
-BodySink
-
-After sitting around for five seconds, fall into the ground and dissapear
-=============
-*/
-void BodySink( gentity_t *ent ) {
-	if ( level.time - ent->timestamp > 6500 ) {
-		// the body ques are never actually freed, they are just unlinked
-		trap_UnlinkEntity( ent );
-		ent->physicsObject = qfalse;
-		return;
-	}
-	ent->nextthink = level.time + 100;
-	ent->s.pos.trBase[2] -= 1;
-}
-#else
 /*
 =============
 BodySink
@@ -697,7 +618,6 @@ void BodySink( gentity_t *ent ) {
 		ent->s.pos.trBase[2] -= 1;
 	}
 }
-#endif
 
 /*
 =============
@@ -708,10 +628,6 @@ just like the existing corpse to leave behind.
 =============
 */
 void CopyToBodyQue( gentity_t *ent ) {
-#ifndef SMOKINGUNS
-	gentity_t	*e;
-	int i;
-#endif
 	gentity_t		*body;
 	int			contents;
 
@@ -728,33 +644,9 @@ void CopyToBodyQue( gentity_t *ent ) {
 	level.bodyQueIndex = (level.bodyQueIndex + 1) % BODY_QUEUE_SIZE;
 
 	body->s = ent->s;
-#ifdef SMOKINGUNS
 	body->s.eType = ET_PLAYER;
-#endif
 	body->s.eFlags = EF_DEAD;		// clear EF_TALK, etc
-#ifndef SMOKINGUNS
-	if ( ent->s.eFlags & EF_KAMIKAZE ) {
-		body->s.eFlags |= EF_KAMIKAZE;
-
-		// check if there is a kamikaze timer around for this owner
-		for (i = 0; i < level.num_entities; i++) {
-			e = &g_entities[i];
-			if (!e->inuse)
-				continue;
-			if (e->activator != ent)
-				continue;
-			if (strcmp(e->classname, "kamikaze timer"))
-				continue;
-			e->activator = body;
-			break;
-		}
-	}
-#endif
-#ifndef SMOKINGUNS
-	body->s.powerups = 0;	// clear powerups
-#else
 	body->s.powerups &= ~(1 << PW_GOLD);
-#endif
 	body->s.loopSound = 0;	// clear lava burning
 	body->s.number = body - g_entities;
 	body->timestamp = level.time;
@@ -769,25 +661,6 @@ void CopyToBodyQue( gentity_t *ent ) {
 	}
 	body->s.event = 0;
 
-#ifndef SMOKINGUNS
-	// change the animation to the last-frame only, so the sequence
-	// doesn't repeat anew for the body
-	switch ( body->s.legsAnim & ~ANIM_TOGGLEBIT ) {
-	case BOTH_DEATH1:
-	case BOTH_DEAD1:
-		body->s.torsoAnim = body->s.legsAnim = BOTH_DEAD1;
-		break;
-	case BOTH_DEATH2:
-	case BOTH_DEAD2:
-		body->s.torsoAnim = body->s.legsAnim = BOTH_DEAD2;
-		break;
-	case BOTH_DEATH3:
-	case BOTH_DEAD3:
-	default:
-		body->s.torsoAnim = body->s.legsAnim = BOTH_DEAD3;
-		break;
-	}
-#else
 	if(g_gametype.integer != GT_DUEL || !ent->client->specwatch){
 		// change the animation to the last-frame only, so the sequence
 		// doesn't repeat anew for the body
@@ -835,7 +708,6 @@ void CopyToBodyQue( gentity_t *ent ) {
 		body->s.torsoAnim = ent->s.torsoAnim;
 		body->s.legsAnim = LEGS_IDLE;
 	}
-#endif
 
 	body->r.svFlags = ent->r.svFlags;
 	VectorCopy (ent->r.mins, body->r.mins);
@@ -847,34 +719,18 @@ void CopyToBodyQue( gentity_t *ent ) {
 	body->r.contents = CONTENTS_CORPSE;
 	body->r.ownerNum = ent->s.number;
 
-#ifndef SMOKINGUNS
-	body->nextthink = level.time + 5000;
-#else
 	body->nextthink = level.time + 4000;
-#endif
 	body->think = BodySink;
 
-#ifndef SMOKINGUNS
-	body->die = body_die;
-#else
 	body->die = 0;
-#endif
 
 	// don't take more damage if already gibbed
-#ifndef SMOKINGUNS
-	if ( ent->health <= GIB_HEALTH ) {
-		body->takedamage = qfalse;
-	} else {
-		body->takedamage = qtrue;
-	}
-#else
 	body->takedamage = qfalse;
 
 	if( g_gametype.integer >= GT_RTP)
 		body->round_or_duel = g_round;
 	else if( g_gametype.integer == GT_DUEL)
 		body->round_or_duel = g_session;
-#endif
 
 
 	VectorCopy ( body->s.pos.trBase, body->r.currentOrigin );
@@ -934,7 +790,6 @@ int TeamCount( int ignoreClientNum, team_t team ) {
 			continue;
 		}
 
-#ifdef SMOKINGUNS
 		if ( (g_gametype.integer >= GT_RTP || g_gametype.integer == GT_DUEL) &&
 			level.clients[i].pers.connected != CON_CONNECTED )
 			continue;
@@ -942,7 +797,6 @@ int TeamCount( int ignoreClientNum, team_t team ) {
 		if(g_gametype.integer == GT_DUEL && team == TEAM_SPECTATOR &&
 			g_entities[i].client->realspec)
 			continue;
-#endif
 
 		if ( level.clients[i].sess.sessionTeam == team ) {
 			count++;
@@ -952,7 +806,6 @@ int TeamCount( int ignoreClientNum, team_t team ) {
 	return count;
 }
 
-#ifdef SMOKINGUNS
 int MappartCount( int ignoreClientNum, int team ) {
 	int		i;
 	int		count = 0;
@@ -980,7 +833,6 @@ int MappartCount( int ignoreClientNum, int team ) {
 
 	return count;
 }
-#endif
 
 /*
 ================
@@ -1015,14 +867,9 @@ PickTeam
 team_t PickTeam( int ignoreClientNum ) {
 	int		counts[TEAM_NUM_TEAMS];
 
-#ifndef SMOKINGUNS
-	counts[TEAM_BLUE] = TeamCount( ignoreClientNum, TEAM_BLUE );
-	counts[TEAM_RED] = TeamCount( ignoreClientNum, TEAM_RED );
-#else
 	// Joe Kari: TeamCount ignore TEAM_X_SPECTATOR if called for TEAM_X
 	counts[TEAM_BLUE] = TeamCount( ignoreClientNum, TEAM_BLUE ) + TeamCount( ignoreClientNum, TEAM_BLUE_SPECTATOR ) ;
 	counts[TEAM_RED] = TeamCount( ignoreClientNum, TEAM_RED ) + TeamCount( ignoreClientNum, TEAM_RED_SPECTATOR ) ;
-#endif
 	
 	if ( counts[TEAM_BLUE] > counts[TEAM_RED] ) {
 		return TEAM_RED;
@@ -1044,7 +891,6 @@ ForceUniqueName
 Tequila: Forces client's name to be unique
 ===========
 */
-#ifdef SMOKINGUNS
 static qboolean ForceUniqueName( int clientNum ) {
 	int	i, star=0, len;
 	char tag[MAX_NAME_LENGTH];
@@ -1110,7 +956,6 @@ static void ForceClientSkin( gclient_t *client, char *model, const char *skin ) 
 	Q_strcat(model, MAX_QPATH, "/");
 	Q_strcat(model, MAX_QPATH, skin);
 }
-#endif
 
 /*
 ===========
@@ -1165,25 +1010,18 @@ static void ClientCleanName(const char *in, char *out, int outSize)
 		outpos++;
 	}
 
-#ifdef SMOKINGUNS
 	// Tequila: Discard trailing spaces and stars (stars are reserved at this position)
 	while ( outpos && ( (out[outpos-1] == ' ') || (out[outpos-1] == '*') ) )
 		outpos--;
-#endif
 
 	out[outpos] = '\0';
 
-#ifndef SMOKINGUNS
-	// don't allow empty names
-	if( *out == '\0' || colorlessLen == 0)
-#else
 	// Tequila: Don't allow leading numbers as it can confuse ClientForString() in g_svcmds.c
 	while ( *out != '\0' && *out >= '0' && *out <= '9' )
 		Q_strncpyz( out, out+1, outSize );
 
 	// Tequila: Don't allow empty names and reserved word
 	if( *out == '\0' || colorlessLen == 0 || !Q_stricmp(out,"all") || !Q_stricmp(out,"allbots") )
-#endif
 		Q_strncpyz(out, "UnnamedPlayer", outSize );
 }
 
@@ -1207,17 +1045,11 @@ void ClientUserinfoChanged( int clientNum ) {
 	char	headModel[MAX_QPATH];
 	char	oldname[MAX_STRING_CHARS];
 	gclient_t	*client;
-#ifndef SMOKINGUNS
-	char	c1[MAX_INFO_STRING];
-	char	c2[MAX_INFO_STRING];
-#endif
 	char	redTeam[MAX_INFO_STRING];
 	char	blueTeam[MAX_INFO_STRING];
 	char	userinfo[MAX_INFO_STRING];
-#ifdef SMOKINGUNS
 	char	version[MAX_INFO_STRING];
 	char	md5[MAX_INFO_STRING];
-#endif
 
 	ent = g_entities + clientNum;
 	client = ent->client;
@@ -1245,7 +1077,6 @@ void ClientUserinfoChanged( int clientNum ) {
 		client->pers.predictItemPickup = qtrue;
 	}
 
-#ifdef SMOKINGUNS
 //unlagged - client options
 	// see if the player has opted out
 	s = Info_ValueForKey( userinfo, "cg_delag" );
@@ -1280,16 +1111,12 @@ void ClientUserinfoChanged( int clientNum ) {
 	s = Info_ValueForKey( userinfo, "cg_plOut" );
 	client->pers.plOut = g_cheats.integer ? atoi( s ) : 0 ;
 //unlagged - client options
-#endif
 
 	// set name
 	Q_strncpyz ( oldname, client->pers.netname, sizeof( oldname ) );
 	s = Info_ValueForKey (userinfo, "name");
 	ClientCleanName( s, client->pers.netname, sizeof(client->pers.netname) );
 
-#ifndef SMOKINGUNS
-	if ( client->sess.sessionTeam == TEAM_SPECTATOR ) {
-#else
 	// Tequila: Be sure the name is really unique or drop the client
 	if (!ForceUniqueName( clientNum )) {
 		// We should only came here in extremely rare case and surely not with fair cowboys...
@@ -1302,20 +1129,12 @@ void ClientUserinfoChanged( int clientNum ) {
 	}
 
 	if ( client->sess.sessionTeam >= TEAM_SPECTATOR ) {
-#endif
 		if ( client->sess.spectatorState == SPECTATOR_SCOREBOARD ) {
 			Q_strncpyz( client->pers.netname, "scoreboard", sizeof(client->pers.netname) );
 		}
 	}
 
 	if ( client->pers.connected == CON_CONNECTED ) {
-#ifndef SMOKINGUNS
-		if ( strcmp( oldname, client->pers.netname ) ) {
-			trap_SendServerCommand( -1, va("print \"%s" S_COLOR_WHITE " renamed to %s\n\"", oldname,
-				client->pers.netname) );
-		}
-	}
-#else
 		// Tequila: Handle case player has set an empty name (see ClientCleanName)
 		if ( !strcmp("UnnamedPlayer",client->pers.netname) && oldname[0] ) {
 			// Don't allow rename to empty one
@@ -1381,26 +1200,13 @@ void ClientUserinfoChanged( int clientNum ) {
 	// Tequila: Synchronize anyway the set netname with the server known name
 	Info_SetValueForKey(userinfo, "name", client->pers.netname);
 	trap_SetUserinfo( clientNum, userinfo );
-#endif
 
 	// set max health
-#ifndef SMOKINGUNS
-	if (client->ps.powerups[PW_GUARD]) {
-		client->pers.maxHealth = 200;
-	} else {
-		health = atoi( Info_ValueForKey( userinfo, "handicap" ) );
-		client->pers.maxHealth = health;
-		if ( client->pers.maxHealth < 1 || client->pers.maxHealth > 100 ) {
-			client->pers.maxHealth = 100;
-		}
-	}
-#else
 	health = atoi( Info_ValueForKey( userinfo, "handicap" ) );
 	client->pers.maxHealth = health;
 	if ( client->pers.maxHealth < 1 || client->pers.maxHealth > 100 ) {
 		client->pers.maxHealth = 100;
 	}
-#endif
 	client->ps.stats[STAT_MAX_HEALTH] = client->pers.maxHealth;
 
 	// set model
@@ -1413,15 +1219,6 @@ void ClientUserinfoChanged( int clientNum ) {
 	}
 
 	// bots set their team a few frames later
-#ifndef SMOKINGUNS
-	if (g_gametype.integer >= GT_TEAM && g_entities[clientNum].r.svFlags & SVF_BOT) {
-		s = Info_ValueForKey( userinfo, "team" );
-		if ( !Q_stricmp( s, "red" ) || !Q_stricmp( s, "r" ) ) {
-			team = TEAM_RED;
-		} else if ( !Q_stricmp( s, "blue" ) || !Q_stricmp( s, "b" ) ) {
-			team = TEAM_BLUE;
-		} else {
-#else
 	if (g_gametype.integer >= GT_TEAM && ent->r.svFlags & SVF_BOT) {
 		s = Info_ValueForKey( userinfo, "team" );
 		if ( !Q_stricmp( s, "red" ) || !Q_stricmp( s, "r" ) || !Q_stricmp( s, "redspec" )) {
@@ -1434,13 +1231,11 @@ void ClientUserinfoChanged( int clientNum ) {
 				team = TEAM_BLUE_SPECTATOR;
 			else
 				team = TEAM_BLUE;
-#endif
 		} else {
 			// pick the team with the least number of players
 			team = PickTeam( clientNum );
 		}
 
-#ifdef SMOKINGUNS
 		if(client->sess.sessionTeam == TEAM_SPECTATOR) {
 			client->sess.sessionTeam = team;
 			switch ( team ) {
@@ -1457,7 +1252,6 @@ void ClientUserinfoChanged( int clientNum ) {
 					break ;
 			}
 		}
-#endif
 	}
 	else {
 		team = client->sess.sessionTeam;
@@ -1484,7 +1278,6 @@ void ClientUserinfoChanged( int clientNum ) {
 	}
 */
 
-#ifdef SMOKINGUNS
 	// team skin in Smokin' Guns
 	switch( team ) {
 	case TEAM_RED:
@@ -1498,20 +1291,7 @@ void ClientUserinfoChanged( int clientNum ) {
 		ForceClientSkin(client, headModel, "blue");
 		break;
 	}
-#endif
 
-#ifndef SMOKINGUNS
-	if (g_gametype.integer >= GT_TEAM) {
-		client->pers.teamInfo = qtrue;
-	} else {
-		s = Info_ValueForKey( userinfo, "teamoverlay" );
-		if ( ! *s || atoi( s ) != 0 ) {
-			client->pers.teamInfo = qtrue;
-		} else {
-			client->pers.teamInfo = qfalse;
-		}
-	}
-#else
 	// teamInfo
 	s = Info_ValueForKey( userinfo, "teamoverlay" );
 	if ( ! *s || atoi( s ) != 0 ) {
@@ -1519,7 +1299,6 @@ void ClientUserinfoChanged( int clientNum ) {
 	} else {
 		client->pers.teamInfo = qfalse;
 	}
-#endif
 	/*
 	s = Info_ValueForKey( userinfo, "cg_pmove_fixed" );
 	if ( !*s || atoi( s ) == 0 ) {
@@ -1536,13 +1315,8 @@ void ClientUserinfoChanged( int clientNum ) {
 	teamLeader = client->sess.teamLeader;
 
 	// colors
-#ifndef SMOKINGUNS
-	strcpy(c1, Info_ValueForKey( userinfo, "color1" ));
-	strcpy(c2, Info_ValueForKey( userinfo, "color2" ));
-#else
 	strcpy(version, Info_ValueForKey( userinfo, "cl_version" ));
 	strcpy(md5, Info_ValueForKey( userinfo, "cl_md5" ));
-#endif
 	strcpy(redTeam, Info_ValueForKey( userinfo, "g_redteam" ));
 	strcpy(blueTeam, Info_ValueForKey( userinfo, "g_blueteam" ));
 
@@ -1550,29 +1324,16 @@ void ClientUserinfoChanged( int clientNum ) {
 	// print scoreboards, display models, and play custom sounds
 	if (ent->r.svFlags & SVF_BOT)
 	{
-#ifndef SMOKINGUNS
-		s = va("n\\%s\\t\\%i\\model\\%s\\hmodel\\%s\\c1\\%s\\c2\\%s\\hc\\%i\\w\\%i\\l\\%i\\skill\\%s\\tt\\%d\\tl\\%d",
-			client->pers.netname, team, model, headModel, c1, c2,
-			client->pers.maxHealth, client->sess.wins, client->sess.losses,
-			Info_ValueForKey( userinfo, "skill" ), teamTask, teamLeader );
-#else
 		s = va("n\\%s\\t\\%i\\model\\%s\\hc\\%i\\w\\%i\\l\\%i\\skill\\%s\\tt\\%d\\tl\\%d",
 			client->pers.netname, client->sess.sessionTeam, model,
 			client->pers.maxHealth, client->sess.wins, client->sess.losses,
 			Info_ValueForKey( userinfo, "skill" ), teamTask, teamLeader);
-#endif
 	}
 	else
 	{
-#ifndef SMOKINGUNS
-		s = va("n\\%s\\t\\%i\\model\\%s\\hmodel\\%s\\g_redteam\\%s\\g_blueteam\\%s\\c1\\%s\\c2\\%s\\hc\\%i\\w\\%i\\l\\%i\\tt\\%d\\tl\\%d",
-			client->pers.netname, client->sess.sessionTeam, model, headModel, redTeam, blueTeam, c1, c2,
-			client->pers.maxHealth, client->sess.wins, client->sess.losses, teamTask, teamLeader);
-#else
 		s = va("\\n\\%s\\t\\%i\\model\\%s\\g_redteam\\%s\\g_blueteam\\%s\\hc\\%i\\w\\%i\\l\\%i\\tt\\%d\\tl\\%d\\v\\%s\\md5\\%s",
 			client->pers.netname, client->sess.sessionTeam, model, redTeam, blueTeam,
 			client->pers.maxHealth, client->sess.wins, client->sess.losses, teamTask, teamLeader, version, md5);
-#endif
 	}
 
 	trap_SetConfigstring( CS_PLAYERS+clientNum, s );
@@ -1634,7 +1395,6 @@ char *ClientConnect( int clientNum, qboolean firstTime, qboolean isBot ) {
 		}
 	}
 
-#ifdef SMOKINGUNS
 	// Check clients is valid. If g_checkClients is set, quake3 client will be
 	// discarded with a fair message immediately
 	if ( !isBot && g_checkClients.integer ) {
@@ -1642,7 +1402,6 @@ char *ClientConnect( int clientNum, qboolean firstTime, qboolean isBot ) {
 		if (!*value)
 			return "Please download " PRODUCT_NAME " " PRODUCT_VERSION " from " PRODUCT_URL ;
 	}
-#endif
 
 	// if a player reconnects quickly after a disconnect, the client disconnect may never be called, thus flag can get lost in the ether
 	if (ent->inuse) {
@@ -1660,16 +1419,10 @@ char *ClientConnect( int clientNum, qboolean firstTime, qboolean isBot ) {
 
 	client->pers.connected = CON_CONNECTING;
 
-#ifdef SMOKINGUNS
 	PushMinilogf( "CONNECT: %i" , clientNum ) ;
-#endif
 	// read or initialize the session data
 	if ( firstTime || level.newSession ) {
-#ifndef SMOKINGUNS
-		G_InitSessionData( client, userinfo );
-#else
 		G_InitSessionData( client, userinfo, isBot );
-#endif
 	}
 	G_ReadSessionData( client );
 
@@ -1679,21 +1432,17 @@ char *ClientConnect( int clientNum, qboolean firstTime, qboolean isBot ) {
 		if( !G_BotConnect( clientNum, !firstTime ) ) {
 			return "BotConnectfailed";
 		}
-#ifdef SMOKINGUNS
 		if(g_gametype.integer == GT_DUEL){
 			ent->client->realspec = qfalse;
 		}
-#endif
 	}
 
 	// get and distribute relevent parameters
 	G_LogPrintf( "ClientConnect: %i\n", clientNum );
 	ClientUserinfoChanged( clientNum );
-#ifdef SMOKINGUNS
 	// Tequila: cleanname must has been set if given name is valid
 	if(!client->pers.cleanname[0])
 		return "Invalid player name";
-#endif
 
 	// don't do the "xxx connected" messages if they were carried over from previous level
 	if ( firstTime ) {
@@ -1713,7 +1462,6 @@ char *ClientConnect( int clientNum, qboolean firstTime, qboolean isBot ) {
 //	if ( !client->areabits )
 //		client->areabits = G_Alloc( (trap_AAS_PointReachabilityAreaIndex( NULL ) + 7) / 8 );
 
-#ifdef SMOKINGUNS
 //unlagged - backward reconciliation #5
 	// announce it
 	if ( g_delagHitscan.integer ) {
@@ -1730,7 +1478,6 @@ char *ClientConnect( int clientNum, qboolean firstTime, qboolean isBot ) {
 		trap_SendConsoleCommand( EXEC_APPEND, "vstr onEvent_playerConnect\n" ) ;
 		trap_SendConsoleCommand( EXEC_APPEND , va( "vstr onEvent_playerUpTo%i\n" , g_humancount ) ) ;
 	}
-#endif
 
 	return NULL;
 }
@@ -1747,10 +1494,8 @@ and on transition between teams, but doesn't happen on respawns
 void ClientBegin( int clientNum ) {
 	gentity_t	*ent;
 	gclient_t	*client;
-#ifdef SMOKINGUNS
 	vec3_t		viewangles;
 	vec3_t		origin;
-#endif
 	int			flags;
 
 	ent = g_entities + clientNum;
@@ -1774,34 +1519,23 @@ void ClientBegin( int clientNum ) {
 	// want to make sure the teleport bit is set right
 	// so the viewpoint doesn't interpolate through the
 	// world to the new position
-#ifdef SMOKINGUNS
 	VectorCopy(client->ps.viewangles, viewangles);
 	VectorCopy(client->ps.origin, origin);
-#endif
 
 	flags = client->ps.eFlags;
 	memset( &client->ps, 0, sizeof( client->ps ) );
 	client->ps.eFlags = flags;
 
-#ifdef SMOKINGUNS
 	VectorCopy(viewangles, client->ps.viewangles);
 	VectorCopy(origin, client->ps.origin);
-#endif
 
 	// locate ent at a spawn point
 	ClientSpawn( ent );
 
-#ifndef SMOKINGUNS
-	if ( client->sess.sessionTeam != TEAM_SPECTATOR ) {
-		if ( g_gametype.integer != GT_TOURNAMENT  ) {
-			trap_SendServerCommand( -1, va("print \"%s" S_COLOR_WHITE " entered the game\n\"", client->pers.netname) );
-		}
-#else
 	if ( client->sess.sessionTeam < TEAM_SPECTATOR ) {
 		if ( g_gametype.integer != GT_DUEL  ) {
 			trap_SendServerCommand( -1, va("print \"%s" S_COLOR_WHITE " entered the game\n\"", client->pers.netname) );
 		}
-#endif
 	}
 	G_LogPrintf( "ClientBegin: %i\n", clientNum );
 
@@ -1809,7 +1543,6 @@ void ClientBegin( int clientNum ) {
 	CalculateRanks();
 
 	//start into game: receive money (by Spoon)
-#ifdef SMOKINGUNS
 	ent->client->ps.stats[STAT_MONEY] = g_startingMoney.integer;
 
 	// Send round time for round based games
@@ -1824,7 +1557,6 @@ void ClientBegin( int clientNum ) {
 		te->r.svFlags |= SVF_SINGLECLIENT;
 		te->r.singleClient = client->ps.clientNum ;
 	}
-#endif
 }
 
 /*
@@ -1833,7 +1565,6 @@ G_RestorePlayerStats
 restore the playerstats on Clienspawn
 ===========
 */
-#ifdef SMOKINGUNS
 static void G_RestorePlayerStats(gentity_t *ent, qboolean save){
 	int		i;
 	clientPersistant_t	saved;
@@ -1970,7 +1701,6 @@ static int AddDefaultWeapons( playerState_t *ps ) {
 
 	return startingWeapon ? startingWeapon : WP_KNIFE;
 }
-#endif
 
 /*
 ===========
@@ -1986,19 +1716,6 @@ void ClientSpawn(gentity_t *ent) {
 	vec3_t	spawn_origin, spawn_angles;
 	gclient_t	*client;
 	int		i;
-#ifndef SMOKINGUNS
-	clientPersistant_t	saved;
-	clientSession_t		savedSess;
-	int		persistant[MAX_PERSISTANT];
-	gentity_t	*spawnPoint;
-	gentity_t *tent;
-	int		flags;
-	int		savedPing;
-//	char	*savedAreaBits;
-	int		accuracy_hits, accuracy_shots;
-	int		eventSequence;
-	char	userinfo[MAX_INFO_STRING];
-#else
 	gentity_t	*spawnPoint;
 	gentity_t *tent;
 	char		userinfo[MAX_INFO_STRING];
@@ -2007,14 +1724,12 @@ void ClientSpawn(gentity_t *ent) {
 	int		defaultWeapon =	WP_NONE;
 	qboolean	player_died;
 	qboolean	specwatch = ent->client->specwatch;
-#endif
 
 	index = ent - g_entities;
 	client = ent->client;
 
 	VectorClear(spawn_origin);
 
-#ifdef SMOKINGUNS
 	if (g_gametype.integer != GT_DUEL)
 		// hika comments: client->ps.pm_type is set to PM_DEAD in player_die() at g_combat.c
 		player_died = client->player_died || (client->ps.pm_type & PM_DEAD);
@@ -2024,24 +1739,10 @@ void ClientSpawn(gentity_t *ent) {
 	if(!ent->mappart && g_gametype.integer == GT_DUEL){
 		ent->mappart = rand()%g_maxmapparts+1;
 	}
-#endif
 
 	// find a spawn point
 	// do it before setting health back up, so farthest
 	// ranging doesn't count this client
-#ifndef SMOKINGUNS
-	if ( client->sess.sessionTeam == TEAM_SPECTATOR ) {
-		spawnPoint = SelectSpectatorSpawnPoint (
-						spawn_origin, spawn_angles);
-	} else if (g_gametype.integer >= GT_CTF ) {
-		// all base oriented team games use the CTF spawn points
-		spawnPoint = SelectCTFSpawnPoint (
-						client->sess.sessionTeam,
-						client->pers.teamState.state,
-						spawn_origin, spawn_angles,
-						!!(ent->r.svFlags & SVF_BOT));
-	}
-#else
 	if ( client->sess.sessionTeam == TEAM_SPECTATOR && (g_gametype.integer != GT_DUEL ||
 		client->realspec)) {
 		spawnPoint = SelectSpectatorSpawnPoint (
@@ -2072,7 +1773,6 @@ void ClientSpawn(gentity_t *ent) {
 						!!(ent->r.svFlags & SVF_BOT),
 						ent->mappart, ent->client);
 		}
-#endif
 	}
 	else
 	{
@@ -2080,24 +1780,15 @@ void ClientSpawn(gentity_t *ent) {
 		if ( !client->pers.initialSpawn && client->pers.localClient )
 		{
 				client->pers.initialSpawn = qtrue;
-#ifndef SMOKINGUNS
-				spawnPoint = SelectInitialSpawnPoint( spawn_origin, spawn_angles,
-							     !!(ent->r.svFlags & SVF_BOT));
-#else
 				spawnPoint = SelectInitialSpawnPoint( spawn_origin, spawn_angles,
 							     !!(ent->r.svFlags & SVF_BOT), ent->mappart, ent->client );
-#endif
 			}
 			else
 			{
 				// don't spawn near existing origin if possible
 				spawnPoint = SelectSpawnPoint (
 					client->ps.origin,
-#ifndef SMOKINGUNS
-					spawn_origin, spawn_angles, !!(ent->r.svFlags & SVF_BOT));
-#else
 					spawn_origin, spawn_angles, !!(ent->r.svFlags & SVF_BOT), ent->mappart, client);
-#endif
 			}
 	}
 	client->pers.teamState.state = TEAM_ACTIVE;
@@ -2110,35 +1801,6 @@ void ClientSpawn(gentity_t *ent) {
 	flags = ent->client->ps.eFlags & (EF_TELEPORT_BIT | EF_VOTED | EF_TEAMVOTED);
 	flags ^= EF_TELEPORT_BIT;
 
-#ifndef SMOKINGUNS
-	// clear everything but the persistant data
-
-	saved = client->pers;
-	savedSess = client->sess;
-	savedPing = client->ps.ping;
-//	savedAreaBits = client->areabits;
-	accuracy_hits = client->accuracy_hits;
-	accuracy_shots = client->accuracy_shots;
-	for ( i = 0 ; i < MAX_PERSISTANT ; i++ ) {
-		persistant[i] = client->ps.persistant[i];
-	}
-	eventSequence = client->ps.eventSequence;
-
-	Com_Memset (client, 0, sizeof(*client));
-
-	client->pers = saved;
-	client->sess = savedSess;
-	client->ps.ping = savedPing;
-//	client->areabits = savedAreaBits;
-	client->accuracy_hits = accuracy_hits;
-	client->accuracy_shots = accuracy_shots;
-	client->lastkilled_client = -1;
-
-	for ( i = 0 ; i < MAX_PERSISTANT ; i++ ) {
-		client->ps.persistant[i] = persistant[i];
-	}
-	client->ps.eventSequence = eventSequence;
-#else
 //unlagged - backward reconciliation #3
 	// we don't want players being backward-reconciled to the place they died
 	G_ResetHistory( ent );
@@ -2158,7 +1820,6 @@ void ClientSpawn(gentity_t *ent) {
 
 	//goldbags will be deleted in every case
 	client->ps.powerups[PW_GOLD] = 0;
-#endif
 
 	// increment the spawncount so the client will detect the respawn
 	client->ps.persistant[PERS_SPAWN_COUNT]++;
@@ -2176,11 +1837,9 @@ void ClientSpawn(gentity_t *ent) {
 	client->ps.stats[STAT_MAX_HEALTH] = client->pers.maxHealth;
 	client->ps.eFlags = flags;
 
-#ifdef SMOKINGUNS
 	for(i=DM_HEAD_1;i<=DM_LEGS_2;i++){
 		client->ps.powerups[i] = 0;
 	}
-#endif
 
 	ent->s.groundEntityNum = ENTITYNUM_NONE;
 	ent->client = &level.clients[index];
@@ -2199,21 +1858,6 @@ void ClientSpawn(gentity_t *ent) {
 
 	client->ps.clientNum = index;
 
-#ifndef SMOKINGUNS
-	client->ps.stats[STAT_WEAPONS] = ( 1 << WP_MACHINEGUN );
-	if ( g_gametype.integer == GT_TEAM ) {
-		client->ps.ammo[WP_MACHINEGUN] = 50;
-	} else {
-		client->ps.ammo[WP_MACHINEGUN] = 100;
-	}
-
-	client->ps.stats[STAT_WEAPONS] |= ( 1 << WP_GAUNTLET );
-	client->ps.ammo[WP_GAUNTLET] = -1;
-	client->ps.ammo[WP_GRAPPLING_HOOK] = -1;
-
-	// health will count down towards max_health
-	ent->health = client->ps.stats[STAT_HEALTH] = client->ps.stats[STAT_MAX_HEALTH] + 25;
-#else
 	//weapons
 	if((g_gametype.integer < GT_RTP && g_gametype.integer != GT_DUEL) || player_died){
 		defaultWeapon = AddDefaultWeapons( &client->ps );
@@ -2247,7 +1891,6 @@ void ClientSpawn(gentity_t *ent) {
 	}
 
 	ent->health = client->ps.stats[STAT_HEALTH] = client->ps.stats[STAT_MAX_HEALTH];
-#endif
 
 	G_SetOrigin( ent, spawn_origin );
 	VectorCopy( spawn_origin, client->ps.origin );
@@ -2258,7 +1901,6 @@ void ClientSpawn(gentity_t *ent) {
 	trap_GetUsercmd( client - level.clients, &ent->client->pers.cmd );
 	SetClientViewAngle( ent, spawn_angles );
 
-#ifdef SMOKINGUNS
 	if ( ent->client->sess.sessionTeam < TEAM_SPECTATOR ) {
 		if ( g_gametype.integer == GT_DUEL )  {
 			min_money = DU_MIN_MONEY ;
@@ -2314,7 +1956,6 @@ void ClientSpawn(gentity_t *ent) {
 		client->ps.weaponAnim = WP_ANIM_IDLE;
 		client->ps.weapon2Anim = WP_ANIM_IDLE;
 	}
-#endif
 
 	// don't allow full run speed for a bit
 	client->ps.pm_flags |= PMF_TIME_KNOCKBACK;
@@ -2325,39 +1966,18 @@ void ClientSpawn(gentity_t *ent) {
 	client->latched_buttons = 0;
 
 	// set default animations
-#ifndef SMOKINGUNS
-	client->ps.torsoAnim = TORSO_STAND;
-#else
 	client->ps.torsoAnim = TORSO_PISTOL_STAND;
-#endif
 	client->ps.legsAnim = LEGS_IDLE;
 
 	if (!level.intermissiontime) {
 		if (ent->client->sess.sessionTeam != TEAM_SPECTATOR) {
 			G_KillBox(ent);
 			// force the base weapon up
-#ifndef SMOKINGUNS
-			client->ps.weapon = WP_MACHINEGUN;
-#endif
 			client->ps.weaponstate = WEAPON_READY;
 			// fire the targets of the spawn point
-#ifdef SMOKINGUNS
 			if(spawnPoint)
 				G_UseTargets(spawnPoint, ent);
-#else
-			G_UseTargets(spawnPoint, ent);
-#endif
 			// select the highest weapon number available, after any spawn given items have fired
-#ifndef SMOKINGUNS
-			client->ps.weapon = 1;
-
-			for (i = WP_NUM_WEAPONS - 1 ; i > 0 ; i--) {
-				if (client->ps.stats[STAT_WEAPONS] & (1 << i)) {
-					client->ps.weapon = i;
-					break;
-				}
-			}
-#endif
 			// positively link the client, even if the command times are weird
 			VectorCopy(ent->client->ps.origin, ent->r.currentOrigin);
 
@@ -2376,10 +1996,8 @@ void ClientSpawn(gentity_t *ent) {
 	ent->client->pers.cmd.serverTime = level.time;
 	ClientThink( ent-g_entities );
 
-#ifdef SMOKINGUNS
 	client->player_died = qtrue;
 	client->specwatch = specwatch;
-#endif
 
 	// run the presend to set anything else, follow spectators wait
 	// until all clients have been reconnected after map_restart
@@ -2390,7 +2008,6 @@ void ClientSpawn(gentity_t *ent) {
 	// clear entity state values
 	BG_PlayerStateToEntityState( &client->ps, &ent->s, qtrue );
 
-#ifdef SMOKINGUNS
 	G_ClearLerpFrame( &client->torso, TORSO_PISTOL_STAND);
 	G_ClearLerpFrame( &client->legs, LEGS_IDLE);
 
@@ -2400,7 +2017,6 @@ void ClientSpawn(gentity_t *ent) {
 	// remove this in every case
 	client->ps.pm_flags &= ~PMF_FOLLOW;
 	client->ps.pm_flags &= ~PMF_SUICIDE;
-#endif
 }
 
 
@@ -2432,15 +2048,10 @@ void ClientDisconnect( int clientNum ) {
 
 	// stop any following clients
 	for ( i = 0 ; i < level.maxclients ; i++ ) {
-#ifndef SMOKINGUNS
-		if ( level.clients[i].sess.sessionTeam == TEAM_SPECTATOR
-			&& level.clients[i].sess.spectatorState == SPECTATOR_FOLLOW
-#else
 		if ( level.clients[i].sess.sessionTeam >= TEAM_SPECTATOR
 			&& ( level.clients[i].sess.spectatorState == SPECTATOR_FOLLOW
 			|| level.clients[i].sess.spectatorState == SPECTATOR_CHASECAM
 			|| level.clients[i].sess.spectatorState == SPECTATOR_FIXEDCAM )
-#endif
 			&& level.clients[i].sess.spectatorClient == clientNum ) {
 			StopFollowing( &g_entities[i] );
 		}
@@ -2448,47 +2059,19 @@ void ClientDisconnect( int clientNum ) {
 
 	// send effect if they were completely connected
 	if ( ent->client->pers.connected == CON_CONNECTED
-#ifndef SMOKINGUNS
-		&& ent->client->sess.sessionTeam != TEAM_SPECTATOR ) {
-#else
 		&& ent->client->sess.sessionTeam < TEAM_SPECTATOR ) {
-#endif
 		tent = G_TempEntity( ent->client->ps.origin, EV_PLAYER_TELEPORT_OUT );
 		tent->s.clientNum = ent->s.clientNum;
 
 		// They don't get to take powerups with them!
 		// Especially important for stuff like CTF flags
 		TossClientItems( ent );
-#ifndef SMOKINGUNS
-		TossClientPersistantPowerups( ent );
-		if( g_gametype.integer == GT_HARVESTER ) {
-			TossClientCubes( ent );
-		}
-#endif
 
 	}
 
 	G_LogPrintf( "ClientDisconnect: %i\n", clientNum );
 
 	// if we are playing in tourney mode and losing, give a win to the other player
-#ifndef SMOKINGUNS
-	if ( (g_gametype.integer == GT_TOURNAMENT )
-		&& !level.intermissiontime
-		&& !level.warmupTime && level.sortedClients[1] == clientNum ) {
-		level.clients[ level.sortedClients[0] ].sess.wins++;
-		ClientUserinfoChanged( level.sortedClients[0] );
-	}
-
-	if( g_gametype.integer == GT_TOURNAMENT &&
-		ent->client->sess.sessionTeam == TEAM_FREE &&
-		level.intermissiontime ) {
-
-		trap_SendConsoleCommand( EXEC_APPEND, "map_restart 0\n" );
-		level.restarted = qtrue;
-		level.changemap = NULL;
-		level.intermissiontime = 0;
-	}
-#endif
 
 	trap_UnlinkEntity (ent);
 	ent->s.modelindex = 0;
@@ -2507,7 +2090,6 @@ void ClientDisconnect( int clientNum ) {
 	}
 
 	// Joe Kari: exec content of the onEvent_playerDisconnect cvar
-#ifdef SMOKINGUNS
 	else
 	{
 		trap_SendConsoleCommand( EXEC_APPEND , "vstr onEvent_playerDisconnect\n" ) ;
@@ -2515,7 +2097,6 @@ void ClientDisconnect( int clientNum ) {
 	}
 	
 	PushMinilogf( "DISCONNECT: %i" , clientNum ) ;
-#endif
 }
 
 

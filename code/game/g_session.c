@@ -93,7 +93,6 @@ void G_ReadSessionData( gclient_t *client ) {
 	client->sess.teamLeader = (qboolean)teamLeader;
 
 	//make all players spectators at start, to rechoose their weapons
-#ifdef SMOKINGUNS
 	if ( g_gametype.integer >= GT_RTP || g_gametype.integer == GT_DUEL){
 
 		client->sess.sessionTeam = TEAM_SPECTATOR;
@@ -107,7 +106,6 @@ void G_ReadSessionData( gclient_t *client ) {
 			client->realspec = qfalse;
 		//G_WriteClientSessionData( client );
 	}
-#endif
 }
 
 
@@ -118,40 +116,26 @@ G_InitSessionData
 Called on a first-time connect
 ================
 */
-#ifndef SMOKINGUNS
-void G_InitSessionData( gclient_t *client, char *userinfo ) {
-#else
 void G_InitSessionData( gclient_t *client, char *userinfo, qboolean isBot ) {
-#endif
 	clientSession_t	*sess;
 	const char		*value;
 
-#ifdef SMOKINGUNS
 	int			clientNum;
 	clientNum = client - level.clients;
-#endif
 
 	sess = &client->sess;
 
 	// initial team determination
-#ifndef SMOKINGUNS
-	if ( g_gametype.integer >= GT_TEAM ) {
-#else
 	if ( g_gametype.integer == GT_TEAM ) {
-#endif
 		if ( g_teamAutoJoin.integer && !(g_entities[ client - level.clients ].r.svFlags & SVF_BOT) ) {
 			sess->sessionTeam = PickTeam( -1 );
-#ifdef SMOKINGUNS
 			if ( sess->sessionTeam == TEAM_RED )  PushMinilogf( "JOIN: %i => lawmen" , clientNum ) ;
 			else if ( sess->sessionTeam == TEAM_BLUE )  PushMinilogf( "JOIN: %i => outlaws" , clientNum ) ;
-#endif
 			BroadcastTeamChange( client, -1 );
 		} else {
 			// always spawn as spectator in team games
 			sess->sessionTeam = TEAM_SPECTATOR;
-#ifdef SMOKINGUNS
 			PushMinilogf( "JOIN: %i => spec" , clientNum ) ;
-#endif
 		}
 	} else {
 		value = Info_ValueForKey( userinfo, "team" );
@@ -166,25 +150,12 @@ void G_InitSessionData( gclient_t *client, char *userinfo, qboolean isBot ) {
 				if ( g_maxGameClients.integer > 0 &&
 					level.numNonSpectatorClients >= g_maxGameClients.integer ) {
 					sess->sessionTeam = TEAM_SPECTATOR;
-#ifdef SMOKINGUNS
 					PushMinilogf( "JOIN: %i => spec" , clientNum ) ;
-#endif
 				} else {
 					sess->sessionTeam = TEAM_FREE;
-#ifdef SMOKINGUNS
 					PushMinilogf( "JOIN: %i => free" , clientNum ) ;
-#endif
 				}
 				break;
-#ifndef SMOKINGUNS
-			case GT_TOURNAMENT:
-				// if the game is full, go into a waiting mode
-				if ( level.numNonSpectatorClients >= 2 ) {
-					sess->sessionTeam = TEAM_SPECTATOR;
-				} else {
-					sess->sessionTeam = TEAM_FREE;
-				}
-#else
 			case GT_RTP:
 			case GT_BR:
 				if ( g_teamAutoJoin.integer ) {
@@ -207,7 +178,6 @@ void G_InitSessionData( gclient_t *client, char *userinfo, qboolean isBot ) {
 
 				sess->sessionTeam = TEAM_SPECTATOR;
 				PushMinilogf( "JOIN: %i => spec" , clientNum ) ;
-#endif
 				break;
 			}
 		}
@@ -229,9 +199,7 @@ G_InitWorldSession
 void G_InitWorldSession( void ) {
 	char	s[MAX_STRING_CHARS];
 	int		gt;
-#ifdef SMOKINGUNS
 	int		i;
-#endif
 
 	trap_Cvar_VariableStringBuffer( "session", s, sizeof(s) );
 	gt = atoi( s );
@@ -244,7 +212,6 @@ void G_InitWorldSession( void ) {
 	}
 
 	// init the data
-#ifdef SMOKINGUNS
 	switch ( g_gametype.integer ) {
 	case GT_RTP:
 	case GT_BR:
@@ -277,7 +244,6 @@ void G_InitWorldSession( void ) {
 		}
 		break;
 	}
-#endif
 }
 
 /*

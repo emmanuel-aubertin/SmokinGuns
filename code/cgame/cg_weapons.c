@@ -37,9 +37,7 @@ static void CG_MachineGunEjectBrass( centity_t *cent ) {
 	vec3_t			offset, xoffset;
 	float			waterScale = 1.0f;
 	vec3_t			v[3];
-#ifdef SMOKINGUNS
 	vec3_t			angles;
-#endif
 
 	if ( cg_brassTime.integer <= 0 ) {
 		return;
@@ -50,11 +48,7 @@ static void CG_MachineGunEjectBrass( centity_t *cent ) {
 
 	velocity[0] = 0;
 	velocity[1] = -50 + 40 * crandom();
-#ifndef SMOKINGUNS
-	velocity[2] = 100 + 50 * crandom();
-#else
 	velocity[2] = 0;
-#endif
 
 	le->leType = LE_FRAGMENT;
 	le->startTime = cg.time;
@@ -65,15 +59,9 @@ static void CG_MachineGunEjectBrass( centity_t *cent ) {
 
 	AnglesToAxis( cent->lerpAngles, v );
 
-#ifndef SMOKINGUNS
-	offset[0] = 8;
-	offset[1] = -4;
-	offset[2] = 24;
-#else
 	offset[0] = 20;
 	offset[1] = 0;
 	offset[2] = 8;
-#endif
 
 	xoffset[0] = offset[0] * v[0][0] + offset[1] * v[1][0] + offset[2] * v[2][0];
 	xoffset[1] = offset[0] * v[0][1] + offset[1] * v[1][1] + offset[2] * v[2][1];
@@ -91,14 +79,10 @@ static void CG_MachineGunEjectBrass( centity_t *cent ) {
 	xvelocity[2] = velocity[0] * v[0][2] + velocity[1] * v[1][2] + velocity[2] * v[2][2];
 	VectorScale( xvelocity, waterScale, le->pos.trDelta );
 
-#ifndef SMOKINGUNS
-	AxisCopy( axisDefault, re->axis );
-#else
 	VectorClear(angles);
 	angles[YAW] = 90;
 
 	AnglesToAxis(angles, re->axis);
-#endif
 	re->hModel = cgs.media.machinegunBrassModel;
 
 	le->bounceFactor = 0.4 * waterScale;
@@ -122,112 +106,6 @@ static void CG_MachineGunEjectBrass( centity_t *cent ) {
 CG_ShotgunEjectBrass
 ==========================
 */
-#ifndef SMOKINGUNS
-static void CG_ShotgunEjectBrass( centity_t *cent ) {
-	localEntity_t	*le;
-	refEntity_t		*re;
-	vec3_t			velocity, xvelocity;
-	vec3_t			offset, xoffset;
-	vec3_t			v[3];
-	int				i;
-
-	if ( cg_brassTime.integer <= 0 ) {
-		return;
-	}
-
-	for ( i = 0; i < 2; i++ ) {
-		float	waterScale = 1.0f;
-
-		le = CG_AllocLocalEntity();
-		re = &le->refEntity;
-
-		velocity[0] = 60 + 60 * crandom();
-		if ( i == 0 ) {
-			velocity[1] = 40 + 10 * crandom();
-		} else {
-			velocity[1] = -40 + 10 * crandom();
-		}
-		velocity[2] = 100 + 50 * crandom();
-
-		le->leType = LE_FRAGMENT;
-		le->startTime = cg.time;
-		le->endTime = le->startTime + cg_brassTime.integer*3 + cg_brassTime.integer * random();
-
-		le->pos.trType = TR_GRAVITY;
-		le->pos.trTime = cg.time;
-
-		AnglesToAxis( cent->lerpAngles, v );
-
-		offset[0] = 8;
-		offset[1] = 0;
-		offset[2] = 24;
-
-		xoffset[0] = offset[0] * v[0][0] + offset[1] * v[1][0] + offset[2] * v[2][0];
-		xoffset[1] = offset[0] * v[0][1] + offset[1] * v[1][1] + offset[2] * v[2][1];
-		xoffset[2] = offset[0] * v[0][2] + offset[1] * v[1][2] + offset[2] * v[2][2];
-		VectorAdd( cent->lerpOrigin, xoffset, re->origin );
-		VectorCopy( re->origin, le->pos.trBase );
-		if ( CG_PointContents( re->origin, -1 ) & CONTENTS_WATER ) {
-			waterScale = 0.10f;
-		}
-
-		xvelocity[0] = velocity[0] * v[0][0] + velocity[1] * v[1][0] + velocity[2] * v[2][0];
-		xvelocity[1] = velocity[0] * v[0][1] + velocity[1] * v[1][1] + velocity[2] * v[2][1];
-		xvelocity[2] = velocity[0] * v[0][2] + velocity[1] * v[1][2] + velocity[2] * v[2][2];
-		VectorScale( xvelocity, waterScale, le->pos.trDelta );
-
-		AxisCopy( axisDefault, re->axis );
-		re->hModel = cgs.media.shotgunBrassModel;
-		le->bounceFactor = 0.3f;
-
-		le->angles.trType = TR_LINEAR;
-		le->angles.trTime = cg.time;
-		le->angles.trBase[0] = rand()&31;
-		le->angles.trBase[1] = rand()&31;
-		le->angles.trBase[2] = rand()&31;
-		le->angles.trDelta[0] = 1;
-		le->angles.trDelta[1] = 0.5;
-		le->angles.trDelta[2] = 0;
-
-		le->leFlags = LEF_TUMBLE;
-		le->leBounceSoundType = LEBS_BRASS;
-		le->leMarkType = LEMT_NONE;
-	}
-}
-#endif
-
-#ifndef SMOKINGUNS
-/*
-==========================
-CG_NailgunEjectBrass
-==========================
-*/
-static void CG_NailgunEjectBrass( centity_t *cent ) {
-	localEntity_t	*smoke;
-	vec3_t			origin;
-	vec3_t			v[3];
-	vec3_t			offset;
-	vec3_t			xoffset;
-	vec3_t			up;
-
-	AnglesToAxis( cent->lerpAngles, v );
-
-	offset[0] = 0;
-	offset[1] = -12;
-	offset[2] = 24;
-
-	xoffset[0] = offset[0] * v[0][0] + offset[1] * v[1][0] + offset[2] * v[2][0];
-	xoffset[1] = offset[0] * v[0][1] + offset[1] * v[1][1] + offset[2] * v[2][1];
-	xoffset[2] = offset[0] * v[0][2] + offset[1] * v[1][2] + offset[2] * v[2][2];
-	VectorAdd( cent->lerpOrigin, xoffset, origin );
-
-	VectorSet( up, 0, 0, 64 );
-
-	smoke = CG_SmokePuff( origin, up, 32, 1, 1, 1, 0.33f, 700, cg.time, 0, 0, cgs.media.smokePuffShader );
-	// use the optimized local entity add
-	smoke->leType = LE_SCALE_FADE;
-}
-#endif
 
 
 /*
@@ -235,399 +113,30 @@ static void CG_NailgunEjectBrass( centity_t *cent ) {
 CG_RailTrail
 ==========================
 */
-#ifndef SMOKINGUNS
-void CG_RailTrail (clientInfo_t *ci, vec3_t start, vec3_t end) {
-	vec3_t axis[36], move, move2, vec, temp;
-	float  len;
-	int    i, j, skip;
-
-	localEntity_t *le;
-	refEntity_t   *re;
-
-#define RADIUS   4
-#define ROTATION 1
-#define SPACING  5
- 
-	start[2] -= 4;
- 
-	le = CG_AllocLocalEntity();
-	re = &le->refEntity;
- 
-	le->leType = LE_FADE_RGB;
-	le->startTime = cg.time;
-	le->endTime = cg.time + cg_railTrailTime.value;
-	le->lifeRate = 1.0 / (le->endTime - le->startTime);
- 
-	re->shaderTime = cg.time / 1000.0f;
-	re->reType = RT_RAIL_CORE;
-	re->customShader = cgs.media.railCoreShader;
- 
-	VectorCopy(start, re->origin);
-	VectorCopy(end, re->oldorigin);
- 
-	re->shaderRGBA[0] = ci->color1[0] * 255;
-	re->shaderRGBA[1] = ci->color1[1] * 255;
-	re->shaderRGBA[2] = ci->color1[2] * 255;
-	re->shaderRGBA[3] = 255;
-
-	le->color[0] = ci->color1[0] * 0.75;
-	le->color[1] = ci->color1[1] * 0.75;
-	le->color[2] = ci->color1[2] * 0.75;
-	le->color[3] = 1.0f;
-
-	AxisClear( re->axis );
- 
-	if (cg_oldRail.integer)
-	{
-		// nudge down a bit so it isn't exactly in center
-		re->origin[2] -= 8;
-		re->oldorigin[2] -= 8;
-		return;
-	}
-
-	VectorCopy (start, move);
-	VectorSubtract (end, start, vec);
-	len = VectorNormalize (vec);
-	PerpendicularVector(temp, vec);
-	for (i = 0 ; i < 36; i++)
-	{
-		RotatePointAroundVector(axis[i], vec, temp, i * 10);//banshee 2.4 was 10
-	}
-
-	VectorMA(move, 20, vec, move);
-	VectorScale (vec, SPACING, vec);
-
-	skip = -1;
-
-	j = 18;
-	for (i = 0; i < len; i += SPACING)
-	{
-		if (i != skip)
-		{
-			skip = i + SPACING;
-			le = CG_AllocLocalEntity();
-			re = &le->refEntity;
-			le->leFlags = LEF_PUFF_DONT_SCALE;
-			le->leType = LE_MOVE_SCALE_FADE;
-			le->startTime = cg.time;
-			le->endTime = cg.time + (i>>1) + 600;
-			le->lifeRate = 1.0 / (le->endTime - le->startTime);
-
-			re->shaderTime = cg.time / 1000.0f;
-			re->reType = RT_SPRITE;
-			re->radius = 1.1f;
-			re->customShader = cgs.media.railRingsShader;
-
-			re->shaderRGBA[0] = ci->color2[0] * 255;
-			re->shaderRGBA[1] = ci->color2[1] * 255;
-			re->shaderRGBA[2] = ci->color2[2] * 255;
-			re->shaderRGBA[3] = 255;
-
-			le->color[0] = ci->color2[0] * 0.75;
-			le->color[1] = ci->color2[1] * 0.75;
-			le->color[2] = ci->color2[2] * 0.75;
-			le->color[3] = 1.0f;
-
-			le->pos.trType = TR_LINEAR;
-			le->pos.trTime = cg.time;
-
-			VectorCopy( move, move2);
-			VectorMA(move2, RADIUS , axis[j], move2);
-			VectorCopy(move2, le->pos.trBase);
-
-			le->pos.trDelta[0] = axis[j][0]*6;
-			le->pos.trDelta[1] = axis[j][1]*6;
-			le->pos.trDelta[2] = axis[j][2]*6;
-		}
-
-		VectorAdd (move, vec, move);
-
-		j = (j + ROTATION) % 36;
-	}
-}
-#endif
 
 /*
 ==========================
 CG_RocketTrail
 ==========================
 */
-#ifndef SMOKINGUNS
-static void CG_RocketTrail( centity_t *ent, const weaponInfo_t *wi ) {
-	int		step;
-	vec3_t	origin, lastPos;
-	int		t;
-	int		startTime, contents;
-	int		lastContents;
-	entityState_t	*es;
-	vec3_t	up;
-	localEntity_t	*smoke;
-
-	if ( cg_noProjectileTrail.integer ) {
-		return;
-	}
-
-	up[0] = 0;
-	up[1] = 0;
-	up[2] = 0;
-
-	step = 50;
-
-	es = &ent->currentState;
-	startTime = ent->trailTime;
-	t = step * ( (startTime + step) / step );
-
-	BG_EvaluateTrajectory( &es->pos, cg.time, origin );
-	contents = CG_PointContents( origin, -1 );
-
-	// if object (e.g. grenade) is stationary, don't toss up smoke
-	if ( es->pos.trType == TR_STATIONARY ) {
-		ent->trailTime = cg.time;
-		return;
-	}
-
-	BG_EvaluateTrajectory( &es->pos, ent->trailTime, lastPos );
-	lastContents = CG_PointContents( lastPos, -1 );
-
-	ent->trailTime = cg.time;
-
-	if ( contents & ( CONTENTS_WATER | CONTENTS_SLIME | CONTENTS_LAVA ) ) {
-		if ( contents & lastContents & CONTENTS_WATER ) {
-			CG_BubbleTrail( lastPos, origin, 8 );
-		}
-		return;
-	}
-
-	for ( ; t <= ent->trailTime ; t += step ) {
-		BG_EvaluateTrajectory( &es->pos, t, lastPos );
-
-		smoke = CG_SmokePuff( lastPos, up,
-					  wi->trailRadius,
-					  1, 1, 1, 0.33f,
-					  wi->wiTrailTime,
-					  t,
-					  0,
-					  0,
-					  cgs.media.smokePuffShader );
-		// use the optimized local entity add
-		smoke->leType = LE_SCALE_FADE;
-	}
-
-}
-#endif
-
-#ifndef SMOKINGUNS
-/*
-==========================
-CG_NailTrail
-==========================
-*/
-static void CG_NailTrail( centity_t *ent, const weaponInfo_t *wi ) {
-	int		step;
-	vec3_t	origin, lastPos;
-	int		t;
-	int		startTime, contents;
-	int		lastContents;
-	entityState_t	*es;
-	vec3_t	up;
-	localEntity_t	*smoke;
-
-	if ( cg_noProjectileTrail.integer ) {
-		return;
-	}
-
-	up[0] = 0;
-	up[1] = 0;
-	up[2] = 0;
-
-	step = 50;
-
-	es = &ent->currentState;
-	startTime = ent->trailTime;
-	t = step * ( (startTime + step) / step );
-
-	BG_EvaluateTrajectory( &es->pos, cg.time, origin );
-	contents = CG_PointContents( origin, -1 );
-
-	// if object (e.g. grenade) is stationary, don't toss up smoke
-	if ( es->pos.trType == TR_STATIONARY ) {
-		ent->trailTime = cg.time;
-		return;
-	}
-
-	BG_EvaluateTrajectory( &es->pos, ent->trailTime, lastPos );
-	lastContents = CG_PointContents( lastPos, -1 );
-
-	ent->trailTime = cg.time;
-
-	if ( contents & ( CONTENTS_WATER | CONTENTS_SLIME | CONTENTS_LAVA ) ) {
-		if ( contents & lastContents & CONTENTS_WATER ) {
-			CG_BubbleTrail( lastPos, origin, 8 );
-		}
-		return;
-	}
-
-	for ( ; t <= ent->trailTime ; t += step ) {
-		BG_EvaluateTrajectory( &es->pos, t, lastPos );
-
-		smoke = CG_SmokePuff( lastPos, up,
-					  wi->trailRadius,
-					  1, 1, 1, 0.33f,
-					  wi->wiTrailTime,
-					  t,
-					  0,
-					  0,
-					  cgs.media.nailPuffShader );
-		// use the optimized local entity add
-		smoke->leType = LE_SCALE_FADE;
-	}
-
-}
-#endif
 
 /*
 ==========================
 CG_PlasmaTrail
 ==========================
 */
-#ifndef SMOKINGUNS
-static void CG_PlasmaTrail( centity_t *cent, const weaponInfo_t *wi ) {
-	localEntity_t	*le;
-	refEntity_t		*re;
-	entityState_t	*es;
-	vec3_t			velocity, xvelocity, origin;
-	vec3_t			offset, xoffset;
-	vec3_t			v[3];
-
-	float	waterScale = 1.0f;
-
-	if ( cg_noProjectileTrail.integer || cg_oldPlasma.integer ) {
-		return;
-	}
-
-	es = &cent->currentState;
-
-	BG_EvaluateTrajectory( &es->pos, cg.time, origin );
-
-	le = CG_AllocLocalEntity();
-	re = &le->refEntity;
-
-	velocity[0] = 60 - 120 * crandom();
-	velocity[1] = 40 - 80 * crandom();
-	velocity[2] = 100 - 200 * crandom();
-
-	le->leType = LE_MOVE_SCALE_FADE;
-	le->leFlags = LEF_TUMBLE;
-	le->leBounceSoundType = LEBS_NONE;
-	le->leMarkType = LEMT_NONE;
-
-	le->startTime = cg.time;
-	le->endTime = le->startTime + 600;
-
-	le->pos.trType = TR_GRAVITY;
-	le->pos.trTime = cg.time;
-
-	AnglesToAxis( cent->lerpAngles, v );
-
-	offset[0] = 2;
-	offset[1] = 2;
-	offset[2] = 2;
-
-	xoffset[0] = offset[0] * v[0][0] + offset[1] * v[1][0] + offset[2] * v[2][0];
-	xoffset[1] = offset[0] * v[0][1] + offset[1] * v[1][1] + offset[2] * v[2][1];
-	xoffset[2] = offset[0] * v[0][2] + offset[1] * v[1][2] + offset[2] * v[2][2];
-
-	VectorAdd( origin, xoffset, re->origin );
-	VectorCopy( re->origin, le->pos.trBase );
-
-	if ( CG_PointContents( re->origin, -1 ) & CONTENTS_WATER ) {
-		waterScale = 0.10f;
-	}
-
-	xvelocity[0] = velocity[0] * v[0][0] + velocity[1] * v[1][0] + velocity[2] * v[2][0];
-	xvelocity[1] = velocity[0] * v[0][1] + velocity[1] * v[1][1] + velocity[2] * v[2][1];
-	xvelocity[2] = velocity[0] * v[0][2] + velocity[1] * v[1][2] + velocity[2] * v[2][2];
-	VectorScale( xvelocity, waterScale, le->pos.trDelta );
-
-	AxisCopy( axisDefault, re->axis );
-	re->shaderTime = cg.time / 1000.0f;
-	re->reType = RT_SPRITE;
-	re->radius = 0.25f;
-	re->customShader = cgs.media.railRingsShader;
-	le->bounceFactor = 0.3f;
-
-	re->shaderRGBA[0] = wi->flashDlightColor[0] * 63;
-	re->shaderRGBA[1] = wi->flashDlightColor[1] * 63;
-	re->shaderRGBA[2] = wi->flashDlightColor[2] * 63;
-	re->shaderRGBA[3] = 63;
-
-	le->color[0] = wi->flashDlightColor[0] * 0.2;
-	le->color[1] = wi->flashDlightColor[1] * 0.2;
-	le->color[2] = wi->flashDlightColor[2] * 0.2;
-	le->color[3] = 0.25f;
-
-	le->angles.trType = TR_LINEAR;
-	le->angles.trTime = cg.time;
-	le->angles.trBase[0] = rand()&31;
-	le->angles.trBase[1] = rand()&31;
-	le->angles.trBase[2] = rand()&31;
-	le->angles.trDelta[0] = 1;
-	le->angles.trDelta[1] = 0.5;
-	le->angles.trDelta[2] = 0;
-
-}
-#endif
 
 /*
 ==========================
 CG_GrappleTrail
 ==========================
 */
-#ifndef SMOKINGUNS
-void CG_GrappleTrail( centity_t *ent, const weaponInfo_t *wi ) {
-	vec3_t	origin;
-	entityState_t	*es;
-	vec3_t			forward, up;
-	refEntity_t		beam;
-
-	es = &ent->currentState;
-
-	BG_EvaluateTrajectory( &es->pos, cg.time, origin );
-	ent->trailTime = cg.time;
-
-	memset( &beam, 0, sizeof( beam ) );
-	//FIXME adjust for muzzle position
-	VectorCopy ( cg_entities[ ent->currentState.otherEntityNum ].lerpOrigin, beam.origin );
-	beam.origin[2] += 26;
-	AngleVectors( cg_entities[ ent->currentState.otherEntityNum ].lerpAngles, forward, NULL, up );
-	VectorMA( beam.origin, -6, up, beam.origin );
-	VectorCopy( origin, beam.oldorigin );
-
-	if (Distance( beam.origin, beam.oldorigin ) < 64 )
-		return; // Don't draw if close
-
-	beam.reType = RT_LIGHTNING;
-	beam.customShader = cgs.media.lightningShader;
-
-	AxisClear( beam.axis );
-	beam.shaderRGBA[0] = 0xff;
-	beam.shaderRGBA[1] = 0xff;
-	beam.shaderRGBA[2] = 0xff;
-	beam.shaderRGBA[3] = 0xff;
-	trap_R_AddRefEntityToScene( &beam );
-}
-#endif
 
 /*
 ==========================
 CG_GrenadeTrail
 ==========================
 */
-#ifndef SMOKINGUNS
-static void CG_GrenadeTrail( centity_t *ent, const weaponInfo_t *wi ) {
-	CG_RocketTrail( ent, wi );
-}
-#endif
 
 
 /*
@@ -689,17 +198,9 @@ void CG_RegisterWeapon( int weaponNum ) {
 		weaponInfo->ammoModel = trap_R_RegisterModel( ammo->world_model[0] );
 	}
 
-#ifndef SMOKINGUNS
-	strcpy( path, item->world_model[0] );
-#else
 	strcpy( path, bg_weaponlist[weaponNum].path );
-#endif
 	COM_StripExtension(path, path, sizeof(path));
-#ifndef SMOKINGUNS
-	strcat( path, "_flash.md3" );
-#else
 	strcat( path, "flash.md3" );
-#endif
 	weaponInfo->flashModel = trap_R_RegisterModel( path );
 
 	strcpy( path, item->world_model[0] );
@@ -716,7 +217,6 @@ void CG_RegisterWeapon( int weaponNum ) {
 		weaponInfo->handsModel = trap_R_RegisterModel( "models/weapons2/shotgun/shotgun_hand.md3" );
 	}
 
-#ifdef SMOKINGUNS
 	// first person view weaponmodel
 	//right handed
 	if(bg_weaponlist[weaponNum].v_model){
@@ -754,15 +254,8 @@ void CG_RegisterWeapon( int weaponNum ) {
 
 	if(bg_weaponlist[weaponNum].snd_reload)
 		weaponInfo->reloadSound = trap_S_RegisterSound( bg_weaponlist[weaponNum].snd_reload, qfalse );
-#endif
 
 	switch ( weaponNum ) {
-#ifndef SMOKINGUNS
-	case WP_GAUNTLET:
-		MAKERGB( weaponInfo->flashDlightColor, 0.6f, 0.6f, 1.0f );
-		weaponInfo->firingSound = trap_S_RegisterSound( "sound/weapons/melee/fstrun.wav", qfalse );
-		weaponInfo->flashSound[0] = trap_S_RegisterSound( "sound/weapons/melee/fstatck.wav", qfalse );
-#else
 	case WP_KNIFE:
 		weaponInfo->missileModel = trap_R_RegisterModel( "models/weapons2/knife/e_knife.md3");
 		break;
@@ -773,98 +266,25 @@ void CG_RegisterWeapon( int weaponNum ) {
 		MAKERGB( weaponInfo->flashDlightColor, 1, 0.8f, 0.6f );
 		cgs.media.bulletExplosionShader = trap_R_RegisterShader( "waterExplosion" );
 		cgs.media.bulletPuffShader = trap_R_RegisterShader("smokePuff");
-#endif
 		break;
 
 	case WP_LIGHTNING:
-#ifndef SMOKINGUNS
-		MAKERGB( weaponInfo->flashDlightColor, 0.6f, 0.6f, 1.0f );
-		weaponInfo->readySound = trap_S_RegisterSound( "sound/weapons/melee/fsthum.wav", qfalse );
-		weaponInfo->firingSound = trap_S_RegisterSound( "sound/weapons/lightning/lg_hum.wav", qfalse );
-
-		weaponInfo->flashSound[0] = trap_S_RegisterSound( "sound/weapons/lightning/lg_fire.wav", qfalse );
-		cgs.media.lightningShader = trap_R_RegisterShader( "lightningBoltNew");
-		cgs.media.lightningExplosionModel = trap_R_RegisterModel( "models/weaphits/crackle.md3" );
-		cgs.media.sfx_lghit1 = trap_S_RegisterSound( "sound/weapons/lightning/lg_hit.wav", qfalse );
-		cgs.media.sfx_lghit2 = trap_S_RegisterSound( "sound/weapons/lightning/lg_hit2.wav", qfalse );
-		cgs.media.sfx_lghit3 = trap_S_RegisterSound( "sound/weapons/lightning/lg_hit3.wav", qfalse );
-
-#else
 	case WP_WINCHESTER66:
 	case WP_SHARPS:
 		MAKERGB( weaponInfo->flashDlightColor, 1, 0.8f, 0.6f );
-#endif
 		break;
 
-#ifndef SMOKINGUNS
-	case WP_GRAPPLING_HOOK:
-		MAKERGB( weaponInfo->flashDlightColor, 0.6f, 0.6f, 1.0f );
-		weaponInfo->missileModel = trap_R_RegisterModel( "models/ammo/rocket/rocket.md3" );
-		weaponInfo->missileTrailFunc = CG_GrappleTrail;
-		weaponInfo->missileDlight = 200;
-		MAKERGB( weaponInfo->missileDlightColor, 1, 0.75f, 0 );
-		weaponInfo->readySound = trap_S_RegisterSound( "sound/weapons/melee/fsthum.wav", qfalse );
-		weaponInfo->firingSound = trap_S_RegisterSound( "sound/weapons/melee/fstrun.wav", qfalse );
-		cgs.media.lightningShader = trap_R_RegisterShader( "lightningBoltNew");
-		break;
-
-#ifdef MISSIONPACK
-	case WP_CHAINGUN:
-		weaponInfo->firingSound = trap_S_RegisterSound( "sound/weapons/vulcan/wvulfire.wav", qfalse );
-		MAKERGB( weaponInfo->flashDlightColor, 1, 1, 0 );
-		weaponInfo->flashSound[0] = trap_S_RegisterSound( "sound/weapons/vulcan/vulcanf1b.wav", qfalse );
-		weaponInfo->flashSound[1] = trap_S_RegisterSound( "sound/weapons/vulcan/vulcanf2b.wav", qfalse );
-		weaponInfo->flashSound[2] = trap_S_RegisterSound( "sound/weapons/vulcan/vulcanf3b.wav", qfalse );
-		weaponInfo->flashSound[3] = trap_S_RegisterSound( "sound/weapons/vulcan/vulcanf4b.wav", qfalse );
-		weaponInfo->ejectBrassFunc = CG_MachineGunEjectBrass;
-		cgs.media.bulletExplosionShader = trap_R_RegisterShader( "bulletExplosion" );
-		break;
-#endif
-
-	case WP_MACHINEGUN:
-		MAKERGB( weaponInfo->flashDlightColor, 1, 1, 0 );
-		weaponInfo->flashSound[0] = trap_S_RegisterSound( "sound/weapons/machinegun/machgf1b.wav", qfalse );
-		weaponInfo->flashSound[1] = trap_S_RegisterSound( "sound/weapons/machinegun/machgf2b.wav", qfalse );
-		weaponInfo->flashSound[2] = trap_S_RegisterSound( "sound/weapons/machinegun/machgf3b.wav", qfalse );
-		weaponInfo->flashSound[3] = trap_S_RegisterSound( "sound/weapons/machinegun/machgf4b.wav", qfalse );
-		weaponInfo->ejectBrassFunc = CG_MachineGunEjectBrass;
-		cgs.media.bulletExplosionShader = trap_R_RegisterShader( "bulletExplosion" );
-		break;
-#else
 	case WP_GATLING:
 		weaponInfo->ejectBrassFunc = CG_MachineGunEjectBrass;
 		MAKERGB( weaponInfo->flashDlightColor, 1, 0.8f, 0.6f );
 		break;
-#endif
 
-#ifndef SMOKINGUNS
-	case WP_SHOTGUN:
-		MAKERGB( weaponInfo->flashDlightColor, 1, 1, 0 );
-		weaponInfo->flashSound[0] = trap_S_RegisterSound( "sound/weapons/shotgun/sshotf1b.wav", qfalse );
-		weaponInfo->ejectBrassFunc = CG_ShotgunEjectBrass;
-#else
 	case WP_REMINGTON_GAUGE:
 	case WP_SAWEDOFF:
 	case WP_WINCH97:
 		MAKERGB( weaponInfo->flashDlightColor, 1, 0.8f, 0.6f );
-#endif
 		break;
 
-#ifndef SMOKINGUNS
-	case WP_ROCKET_LAUNCHER:
-		weaponInfo->missileModel = trap_R_RegisterModel( "models/ammo/rocket/rocket.md3" );
-		weaponInfo->missileSound = trap_S_RegisterSound( "sound/weapons/rocket/rockfly.wav", qfalse );
-		weaponInfo->missileTrailFunc = CG_RocketTrail;
-		weaponInfo->missileDlight = 200;
-		weaponInfo->wiTrailTime = 2000;
-		weaponInfo->trailRadius = 64;
-		
-		MAKERGB( weaponInfo->missileDlightColor, 1, 0.75f, 0 );
-		MAKERGB( weaponInfo->flashDlightColor, 1, 0.75f, 0 );
-
-		weaponInfo->flashSound[0] = trap_S_RegisterSound( "sound/weapons/rocket/rocklf1a.wav", qfalse );
-		cgs.media.rocketExplosionShader = trap_R_RegisterShader( "rocketExplosion" );
-#else
 	case WP_DYNAMITE:
 		weaponInfo->missileModel = trap_R_RegisterModel( "models/weapons2/dyn/e_dynamite.md3" ); // Spoon
 		cgs.media.dynamiteExplosionShader = trap_R_RegisterShader( "wqfx/dynexp");
@@ -877,81 +297,10 @@ void CG_RegisterWeapon( int weaponNum ) {
 		weaponInfo->missileModel = trap_R_RegisterModel( "models/weapons2/molotov/e_molotov_missile.md3" ); // Spoon
 		weaponInfo->missileDlight = 30;
 		VectorSet(weaponInfo->missileDlightColor, 1, 0.75f, 0.4f);
-#endif
 		break;
-
-#ifndef SMOKINGUNS
-#ifdef MISSIONPACK
-	case WP_PROX_LAUNCHER:
-		weaponInfo->missileModel = trap_R_RegisterModel( "models/weaphits/proxmine.md3" );
-		weaponInfo->missileTrailFunc = CG_GrenadeTrail;
-		weaponInfo->wiTrailTime = 700;
-		weaponInfo->trailRadius = 32;
-		MAKERGB( weaponInfo->flashDlightColor, 1, 0.70f, 0 );
-		weaponInfo->flashSound[0] = trap_S_RegisterSound( "sound/weapons/proxmine/wstbfire.wav", qfalse );
-		cgs.media.grenadeExplosionShader = trap_R_RegisterShader( "grenadeExplosion" );
-		break;
-#endif
-
-	case WP_GRENADE_LAUNCHER:
-		weaponInfo->missileModel = trap_R_RegisterModel( "models/ammo/grenade1.md3" );
-		weaponInfo->missileTrailFunc = CG_GrenadeTrail;
-		weaponInfo->wiTrailTime = 700;
-		weaponInfo->trailRadius = 32;
-		MAKERGB( weaponInfo->flashDlightColor, 1, 0.70f, 0 );
-		weaponInfo->flashSound[0] = trap_S_RegisterSound( "sound/weapons/grenade/grenlf1a.wav", qfalse );
-		cgs.media.grenadeExplosionShader = trap_R_RegisterShader( "grenadeExplosion" );
-		break;
-
-#ifdef MISSIONPACK
-	case WP_NAILGUN:
-		weaponInfo->ejectBrassFunc = CG_NailgunEjectBrass;
-		weaponInfo->missileTrailFunc = CG_NailTrail;
-//		weaponInfo->missileSound = trap_S_RegisterSound( "sound/weapons/nailgun/wnalflit.wav", qfalse );
-		weaponInfo->trailRadius = 16;
-		weaponInfo->wiTrailTime = 250;
-		weaponInfo->missileModel = trap_R_RegisterModel( "models/weaphits/nail.md3" );
-		MAKERGB( weaponInfo->flashDlightColor, 1, 0.75f, 0 );
-		weaponInfo->flashSound[0] = trap_S_RegisterSound( "sound/weapons/nailgun/wnalfire.wav", qfalse );
-		break;
-#endif
-
-	case WP_PLASMAGUN:
-//		weaponInfo->missileModel = cgs.media.invulnerabilityPowerupModel;
-		weaponInfo->missileTrailFunc = CG_PlasmaTrail;
-		weaponInfo->missileSound = trap_S_RegisterSound( "sound/weapons/plasma/lasfly.wav", qfalse );
-		MAKERGB( weaponInfo->flashDlightColor, 0.6f, 0.6f, 1.0f );
-		weaponInfo->flashSound[0] = trap_S_RegisterSound( "sound/weapons/plasma/hyprbf1a.wav", qfalse );
-		cgs.media.plasmaExplosionShader = trap_R_RegisterShader( "plasmaExplosion" );
-		cgs.media.railRingsShader = trap_R_RegisterShader( "railDisc" );
-		break;
-
-	case WP_RAILGUN:
-		weaponInfo->readySound = trap_S_RegisterSound( "sound/weapons/railgun/rg_hum.wav", qfalse );
-		MAKERGB( weaponInfo->flashDlightColor, 1, 0.5f, 0 );
-		weaponInfo->flashSound[0] = trap_S_RegisterSound( "sound/weapons/railgun/railgf1a.wav", qfalse );
-		cgs.media.railExplosionShader = trap_R_RegisterShader( "railExplosion" );
-		cgs.media.railRingsShader = trap_R_RegisterShader( "railDisc" );
-		cgs.media.railCoreShader = trap_R_RegisterShader( "railCore" );
-		break;
-
-	case WP_BFG:
-		weaponInfo->readySound = trap_S_RegisterSound( "sound/weapons/bfg/bfg_hum.wav", qfalse );
-		MAKERGB( weaponInfo->flashDlightColor, 1, 0.7f, 1 );
-		weaponInfo->flashSound[0] = trap_S_RegisterSound( "sound/weapons/bfg/bfg_fire.wav", qfalse );
-		cgs.media.bfgExplosionShader = trap_R_RegisterShader( "bfgExplosion" );
-		weaponInfo->missileModel = trap_R_RegisterModel( "models/weaphits/bfg.md3" );
-		weaponInfo->missileSound = trap_S_RegisterSound( "sound/weapons/rocket/rockfly.wav", qfalse );
-		break;
-#endif
 
 	 default:
-#ifndef SMOKINGUNS
-		MAKERGB( weaponInfo->flashDlightColor, 1, 1, 1 );
-		weaponInfo->flashSound[0] = trap_S_RegisterSound( "sound/weapons/rocket/rocklf1a.wav", qfalse );
-#else
 		MAKERGB( weaponInfo->flashDlightColor, 0, 0, 0 );
-#endif
 		break;
 	}
 }
@@ -1015,30 +364,6 @@ CG_MapTorsoToWeaponFrame
 
 =================
 */
-#ifndef SMOKINGUNS
-static int CG_MapTorsoToWeaponFrame( clientInfo_t *ci, int frame ) {
-
-	// change weapon
-	if ( frame >= ci->animations[TORSO_DROP].firstFrame
-		&& frame < ci->animations[TORSO_DROP].firstFrame + 9 ) {
-		return frame - ci->animations[TORSO_DROP].firstFrame + 6;
-	}
-
-	// stand attack
-	if ( frame >= ci->animations[TORSO_ATTACK].firstFrame
-		&& frame < ci->animations[TORSO_ATTACK].firstFrame + 6 ) {
-		return 1 + frame - ci->animations[TORSO_ATTACK].firstFrame;
-	}
-
-	// stand attack 2
-	if ( frame >= ci->animations[TORSO_ATTACK2].firstFrame
-		&& frame < ci->animations[TORSO_ATTACK2].firstFrame + 6 ) {
-		return 1 + frame - ci->animations[TORSO_ATTACK2].firstFrame;
-	}
-
-	return 0;
-}
-#endif
 
 
 /*
@@ -1052,11 +377,9 @@ static void CG_CalculateWeaponPosition( vec3_t origin, vec3_t angles ) {
 	float	scale;
 	int		delta;
 	float	fracsin;
-#ifdef SMOKINGUNS
 	vec3_t	forward;
 	float	pitch = cg.refdefViewAngles[PITCH];
 	float	value;
-#endif
 
 	VectorCopy( cg.refdef.vieworg, origin );
 	VectorCopy( cg.refdefViewAngles, angles );
@@ -1073,11 +396,9 @@ static void CG_CalculateWeaponPosition( vec3_t origin, vec3_t angles ) {
 	angles[YAW] += scale * cg.bobfracsin * 0.01;
 	angles[PITCH] += cg.xyspeed * cg.bobfracsin * 0.005;
 
-#ifdef SMOKINGUNS
 	VectorCopy(cg_entities[cg.snap->ps.clientNum].currentState.pos.trDelta, forward);
 	VectorNormalize(forward);
 	VectorMA( origin, cg.bobfracsin*0.5f, forward, origin);
-#endif
 
 	// drop the weapon when landing
 	delta = cg.time - cg.landTime;
@@ -1103,9 +424,6 @@ static void CG_CalculateWeaponPosition( vec3_t origin, vec3_t angles ) {
 	fracsin = sin( cg.time * 0.001 );
 	angles[ROLL] += scale * fracsin * 0.01;
 	angles[YAW] += scale * fracsin * 0.01;
-#ifndef SMOKINGUNS
-	angles[PITCH] += scale * fracsin * 0.01;
-#else
 	value = pitch/ANGLE_REDUCTION;
 
 	angles[PITCH] += scale * fracsin * 0.01 + value;
@@ -1116,7 +434,6 @@ static void CG_CalculateWeaponPosition( vec3_t origin, vec3_t angles ) {
 
 	AngleVectors( cg.refdefViewAngles, forward, NULL, NULL );
 	VectorMA( origin, MAX_WP_DISTANCE*(pitch/90.0f), forward, origin );
-#endif
 }
 
 
@@ -1131,183 +448,18 @@ so the endpoint will reflect the simulated strike (lagging the predicted
 angle)
 ===============
 */
-#ifndef SMOKINGUNS
-static void CG_LightningBolt( centity_t *cent, vec3_t origin ) {
-	trace_t  trace;
-	refEntity_t  beam;
-	vec3_t   forward;
-	vec3_t   muzzlePoint, endPoint;
-	int      anim;
-
-	if (cent->currentState.weapon != WP_LIGHTNING) {
-		return;
-	}
-
-	memset( &beam, 0, sizeof( beam ) );
-
-	// CPMA  "true" lightning
-	if ((cent->currentState.number == cg.predictedPlayerState.clientNum) && (cg_trueLightning.value != 0)) {
-		vec3_t angle;
-		int i;
-
-		for (i = 0; i < 3; i++) {
-			float a = cent->lerpAngles[i] - cg.refdefViewAngles[i];
-			if (a > 180) {
-				a -= 360;
-			}
-			if (a < -180) {
-				a += 360;
-			}
-
-			angle[i] = cg.refdefViewAngles[i] + a * (1.0 - cg_trueLightning.value);
-			if (angle[i] < 0) {
-				angle[i] += 360;
-			}
-			if (angle[i] > 360) {
-				angle[i] -= 360;
-			}
-		}
-
-		AngleVectors(angle, forward, NULL, NULL );
-		VectorCopy(cent->lerpOrigin, muzzlePoint );
-//		VectorCopy(cg.refdef.vieworg, muzzlePoint );
-	} else {
-		// !CPMA
-		AngleVectors( cent->lerpAngles, forward, NULL, NULL );
-		VectorCopy(cent->lerpOrigin, muzzlePoint );
-	}
-
-	anim = cent->currentState.legsAnim & ~ANIM_TOGGLEBIT;
-	if ( anim == LEGS_WALKCR || anim == LEGS_IDLECR ) {
-		muzzlePoint[2] += CROUCH_VIEWHEIGHT;
-	} else {
-		muzzlePoint[2] += DEFAULT_VIEWHEIGHT;
-	}
-
-	VectorMA( muzzlePoint, 14, forward, muzzlePoint );
-
-	// project forward by the lightning range
-	VectorMA( muzzlePoint, LIGHTNING_RANGE, forward, endPoint );
-
-	// see if it hit a wall
-	CG_Trace( &trace, muzzlePoint, vec3_origin, vec3_origin, endPoint,
-		cent->currentState.number, MASK_SHOT );
-
-	// this is the endpoint
-	VectorCopy( trace.endpos, beam.oldorigin );
-
-	// use the provided origin, even though it may be slightly
-	// different than the muzzle origin
-	VectorCopy( origin, beam.origin );
-
-	beam.reType = RT_LIGHTNING;
-	beam.customShader = cgs.media.lightningShader;
-	trap_R_AddRefEntityToScene( &beam );
-
-	// add the impact flare if it hit something
-	if ( trace.fraction < 1.0 ) {
-		vec3_t	angles;
-		vec3_t	dir;
-
-		VectorSubtract( beam.oldorigin, beam.origin, dir );
-		VectorNormalize( dir );
-
-		memset( &beam, 0, sizeof( beam ) );
-		beam.hModel = cgs.media.lightningExplosionModel;
-
-		VectorMA( trace.endpos, -16, dir, beam.origin );
-
-		// make a random orientation
-		angles[0] = rand() % 360;
-		angles[1] = rand() % 360;
-		angles[2] = rand() % 360;
-		AnglesToAxis( angles, beam.axis );
-		trap_R_AddRefEntityToScene( &beam );
-	}
-}
-/*
-
-static void CG_LightningBolt( centity_t *cent, vec3_t origin ) {
-	trace_t		trace;
-	refEntity_t		beam;
-	vec3_t			forward;
-	vec3_t			muzzlePoint, endPoint;
-
-	if ( cent->currentState.weapon != WP_LIGHTNING ) {
-		return;
-	}
-
-	memset( &beam, 0, sizeof( beam ) );
-
-	// find muzzle point for this frame
-	VectorCopy( cent->lerpOrigin, muzzlePoint );
-	AngleVectors( cent->lerpAngles, forward, NULL, NULL );
-
-	// FIXME: crouch
-	muzzlePoint[2] += DEFAULT_VIEWHEIGHT;
-
-	VectorMA( muzzlePoint, 14, forward, muzzlePoint );
-
-	// project forward by the lightning range
-	VectorMA( muzzlePoint, LIGHTNING_RANGE, forward, endPoint );
-
-	// see if it hit a wall
-	CG_Trace( &trace, muzzlePoint, vec3_origin, vec3_origin, endPoint, 
-		cent->currentState.number, MASK_SHOT );
-
-	// this is the endpoint
-	VectorCopy( trace.endpos, beam.oldorigin );
-
-	// use the provided origin, even though it may be slightly
-	// different than the muzzle origin
-	VectorCopy( origin, beam.origin );
-
-	beam.reType = RT_LIGHTNING;
-	beam.customShader = cgs.media.lightningShader;
-	trap_R_AddRefEntityToScene( &beam );
-
-	// add the impact flare if it hit something
-	if ( trace.fraction < 1.0 ) {
-		vec3_t	angles;
-		vec3_t	dir;
-
-		VectorSubtract( beam.oldorigin, beam.origin, dir );
-		VectorNormalize( dir );
-
-		memset( &beam, 0, sizeof( beam ) );
-		beam.hModel = cgs.media.lightningExplosionModel;
-
-		VectorMA( trace.endpos, -16, dir, beam.origin );
-
-		// make a random orientation
-		angles[0] = rand() % 360;
-		angles[1] = rand() % 360;
-		angles[2] = rand() % 360;
-		AnglesToAxis( angles, beam.axis );
-		trap_R_AddRefEntityToScene( &beam );
-	}
-}
-*/
-#endif
 
 /*
 ======================
 CG_MachinegunSpinAngle
 ======================
 */
-#ifndef SMOKINGUNS
-#define		SPIN_SPEED	0.9
-#define		COAST_TIME	1000
-static float	CG_MachinegunSpinAngle( centity_t *cent ) {
-#else
 #define		SPIN_SPEED	0.3
 #define		COAST_TIME	500
 float	CG_MachinegunSpinAngle( centity_t *cent ) {
-#endif
 	int		delta;
 	float	angle;
 	float	speed;
-#ifdef SMOKINGUNS
 	qboolean firing = ((cent->currentState.eFlags & EF_FIRING) /*&& !reloading*/);
 
 	// if this is the player which usese the gatling do prediction
@@ -1315,15 +467,12 @@ float	CG_MachinegunSpinAngle( centity_t *cent ) {
 		!cg_nopredict.integer && !cg_synchronousClients.integer){
 		firing = ( cg.predictedPlayerState.eFlags & EF_FIRING);
 	}
-#endif
 
 	delta = cg.time - cent->pe.barrelTime;
 	if ( cent->pe.barrelSpinning ) {
 		angle = cent->pe.barrelAngle + delta * SPIN_SPEED;
 
-#ifdef SMOKINGUNS
 		trap_S_AddLoopingSound( cent->currentState.number, cent->lerpOrigin, vec3_origin, cgs.media.sfx_gatling_loop );
-#endif
 	} else {
 		if ( delta > COAST_TIME ) {
 			delta = COAST_TIME;
@@ -1331,30 +480,15 @@ float	CG_MachinegunSpinAngle( centity_t *cent ) {
 
 		speed = 0.5 * ( SPIN_SPEED + (float)( COAST_TIME - delta ) / COAST_TIME );
 
-#ifdef SMOKINGUNS
 		if(COAST_TIME - delta)
 			trap_S_AddLoopingSound( cent->currentState.number, cent->lerpOrigin, vec3_origin, cgs.media.sfx_gatling_loop );
-#endif
 		angle = cent->pe.barrelAngle + delta * speed;
 	}
 
-#ifndef SMOKINGUNS
-	if ( cent->pe.barrelSpinning == !(cent->currentState.eFlags & EF_FIRING) ) {
-#else
 	if ( cent->pe.barrelSpinning == !firing) {
-#endif
 		cent->pe.barrelTime = cg.time;
 		cent->pe.barrelAngle = AngleMod( angle );
-#ifndef SMOKINGUNS
-		cent->pe.barrelSpinning = !!(cent->currentState.eFlags & EF_FIRING);
-#ifdef MISSIONPACK
-		if ( cent->currentState.weapon == WP_CHAINGUN && !cent->pe.barrelSpinning ) {
-			trap_S_StartSound( NULL, cent->currentState.number, CHAN_WEAPON, trap_S_RegisterSound( "sound/weapons/vulcan/wvulwind.wav", qfalse ) );
-		}
-#endif
-#else
 		cent->pe.barrelSpinning = !!firing;
-#endif
 	}
 
 	return angle;
@@ -1368,25 +502,7 @@ CG_AddWeaponWithPowerups
 */
 static void CG_AddWeaponWithPowerups( refEntity_t *gun, int powerups ) {
 	// add powerup effects
-#ifndef SMOKINGUNS
-	if ( powerups & ( 1 << PW_INVIS ) ) {
-		gun->customShader = cgs.media.invisShader;
-		trap_R_AddRefEntityToScene( gun );
-	} else {
-		trap_R_AddRefEntityToScene( gun );
-
-		if ( powerups & ( 1 << PW_BATTLESUIT ) ) {
-			gun->customShader = cgs.media.battleWeaponShader;
-			trap_R_AddRefEntityToScene( gun );
-		}
-		if ( powerups & ( 1 << PW_QUAD ) ) {
-			gun->customShader = cgs.media.quadWeaponShader;
-			trap_R_AddRefEntityToScene( gun );
-		}
-	}
-#else
 	trap_R_AddRefEntityToScene( gun );
-#endif
 }
 
 /*
@@ -1394,7 +510,6 @@ static void CG_AddWeaponWithPowerups( refEntity_t *gun, int powerups ) {
 CG_InitWeaponAnim
 =============
 */
-#ifdef SMOKINGUNS
 void CG_InitWeaponAnim(centity_t *cent, int weapon, int weaponAnim, lerpFrame_t *anim,
 					   qboolean weapon2){
 
@@ -1417,7 +532,6 @@ void CG_InitWeaponAnim(centity_t *cent, int weapon, int weaponAnim, lerpFrame_t 
 	//set the animation
 	anim->weaponAnim = weaponAnim;
 }
-#endif
 
 /*
 =============
@@ -1430,34 +544,19 @@ sound should only be done on the world model case.
 */
 void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent, int team ) {
 	refEntity_t	gun;
-#ifndef SMOKINGUNS
-	refEntity_t	barrel;
-#else
 	refEntity_t	gun2;
-#endif
 	refEntity_t	flash;
 	vec3_t		angles;
-#ifndef SMOKINGUNS
-	weapon_t	weaponNum;
-	weaponInfo_t	*weapon;
-#else
 	weapon_t	weaponNum, weapon2Num;
 	weaponInfo_t	*weapon, *weapon2=NULL;
 	int i;
 	qboolean render = qtrue;
-#endif
 	centity_t	*nonPredictedCent;
-#ifndef SMOKINGUNS
-	orientation_t	lerped;
-#endif
 
-#ifdef SMOKINGUNS
 	if(ps && ps->weapon == WP_SHARPS && cg.snap->ps.stats[STAT_WP_MODE]==1)
 		render = qfalse;
-#endif
 
 	weaponNum = cent->currentState.weapon;
-#ifdef SMOKINGUNS
 	weapon2Num = cent->currentState.frame;
 
 	// set weapon prediction
@@ -1507,12 +606,10 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 		CG_InitWeaponAnim(cent, weaponNum, cg.weaponAnim, &cent->pe.weapon, qfalse);
 		CG_RunLerpFrame(ci, &cent->pe.weapon, cent->pe.weapon.weaponAnim, 1.0, weaponNum);
 	}
-#endif
 
 	CG_RegisterWeapon( weaponNum );
 	weapon = &cg_weapons[weaponNum];
 
-#ifdef SMOKINGUNS
 	if(weaponNum == WP_GATLING){ //doesn't have a weapon, "tagged" on the player
 
 		int anim = cg.weaponAnim;
@@ -1542,7 +639,6 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 				return;
 		}
 	}
-#endif
 
 	// add the weapon
 	memset( &gun, 0, sizeof( gun ) );
@@ -1550,24 +646,6 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 	gun.shadowPlane = parent->shadowPlane;
 	gun.renderfx = parent->renderfx;
 
-#ifndef SMOKINGUNS
-	// set custom shading for railgun refire rate
-	if( weaponNum == WP_RAILGUN ) {
-		clientInfo_t *ci = &cgs.clientinfo[cent->currentState.clientNum];
-		if( cent->pe.railFireTime + 1500 > cg.time ) {
-			int scale = 255 * ( cg.time - cent->pe.railFireTime ) / 1500;
-			gun.shaderRGBA[0] = ( ci->c1RGBA[0] * scale ) >> 8;
-			gun.shaderRGBA[1] = ( ci->c1RGBA[1] * scale ) >> 8;
-			gun.shaderRGBA[2] = ( ci->c1RGBA[2] * scale ) >> 8;
-			gun.shaderRGBA[3] = 255;
-		}
-		else {
-			Byte4Copy( ci->c1RGBA, gun.shaderRGBA );
-		}
-	}
-
-	gun.hModel = weapon->weaponModel;
-#else
 	//2nd weapon if akimbo
 	if((ps && ps->weapon2) || weapon2Num){
 
@@ -1621,7 +699,6 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 			gun2.hModel = weapon2->weaponModel;
 		}
 	}
-#endif
 
 	if (!gun.hModel) {
 		return;
@@ -1630,37 +707,8 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 	if ( !ps ) {
 		// add weapon ready sound
 		cent->pe.lightningFiring = qfalse;
-#ifndef SMOKINGUNS
-		if ( ( cent->currentState.eFlags & EF_FIRING ) && weapon->firingSound ) {
-			// lightning gun and guantlet make a different sound when fire is held down
-			trap_S_AddLoopingSound( cent->currentState.number, cent->lerpOrigin, vec3_origin, weapon->firingSound );
-			cent->pe.lightningFiring = qtrue;
-		} else if ( weapon->readySound ) {
-			trap_S_AddLoopingSound( cent->currentState.number, cent->lerpOrigin, vec3_origin, weapon->readySound );
-		}
-#endif
 	}
 
-#ifndef SMOKINGUNS
-	trap_R_LerpTag(&lerped, parent->hModel, parent->oldframe, parent->frame,
-		1.0 - parent->backlerp, "tag_weapon");
-	VectorCopy(parent->origin, gun.origin);
-
-	VectorMA(gun.origin, lerped.origin[0], parent->axis[0], gun.origin);
-
-	// Make weapon appear left-handed for 2 and centered for 3
-	if(ps && cg_drawGun.integer == 2)
-		VectorMA(gun.origin, -lerped.origin[1], parent->axis[1], gun.origin);
-	else if(!ps || cg_drawGun.integer != 3)
-	       	VectorMA(gun.origin, lerped.origin[1], parent->axis[1], gun.origin);
-
-	VectorMA(gun.origin, lerped.origin[2], parent->axis[2], gun.origin);
-
-	MatrixMultiply(lerped.axis, ((refEntity_t *)parent)->axis, gun.axis);
-	gun.backlerp = parent->backlerp;
-
-	CG_AddWeaponWithPowerups( &gun, cent->currentState.powerups );
-#else
 	// first weapon
 	if(!ps){
 		// The player hold two guns.
@@ -1754,28 +802,9 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 		if(render)
 			CG_AddWeaponWithPowerups( &gun2, cent->currentState.powerups );
 	}
-#endif
 
 
 	// add the spinning barrel
-#ifndef SMOKINGUNS
-	if ( weapon->barrelModel ) {
-		memset( &barrel, 0, sizeof( barrel ) );
-		VectorCopy( parent->lightingOrigin, barrel.lightingOrigin );
-		barrel.shadowPlane = parent->shadowPlane;
-		barrel.renderfx = parent->renderfx;
-
-		barrel.hModel = weapon->barrelModel;
-		angles[YAW] = 0;
-		angles[PITCH] = 0;
-		angles[ROLL] = CG_MachinegunSpinAngle( cent );
-		AnglesToAxis( angles, barrel.axis );
-
-		CG_PositionRotatedEntityOnTag( &barrel, &gun, weapon->weaponModel, "tag_barrel" );
-
-		CG_AddWeaponWithPowerups( &barrel, cent->currentState.powerups );
-	}
-#endif
 
 	// make sure we aren't looking at cg.predictedPlayerEntity for LG
 	nonPredictedCent = &cg_entities[cent->currentState.clientNum];
@@ -1788,7 +817,6 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 	}
 
 	// add sparks to the burning dynamite
-#ifdef SMOKINGUNS
 	if ((cent->currentState.powerups & (1 << PW_BURN)) &&
 		(cg.snap->ps.clientNum != cent->currentState.clientNum ||
 		cg_thirdPerson.integer)){
@@ -1904,66 +932,13 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 	}
 
 muzzle:
-#endif
 
 	// add the flash
-#ifndef SMOKINGUNS
-	if ( ( weaponNum == WP_LIGHTNING || weaponNum == WP_GAUNTLET || weaponNum == WP_GRAPPLING_HOOK )
-		&& ( nonPredictedCent->currentState.eFlags & EF_FIRING ) ) 
-	{
-		// continuous flash
-	} else {
-		// impulse flash
-		if ( cg.time - cent->muzzleFlashTime > MUZZLE_FLASH_TIME ) {
-			return;
-		}
-	}
-#else
 	if ( (cg.time - cent->muzzleFlashTime > MUZZLE_FLASH_TIME) &&
 		(cg.time - cent->muzzleFlashTime2 > MUZZLE_FLASH_TIME)) {
 		return;
 	}
-#endif
 
-#ifndef SMOKINGUNS
-	memset( &flash, 0, sizeof( flash ) );
-	VectorCopy( parent->lightingOrigin, flash.lightingOrigin );
-	flash.shadowPlane = parent->shadowPlane;
-	flash.renderfx = parent->renderfx;
-
-	flash.hModel = weapon->flashModel;
-	if (!flash.hModel) {
-		return;
-	}
-	angles[YAW] = 0;
-	angles[PITCH] = 0;
-	angles[ROLL] = crandom() * 10;
-	AnglesToAxis( angles, flash.axis );
-
-	// colorize the railgun blast
-	if ( weaponNum == WP_RAILGUN ) {
-		clientInfo_t	*ci;
-
-		ci = &cgs.clientinfo[ cent->currentState.clientNum ];
-		flash.shaderRGBA[0] = 255 * ci->color1[0];
-		flash.shaderRGBA[1] = 255 * ci->color1[1];
-		flash.shaderRGBA[2] = 255 * ci->color1[2];
-	}
-
-	CG_PositionRotatedEntityOnTag( &flash, &gun, weapon->weaponModel, "tag_flash");
-	trap_R_AddRefEntityToScene( &flash );
-
-	if ( ps || cg.renderingThirdPerson ||
-		cent->currentState.number != cg.predictedPlayerState.clientNum ) {
-		// add lightning bolt
-		CG_LightningBolt( nonPredictedCent, flash.origin );
-
-		if ( weapon->flashDlightColor[0] || weapon->flashDlightColor[1] || weapon->flashDlightColor[2] ) {
-			trap_R_AddLightToScene( flash.origin, 300 + (rand()&31), weapon->flashDlightColor[0],
-				weapon->flashDlightColor[1], weapon->flashDlightColor[2] );
-		}
-	}
-#else
 	// decide which weapon to add the flash
 	for(i = 0; i < 2; i++){
 		memset( &flash, 0, sizeof( flash ) );
@@ -2016,7 +991,6 @@ muzzle:
 			}
 		}
 	}
-#endif
 }
 
 /*
@@ -2034,11 +1008,7 @@ void CG_AddViewWeapon( playerState_t *ps ) {
 	vec3_t		angles;
 	weaponInfo_t	*weapon;
 
-#ifndef SMOKINGUNS
-	if ( ps->persistant[PERS_TEAM] == TEAM_SPECTATOR ) {
-#else
 	if ( ps->persistant[PERS_TEAM] >= TEAM_SPECTATOR ) {
-#endif
 		return;
 	}
 
@@ -2055,16 +1025,6 @@ void CG_AddViewWeapon( playerState_t *ps ) {
 
 	// allow the gun to be completely removed
 	if ( !cg_drawGun.integer ) {
-#ifndef SMOKINGUNS
-		vec3_t		origin;
-
-		if ( cg.predictedPlayerState.eFlags & EF_FIRING ) {
-			// special hack for lightning gun...
-			VectorCopy( cg.refdef.vieworg, origin );
-			VectorMA( origin, -8, cg.refdef.viewaxis[2], origin );
-			CG_LightningBolt( &cg_entities[ps->clientNum], origin );
-		}
-#endif
 		return;
 	}
 
@@ -2103,13 +1063,8 @@ void CG_AddViewWeapon( playerState_t *ps ) {
 	} else {
 		// get clientinfo for animation map
 		ci = &cgs.clientinfo[ cent->currentState.clientNum ];
-#ifndef SMOKINGUNS
-		hand.frame = CG_MapTorsoToWeaponFrame( ci, cent->pe.torso.frame );
-		hand.oldframe = CG_MapTorsoToWeaponFrame( ci, cent->pe.torso.oldFrame );
-#else
 		hand.frame = 0;
 		hand.oldframe = 0;
-#endif
 		hand.backlerp = cent->pe.torso.backlerp;
 	}
 
@@ -2134,7 +1089,6 @@ CG_DrawWeaponSelect
 ===================
 */
 
-#ifdef SMOKINGUNS
 #define FIELD_WIDTH		135
 #define	FIELD_HEIGHT	47
 #define	TOP_HEIGHT		24
@@ -2144,28 +1098,19 @@ CG_DrawWeaponSelect
 #define AMMO_SHARP_WIDTH	24
 #define AMMO_SHELL_WIDTH	14.5
 #define AMMO_HEIGHT				4.5
-#endif
 
 void CG_DrawWeaponSelect( void ) {
 
-#ifdef SMOKINGUNS
 	vec4_t	color2[4] = {
 		{1.0f, 1.0f, 1.0f, 0.5f},
 		{0.0f, 0.0f, 0.0f, 0.75f},
 		{0.4f, 0.4f, 0.4f, 0.75f},
 		{1.0f, 0.8f, 0.0f, 1.0f},
 	};
-#endif
 	int		i;
 	int		bits;
-#ifndef SMOKINGUNS
-	int		count;
-#endif
 	int		x, y, w;
 	char	*name;
-#ifndef SMOKINGUNS
-	float	*color;
-#else
 	int		wp_sort;
 	qboolean akimbo, singlepistolSelect;
 	int		ammo, weapon;
@@ -2175,23 +1120,12 @@ void CG_DrawWeaponSelect( void ) {
 	// in duel mode don't let them choose the weapon before the intro ends
 	if(cgs.gametype == GT_DUEL && cg.introend && (cg.introend-DU_INTRO_DRAW) >= cg.time)
 		return;
-#endif
 
 	// don't display if dead
 	if ( cg.predictedPlayerState.stats[STAT_HEALTH] <= 0 ) {
 		return;
 	}
 
-#ifndef SMOKINGUNS
-	color = CG_FadeColor( cg.weaponSelectTime, WEAPON_SELECT_TIME );
-	if ( !color ) {
-		return;
-	}
-	trap_R_SetColor( color );
-
-	// showing weapon select clears pickup item display, but not the blend blob
-	cg.itemPickupTime = 0;
-#else
 	if( !cg.markedweapon)
 		return;
 
@@ -2205,44 +1139,9 @@ void CG_DrawWeaponSelect( void ) {
 		cg.markedweapon = 0;
 		return;
 	}
-#endif
 
 	// count the number of weapons owned
 	bits = cg.snap->ps.stats[ STAT_WEAPONS ];
-#ifndef SMOKINGUNS
-	count = 0;
-	for ( i = 1 ; i < MAX_WEAPONS ; i++ ) {
-		if ( bits & ( 1 << i ) ) {
-			count++;
-		}
-	}
-
-	x = 320 - count * 20;
-	y = 380;
-
-	for ( i = 1 ; i < MAX_WEAPONS ; i++ ) {
-		if ( !( bits & ( 1 << i ) ) ) {
-			continue;
-		}
-
-		CG_RegisterWeapon( i );
-
-		// draw weapon icon
-		CG_DrawPic( x, y, 32, 32, cg_weapons[i].weaponIcon );
-
-		// draw selection marker
-		if ( i == cg.weaponSelect ) {
-			CG_DrawPic( x-4, y-4, 40, 40, cgs.media.selectShader );
-		}
-
-		// no ammo cross on top
-		if ( !cg.snap->ps.ammo[ i ] ) {
-			CG_DrawPic( x, y, 32, 32, cgs.media.noammoShader );
-		}
-
-		x += 40;
-	}
-#else
 	// draw the category-numbers
 	for( i = 1; i < WPS_NUM_ITEMS; i++){
 		CG_DrawPic((i-1)*FIELD_WIDTH, 0, FIELD_WIDTH, TOP_HEIGHT, cgs.media.hud_wp_top);
@@ -2504,21 +1403,8 @@ void CG_DrawWeaponSelect( void ) {
 
 		y += FIELD_HEIGHT;
 	}
-#endif
 
 	// draw the selected name
-#ifndef SMOKINGUNS
-	if ( cg_weapons[ cg.weaponSelect ].item ) {
-		name = cg_weapons[ cg.weaponSelect ].item->pickup_name;
-		if ( name ) {
-			w = CG_DrawStrlen( name ) * BIGCHAR_WIDTH;
-			x = ( SCREEN_WIDTH - w ) / 2;
-			CG_DrawBigStringColor(x, y - 22, name, color);
-		}
-	}
-
-	trap_R_SetColor( NULL );
-#else
 	if ( cg_weapons[ cg.markedweapon ].item || cg.markedweapon == WP_AKIMBO) {
 
 		if(cg.markedweapon == WP_AKIMBO)
@@ -2531,7 +1417,6 @@ void CG_DrawWeaponSelect( void ) {
 			CG_DrawBigStringColor(x, y, name, color2[0]);
 		}
 	}
-#endif
 }
 
 
@@ -2541,19 +1426,15 @@ CG_WeaponSelectable
 ===============
 */
 static qboolean CG_WeaponSelectable( int i ) {
-#ifdef SMOKINGUNS
 	if (bg_weaponlist[i].clip){
 		if ( !cg.snap->ps.ammo[i] && !cg.snap->ps.ammo[bg_weaponlist[i].clip]) {
 			return qfalse;
 		}
 	} else {
-#endif
 		if ( !cg.snap->ps.ammo[i]) {
 			return qfalse;
 		}
-#ifdef SMOKINGUNS
 	}
-#endif
 
 	if ( ! (cg.snap->ps.stats[ STAT_WEAPONS ] & ( 1 << i ) ) ) {
 		return qfalse;
@@ -2568,10 +1449,6 @@ CG_NextWeapon_f
 ===============
 */
 void CG_NextWeapon_f( void ) {
-#ifndef SMOKINGUNS
-	int		i;
-	int		original;
-#else
 	int		num;
 	int		i, j, weapon;
 	int startnum;
@@ -2581,7 +1458,6 @@ void CG_NextWeapon_f( void ) {
 	// has the player got one pistol in hand ?
 	qboolean singlepistolSelect = cg.weaponSelect != WP_AKIMBO
 		&& bg_weaponlist[ cg.weaponSelect ].wp_sort == WPS_PISTOL;
-#endif
 
 	if ( !cg.snap ) {
 		return;
@@ -2590,26 +1466,6 @@ void CG_NextWeapon_f( void ) {
 		return;
 	}
 
-#ifndef SMOKINGUNS
-	cg.weaponSelectTime = cg.time;
-	original = cg.weaponSelect;
-
-	for ( i = 0 ; i < MAX_WEAPONS ; i++ ) {
-		cg.weaponSelect++;
-		if ( cg.weaponSelect == MAX_WEAPONS ) {
-			cg.weaponSelect = 0;
-		}
-		if ( cg.weaponSelect == WP_GAUNTLET ) {
-			continue;		// never cycle to gauntlet
-		}
-		if ( CG_WeaponSelectable( cg.weaponSelect ) ) {
-			break;
-		}
-	}
-	if ( i == MAX_WEAPONS ) {
-		cg.weaponSelect = original;
-	}
-#else
 	if( cg.introend > cg.time)
 		return;
 
@@ -2715,7 +1571,6 @@ end:
 
 	if(first_time)
 		trap_Cvar_Set("cl_menu", "1");
-#endif
 }
 
 /*
@@ -2724,10 +1579,6 @@ CG_PrevWeapon_f
 ===============
 */
 void CG_PrevWeapon_f( void ) {
-#ifndef SMOKINGUNS
-	int		i;
-	int		original;
-#else
 	int		num = 0;
 	int		i, j, weapon;
 	int startnum;
@@ -2737,7 +1588,6 @@ void CG_PrevWeapon_f( void ) {
 	// has the player got one pistol in hand ?
 	qboolean singlepistolSelect = cg.weaponSelect != WP_AKIMBO
 		&& bg_weaponlist[ cg.weaponSelect ].wp_sort == WPS_PISTOL;
-#endif
 
 	if ( !cg.snap ) {
 		return;
@@ -2746,26 +1596,6 @@ void CG_PrevWeapon_f( void ) {
 		return;
 	}
 
-#ifndef SMOKINGUNS
-	cg.weaponSelectTime = cg.time;
-	original = cg.weaponSelect;
-
-	for ( i = 0 ; i < MAX_WEAPONS ; i++ ) {
-		cg.weaponSelect--;
-		if ( cg.weaponSelect == -1 ) {
-			cg.weaponSelect = MAX_WEAPONS - 1;
-		}
-		if ( cg.weaponSelect == WP_GAUNTLET ) {
-			continue;		// never cycle to gauntlet
-		}
-		if ( CG_WeaponSelectable( cg.weaponSelect ) ) {
-			break;
-		}
-	}
-	if ( i == MAX_WEAPONS ) {
-		cg.weaponSelect = original;
-	}
-#else
 	if( cg.introend > cg.time)
 		return;
 
@@ -2865,7 +1695,6 @@ end:
 
 	if(first_time)
 		trap_Cvar_Set("cl_menu", "1");
-#endif
 }
 
 /*
@@ -2875,7 +1704,6 @@ CG_Weapon_f
 */
 void CG_Weapon_f( void ) {
 	int		num;
-#ifdef SMOKINGUNS
 	int		i, weapon;
 	int		startnum;
 	// is it the first time weapon_f was called since the last wp-change?
@@ -2884,7 +1712,6 @@ void CG_Weapon_f( void ) {
 	// has the player got one pistol in hand ?
 	qboolean singlepistolSelect = cg.weaponSelect != WP_AKIMBO
 		&& bg_weaponlist[ cg.weaponSelect ].wp_sort == WPS_PISTOL;
-#endif
 
 	if ( !cg.snap ) {
 		return;
@@ -2893,29 +1720,14 @@ void CG_Weapon_f( void ) {
 		return;
 	}
 
-#ifdef SMOKINGUNS
 	if( cg.introend > cg.time)
 		return;
 
 	if(cg.snap->ps.stats[STAT_GATLING_MODE])
 		return;
-#endif
 
 	num = atoi( CG_Argv( 1 ) );
 
-#ifndef SMOKINGUNS
-	if ( num < 1 || num > MAX_WEAPONS-1 ) {
-		return;
-	}
-
-	cg.weaponSelectTime = cg.time;
-
-	if ( ! ( cg.snap->ps.stats[STAT_WEAPONS] & ( 1 << num ) ) ) {
-		return;		// don't have the weapon
-	}
-
-	cg.weaponSelect = num;
-#else
 	if ( num < 1 || num > 4 ) {
 		return;
 	}
@@ -3023,7 +1835,6 @@ void CG_Weapon_f( void ) {
 
 	if(first_time)
 		trap_Cvar_Set("cl_menu", "1");
-#endif
 }
 
 /*
@@ -3031,7 +1842,6 @@ void CG_Weapon_f( void ) {
 CG_LastUsedWeapon_f
 ===============
 */
-#ifdef SMOKINGUNS
 void CG_LastUsedWeapon_f(void) {
 	int honeymug;
 
@@ -3087,7 +1897,6 @@ void CG_LastUsedWeapon_f(void) {
 	cg.weaponSelect = honeymug;
 	cg.weaponSelectTime = cg.time;
 }
-#endif
 
 /*
 ===================
@@ -3103,11 +1912,7 @@ void CG_OutOfAmmoChange( void ) {
 
 	cg.weaponSelectTime = cg.time;
 
-#ifndef SMOKINGUNS
-	for ( i = MAX_WEAPONS-1 ; i > 0 ; i-- ) {
-#else
 	for ( i = WP_NUM_WEAPONS -1 ; i > 0 ; i-- ) {
-#endif
 		if ( CG_WeaponSelectable( i ) ) {
 			cg.weaponSelect = i;
 			break;
@@ -3132,62 +1937,26 @@ CG_FireWeapon
 Caused by an EV_FIRE_WEAPON event
 ================
 */
-#ifndef SMOKINGUNS
-void CG_FireWeapon( centity_t *cent ) {
-#else
 void CG_FireWeapon( centity_t *cent, qboolean altfire, int weapon ) {
-#endif
 	entityState_t *ent;
 	int				c;
 	weaponInfo_t	*weap;
 
 	ent = &cent->currentState;
-#ifndef SMOKINGUNS
-	if ( ent->weapon == WP_NONE ) {
-#else
 	if ( weapon == WP_NONE ) {
-#endif
 		return;
 	}
-#ifndef SMOKINGUNS
-	if ( ent->weapon >= WP_NUM_WEAPONS ) {
-		CG_Error( "CG_FireWeapon: ent->weapon >= WP_NUM_WEAPONS" );
-#else
 	if ( weapon >= WP_NUM_WEAPONS ) {
 		CG_Error( "CG_FireWeapon: weapon >= WP_NUM_WEAPONS" );
-#endif
 		return;
 	}
-#ifndef SMOKINGUNS
-	weap = &cg_weapons[ ent->weapon ];
-#else
 	weap = &cg_weapons[ weapon ];
-#endif
 
 	// mark the entity as muzzle flashing, so when it is added it will
 	// append the flash to the weapon model
-#ifdef SMOKINGUNS
 	if(!altfire || !cent->currentState.frame){
-#endif
 		cent->muzzleFlashTime = cg.time;
 
-#ifndef SMOKINGUNS
-	// lightning gun only does this this on initial press
-	if ( ent->weapon == WP_LIGHTNING ) {
-		if ( cent->pe.lightningFiring ) {
-			return;
-		}
-	}
-
-	if( ent->weapon == WP_RAILGUN ) {
-		cent->pe.railFireTime = cg.time;
-	}
-
-	// play quad sound if needed
-	if ( cent->currentState.powerups & ( 1 << PW_QUAD ) ) {
-		trap_S_StartSound (NULL, cent->currentState.number, CHAN_ITEM, cgs.media.quadSound );
-	}
-#else
 		if((bg_weaponlist[weapon].wp_sort == WPS_PISTOL ||
 			bg_weaponlist[weapon].wp_sort == WPS_GUN) && cg_gunsmoke.integer){
 
@@ -3212,7 +1981,6 @@ void CG_FireWeapon( centity_t *cent, qboolean altfire, int weapon ) {
 			cent->lastSmokeTime2 = cent->smokeTime2;
 		}
 	}
-#endif
 
 	// play a sound
 	for ( c = 0 ; c < 4 ; c++ ) {
@@ -3241,7 +2009,6 @@ CG_BottleBreak
 creates 4 gibs of the bottle
 ==============
 */
-#ifdef SMOKINGUNS
 void CG_BottleBreak(vec3_t org, vec3_t bottledir, qboolean fire, vec3_t dirs[ALC_COUNT]){
 	int i;
 	vec3_t dir, origin;
@@ -3288,7 +2055,6 @@ void CG_BottleBreak(vec3_t org, vec3_t bottledir, qboolean fire, vec3_t dirs[ALC
 		VectorCopy(le->pos.trDelta, temp);
 	}
 }
-#endif
 
 /*
 =================
@@ -3297,201 +2063,41 @@ CG_MissileHitWall
 Caused by an EV_MISSILE_MISS event, or directly by local bullet tracing
 =================
 */
-#ifndef SMOKINGUNS
-void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, impactSound_t soundType ) {
-#else
 #define SMOKEPUFF_SIZE 6
 void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir,
 					   impactSound_t soundType,
 					   int surfaceFlags, int shaderNum,
 					   qboolean fire, vec3_t bottledirs[ALC_COUNT],
 					   int entityNum) {
-#endif
 	qhandle_t		mod;
 	qhandle_t		mark;
 	qhandle_t		shader;
 	sfxHandle_t		sfx;
-#ifndef SMOKINGUNS
-	float			radius;
-#else
 	float			radius_mrk;
 	float			radius_exp;
-#endif
 	float			light;
 	vec3_t			lightColor;
 	localEntity_t	*le;
-#ifndef SMOKINGUNS
-	int				r;
-#endif
 	qboolean		alphaFade;
 	qboolean		isSprite;
 	int				duration;
-#ifndef SMOKINGUNS
-	vec3_t			sprOrg;
-	vec3_t			sprVel;
-#else
 	int				i;
-#endif
 
 	// set defaults
 	mark = 0;
-#ifndef SMOKINGUNS
-	radius = 32;
-#else
 	radius_mrk = 32;
 	radius_exp = 32;
-#endif
 	sfx = 0;
 	mod = 0;
 	shader = 0;
 	light = 0;
-#ifndef SMOKINGUNS
-	lightColor[0] = 1;
-	lightColor[1] = 1;
-	lightColor[2] = 0;
-
-	// set defaults
-#else
 	lightColor[0] = 0.8f;
 	lightColor[1] = 0.8f;
 	lightColor[2] = 0.6f;
-#endif
 	isSprite = qfalse;
 	duration = 600;
 
 	switch ( weapon ) {
-#ifndef SMOKINGUNS
-	default:
-#ifdef MISSIONPACK
-	case WP_NAILGUN:
-		if( soundType == IMPACTSOUND_FLESH ) {
-			sfx = cgs.media.sfx_nghitflesh;
-		} else if( soundType == IMPACTSOUND_METAL ) {
-			sfx = cgs.media.sfx_nghitmetal;
-		} else {
-			sfx = cgs.media.sfx_nghit;
-		}
-		mark = cgs.media.holeMarkShader;
-		radius = 12;
-		break;
-#endif
-	case WP_LIGHTNING:
-		// no explosion at LG impact, it is added with the beam
-		r = rand() & 3;
-		if ( r < 2 ) {
-			sfx = cgs.media.sfx_lghit2;
-		} else if ( r == 2 ) {
-			sfx = cgs.media.sfx_lghit1;
-		} else {
-			sfx = cgs.media.sfx_lghit3;
-		}
-		mark = cgs.media.holeMarkShader;
-		radius = 12;
-		break;
-#ifdef MISSIONPACK
-	case WP_PROX_LAUNCHER:
-		mod = cgs.media.dishFlashModel;
-		shader = cgs.media.grenadeExplosionShader;
-		sfx = cgs.media.sfx_proxexp;
-		mark = cgs.media.burnMarkShader;
-		radius = 64;
-		light = 300;
-		isSprite = qtrue;
-		break;
-#endif
-	case WP_GRENADE_LAUNCHER:
-		mod = cgs.media.dishFlashModel;
-		shader = cgs.media.grenadeExplosionShader;
-		sfx = cgs.media.sfx_rockexp;
-		mark = cgs.media.burnMarkShader;
-		radius = 64;
-		light = 300;
-		isSprite = qtrue;
-		break;
-	case WP_ROCKET_LAUNCHER:
-		mod = cgs.media.dishFlashModel;
-		shader = cgs.media.rocketExplosionShader;
-		sfx = cgs.media.sfx_rockexp;
-		mark = cgs.media.burnMarkShader;
-		radius = 64;
-		light = 300;
-		isSprite = qtrue;
-		duration = 1000;
-		lightColor[0] = 1;
-		lightColor[1] = 0.75;
-		lightColor[2] = 0.0;
-		if (cg_oldRocket.integer == 0) {
-			// explosion sprite animation
-			VectorMA( origin, 24, dir, sprOrg );
-			VectorScale( dir, 64, sprVel );
-
-			CG_ParticleExplosion( "explode1", sprOrg, sprVel, 1400, 20, 30 );
-		}
-		break;
-	case WP_RAILGUN:
-		mod = cgs.media.ringFlashModel;
-		shader = cgs.media.railExplosionShader;
-		//sfx = cgs.media.sfx_railg;
-		sfx = cgs.media.sfx_plasmaexp;
-		mark = cgs.media.energyMarkShader;
-		radius = 24;
-		break;
-	case WP_PLASMAGUN:
-		mod = cgs.media.ringFlashModel;
-		shader = cgs.media.plasmaExplosionShader;
-		sfx = cgs.media.sfx_plasmaexp;
-		mark = cgs.media.energyMarkShader;
-		radius = 16;
-		break;
-	case WP_BFG:
-		mod = cgs.media.dishFlashModel;
-		shader = cgs.media.bfgExplosionShader;
-		sfx = cgs.media.sfx_rockexp;
-		mark = cgs.media.burnMarkShader;
-		radius = 32;
-		isSprite = qtrue;
-		break;
-	case WP_SHOTGUN:
-		mod = cgs.media.bulletFlashModel;
-		shader = cgs.media.bulletExplosionShader;
-		mark = cgs.media.bulletMarkShader;
-		sfx = 0;
-		radius = 4;
-		break;
-
-#ifdef MISSIONPACK
-	case WP_CHAINGUN:
-		mod = cgs.media.bulletFlashModel;
-		if( soundType == IMPACTSOUND_FLESH ) {
-			sfx = cgs.media.sfx_chghitflesh;
-		} else if( soundType == IMPACTSOUND_METAL ) {
-			sfx = cgs.media.sfx_chghitmetal;
-		} else {
-			sfx = cgs.media.sfx_chghit;
-		}
-		mark = cgs.media.bulletMarkShader;
-
-		radius = 8;
-		break;
-#endif
-
-	case WP_MACHINEGUN:
-		mod = cgs.media.bulletFlashModel;
-		shader = cgs.media.bulletExplosionShader;
-		mark = cgs.media.bulletMarkShader;
-
-		r = rand() & 3;
-		if ( r == 0 ) {
-			sfx = cgs.media.sfx_ric1;
-		} else if ( r == 1 ) {
-			sfx = cgs.media.sfx_ric2;
-		} else {
-			sfx = cgs.media.sfx_ric3;
-		}
-
-		radius = 8;
-		break;
-#else
 	case WP_KNIFE:
 		sfx = cgs.media.knifehit2;
 		break;
@@ -3548,65 +2154,30 @@ void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir,
 				break;
 			}
 		}
-#endif
 	}
 
 
-#ifndef SMOKINGUNS
-	if ( sfx ) {
-#else
 	if ( sfx && weapon != WP_SAWEDOFF && weapon != WP_REMINGTON_GAUGE) {
 		trap_S_StartSound( origin, ENTITYNUM_WORLD, CHAN_AUTO, sfx );
 	} else if(sfx){
 		if(Distance(origin, cg.refdef.vieworg) > 650)
-#endif
 			trap_S_StartSound( origin, ENTITYNUM_WORLD, CHAN_AUTO, sfx );
 	}
 
 	//
 	// create the explosion
 	//
-#ifndef SMOKINGUNS
-	if ( mod ) {
-#else
 	if ( mod || shader) {
-#endif
 		le = CG_MakeExplosion( origin, dir,
 							   mod,	shader,
-#ifndef SMOKINGUNS
-							   duration, isSprite );
-#else
 							   duration, isSprite , radius_exp, (weapon == WP_DYNAMITE));
-#endif
 		le->light = light;
 		VectorCopy( lightColor, le->lightColor );
-#ifndef SMOKINGUNS
-		if ( weapon == WP_RAILGUN ) {
-			// colorize with client color
-			VectorCopy( cgs.clientinfo[clientNum].color1, le->color );
-			le->refEntity.shaderRGBA[0] = le->color[0] * 0xff;
-			le->refEntity.shaderRGBA[1] = le->color[1] * 0xff;
-			le->refEntity.shaderRGBA[2] = le->color[2] * 0xff;
-			le->refEntity.shaderRGBA[3] = 0xff;
-		}
-#endif
 	}
 
 	//
 	// impact mark
 	//
-#ifndef SMOKINGUNS
-	alphaFade = (mark == cgs.media.energyMarkShader);	// plasma fades alpha, all others fade color
-	if ( weapon == WP_RAILGUN ) {
-		float	*color;
-
-		// colorize with client color
-		color = cgs.clientinfo[clientNum].color1;
-		CG_ImpactMark( mark, origin, dir, random()*360, color[0],color[1], color[2],1, alphaFade, radius, qfalse );
-	} else {
-		CG_ImpactMark( mark, origin, dir, random()*360, 1,1,1,1, alphaFade, radius, qfalse );
-	}
-#else
 	if(mark){
 		float red, green, blue;
 		alphaFade = qtrue;
@@ -3651,7 +2222,6 @@ void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir,
 	if(weapon == WP_MOLOTOV){
 		CG_BottleBreak(origin, dir, fire, bottledirs);
 	}
-#endif
 }
 
 
@@ -3666,24 +2236,11 @@ void CG_MissileHitPlayer( int weapon, vec3_t origin, vec3_t dir, int entityNum )
 	// some weapons will make an explosion with the blood, while
 	// others will just make the blood
 	switch ( weapon ) {
-#ifndef SMOKINGUNS
-	case WP_GRENADE_LAUNCHER:
-	case WP_ROCKET_LAUNCHER:
-	case WP_PLASMAGUN:
-	case WP_BFG:
-#ifdef MISSIONPACK
-	case WP_NAILGUN:
-	case WP_CHAINGUN:
-	case WP_PROX_LAUNCHER:
-#endif
-		CG_MissileHitWall( weapon, 0, origin, dir, IMPACTSOUND_FLESH );
-#else
 	case WP_DYNAMITE:
 		CG_MissileHitWall( weapon, 0, origin, dir, IMPACTSOUND_FLESH, -1, -1, qfalse, NULL, -1 );
 		break;
 	case WP_MOLOTOV:
 		CG_MissileHitWall( weapon, 0, origin, dir, IMPACTSOUND_FLESH, -1, -1, qfalse, NULL, -1 );
-#endif
 		break;
 	default:
 		break;
@@ -3705,52 +2262,6 @@ SHOTGUN TRACING
 CG_ShotgunPellet
 ================
 */
-#ifndef SMOKINGUNS
-static void CG_ShotgunPellet( vec3_t start, vec3_t end, int skipNum ) {
-	trace_t		tr;
-	int sourceContentType, destContentType;
-
-	CG_Trace( &tr, start, NULL, NULL, end, skipNum, MASK_SHOT );
-
-	sourceContentType = CG_PointContents( start, 0 );
-	destContentType = CG_PointContents( tr.endpos, 0 );
-
-	// FIXME: should probably move this cruft into CG_BubbleTrail
-	if ( sourceContentType == destContentType ) {
-		if ( sourceContentType & CONTENTS_WATER ) {
-			CG_BubbleTrail( start, tr.endpos, 32 );
-		}
-	} else if ( sourceContentType & CONTENTS_WATER ) {
-		trace_t trace;
-
-		trap_CM_BoxTrace( &trace, end, start, NULL, NULL, 0, CONTENTS_WATER );
-		CG_BubbleTrail( start, trace.endpos, 32 );
-	} else if ( destContentType & CONTENTS_WATER ) {
-		trace_t trace;
-
-		trap_CM_BoxTrace( &trace, start, end, NULL, NULL, 0, CONTENTS_WATER );
-		CG_BubbleTrail( tr.endpos, trace.endpos, 32 );
-	}
-
-	if (  tr.surfaceFlags & SURF_NOIMPACT ) {
-		return;
-	}
-
-	if ( cg_entities[tr.entityNum].currentState.eType == ET_PLAYER ) {
-		CG_MissileHitPlayer( WP_SHOTGUN, tr.endpos, tr.plane.normal, tr.entityNum );
-	} else {
-		if ( tr.surfaceFlags & SURF_NOIMPACT ) {
-			// SURF_NOIMPACT will not make a flame puff or a mark
-			return;
-		}
-		if ( tr.surfaceFlags & SURF_METALSTEPS ) {
-			CG_MissileHitWall( WP_SHOTGUN, 0, tr.endpos, tr.plane.normal, IMPACTSOUND_METAL );
-		} else {
-			CG_MissileHitWall( WP_SHOTGUN, 0, tr.endpos, tr.plane.normal, IMPACTSOUND_DEFAULT );
-		}
-	}
-}
-#else
 static void CG_ShotgunPellet( vec3_t start, vec3_t origin2, vec3_t end, int skipNum, int playerhit,
 							 vec3_t player, float r, float u, int weapon) {
 	trace_t		tr;
@@ -3894,7 +2405,6 @@ cg_shotgunfire:
 
 	}
 }
-#endif
 
 /*
 ================
@@ -3904,31 +2414,6 @@ Perform the same traces the server did to locate the
 hit splashes
 ================
 */
-#ifndef SMOKINGUNS
-static void CG_ShotgunPattern( vec3_t origin, vec3_t origin2, int seed, int otherEntNum ) {
-	int			i;
-	float		r, u;
-	vec3_t		end;
-	vec3_t		forward, right, up;
-
-	// derive the right and up vectors from the forward vector, because
-	// the client won't have any other information
-	VectorNormalize2( origin2, forward );
-	PerpendicularVector( right, forward );
-	CrossProduct( forward, right, up );
-
-	// generate the "random" spread pattern
-	for ( i = 0 ; i < DEFAULT_SHOTGUN_COUNT ; i++ ) {
-		r = Q_crandom( &seed ) * DEFAULT_SHOTGUN_SPREAD * 16;
-		u = Q_crandom( &seed ) * DEFAULT_SHOTGUN_SPREAD * 16;
-		VectorMA( origin, 8192 * 16, forward, end);
-		VectorMA (end, r, right, end);
-		VectorMA (end, u, up, end);
-
-		CG_ShotgunPellet( origin, end, otherEntNum );
-	}
-}
-#else
 static void CG_ShotgunPattern( vec3_t origin, vec3_t origin2, int otherEntNum, entityState_t *es ) {
 	int		i;
 	float		r, u;
@@ -4050,7 +2535,6 @@ static void CG_ShotgunPattern( vec3_t origin, vec3_t origin2, int otherEntNum, e
 		}
 	}
 }
-#endif
 
 /*
 ==============
@@ -4076,11 +2560,7 @@ void CG_ShotgunFire( entityState_t *es ) {
 			CG_SmokePuff( v, up, 32, 1, 1, 1, 0.33f, 900, cg.time, 0, LEF_PUFF_DONT_SCALE, cgs.media.shotgunSmokePuffShader );
 		}
 	}
-#ifndef SMOKINGUNS
-	CG_ShotgunPattern( es->pos.trBase, es->origin2, es->eventParm, es->otherEntityNum );
-#else
 	CG_ShotgunPattern( es->pos.trBase, es->origin2, es->otherEntityNum, es );
-#endif
 }
 
 /*
@@ -4167,9 +2647,7 @@ void CG_Tracer( vec3_t source, vec3_t dest ) {
 	midpoint[2] = ( start[2] + finish[2] ) * 0.5;
 
 	// add the tracer sound
-#ifdef SMOKINGUNS
 	if ( random()*2 < cg_tracerChance.value )
-#endif
 		trap_S_StartSound( midpoint, ENTITYNUM_WORLD, CHAN_AUTO, cgs.media.tracerSound );
 
 }
@@ -4202,11 +2680,7 @@ static qboolean	CG_CalcMuzzlePoint( int entityNum, vec3_t muzzle ) {
 
 	AngleVectors( cent->currentState.apos.trBase, forward, NULL, NULL );
 	anim = cent->currentState.legsAnim & ~ANIM_TOGGLEBIT;
-#ifndef SMOKINGUNS
-	if ( anim == LEGS_WALKCR || anim == LEGS_IDLECR ) {
-#else
 	if ( anim == LEGS_CROUCH_WALK || anim == LEGS_CROUCHED_IDLE ) {
-#endif
 		muzzle[2] += CROUCH_VIEWHEIGHT;
 	} else {
 		muzzle[2] += DEFAULT_VIEWHEIGHT;
@@ -4225,12 +2699,8 @@ CG_Bullet
 Renders bullet effects.
 ======================
 */
-#ifndef SMOKINGUNS
-void CG_Bullet( vec3_t end, int sourceEntityNum, vec3_t normal, qboolean flesh, int fleshEntityNum ) {
-#else
 void CG_Bullet( vec3_t end, int sourceEntityNum, vec3_t normal, qboolean flesh, int fleshEntityNum,
 			   int weapon, int surfaceFlags, int shaderNum, int entityNum ) {
-#endif
 	trace_t trace;
 	int sourceContentType, destContentType;
 	vec3_t		start;
@@ -4248,25 +2718,15 @@ void CG_Bullet( vec3_t end, int sourceEntityNum, vec3_t normal, qboolean flesh, 
 			}
 			// bubble trail from water into air
 			else if ( ( sourceContentType & CONTENTS_WATER ) ) {
-#ifndef SMOKINGUNS
-				trap_CM_BoxTrace( &trace, end, start, NULL, NULL, 0, CONTENTS_WATER );
-#else
 				shaderNum = trap_CM_BoxTrace_New( &trace, end, start, NULL, NULL, 0, CONTENTS_WATER );
-#endif
 				CG_BubbleTrail( start, trace.endpos, 32 );
 			}
 			// bubble trail from air into water
 			else if ( ( destContentType & CONTENTS_WATER ) ) {
-#ifndef SMOKINGUNS
-				trap_CM_BoxTrace( &trace, start, end, NULL, NULL, 0, CONTENTS_WATER );
-#else
 				shaderNum = trap_CM_BoxTrace_New( &trace, start, end, NULL, NULL, 0, CONTENTS_WATER );
-#endif
 				CG_BubbleTrail( trace.endpos, end, 32 );
 				//water particles
-#ifdef SMOKINGUNS
 				CG_LaunchImpactParticle( trace.endpos, trace.plane.normal, SURF_WATER, shaderNum, weapon, qfalse);
-#endif
 			}
 
 			// draw a tracer
@@ -4278,29 +2738,20 @@ void CG_Bullet( vec3_t end, int sourceEntityNum, vec3_t normal, qboolean flesh, 
 
 	// impact splash and mark
 	if ( flesh ) {
-#ifdef SMOKINGUNS
 		if ( !cg_blood.integer ) {
 			return;
 		}
-#endif
 		CG_Bleed( end, fleshEntityNum );
-#ifdef SMOKINGUNS
 		CG_LaunchImpactParticle(end, normal, -1, -1, -1, qtrue);
-#endif
 	} else {
-#ifndef SMOKINGUNS
-		CG_MissileHitWall( WP_MACHINEGUN, 0, end, normal, IMPACTSOUND_DEFAULT );
-#else
 		if(weapon)
 			CG_MissileHitWall( weapon, 0, end, normal, IMPACTSOUND_DEFAULT, surfaceFlags, shaderNum, qfalse, NULL, entityNum );
 		else
 			CG_MissileHitWall( WP_PEACEMAKER, 0, end, normal, IMPACTSOUND_DEFAULT, surfaceFlags , shaderNum, qfalse, NULL, entityNum);
-#endif
 	}
 
 }
 
-#ifdef SMOKINGUNS
 void CG_MakeSmokePuff(entityState_t *ent){
 	vec3_t	v;
 	int		contents;
@@ -4374,4 +2825,3 @@ void CG_BulletTracer( vec3_t start, vec3_t end, int number, int entityNum ) {
 	VectorCopy(start, re->origin);
 	re->origin[2] += 2 ;
 }
-#endif

@@ -26,7 +26,6 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 // executed by a key binding
 
 #include "cg_local.h"
-#ifdef SMOKINGUNS
 #include "../ui/ui_shared.h"
 extern menuDef_t *menuScoreboard;
 // Smoking' Guns specific
@@ -35,7 +34,6 @@ extern menuDef_t *menuItem;
 extern int menuItemCount;
 extern coord_t save_menuBuy;
 extern coord_t save_menuItem;
-#endif
 
 
 
@@ -86,24 +84,16 @@ Debugging command to print the current position
 =============
 */
 static void CG_Viewpos_f (void) {
-#ifndef SMOKINGUNS
-	CG_Printf ("(%i %i %i) : %i\n", (int)cg.refdef.vieworg[0],
-		(int)cg.refdef.vieworg[1], (int)cg.refdef.vieworg[2], 
-		(int)cg.refdefViewAngles[YAW]);
-#else
 	CG_Printf ("(%f %f %f) : (%f %f %f)\n", cg.refdef.vieworg[0],
 		cg.refdef.vieworg[1], cg.refdef.vieworg[2],
 		cg.refdefViewAngles[0], cg.refdefViewAngles[1],
 		cg.refdefViewAngles[2]);
-#endif
 }
 
 
 static void CG_ScoresDown_f( void ) {
 
-#ifdef SMOKINGUNS
 		CG_BuildSpectatorString();
-#endif
 	if ( cg.scoresRequestTime + 2000 < cg.time ) {
 		// the scores are more than two seconds out of data,
 		// so request new ones
@@ -130,7 +120,6 @@ static void CG_ScoresUp_f( void ) {
 	}
 }
 
-#ifdef SMOKINGUNS
 void CG_ClearFocusses(void);
 //set up the menu
 void CG_BuyMenu (void) {
@@ -203,9 +192,7 @@ void CG_BuyMenu (void) {
 	// The "client" engine code will set BUTTON_BUYMENU to usercmd_t.buttons .
 	trap_SendConsoleCommand( "+button8" );
 }
-#endif
 
-#ifdef SMOKINGUNS
 extern menuDef_t *menuScoreboard;
 void Menu_Reset( void );			// FIXME: add to right include file
 
@@ -217,28 +204,16 @@ static void CG_LoadHud_f( void) {
 	String_Init();
 	Menu_Reset();
 
-#ifndef SMOKINGUNS
-	trap_Cvar_VariableStringBuffer("cg_hudFiles", buff, sizeof(buff));
-	hudSet = buff;
-	if (hudSet[0] == '\0') {
-		hudSet = "ui/hud.txt";
-	}
-#else
 	hudSet = "ui/hud.txt";
-#endif
-#endif
 
 	CG_LoadMenus(hudSet);
 	menuScoreboard = NULL;
-#ifdef SMOKINGUNS
 	menuBuy = NULL;
 	menuItem = NULL;
 	menuItemCount = 0;
-#endif
 }
 
 
-#ifdef SMOKINGUNS
 static void CG_scrollScoresDown_f( void) {
 	if (menuScoreboard && cg.scoreBoardShowing) {
 		Menu_ScrollFeeder(menuScoreboard, FEEDER_SCOREBOARD, qtrue);
@@ -263,9 +238,6 @@ static void CG_spWin_f( void) {
 	trap_Cvar_Set("cg_thirdPerson", "1");
 	trap_Cvar_Set("cg_thirdPersonAngle", "0");
 	trap_Cvar_Set("cg_thirdPersonRange", "100");
-#ifndef SMOKINGUNS
-	CG_AddBufferedSound(cgs.media.winnerSound);
-#endif
 	//trap_S_StartLocalSound(cgs.media.winnerSound, CHAN_ANNOUNCER);
 	CG_CenterPrint("YOU WIN!", SCREEN_HEIGHT * .30, 0);
 }
@@ -276,14 +248,9 @@ static void CG_spLose_f( void) {
 	trap_Cvar_Set("cg_thirdPerson", "1");
 	trap_Cvar_Set("cg_thirdPersonAngle", "0");
 	trap_Cvar_Set("cg_thirdPersonRange", "100");
-#ifndef SMOKINGUNS
-	CG_AddBufferedSound(cgs.media.loserSound);
-#endif
 	//trap_S_StartLocalSound(cgs.media.loserSound, CHAN_ANNOUNCER);
 	CG_CenterPrint("YOU LOSE...", SCREEN_HEIGHT * .30, 0);
 }
-
-#endif
 
 static void CG_TellTarget_f( void ) {
 	int		clientNum;
@@ -315,7 +282,6 @@ static void CG_TellAttacker_f( void ) {
 	trap_SendClientCommand( command );
 }
 
-#ifdef SMOKINGUNS
 static void CG_VoiceTellTarget_f( void ) {
 	int		clientNum;
 	char	command[128];
@@ -366,20 +332,6 @@ static void CG_NextOrder_f( void ) {
 	if (cgs.currentOrder < TEAMTASK_CAMP) {
 		cgs.currentOrder++;
 
-#ifndef SMOKINGUNS
-		if (cgs.currentOrder == TEAMTASK_RETRIEVE) {
-			if (!CG_OtherTeamHasFlag()) {
-				cgs.currentOrder++;
-			}
-		}
-
-		if (cgs.currentOrder == TEAMTASK_ESCORT) {
-			if (!CG_YourTeamHasFlag()) {
-				cgs.currentOrder++;
-			}
-		}
-#endif
-
 	} else {
 		cgs.currentOrder = TEAMTASK_OFFENSE;
 	}
@@ -406,11 +358,7 @@ static void CG_DenyOrder_f (void ) {
 }
 
 static void CG_TaskOffense_f (void ) {
-#ifndef SMOKINGUNS
-	if (cgs.gametype == GT_CTF || cgs.gametype == GT_1FCTF) {
-#else
 	if (cgs.gametype == GT_DUEL) {
-#endif
 		trap_SendConsoleCommand(va("cmd vsay_team %s\n", VOICECHAT_ONGETFLAG));
 	} else {
 		trap_SendConsoleCommand(va("cmd vsay_team %s\n", VOICECHAT_ONOFFENSE));
@@ -516,8 +464,6 @@ static void CG_EditHud_f( void ) {
 }
 */
 
-#endif
-
 /*
 ==================
 CG_StartOrbit_f
@@ -525,14 +471,6 @@ CG_StartOrbit_f
 */
 
 static void CG_StartOrbit_f( void ) {
-#ifndef SMOKINGUNS
-	char var[MAX_TOKEN_CHARS];
-
-	trap_Cvar_VariableStringBuffer( "developer", var, sizeof( var ) );
-	if ( !atoi(var) ) {
-		return;
-	}
-#endif
 	if (cg_cameraOrbit.value != 0) {
 		trap_Cvar_Set ("cg_cameraOrbit", "0");
 		trap_Cvar_Set("cg_thirdPerson", "0");
@@ -557,7 +495,6 @@ static void CG_Camera_f( void ) {
 }
 */
 
-#ifdef SMOKINGUNS
 static void CG_AngleDecrease_f(void){
 	cg_thirdPersonAngle.value -= 10.0;
 
@@ -578,26 +515,6 @@ static void CG_ShowCoords_f(void){
 	CG_Printf("%f %f %f\n", cg.refdef.vieworg[0], cg.refdef.vieworg[1],
 		cg.refdef.vieworg[2]);
 }
-#endif
-
-#ifndef SMOKINGUNS
-static void CG_ScopeUp(void){
-	cg.scopetime += 5;
-	if(cg.scopetime > SCOPE_TIME)
-		cg.scopetime = SCOPE_TIME;
-
-	//CG_Printf("%i\n", cg.scopetime);
-}
-
-
-static void CG_ScopeDown(void){
-	cg.scopetime -= 5;
-	if(cg.scopetime < 0)
-		cg.scopetime = 0;
-
-	//CG_Printf("%i\n", cg.scopetime);
-}
-#endif
 
 /*
  * ==================
@@ -605,7 +522,6 @@ static void CG_ScopeDown(void){
  * ==================
  */
 
-#ifdef SMOKINGUNS
 static void CG_SaveFileAiNode_f(void){
 	int				i;
 	fileHandle_t	file;
@@ -761,7 +677,6 @@ static void CG_PrintAiNode_f(void){
 		CG_Printf("no nodes.\n");
 	CG_Printf("-------------------\n");
 }
-#endif
 
 typedef struct {
 	char	*cmd;
@@ -778,22 +693,15 @@ static consoleCommand_t	commands[] = {
 	{ "viewpos", CG_Viewpos_f },
 	{ "+scores", CG_ScoresDown_f },
 	{ "-scores", CG_ScoresUp_f },
-#ifndef SMOKINGUNS
-	{ "+zoom", CG_ZoomDown_f },
-	{ "-zoom", CG_ZoomUp_f },
-#endif
 	{ "sizeup", CG_SizeUp_f },
 	{ "sizedown", CG_SizeDown_f },
 	{ "weapnext", CG_NextWeapon_f },
 	{ "weapprev", CG_PrevWeapon_f },
 	{ "weapon", CG_Weapon_f },
-#ifdef SMOKINGUNS
 	{ "lastusedweapon", CG_LastUsedWeapon_f },
-#endif
 	{ "tcmd", CG_TargetCommand_f },
 	{ "tell_target", CG_TellTarget_f },
 	{ "tell_attacker", CG_TellAttacker_f },
-#ifdef SMOKINGUNS
 	{ "vtell_attacker", CG_VoiceTellAttacker_f },
 	{ "loadhud", CG_LoadHud_f },
 	{ "nextTeamMember", CG_NextTeamMember_f },
@@ -819,8 +727,6 @@ static consoleCommand_t	commands[] = {
 	{ "spLose", CG_spLose_f },
 	{ "scoresDown", CG_scrollScoresDown_f },
 	{ "scoresUp", CG_scrollScoresUp_f },
-#endif
-#ifdef SMOKINGUNS
 	//{ "+scope", CG_ScopeUp },
 	//{ "-scope", CG_ScopeDown },
 	{ "-angle", CG_AngleDecrease_f },
@@ -833,7 +739,6 @@ static consoleCommand_t	commands[] = {
 	{ "node_savefile", CG_SaveFileAiNode_f},
 	{ "node_openfile", CG_OpenFileAiNode_f},
 	{ "wq_buy", CG_BuyMenu },
-#endif
 	{ "startOrbit", CG_StartOrbit_f },
 	//{ "camera", CG_Camera_f },
 	{ "loaddeferred", CG_LoadDeferredPlayers }	
@@ -888,7 +793,6 @@ void CG_InitConsoleCommands( void ) {
 	trap_AddCommand ("say");
 	trap_AddCommand ("say_team");
 	trap_AddCommand ("tell");
-#ifdef SMOKINGUNS
 	trap_AddCommand ("vsay");
 	trap_AddCommand ("vsay_team");
 	trap_AddCommand ("vtell");
@@ -896,7 +800,6 @@ void CG_InitConsoleCommands( void ) {
 	trap_AddCommand ("vosay");
 	trap_AddCommand ("vosay_team");
 	trap_AddCommand ("votell");
-#endif
 	trap_AddCommand ("give");
 	trap_AddCommand ("god");
 	trap_AddCommand ("notarget");
@@ -908,9 +811,7 @@ void CG_InitConsoleCommands( void ) {
 	trap_AddCommand ("followprev");
 	trap_AddCommand ("levelshot");
 	trap_AddCommand ("addbot");
-#ifdef SMOKINGUNS
 	trap_AddCommand ("kickbots");
-#endif
 	trap_AddCommand ("setviewpos");
 	trap_AddCommand ("callvote");
 	trap_AddCommand ("vote");
@@ -920,10 +821,8 @@ void CG_InitConsoleCommands( void ) {
 	trap_AddCommand ("teamtask");
 	trap_AddCommand ("loaddefered");	// spelled wrong, but not changing for demo
 
-#ifdef SMOKINGUNS
 	//new console commands
 	trap_AddCommand ("dropweapon");
 	trap_AddCommand ("cg_buy");
 	trap_AddCommand ("buy");
-#endif
 }

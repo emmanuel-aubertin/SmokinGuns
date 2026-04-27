@@ -26,7 +26,6 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include "g_local.h"
 
 // spawnflags for doors, dont forget to change for ClearItems
-#ifdef SMOKINGUNS
 #define DOOR_RETURN 8
 #define TRIGGER_DOOR 16
 
@@ -34,8 +33,6 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define DOOR_ROTATING_X_AXIS 32
 #define DOOR_ROTATING_Y_AXIS 64
 #define DOOR_ROTATING_ONE_WAY 128
-
-#endif
 
 /*
 ===============================================================================
@@ -215,56 +212,6 @@ qboolean	G_TryPushingEntity( gentity_t *check, gentity_t *pusher, vec3_t move, v
 G_CheckProxMinePosition
 ==================
 */
-#ifndef SMOKINGUNS
-qboolean G_CheckProxMinePosition( gentity_t *check ) {
-	vec3_t		start, end;
-	trace_t	tr;
-
-	VectorMA(check->s.pos.trBase, 0.125, check->movedir, start);
-	VectorMA(check->s.pos.trBase, 2, check->movedir, end);
-	trap_Trace( &tr, start, NULL, NULL, end, check->s.number, MASK_SOLID );
-
-	if (tr.startsolid || tr.fraction < 1)
-		return qfalse;
-
-	return qtrue;
-}
-
-/*
-==================
-G_TryPushingProxMine
-==================
-*/
-qboolean G_TryPushingProxMine( gentity_t *check, gentity_t *pusher, vec3_t move, vec3_t amove ) {
-	vec3_t		forward, right, up;
-	vec3_t		org, org2, move2;
-	int ret;
-
-	// we need this for pushing things later
-	VectorSubtract (vec3_origin, amove, org);
-	AngleVectors (org, forward, right, up);
-
-	// try moving the contacted entity
-	VectorAdd (check->s.pos.trBase, move, check->s.pos.trBase);
-
-	// figure movement due to the pusher's amove
-	VectorSubtract (check->s.pos.trBase, pusher->r.currentOrigin, org);
-	org2[0] = DotProduct (org, forward);
-	org2[1] = -DotProduct (org, right);
-	org2[2] = DotProduct (org, up);
-	VectorSubtract (org2, org, move2);
-	VectorAdd (check->s.pos.trBase, move2, check->s.pos.trBase);
-
-	ret = G_CheckProxMinePosition( check );
-	if (ret) {
-		VectorCopy( check->s.pos.trBase, check->r.currentOrigin );
-		trap_LinkEntity (check);
-	}
-	return ret;
-}
-
-void G_ExplodeMissile( gentity_t *ent );
-#endif
 
 /*
 ============
@@ -327,9 +274,7 @@ qboolean G_MoverPush( gentity_t *pusher, vec3_t move, vec3_t amove, gentity_t **
 
 	// Tequila comment: Fix "CM_AdjustAreaPortalState: negative reference count" case in SteamBoat
 	// Binary mod don't round float in the same way than QVM mod
-#ifdef SMOKINGUNS
 	SnapVector( pusher->r.currentAngles );
-#endif
 
 	trap_LinkEntity( pusher );
 
@@ -337,49 +282,9 @@ qboolean G_MoverPush( gentity_t *pusher, vec3_t move, vec3_t amove, gentity_t **
 	for ( e = 0 ; e < listedEntities ; e++ ) {
 		check = &g_entities[ entityList[ e ] ];
 
-#ifndef SMOKINGUNS
-		if ( check->s.eType == ET_MISSILE ) {
-			// if it is a prox mine
-			if ( !strcmp(check->classname, "prox mine") ) {
-				// if this prox mine is attached to this mover try to move it with the pusher
-				if ( check->enemy == pusher ) {
-					if (!G_TryPushingProxMine( check, pusher, move, amove )) {
-						//explode
-						check->s.loopSound = 0;
-						G_AddEvent( check, EV_PROXIMITY_MINE_TRIGGER, 0 );
-						G_ExplodeMissile(check);
-						if (check->activator) {
-							G_FreeEntity(check->activator);
-							check->activator = NULL;
-						}
-						//G_Printf("prox mine explodes\n");
-					}
-				}
-				else {
-					//check if the prox mine is crushed by the mover
-					if (!G_CheckProxMinePosition( check )) {
-						//explode
-						check->s.loopSound = 0;
-						G_AddEvent( check, EV_PROXIMITY_MINE_TRIGGER, 0 );
-						G_ExplodeMissile(check);
-						if (check->activator) {
-							G_FreeEntity(check->activator);
-							check->activator = NULL;
-						}
-						//G_Printf("prox mine explodes\n");
-					}
-				}
-				continue;
-			}
-		}
-#endif
 		// only push items and players
-#ifndef SMOKINGUNS
-		if ( check->s.eType != ET_ITEM && check->s.eType != ET_PLAYER && !check->physicsObject ) {
-#else
 		if ( (check->s.eType != ET_ITEM && check->s.eType != ET_PLAYER && check->s.eType != ET_TURRET
 			&& !check->physicsObject ) ) {
-#endif
 			continue;
 		}
 
@@ -410,15 +315,10 @@ qboolean G_MoverPush( gentity_t *pusher, vec3_t move, vec3_t amove, gentity_t **
 
 		// bobbing entities are instant-kill and never get blocked
 		if ( pusher->s.pos.trType == TR_SINE || pusher->s.apos.trType == TR_SINE ) {
-#ifndef SMOKINGUNS
-			G_Damage( check, pusher, pusher, NULL, NULL, 99999, 0, MOD_CRUSH );
-			continue;
-#else
 			if(pusher->damage > 0){
 				G_Damage( check, pusher, pusher, NULL, NULL, 99999, 0, MOD_CRUSH );
 				continue;
 			}
-#endif
 		}
 
 
@@ -491,7 +391,6 @@ void G_MoverTeam( gentity_t *ent ) {
 	// the move succeeded
 	for ( part = ent ; part ; part = part->teamchain ) {
 		// call the reached function if time is at or past end point
-#ifdef SMOKINGUNS
 		if ( ent->s.eFlags & EF_ROTATING_DOOR ) {
 			if ( part->s.apos.trType == TR_LINEAR_STOP ) {
 				if ( level.time >= part->s.apos.trTime + part->s.apos.trDuration ) {
@@ -502,7 +401,6 @@ void G_MoverTeam( gentity_t *ent ) {
 			}
 			continue ;
 		}
-#endif
 		if ( part->s.pos.trType == TR_LINEAR_STOP ) {
 			if ( level.time >= part->s.pos.trTime + part->s.pos.trDuration ) {
 				if ( part->reached ) {
@@ -554,9 +452,7 @@ void SetMoverState( gentity_t *ent, moverState_t moverState, int time ) {
 	vec3_t			delta;
 	float			f;
 
-#ifdef SMOKINGUNS
 	if ( ent->moverState == MOVER_STATIC )  return ;
-#endif
 
 	ent->moverState = moverState;
 
@@ -568,18 +464,14 @@ void SetMoverState( gentity_t *ent, moverState_t moverState, int time ) {
 		case MOVER_POS1:
 			VectorCopy( ent->pos1, ent->s.pos.trBase );
 			ent->s.pos.trType = TR_STATIONARY;
-#ifdef SMOKINGUNS
 			VectorCopy( ent->apos1, ent->s.apos.trBase );
 			ent->s.apos.trType = TR_STATIONARY;
-#endif
 			break;
 		case MOVER_POS2:
 			VectorCopy( ent->pos2, ent->s.pos.trBase );
 			ent->s.pos.trType = TR_STATIONARY;
-#ifdef SMOKINGUNS
 			VectorCopy( ent->apos2, ent->s.apos.trBase );
 			ent->s.apos.trType = TR_STATIONARY;
-#endif
 			break;
 		case MOVER_1TO2:
 			VectorCopy( ent->pos1, ent->s.pos.trBase );
@@ -587,13 +479,11 @@ void SetMoverState( gentity_t *ent, moverState_t moverState, int time ) {
 			f = 1000.0 / ent->s.pos.trDuration;
 			VectorScale( delta, f, ent->s.pos.trDelta );
 			ent->s.pos.trType = TR_LINEAR_STOP;
-#ifdef SMOKINGUNS
 			VectorCopy( ent->apos1, ent->s.apos.trBase );
 			AnglesSubtract( ent->apos2, ent->apos1, delta );
 			f = 1000.0 / ent->s.apos.trDuration;
 			VectorScale( delta, f, ent->s.apos.trDelta );
 			ent->s.apos.trType = TR_LINEAR_STOP;
-#endif
 			break;
 		case MOVER_2TO1:
 			VectorCopy( ent->pos2, ent->s.pos.trBase );
@@ -601,19 +491,15 @@ void SetMoverState( gentity_t *ent, moverState_t moverState, int time ) {
 			f = 1000.0 / ent->s.pos.trDuration;
 			VectorScale( delta, f, ent->s.pos.trDelta );
 			ent->s.pos.trType = TR_LINEAR_STOP;
-#ifdef SMOKINGUNS
 			VectorCopy( ent->apos2, ent->s.apos.trBase );
 			AnglesSubtract( ent->apos1, ent->apos2, delta );
 			f = 1000.0 / ent->s.apos.trDuration;
 			VectorScale( delta, f, ent->s.apos.trDelta );
 			ent->s.apos.trType = TR_LINEAR_STOP;
-#endif
 			break;
-#ifdef SMOKINGUNS
 		default: // Tequila comment: Avoid a compilation warning about MOVER_STATIC
 			break;
 	}
-#endif
 
 	BG_EvaluateTrajectory( &ent->s.pos, level.time, ent->r.currentOrigin );
 	trap_LinkEntity( ent );
@@ -675,16 +561,11 @@ void Reached_BinaryMover( gentity_t *ent ) {
 		}
 
 		// return to pos1 after a delay
-#ifndef SMOKINGUNS
-		ent->think = ReturnToPos1;
-		ent->nextthink = level.time + ent->wait;
-#else
 		if(ent->s.angles2[0] != -1000 ||
 			(ent->spawnflags & DOOR_RETURN)){
 			ent->think = ReturnToPos1;
 			ent->nextthink = level.time + ent->wait;
 		}
-#endif
 
 		// fire targets
 		if ( !ent->activator ) {
@@ -729,7 +610,6 @@ void Use_BinaryMover( gentity_t *ent, gentity_t *other, gentity_t *activator ) {
 
 	if ( ent->moverState == MOVER_POS1 ) {
 		//calculate the side to which the door should open
-#ifdef SMOKINGUNS
 		if( ent->s.eFlags & EF_ROTATING_DOOR ) {
 			int		axis;
 
@@ -794,7 +674,6 @@ void Use_BinaryMover( gentity_t *ent, gentity_t *other, gentity_t *activator ) {
 				}
 			}
 		}
-#endif
 		// start moving 50 msec later, because if this was player
 		// triggered, level.time hasn't been advanced yet
 		MatchTeam( ent, MOVER_1TO2, level.time + 50 );
@@ -816,22 +695,16 @@ void Use_BinaryMover( gentity_t *ent, gentity_t *other, gentity_t *activator ) {
 
 	// if all the way up, just delay before coming down
 	if ( ent->moverState == MOVER_POS2 ) {
-#ifdef SMOKINGUNS
 		if(ent->s.angles2[0] == -1000 && !(ent->spawnflags & DOOR_RETURN)){
 			ReturnToPos1(ent);
 			return;
 		}
-#endif
 		ent->nextthink = level.time + ent->wait;
 		return;
 	}
 
 	// only partway down before reversing
 	if ( ent->moverState == MOVER_2TO1 ) {
-#ifndef SMOKINGUNS
-		total = ent->s.pos.trDuration;
-		partial = level.time - ent->s.pos.trTime;
-#else
 		// Tequila: Handle the partial rotation of rotating doors
 		if( ent->s.eFlags & EF_ROTATING_DOOR ) {
 			total = ent->s.apos.trDuration;
@@ -840,7 +713,6 @@ void Use_BinaryMover( gentity_t *ent, gentity_t *other, gentity_t *activator ) {
 			total = ent->s.pos.trDuration;
 			partial = level.time - ent->s.pos.trTime;
 		}
-#endif
 		if ( partial > total ) {
 			partial = total;
 		}
@@ -855,10 +727,6 @@ void Use_BinaryMover( gentity_t *ent, gentity_t *other, gentity_t *activator ) {
 
 	// only partway up before reversing
 	if ( ent->moverState == MOVER_1TO2 ) {
-#ifndef SMOKINGUNS
-		total = ent->s.pos.trDuration;
-		partial = level.time - ent->s.pos.trTime;
-#else
 		// Tequila: Handle the partial rotation of rotating doors
 		if( ent->s.eFlags & EF_ROTATING_DOOR ) {
 			total = ent->s.apos.trDuration;
@@ -867,7 +735,6 @@ void Use_BinaryMover( gentity_t *ent, gentity_t *other, gentity_t *activator ) {
 			total = ent->s.pos.trDuration;
 			partial = level.time - ent->s.pos.trTime;
 		}
-#endif
 		if ( partial > total ) {
 			partial = total;
 		}
@@ -881,7 +748,6 @@ void Use_BinaryMover( gentity_t *ent, gentity_t *other, gentity_t *activator ) {
 	}
 
 	// now look for other doors which have the same targetname
-#ifdef SMOKINGUNS
 	if(ent->s.angles2[0] == -1000 && ent->s.angles2[1] == 0 &&
 		ent->targetname && ent->targetname[0]){
 		int i;
@@ -901,7 +767,6 @@ void Use_BinaryMover( gentity_t *ent, gentity_t *other, gentity_t *activator ) {
 			}
 		}
 	}
-#endif
 }
 
 
@@ -935,10 +800,8 @@ void InitMover( gentity_t *ent ) {
 		ent->s.loopSound = G_SoundIndex( sound );
 	}
 	
-#ifdef SMOKINGUNS
 	// Joe Kari: this prevent from collision with func_static far clipping
 	ent->s.powerups = FARCLIP_NONE ;
-#endif
 
 	// if the "color" or "light" keys are set, setup constantLight
 	lightSet = G_SpawnFloat( "light", "100", &light );
@@ -982,7 +845,6 @@ void InitMover( gentity_t *ent ) {
 	VectorCopy( ent->apos1, ent->s.apos.trBase );
 
 	// calculate time to reach second position from speed
-#ifdef SMOKINGUNS
 	ent->r.contents = CONTENTS_BODY;
 
 	if ( ent->s.eFlags & EF_ROTATING_DOOR ){
@@ -1005,7 +867,6 @@ void InitMover( gentity_t *ent ) {
 		
 		return ;
 	}
-#endif
 	VectorSubtract( ent->pos2, ent->pos1, move );
 	distance = VectorLength( move );
 	if ( ! ent->speed ) {
@@ -1017,7 +878,6 @@ void InitMover( gentity_t *ent ) {
 		ent->s.pos.trDuration = 1;
 	}
 	
-#ifdef SMOKINGUNS
 	AnglesSubtract( ent->apos2, ent->apos1, amove ) ;
 	adistance = VectorLength( amove );
 	VectorScale( amove, ent->speed, ent->s.apos.trDelta );
@@ -1028,7 +888,6 @@ void InitMover( gentity_t *ent ) {
 	if ( ent->s.apos.trDuration <= 0 ) {
 		ent->s.apos.trDuration = 1;
 	}
-#endif
 }
 
 
@@ -1052,12 +911,6 @@ void Blocked_Door( gentity_t *ent, gentity_t *other ) {
 	// remove anything other than a client
 	if ( !other->client ) {
 		// except CTF flags!!!!
-#ifndef SMOKINGUNS
-		if( other->s.eType == ET_ITEM && other->item->giType == IT_TEAM ) {
-			Team_DroppedFlagThink( other );
-			return;
-		}
-#endif
 		G_TempEntity( other->s.origin, EV_ITEM_POP );
 		G_FreeEntity( other );
 		return;
@@ -1079,30 +932,6 @@ void Blocked_Door( gentity_t *ent, gentity_t *other ) {
 Touch_DoorTriggerSpectator
 ================
 */
-#ifndef SMOKINGUNS
-static void Touch_DoorTriggerSpectator( gentity_t *ent, gentity_t *other, trace_t *trace ) {
-	int axis;
-	float doorMin, doorMax;
-	vec3_t origin;
-
-	axis = ent->count;
-	// the constants below relate to constants in Think_SpawnNewDoorTrigger()
-	doorMin = ent->r.absmin[axis] + 100;
-	doorMax = ent->r.absmax[axis] - 100;
-
-	VectorCopy(other->client->ps.origin, origin);
-
-	if (origin[axis] < doorMin || origin[axis] > doorMax) return;
-
-	if (fabs(origin[axis] - doorMax) < fabs(origin[axis] - doorMin)) {
-		origin[axis] = doorMin - 10;
-	} else {
-		origin[axis] = doorMax + 10;
-	}
-
-	TeleportPlayer(other, origin, tv(10000000.0, 0, 0));
-}
-#endif
 
 /*
 ================
@@ -1110,18 +939,7 @@ Touch_DoorTrigger
 ================
 */
 void Touch_DoorTrigger( gentity_t *ent, gentity_t *other, trace_t *trace ) {
-#ifndef SMOKINGUNS
-	if ( other->client && other->client->sess.sessionTeam == TEAM_SPECTATOR ) {
-		// if the door is not open and not opening
-		if ( ent->parent->moverState != MOVER_1TO2 &&
-			ent->parent->moverState != MOVER_POS2) {
-			Touch_DoorTriggerSpectator( ent, other, trace );
-		}
-	}
-	else if ( ent->parent->moverState != MOVER_1TO2 ) {
-#else
 	if ( ent->parent->moverState != MOVER_1TO2 ) {
-#endif
 		Use_BinaryMover( ent->parent, ent, other );
 	}
 }
@@ -1208,16 +1026,12 @@ void SP_func_door (gentity_t *ent) {
 	float	lip;
 	//Pardner: if SILENT flag not set, use the default door sounds. 
 	//Use_BinaryMover() already handles entities without set sounds.
-#ifdef SMOKINGUNS
 	if ( !(ent->spawnflags & 32) ) {
-#endif
 
 	ent->sound1to2 = ent->sound2to1 = G_SoundIndex("sound/movers/doors/dr1_strt.wav");
 	ent->soundPos1 = ent->soundPos2 = G_SoundIndex("sound/movers/doors/dr1_end.wav");
 
-#ifdef SMOKINGUNS
 	}
-#endif
 	ent->blocked = Blocked_Door;
 
 	// default speed of 400
@@ -1232,37 +1046,14 @@ void SP_func_door (gentity_t *ent) {
 	// default lip of 8 units
 	G_SpawnFloat( "lip", "8", &lip );
 
-#ifndef SMOKINGUNS
-	// default damage of 2 points
-	G_SpawnInt( "dmg", "2", &ent->damage );
-#else
 	// default damage of 0 points
 	G_SpawnInt( "dmg", "0", &ent->damage );
-#endif
 
 	// first position at start
 	VectorCopy( ent->s.origin, ent->pos1 );
 
 	// calculate second position
 	trap_SetBrushModel( ent, ent->model );
-#ifndef SMOKINGUNS
-	G_SetMovedir (ent->s.angles, ent->movedir);
-	abs_movedir[0] = fabs(ent->movedir[0]);
-	abs_movedir[1] = fabs(ent->movedir[1]);
-	abs_movedir[2] = fabs(ent->movedir[2]);
-	VectorSubtract( ent->r.maxs, ent->r.mins, size );
-	distance = DotProduct( abs_movedir, size ) - lip;
-	VectorMA( ent->pos1, distance, ent->movedir, ent->pos2 );
-
-	// if "start_open", reverse position 1 and 2
-	if ( ent->spawnflags & 1 ) {
-		vec3_t	temp;
-
-		VectorCopy( ent->pos2, temp );
-		VectorCopy( ent->s.origin, ent->pos2 );
-		VectorCopy( temp, ent->pos1 );
-	}
-#else
 	if(!ent->movedir[0] && !ent->movedir[1] &&!ent->movedir[2]){
 		G_SetMovedir (ent->s.angles, ent->movedir);
 
@@ -1282,29 +1073,11 @@ void SP_func_door (gentity_t *ent) {
 			VectorCopy( temp, ent->pos1 );
 		}
 	}
-#endif
 
 	InitMover( ent );
 
 	ent->nextthink = level.time + FRAMETIME;
 
-#ifndef SMOKINGUNS
-	if ( ! (ent->flags & FL_TEAMSLAVE ) ) {
-		int health;
-
-		G_SpawnInt( "health", "0", &health );
-		if ( health ) {
-			ent->takedamage = qtrue;
-		}
-		if ( ent->targetname || health ) {
-			// non touch/shoot doors
-			ent->think = Think_MatchTeam;
-		} else {
-			ent->think = Think_SpawnNewDoorTrigger;
-		}
-	}
-
-#else
 	if ( ! (ent->flags & FL_TEAMSLAVE ) ) {
 		ent->think = Think_MatchTeam;
 	}
@@ -1317,11 +1090,9 @@ void SP_func_door (gentity_t *ent) {
 
 	// Mark the door to block on entities
 	ent->s.eFlags |= EF_MOVER_STOP ;
-#endif
 
 }
 
-#ifdef SMOKINGUNS
 /*QUAKED func_door_rotating (0 .5 .8) ? START_OPEN - CRUSHER RETURN TRIGGER_DOOR
 START_OPEN	the door to moves to its destination when spawned, and operate in reverse.  It is used to temporarily or permanently close off an area when triggered (not useful for touch or takedamage doors).
 CRUSHER : door will not reverse direction when blocked and will keep damaging player until he dies or gets out of the way.
@@ -1350,16 +1121,12 @@ void SP_func_door_rotating (gentity_t *ent) {
 	ent->s.apos.trType = TR_STATIONARY;
 	//Pardner: if SILENT flag not set, use the default door sounds. 
 	//Use_BinaryMover() already handles entities without set sounds.
-#ifdef SMOKINGUNS
 	if ( !(ent->spawnflags & 256) ) {
-#endif
 
 	ent->sound1to2 = ent->sound2to1 = G_SoundIndex("sound/movers/doors/dr1_strt.wav");
 	ent->soundPos1 = ent->soundPos2 = G_SoundIndex("sound/movers/doors/dr1_end.wav");
 
-#ifdef SMOKINGUNS
 	}
-#endif
 	ent->blocked = Blocked_Door;
 
 	// default speed of 130
@@ -1738,7 +1505,6 @@ void SP_func_flare (gentity_t *ent) {
 
 	trap_LinkEntity(ent);
 }
-#endif
 
 /*
 ===============================================================================
@@ -1846,16 +1612,12 @@ void SP_func_plat (gentity_t *ent) {
 	float		lip, height;
 	//Pardner: if SILENT flag not set, use the default plat sounds. 
 	//Use_BinaryMover() already handles entities without set sounds.
-#ifdef SMOKINGUNS
 	if ( !(ent->spawnflags & 1) ) {
-#endif
 
 	ent->sound1to2 = ent->sound2to1 = G_SoundIndex("sound/movers/plats/pt1_strt.wav");
 	ent->soundPos1 = ent->soundPos2 = G_SoundIndex("sound/movers/plats/pt1_end.wav");
 
-#ifdef SMOKINGUNS
 	}
-#endif
 	VectorClear (ent->s.angles);
 
 	G_SpawnFloat( "speed", "200", &ent->speed );
@@ -1991,14 +1753,12 @@ TRAIN
 #define TRAIN_TOGGLE		2
 #define TRAIN_BLOCK_STOPS	4
 
-#ifdef SMOKINGUNS
 #define TRAIN_MOV_SYNC_SPEEDUP 8
 #define TRAIN_MOV_SYNC_SLOWDOWN 16
 #define TRAIN_ROT_SYNC_SPEEDUP 32
 #define TRAIN_ROT_SYNC_SLOWDOWN 64
 #define TRAIN_ROTATION_ONLY 128
 #define TRAIN_RELATIVE_MOVE 256
-#endif
 
 /*
 ===============
@@ -2047,7 +1807,6 @@ void Reached_Train( gentity_t *ent ) {
 	// set the new trajectory
 	ent->nextTrain = next->nextTrain;
 	
-#ifdef SMOKINGUNS
 	// preliminaries...
 	relative_move = ent->spawnflags & TRAIN_RELATIVE_MOVE || next->spawnflags & TRAIN_RELATIVE_MOVE ;
 	rotation_only = ent->spawnflags & TRAIN_ROTATION_ONLY || next->spawnflags & TRAIN_ROTATION_ONLY ;
@@ -2072,10 +1831,6 @@ void Reached_Train( gentity_t *ent ) {
 	}
 	VectorCopy( next->s.angles, ent->apos1 );
 	VectorCopy( next->nextTrain->s.angles, ent->apos2 );
-#else
-	VectorCopy( next->s.origin, ent->pos1 );
-	VectorCopy( next->nextTrain->s.origin, ent->pos2 );
-#endif
 	
 	
 	// if the path_corner has a speed, use that
@@ -2089,7 +1844,6 @@ void Reached_Train( gentity_t *ent ) {
 		speed = 1;
 	}
 	
-#ifdef SMOKINGUNS
 	// if the path_corner has a "aspeed", use that
 	if ( next->aspeed ) {
 		aspeed = next->aspeed;
@@ -2100,14 +1854,12 @@ void Reached_Train( gentity_t *ent ) {
 	if ( aspeed < 1 ) {
 		aspeed = 1;
 	}
-#endif
 	
 	// calculate duration
 	VectorSubtract( ent->pos2, ent->pos1, move );
 	length = VectorLength( move );
 	ent->s.pos.trDuration = length * 1000 / speed;
 
-#ifdef SMOKINGUNS
 	AnglesSubtract( ent->apos2, ent->apos1, amove );
 	alength = VectorLength( amove );
 	ent->s.apos.trDuration = alength * 1000 / aspeed;
@@ -2174,7 +1926,6 @@ void Reached_Train( gentity_t *ent ) {
 			ent->s.pos.trDuration = ent->s.apos.trDuration ;
 		}
 	}
-#endif
 
 	// looping sound
 	ent->s.loopSound = next->soundLoop;
@@ -2187,9 +1938,7 @@ void Reached_Train( gentity_t *ent ) {
 		ent->nextthink = level.time + next->wait * 1000;
 		ent->think = Think_BeginMoving;
 		ent->s.pos.trType = TR_STATIONARY;
-#ifdef SMOKINGUNS
 		ent->s.apos.trType = TR_STATIONARY;
-#endif
 	}
 }
 
@@ -2205,10 +1954,8 @@ void Think_SetupTrainTargets( gentity_t *ent ) {
 	gentity_t		*path, *next, *start;
 	
 	ent->nextTrain = G_Find( NULL, FOFS(targetname), ent->target );
-#ifdef SMOKINGUNS
 	// Joe Kari: usefull for the TRAIN_RELATIVE_MOVE spawnflags
 	ent->firstTrain = ent->nextTrain ;
-#endif
 	if ( !ent->nextTrain ) {
 		G_Printf( "func_train at %s with an unfound target\n",
 			vtos(ent->r.absmin) );
@@ -2263,9 +2010,7 @@ void SP_path_corner( gentity_t *self ) {
 		return;
 	}
 	
-#ifdef SMOKINGUNS
 	G_SpawnFloat( "aspeed", "0", &self->aspeed );
-#endif
 
 	// path corners don't need to be linked in
 }
@@ -2300,9 +2045,7 @@ void SP_func_train (gentity_t *self) {
 		self->speed = 100;
 	}
 	
-#ifdef SMOKINGUNS
 	G_SpawnFloat( "aspeed", "90", &self->aspeed );
-#endif
 	
 	if ( !self->target ) {
 		G_Printf ("func_train without a target at %s\n", vtos(self->r.absmin));
@@ -2337,14 +2080,6 @@ A bmodel that just sits there, doing nothing.  Can be used for conditional walls
 "color"		constantLight color
 "light"		constantLight radius
 */
-#ifndef SMOKINGUNS
-void SP_func_static( gentity_t *ent ) {
-	trap_SetBrushModel( ent, ent->model );
-	InitMover( ent );
-	VectorCopy( ent->s.origin, ent->s.pos.trBase );
-	VectorCopy( ent->s.origin, ent->r.currentOrigin );
-}
-#else
 void SP_func_static( gentity_t *ent )
 {
 	
@@ -2493,7 +2228,6 @@ void SP_func_static( gentity_t *ent )
 	trap_LinkEntity( ent ) ;
 	
 }
-#endif
 
 
 /*
@@ -2522,7 +2256,6 @@ check either the X_AXIS or Y_AXIS box to change that.
 
 // Joe Kari : New func_rotating allowing the "sin" function (greater flexibility than pendulum)
 
-#ifdef SMOKINGUNS
 void SP_func_rotating (gentity_t *ent) {
 	float		freq ;
 	float		phase ;
@@ -2595,39 +2328,6 @@ void SP_func_rotating (gentity_t *ent) {
 	
 	trap_LinkEntity( ent );
 }
-
-#else
-
-void SP_func_rotating (gentity_t *ent) {
-	if ( !ent->speed ) {
-		ent->speed = 100;
-	}
-
-	// set the axis of rotation
-	ent->s.apos.trType = TR_LINEAR;
-	if ( ent->spawnflags & 4 ) {
-		ent->s.apos.trDelta[2] = ent->speed;
-	} else if ( ent->spawnflags & 8 ) {
-		ent->s.apos.trDelta[0] = ent->speed;
-	} else {
-		ent->s.apos.trDelta[1] = ent->speed;
-	}
-
-	if (!ent->damage) {
-		ent->damage = 2;
-	}
-
-	trap_SetBrushModel( ent, ent->model );
-	InitMover( ent );
-
-	VectorCopy( ent->s.origin, ent->s.pos.trBase );
-	VectorCopy( ent->s.pos.trBase, ent->r.currentOrigin );
-	VectorCopy( ent->s.apos.trBase, ent->r.currentAngles );
-
-	trap_LinkEntity( ent );
-}
-
-#endif
 
 /*
 ===============================================================================
@@ -2704,11 +2404,7 @@ void SP_func_pendulum(gentity_t *ent) {
 	float		speed;
 
 	G_SpawnFloat( "speed", "30", &speed );
-#ifndef SMOKINGUNS
-	G_SpawnInt( "dmg", "2", &ent->damage );
-#else
 	G_SpawnInt( "dmg", "0", &ent->damage );
-#endif
 	G_SpawnFloat( "phase", "0", &phase );
 
 	trap_SetBrushModel( ent, ent->model );

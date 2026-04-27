@@ -78,24 +78,6 @@ void UI_StartDemoLoop( void ) {
 }
 
 
-#ifndef SMOKINGUNS
-#ifndef MISSIONPACK
-static void NeedCDAction( qboolean result ) {
-	if ( !result ) {
-		trap_Cmd_ExecuteText( EXEC_APPEND, "quit\n" );
-	}
-}
-#endif // MISSIONPACK
-
-#ifndef MISSIONPACK
-static void NeedCDKeyAction( qboolean result ) {
-	if ( !result ) {
-		trap_Cmd_ExecuteText( EXEC_APPEND, "quit\n" );
-	}
-}
-#endif // MISSIONPACK
-#endif
-
 char *UI_Argv( int arg ) {
 	static char	buffer[MAX_STRING_CHARS];
 
@@ -157,12 +139,10 @@ void UI_LoadBestScores(const char *map, int game)
 	postGameInfo_t newInfo;
 	int protocol, protocolLegacy;
 
-#ifdef SMOKINGUNS
 	// Tequila: Minor fix to not try to load anything when map is not defined here
 	//          In some case that's involves not critical bad file loading tries
 	if (map==NULL)
 		return ;
-#endif
 
 	memset(&newInfo, 0, sizeof(postGameInfo_t));
 	Com_sprintf(fileName, MAX_QPATH, "games/%s_%i.game", map, game);
@@ -329,9 +309,6 @@ static void UI_CalcPostGameStats( void ) {
 	}
 
 	// put back all the ui overrides
-#ifndef SMOKINGUNS
-	trap_Cvar_Set("capturelimit", UI_Cvar_VariableString("ui_saveCaptureLimit"));
-#endif
 	trap_Cvar_Set("fraglimit", UI_Cvar_VariableString("ui_saveFragLimit"));
 	trap_Cvar_Set("cg_drawTimer", UI_Cvar_VariableString("ui_drawTimer"));
 	trap_Cvar_Set("g_doWarmup", UI_Cvar_VariableString("ui_doWarmup"));

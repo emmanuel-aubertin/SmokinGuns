@@ -49,16 +49,8 @@ static botSpawnQueue_t	botSpawnQueue[BOT_SPAWN_QUEUE_DEPTH];
 
 vmCvar_t bot_minplayers;
 // smokinguns
-#ifdef SMOKINGUNS
 vmCvar_t bot_noBR; // no bots in BR
 vmCvar_t bot_noDuel; // no bots in duel
-#endif
-
-#ifndef SMOKINGUNS
-extern gentity_t	*podium1;
-extern gentity_t	*podium2;
-extern gentity_t	*podium3;
-#endif
 
 float trap_Cvar_VariableValue( const char *var_name ) {
 	char buf[128];
@@ -294,11 +286,6 @@ void G_AddRandomBot( int team ) {
 			num--;
 			if (num <= 0) {
 				skill = trap_Cvar_VariableValue( "g_spSkill" );
-#ifndef SMOKINGUNS
-				if (team == TEAM_RED) teamstr = "red";
-				else if (team == TEAM_BLUE) teamstr = "blue";
-				else teamstr = "";
-#else
 				if (team == TEAM_RED) {
 					if (g_gametype.integer >= GT_RTP)
 						teamstr = "redspec";
@@ -316,7 +303,6 @@ void G_AddRandomBot( int team ) {
 				}
 				else
 					teamstr = "";
-#endif
 				Q_strncpyz(netname, value, sizeof(netname));
 				Q_CleanStr(netname);
 				trap_SendConsoleCommand( EXEC_INSERT, va("addbot %s %f %s %i\n", netname, skill, teamstr, 0) );
@@ -419,11 +405,7 @@ G_CheckMinimumPlayers
 ===============
 */
 void G_CheckMinimumPlayers( void ) {
-#ifndef SMOKINGUNS
-	int minplayers;
-#else
 	int minplayers, noBR, noDuel;
-#endif
 	int humanplayers, botplayers;
 	static int checkminimumplayers_time;
 
@@ -435,26 +417,13 @@ void G_CheckMinimumPlayers( void ) {
 	checkminimumplayers_time = level.time;
 	trap_Cvar_Update(&bot_minplayers);
 	minplayers = bot_minplayers.integer;
-#ifdef SMOKINGUNS
 	trap_Cvar_Update(&bot_noBR);
 	trap_Cvar_Update(&bot_noDuel);
 	noBR = bot_noBR.integer;
 	noDuel = bot_noDuel.integer;
-#endif
 
 	if (minplayers <= 0) return;
 
-#ifndef SMOKINGUNS
-	if (g_gametype.integer >= GT_TEAM) {
-		if (minplayers >= g_maxclients.integer / 2) {
-			minplayers = (g_maxclients.integer / 2) -1;
-		}
-
-		humanplayers = G_CountHumanPlayers( TEAM_RED );
-		botplayers = G_CountBotPlayers(	TEAM_RED );
-		//
-		if (humanplayers + botplayers < minplayers) {
-#else
 	if (g_gametype.integer >= GT_TEAM) {
 		if (minplayers & 1) {
 			minplayers += 1; // round up to even number
@@ -470,46 +439,30 @@ void G_CheckMinimumPlayers( void ) {
 		             + G_CountBotPlayers( TEAM_RED_SPECTATOR );
 		//
 		if (humanplayers + botplayers < minplayers && !(g_gametype.integer == GT_BR && noBR)) {
-#endif
 			G_AddRandomBot( TEAM_RED );
 		} else if (humanplayers + botplayers > minplayers && botplayers) {
 			G_RemoveRandomBot( TEAM_RED );
 		}
 		//
-#ifndef SMOKINGUNS
-		humanplayers = G_CountHumanPlayers( TEAM_BLUE );
-		botplayers = G_CountBotPlayers( TEAM_BLUE );
-		//
-		if (humanplayers + botplayers < minplayers) {
-#else
 		humanplayers = G_CountHumanPlayers( TEAM_BLUE )
 		               + G_CountHumanPlayers( TEAM_BLUE_SPECTATOR );
 		botplayers = G_CountBotPlayers( TEAM_BLUE )
 		             + G_CountBotPlayers( TEAM_BLUE_SPECTATOR );
 		//
 		if (humanplayers + botplayers < minplayers && !(g_gametype.integer == GT_BR && noBR)) {
-#endif
 			G_AddRandomBot( TEAM_BLUE );
 		} else if (humanplayers + botplayers > minplayers && botplayers) {
 			G_RemoveRandomBot( TEAM_BLUE );
 		}
 	}
-#ifndef SMOKINGUNS
-	else if (g_gametype.integer == GT_TOURNAMENT ) {
-#else
 	else if (g_gametype.integer == GT_DUEL ) {
-#endif
 		if (minplayers >= g_maxclients.integer) {
 			minplayers = g_maxclients.integer-1;
 		}
 		humanplayers = G_CountHumanPlayers( -1 );
 		botplayers = G_CountBotPlayers( -1 );
 		//
-#ifndef SMOKINGUNS
-		if (humanplayers + botplayers < minplayers) {
-#else
 		if (humanplayers + botplayers < minplayers  && !noDuel) {
-#endif
 			G_AddRandomBot( TEAM_FREE );
 		} else if (humanplayers + botplayers > minplayers && botplayers) {
 			// try to remove spectators first
@@ -710,22 +663,6 @@ static void G_AddBot( const char *name, float skill, const char *team, int delay
 	}
 	Info_SetValueForKey( userinfo, "sex", s );
 
-#ifndef SMOKINGUNS
-	key = "color1";
-	s = Info_ValueForKey( botinfo, key );
-	if ( !*s ) {
-		s = "4";
-	}
-	Info_SetValueForKey( userinfo, key, s );
-
-	key = "color2";
-	s = Info_ValueForKey( botinfo, key );
-	if ( !*s ) {
-		s = "5";
-	}
-	Info_SetValueForKey( userinfo, key, s );
-#endif
-
 	s = Info_ValueForKey(botinfo, "aifile");
 	if (!*s ) {
 		trap_Print( S_COLOR_RED "Error: bot has no aifile specified\n" );
@@ -737,35 +674,23 @@ static void G_AddBot( const char *name, float skill, const char *team, int delay
 	if( !team || !*team ) {
 		if( g_gametype.integer >= GT_TEAM ) {
 			if( PickTeam(clientNum) == TEAM_RED) {
-#ifndef SMOKINGUNS
-				team = "red";
-#else
 				if( g_gametype.integer >= GT_RTP)
 					team = "redspec";
 				else
 					team = "red";
-#endif
 			}
 			else {
-#ifndef SMOKINGUNS
-				team = "blue";
-#else
 				if( g_gametype.integer >= GT_RTP)
 					team = "bluespec";
 				else
 					team = "blue";
-#endif
 			}
 		}
 		else {
-#ifndef SMOKINGUNS
-			team = "red";
-#else
 			if(g_gametype.integer == GT_DUEL){
 				team = "s";
 			} else
 				team = "red";
-#endif
 		}
 	}
 	Info_SetValueForKey( userinfo, "team", team );
@@ -893,12 +818,6 @@ static void G_SpawnBots( char *botList, int baseDelay ) {
 	int			delay;
 	char		bots[MAX_INFO_VALUE];
 
-#ifndef SMOKINGUNS
-	podium1 = NULL;
-	podium2 = NULL;
-	podium3 = NULL;
-#endif
-
 	skill = trap_Cvar_VariableValue( "g_spSkill" );
 	if( skill < 1 ) {
 		trap_Cvar_Set( "g_spSkill", "1" );
@@ -998,19 +917,11 @@ static void G_LoadBots( void ) {
 	}
 
 	// get all bots from .bot files
-#ifndef SMOKINGUNS
-	numdirs = trap_FS_GetFileList("scripts", ".bot", dirlist, 1024 );
-#else
 	numdirs = trap_FS_GetFileList("scripts/sg_bots", ".bot", dirlist, 1024 );
-#endif
 	dirptr  = dirlist;
 	for (i = 0; i < numdirs; i++, dirptr += dirlen+1) {
 		dirlen = strlen(dirptr);
-#ifndef SMOKINGUNS
-		strcpy(filename, "scripts/");
-#else
 		strcpy(filename, "scripts/sg_bots/");
-#endif
 		strcat(filename, dirptr);
 		G_LoadBotsFromFile(filename);
 	}
@@ -1071,7 +982,6 @@ void G_InitBots( qboolean restart ) {
 
 	trap_Cvar_Register( &bot_minplayers, "bot_minplayers", "0", CVAR_SERVERINFO );
 	// smokinguns
-#ifdef SMOKINGUNS
 	trap_Cvar_Register( &bot_noBR, "bot_noBR", "0", CVAR_ARCHIVE );
 	trap_Cvar_Register( &bot_noDuel, "bot_noDuel", "0", CVAR_ARCHIVE );
 
@@ -1079,7 +989,6 @@ void G_InitBots( qboolean restart ) {
 		        || (g_gametype.integer == GT_DUEL && bot_noDuel.integer) ) {
 		trap_SendConsoleCommand( EXEC_INSERT, "kickbots\n");
 	}
-#endif
 
 	if( g_gametype.integer == GT_SINGLE_PLAYER ) {
 		trap_GetServerinfo( serverinfo, sizeof(serverinfo) );

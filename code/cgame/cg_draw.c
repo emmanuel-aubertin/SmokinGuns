@@ -27,7 +27,6 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "cg_local.h"
 
-#ifdef SMOKINGUNS
 #include "../ui/ui_shared.h"
 
 // used for scoreboard
@@ -39,9 +38,6 @@ menuDef_t *menuItem = NULL;
 int	menuItemCount = 0;
 coord_t save_menuBuy;
 coord_t save_menuItem;
-#else
-int drawTeamOverlayModificationCount = -1;
-#endif
 
 int sortedTeamPlayers[TEAM_MAXOVERLAY];
 int	numSortedTeamPlayers;
@@ -49,8 +45,6 @@ int	numSortedTeamPlayers;
 char systemChat[256];
 char teamChat1[256];
 char teamChat2[256];
-
-#ifdef SMOKINGUNS
 
 int CG_Text_Width(const char *text, float scale, int limit) {
 	int count,len;
@@ -174,15 +168,11 @@ void CG_Text_Paint(float x, float y, float scale, vec4_t color, const char *text
 				if (style == ITEM_TEXTSTYLE_SHADOWED || style == ITEM_TEXTSTYLE_SHADOWEDMORE) {
 					int ofs = style == ITEM_TEXTSTYLE_SHADOWED ? 1 : 2;
 					colorBlack[3] = newColor[3];
-#ifndef SMOKINGUNS
-					trap_R_SetColor( colorBlack );
-#else
 					//check if current color already is black, if yes make a white shadow
 					if(color[0] == 0 && color[1] == 0 && color[2] == 0)
 						trap_R_SetColor(colorWhite);
 					else
 						trap_R_SetColor( colorBlack );
-#endif
 					CG_Text_PaintChar(x + ofs, y - yadj + ofs,
 														glyph->imageWidth,
 														glyph->imageHeight,
@@ -215,15 +205,11 @@ void CG_Text_Paint(float x, float y, float scale, vec4_t color, const char *text
 }
 
 
-#endif
-
-#ifdef SMOKINGUNS
 void CG_Text_PaintCenter(float x, float y, float scale, vec4_t color, const char *text, float adjust, int limit, int style){
 	int len = CG_Text_Width(text, scale, 0);
 
 	CG_Text_Paint(x - len/2, y, scale, color, text, adjust, limit, style);
 }
-#endif
 
 /*
 ==============
@@ -232,7 +218,6 @@ CG_DrawField
 Draws large numbers for status bar and powerups
 ==============
 */
-#ifdef SMOKINGUNS
 void CG_DrawField (int x, int y, int width, int value) {
 	char	num[16], *ptr;
 	int		l;
@@ -286,7 +271,6 @@ void CG_DrawField (int x, int y, int width, int value) {
 		l--;
 	}
 }
-#endif // MISSIONPACK
 
 /*
 ==============
@@ -295,7 +279,6 @@ CG_DrawMoneyField
 Draws little money numbers for status bar and powerups
 ==============
 */
-#ifdef SMOKINGUNS
 #define	MONEY_WIDTH 10
 #define	MONEY_HEIGHT 14
 
@@ -386,7 +369,6 @@ void CG_DrawScoreField (int x, int y, int value) {
 		l--;
 	}
 }
-#endif
 
 /*
 ================
@@ -523,24 +505,7 @@ void CG_DrawFlagModel( float x, float y, float w, float h, int team, qboolean fo
 		}
 		CG_Draw3DModel( x, y, w, h, handle, 0, origin, angles );
 	} else if ( cg_drawIcons.integer ) {
-#ifdef SMOKINGUNS
 			return;
-#else
-		gitem_t *item;
-
-		if( team == TEAM_RED ) {
-			item = BG_FindItemForPowerup( PW_REDFLAG );
-		} else if( team == TEAM_BLUE ) {
-			item = BG_FindItemForPowerup( PW_BLUEFLAG );
-		} else if( team == TEAM_FREE ) {
-			item = BG_FindItemForPowerup( PW_NEUTRALFLAG );
-		} else {
-			return;
-		}
-		if (item) {
-			CG_DrawPic( x, y, w, h, cg_items[ ITEM_INDEX(item) ].icon );
-		}
-#endif
 	}
 }
 
@@ -550,59 +515,6 @@ CG_DrawStatusBarHead
 
 ================
 */
-#ifndef SMOKINGUNS
-
-static void CG_DrawStatusBarHead( float x ) {
-	vec3_t		angles;
-	float		size, stretch;
-	float		frac;
-
-	VectorClear( angles );
-
-	if ( cg.damageTime && cg.time - cg.damageTime < DAMAGE_TIME ) {
-		frac = (float)(cg.time - cg.damageTime ) / DAMAGE_TIME;
-		size = ICON_SIZE * 1.25 * ( 1.5 - frac * 0.5 );
-
-		stretch = size - ICON_SIZE * 1.25;
-		// kick in the direction of damage
-		x -= stretch * 0.5 + cg.damageX * stretch * 0.5;
-
-		cg.headStartYaw = 180 + cg.damageX * 45;
-
-		cg.headEndYaw = 180 + 20 * cos( crandom()*M_PI );
-		cg.headEndPitch = 5 * cos( crandom()*M_PI );
-
-		cg.headStartTime = cg.time;
-		cg.headEndTime = cg.time + 100 + random() * 2000;
-	} else {
-		if ( cg.time >= cg.headEndTime ) {
-			// select a new head angle
-			cg.headStartYaw = cg.headEndYaw;
-			cg.headStartPitch = cg.headEndPitch;
-			cg.headStartTime = cg.headEndTime;
-			cg.headEndTime = cg.time + 100 + random() * 2000;
-
-			cg.headEndYaw = 180 + 20 * cos( crandom()*M_PI );
-			cg.headEndPitch = 5 * cos( crandom()*M_PI );
-		}
-
-		size = ICON_SIZE * 1.25;
-	}
-
-	// if the server was frozen for a while we may have a bad head start time
-	if ( cg.headStartTime > cg.time ) {
-		cg.headStartTime = cg.time;
-	}
-
-	frac = ( cg.time - cg.headStartTime ) / (float)( cg.headEndTime - cg.headStartTime );
-	frac = frac * frac * ( 3 - 2 * frac );
-	angles[YAW] = cg.headStartYaw + ( cg.headEndYaw - cg.headStartYaw ) * frac;
-	angles[PITCH] = cg.headStartPitch + ( cg.headEndPitch - cg.headStartPitch ) * frac;
-
-	CG_DrawHead( x, 480 - size, size, size,
-				cg.snap->ps.clientNum, angles );
-}
-#endif // MISSIONPACK
 
 /*
 ================
@@ -610,11 +522,6 @@ CG_DrawStatusBarFlag
 
 ================
 */
-#ifndef SMOKINGUNS
-static void CG_DrawStatusBarFlag( float x, int team ) {
-	CG_DrawFlagModel( x, 480 - ICON_SIZE, ICON_SIZE, ICON_SIZE, team, qfalse );
-}
-#endif // MISSIONPACK
 
 /*
 ================
@@ -626,11 +533,7 @@ void CG_DrawTeamBackground( int x, int y, int w, int h, float alpha, int team )
 {
 	vec4_t		hcolor;
 
-#ifndef SMOKINGUNS
-	hcolor[3] = alpha;
-#else
 	hcolor[3] = 0;
-#endif
 	if ( team == TEAM_RED ) {
 		hcolor[0] = 1;
 		hcolor[1] = 0;
@@ -653,134 +556,6 @@ CG_DrawStatusBar
 
 ================
 */
-#ifndef SMOKINGUNS
-static void CG_DrawStatusBar( void ) {
-	int			color;
-	centity_t	*cent;
-	playerState_t	*ps;
-	int			value;
-	vec4_t		hcolor;
-	vec3_t		angles;
-	vec3_t		origin;
-
-	static float colors[4][4] = {
-//		{ 0.2, 1.0, 0.2, 1.0 } , { 1.0, 0.2, 0.2, 1.0 }, {0.5, 0.5, 0.5, 1} };
-		{ 1.0f, 0.69f, 0.0f, 1.0f },    // normal
-		{ 1.0f, 0.2f, 0.2f, 1.0f },     // low health
-		{ 0.5f, 0.5f, 0.5f, 1.0f },     // weapon firing
-		{ 1.0f, 1.0f, 1.0f, 1.0f } };   // health > 100
-
-	if ( cg_drawStatus.integer == 0 ) {
-		return;
-	}
-
-	// draw the team background
-	CG_DrawTeamBackground( 0, 420, 640, 60, 0.33f, cg.snap->ps.persistant[PERS_TEAM] );
-
-	cent = &cg_entities[cg.snap->ps.clientNum];
-	ps = &cg.snap->ps;
-
-	VectorClear( angles );
-
-	// draw any 3D icons first, so the changes back to 2D are minimized
-	if ( cent->currentState.weapon && cg_weapons[ cent->currentState.weapon ].ammoModel ) {
-		origin[0] = 70;
-		origin[1] = 0;
-		origin[2] = 0;
-		angles[YAW] = 90 + 20 * sin( cg.time / 1000.0 );
-		CG_Draw3DModel( CHAR_WIDTH*3 + TEXT_ICON_SPACE, 432, ICON_SIZE, ICON_SIZE,
-					   cg_weapons[ cent->currentState.weapon ].ammoModel, 0, origin, angles );
-	}
-
-	CG_DrawStatusBarHead( 185 + CHAR_WIDTH*3 + TEXT_ICON_SPACE );
-
-	if( cg.predictedPlayerState.powerups[PW_REDFLAG] ) {
-		CG_DrawStatusBarFlag( 185 + CHAR_WIDTH*3 + TEXT_ICON_SPACE + ICON_SIZE, TEAM_RED );
-	} else if( cg.predictedPlayerState.powerups[PW_BLUEFLAG] ) {
-		CG_DrawStatusBarFlag( 185 + CHAR_WIDTH*3 + TEXT_ICON_SPACE + ICON_SIZE, TEAM_BLUE );
-	} else if( cg.predictedPlayerState.powerups[PW_NEUTRALFLAG] ) {
-		CG_DrawStatusBarFlag( 185 + CHAR_WIDTH*3 + TEXT_ICON_SPACE + ICON_SIZE, TEAM_FREE );
-	}
-
-	if ( ps->stats[ STAT_ARMOR ] ) {
-		origin[0] = 90;
-		origin[1] = 0;
-		origin[2] = -10;
-		angles[YAW] = ( cg.time & 2047 ) * 360 / 2048.0;
-		CG_Draw3DModel( 370 + CHAR_WIDTH*3 + TEXT_ICON_SPACE, 432, ICON_SIZE, ICON_SIZE,
-					   cgs.media.armorModel, 0, origin, angles );
-	}
-	//
-	// ammo
-	//
-	if ( cent->currentState.weapon ) {
-		value = ps->ammo[cent->currentState.weapon];
-		if ( value > -1 ) {
-			if ( cg.predictedPlayerState.weaponstate == WEAPON_FIRING
-				&& cg.predictedPlayerState.weaponTime > 100 ) {
-				// draw as dark grey when reloading
-				color = 2;	// dark grey
-			} else {
-				if ( value >= 0 ) {
-					color = 0;	// green
-				} else {
-					color = 1;	// red
-				}
-			}
-			trap_R_SetColor( colors[color] );
-
-			CG_DrawField (0, 432, 3, value);
-			trap_R_SetColor( NULL );
-
-			// if we didn't draw a 3D icon, draw a 2D icon for ammo
-			if ( !cg_draw3dIcons.integer && cg_drawIcons.integer ) {
-				qhandle_t	icon;
-
-				icon = cg_weapons[ cg.predictedPlayerState.weapon ].ammoIcon;
-				if ( icon ) {
-					CG_DrawPic( CHAR_WIDTH*3 + TEXT_ICON_SPACE, 432, ICON_SIZE, ICON_SIZE, icon );
-				}
-			}
-		}
-	}
-
-	//
-	// health
-	//
-	value = ps->stats[STAT_HEALTH];
-	if ( value > 100 ) {
-		trap_R_SetColor( colors[3] );		// white
-	} else if (value > 25) {
-		trap_R_SetColor( colors[0] );	// green
-	} else if (value > 0) {
-		color = (cg.time >> 8) & 1;	// flash
-		trap_R_SetColor( colors[color] );
-	} else {
-		trap_R_SetColor( colors[1] );	// red
-	}
-
-	// stretch the health up when taking damage
-	CG_DrawField ( 185, 432, 3, value);
-	CG_ColorForHealth( hcolor );
-	trap_R_SetColor( hcolor );
-
-
-	//
-	// armor
-	//
-	value = ps->stats[STAT_ARMOR];
-	if (value > 0 ) {
-		trap_R_SetColor( colors[0] );
-		CG_DrawField (370, 432, 3, value);
-		trap_R_SetColor( NULL );
-		// if we didn't draw a 3D icon, draw a 2D icon for armor
-		if ( !cg_draw3dIcons.integer && cg_drawIcons.integer ) {
-			CG_DrawPic( 370 + CHAR_WIDTH*3 + TEXT_ICON_SPACE, 432, ICON_SIZE, ICON_SIZE, cgs.media.armorIcon );
-		}
-
-	}
-}
-#endif
 
 /*
 ===========================================================================================
@@ -796,7 +571,6 @@ CG_DrawDeathMessages
 by Spoon
 =====================
 */
-#ifdef SMOKINGUNS
 #define CHARMESS	9
 #define	MESSAGETIME	5000
 #define MESSICON	28
@@ -880,7 +654,6 @@ static float CG_DrawDeathMessages( float y ){
 
 	return y;
 }
-#endif
 
 /*
 ================
@@ -888,49 +661,6 @@ CG_DrawAttacker
 
 ================
 */
-#ifndef SMOKINGUNS
-static float CG_DrawAttacker( float y ) {
-	int			t;
-	float		size;
-	vec3_t		angles;
-	const char	*info;
-	const char	*name;
-	int			clientNum;
-
-	if ( cg.predictedPlayerState.stats[STAT_HEALTH] <= 0 ) {
-		return y;
-	}
-
-	if ( !cg.attackerTime ) {
-		return y;
-	}
-
-	clientNum = cg.predictedPlayerState.persistant[PERS_ATTACKER];
-	if ( clientNum < 0 || clientNum >= MAX_CLIENTS || clientNum == cg.snap->ps.clientNum ) {
-		return y;
-	}
-
-	t = cg.time - cg.attackerTime;
-	if ( t > ATTACKER_HEAD_TIME ) {
-		cg.attackerTime = 0;
-		return y;
-	}
-
-	size = ICON_SIZE * 1.25;
-
-	angles[PITCH] = 0;
-	angles[YAW] = 180;
-	angles[ROLL] = 0;
-	CG_DrawHead( 640 - size, y, size, size, clientNum, angles );
-
-	info = CG_ConfigString( CS_PLAYERS + clientNum );
-	name = Info_ValueForKey( info, "n" );
-	y += size;
-	CG_DrawBigString( 640 - ( Q_PrintStrlen( name ) * BIGCHAR_WIDTH), y, name, 0.5 );
-
-	return y + BIGCHAR_HEIGHT + 2;
-}
-#endif
 
 /*
 ================
@@ -988,9 +718,6 @@ CG_DrawFPS
 #define	FPS_FRAMES	4
 static float CG_DrawFPS( float y ) {
 	char		*s;
-#ifndef SMOKINGUNS
-	int			w;
-#endif
 	static int	previousTimes[FPS_FRAMES];
 	static int	index;
 	int		i, total;
@@ -1007,9 +734,7 @@ static float CG_DrawFPS( float y ) {
 	previousTimes[index % FPS_FRAMES] = frameTime;
 	index++;
 	if ( index > FPS_FRAMES ) {
-#ifdef SMOKINGUNS
 		float color[] = {1.0f,1.0f,1.0f,1.0f};
-#endif
 		// average multiple frames together to smooth changes out a bit
 		total = 0;
 		for ( i = 0 ; i < FPS_FRAMES ; i++ ) {
@@ -1021,13 +746,7 @@ static float CG_DrawFPS( float y ) {
 		fps = 1000 * FPS_FRAMES / total;
 
 		s = va( "%ifps", fps );
-#ifndef SMOKINGUNS
-		w = CG_DrawStrlen( s ) * BIGCHAR_WIDTH;
-
-		CG_DrawBigString( 635 - w, y + 2, s, 1.0F);
-#else
 		CG_Text_Paint(585, y + 5 + BIGCHAR_HEIGHT, 0.4f, color, s, 0, 0, 3);
-#endif
 	}
 
 	return y + BIGCHAR_HEIGHT + 4;
@@ -1043,9 +762,7 @@ static float CG_DrawTimer( float y ) {
 	int			w;
 	int			mins, seconds, tens;
 	int			msec;
-#ifdef SMOKINGUNS
 	float color[] = {1.0f,1.0f,1.0f,1.0f};
-#endif
 
 	msec = cg.time - cgs.levelStartTime;
 
@@ -1056,15 +773,9 @@ static float CG_DrawTimer( float y ) {
 	seconds -= tens * 10;
 
 	s = va( "%i:%i%i", mins, tens, seconds );
-#ifndef SMOKINGUNS
-	w = CG_DrawStrlen( s ) * BIGCHAR_WIDTH;
-
-	CG_DrawBigString( 635 - w, y + 2, s, 1.0F);
-#else
 	w = CG_DrawStrlen( s ) * 11;
 
 	CG_Text_Paint(640-w, y + 5 + BIGCHAR_HEIGHT, 0.4f, color, s, 0, 0, 3);
-#endif
 
 	return y + BIGCHAR_HEIGHT + 4;
 }
@@ -1076,176 +787,6 @@ CG_DrawTeamOverlay
 =================
 */
 
-#ifndef SMOKINGUNS
-static float CG_DrawTeamOverlay( float y, qboolean right, qboolean upper ) {
-	int x, w, h, xx;
-	int i, j, len;
-	const char *p;
-	vec4_t		hcolor;
-	int pwidth, lwidth;
-	int plyrs;
-	char st[16];
-	clientInfo_t *ci;
-	gitem_t	*item;
-	int ret_y, count;
-
-	if ( !cg_drawTeamOverlay.integer ) {
-		return y;
-	}
-
-	if ( cg.snap->ps.persistant[PERS_TEAM] != TEAM_RED && cg.snap->ps.persistant[PERS_TEAM] != TEAM_BLUE ) {
-		return y; // Not on any team
-	}
-
-	plyrs = 0;
-
-	// max player name width
-	pwidth = 0;
-	count = (numSortedTeamPlayers > 8) ? 8 : numSortedTeamPlayers;
-	for (i = 0; i < count; i++) {
-		ci = cgs.clientinfo + sortedTeamPlayers[i];
-		if ( ci->infoValid && ci->team == cg.snap->ps.persistant[PERS_TEAM]) {
-			plyrs++;
-			len = CG_DrawStrlen(ci->name);
-			if (len > pwidth)
-				pwidth = len;
-		}
-	}
-
-	if (!plyrs)
-		return y;
-
-	if (pwidth > TEAM_OVERLAY_MAXNAME_WIDTH)
-		pwidth = TEAM_OVERLAY_MAXNAME_WIDTH;
-
-	// max location name width
-	lwidth = 0;
-	for (i = 1; i < MAX_LOCATIONS; i++) {
-		p = CG_ConfigString(CS_LOCATIONS + i);
-		if (p && *p) {
-			len = CG_DrawStrlen(p);
-			if (len > lwidth)
-				lwidth = len;
-		}
-	}
-
-	if (lwidth > TEAM_OVERLAY_MAXLOCATION_WIDTH)
-		lwidth = TEAM_OVERLAY_MAXLOCATION_WIDTH;
-
-	w = (pwidth + lwidth + 4 + 7) * TINYCHAR_WIDTH;
-
-	if ( right )
-		x = 640 - w;
-	else
-		x = 0;
-
-	h = plyrs * TINYCHAR_HEIGHT;
-
-	if ( upper ) {
-		ret_y = y + h;
-	} else {
-		y -= h;
-		ret_y = y;
-	}
-
-	if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_RED ) {
-		hcolor[0] = 1.0f;
-		hcolor[1] = 0.0f;
-		hcolor[2] = 0.0f;
-		hcolor[3] = 0.33f;
-	} else { // if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_BLUE )
-		hcolor[0] = 0.0f;
-		hcolor[1] = 0.0f;
-		hcolor[2] = 1.0f;
-		hcolor[3] = 0.33f;
-	}
-	trap_R_SetColor( hcolor );
-	CG_DrawPic( x, y, w, h, cgs.media.teamStatusBar );
-	trap_R_SetColor( NULL );
-
-	for (i = 0; i < count; i++) {
-		ci = cgs.clientinfo + sortedTeamPlayers[i];
-		if ( ci->infoValid && ci->team == cg.snap->ps.persistant[PERS_TEAM]) {
-
-			hcolor[0] = hcolor[1] = hcolor[2] = hcolor[3] = 1.0;
-
-			xx = x + TINYCHAR_WIDTH;
-
-			CG_DrawStringExt( xx, y,
-				ci->name, hcolor, qfalse, qfalse,
-				TINYCHAR_WIDTH, TINYCHAR_HEIGHT, TEAM_OVERLAY_MAXNAME_WIDTH);
-
-			if (lwidth) {
-				p = CG_ConfigString(CS_LOCATIONS + ci->location);
-				if (!p || !*p)
-					p = "unknown";
-//				len = CG_DrawStrlen(p);
-//				if (len > lwidth)
-//					len = lwidth;
-
-//				xx = x + TINYCHAR_WIDTH * 2 + TINYCHAR_WIDTH * pwidth +
-//					((lwidth/2 - len/2) * TINYCHAR_WIDTH);
-				xx = x + TINYCHAR_WIDTH * 2 + TINYCHAR_WIDTH * pwidth;
-				CG_DrawStringExt( xx, y,
-					p, hcolor, qfalse, qfalse, TINYCHAR_WIDTH, TINYCHAR_HEIGHT,
-					TEAM_OVERLAY_MAXLOCATION_WIDTH);
-			}
-
-			CG_GetColorForHealth( ci->health, ci->armor, hcolor );
-
-			Com_sprintf (st, sizeof(st), "%3i %3i", ci->health,	ci->armor);
-
-			xx = x + TINYCHAR_WIDTH * 3 +
-				TINYCHAR_WIDTH * pwidth + TINYCHAR_WIDTH * lwidth;
-
-			CG_DrawStringExt( xx, y,
-				st, hcolor, qfalse, qfalse,
-				TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0 );
-
-			// draw weapon icon
-			xx += TINYCHAR_WIDTH * 3;
-
-			if ( cg_weapons[ci->curWeapon].weaponIcon ) {
-				CG_DrawPic( xx, y, TINYCHAR_WIDTH, TINYCHAR_HEIGHT,
-					cg_weapons[ci->curWeapon].weaponIcon );
-			} else {
-				CG_DrawPic( xx, y, TINYCHAR_WIDTH, TINYCHAR_HEIGHT,
-					cgs.media.deferShader );
-			}
-
-			// Draw powerup icons
-			if (right) {
-				xx = x;
-			} else {
-				xx = x + w - TINYCHAR_WIDTH;
-			}
-			for (j = 0; j <= PW_NUM_POWERUPS; j++) {
-				if (ci->powerups & (1 << j)) {
-
-					item = BG_FindItemForPowerup( j );
-
-					if (item) {
-						CG_DrawPic( xx, y, TINYCHAR_WIDTH, TINYCHAR_HEIGHT,
-						trap_R_RegisterShader( item->icon ) );
-						if (right) {
-							xx -= TINYCHAR_WIDTH;
-						} else {
-							xx += TINYCHAR_WIDTH;
-						}
-					}
-				}
-			}
-
-			y += TINYCHAR_HEIGHT;
-		}
-	}
-
-	return ret_y;
-//#endif
-}
-
-
-#else // SMOKINGUNS defined
 /*
 ==================
 CG_DrawDebugCvars
@@ -1544,7 +1085,6 @@ static float CG_DrawCameraInfo( float y ) {
 
 	return y;
 }
-#endif
 
 /*
 =====================
@@ -1558,11 +1098,6 @@ static void CG_DrawUpperRight(stereoFrame_t stereoFrame)
 
 	y = 0;
 
-#ifndef SMOKINGUNS
-	if ( cgs.gametype >= GT_TEAM && cg_drawTeamOverlay.integer == 1 ) {
-		y = CG_DrawTeamOverlay( y, qtrue, qtrue );
-	}
-#endif
 	if ( cg_drawSnapshot.integer ) {
 		y = CG_DrawSnapshot( y );
 	}
@@ -1583,11 +1118,6 @@ static void CG_DrawUpperRight(stereoFrame_t stereoFrame)
 	}
 
 	y = CG_DrawDeathMessages( y );
-#ifndef SMOKINGUNS
-	if ( cg_drawAttacker.integer ) {
-		y = CG_DrawAttacker( y );
-	}
-#endif
 
 }
 
@@ -1606,278 +1136,12 @@ CG_DrawScores
 Draw the small two score display
 =================
 */
-#ifndef SMOKINGUNS
-static float CG_DrawScores( float y ) {
-	const char	*s;
-	int			s1, s2, score;
-	int			x, w;
-	int			v;
-	vec4_t		color;
-	float		y1;
-	gitem_t		*item;
-
-	s1 = cgs.scores1;
-	s2 = cgs.scores2;
-
-	y -= BIGCHAR_HEIGHT + 8;
-
-	y1 = y;
-
-	// draw from the right side to left
-	if ( cgs.gametype >= GT_TEAM ) {
-		x = 640;
-		color[0] = 0.0f;
-		color[1] = 0.0f;
-		color[2] = 1.0f;
-		color[3] = 0.33f;
-		s = va( "%2i", s2 );
-		w = CG_DrawStrlen( s ) * BIGCHAR_WIDTH + 8;
-		x -= w;
-		CG_FillRect( x, y-4, w, BIGCHAR_HEIGHT+8, color );
-		if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_BLUE ) {
-			CG_DrawPic( x, y-4, w, BIGCHAR_HEIGHT+8, cgs.media.selectShader );
-		}
-		CG_DrawBigString( x + 4, y, s, 1.0F);
-
-#ifndef SMOKINGUNS
-		if ( cgs.gametype == GT_CTF ) {
-			// Display flag status
-			item = BG_FindItemForPowerup( PW_BLUEFLAG );
-
-			if (item) {
-				y1 = y - BIGCHAR_HEIGHT - 8;
-				if( cgs.blueflag >= 0 && cgs.blueflag <= 2 ) {
-					CG_DrawPic( x, y1-4, w, BIGCHAR_HEIGHT+8, cgs.media.blueFlagShader[cgs.blueflag] );
-				}
-			}
-		}
-#endif
-
-		color[0] = 1.0f;
-		color[1] = 0.0f;
-		color[2] = 0.0f;
-		color[3] = 0.33f;
-		s = va( "%2i", s1 );
-		w = CG_DrawStrlen( s ) * BIGCHAR_WIDTH + 8;
-		x -= w;
-		CG_FillRect( x, y-4, w, BIGCHAR_HEIGHT+8, color );
-		if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_RED ) {
-			CG_DrawPic( x, y-4, w, BIGCHAR_HEIGHT+8, cgs.media.selectShader );
-		}
-		CG_DrawBigString( x + 4, y, s, 1.0F);
-
-#ifndef SMOKINGUNS
-		if ( cgs.gametype == GT_CTF ) {
-			// Display flag status
-			item = BG_FindItemForPowerup( PW_REDFLAG );
-
-			if (item) {
-				y1 = y - BIGCHAR_HEIGHT - 8;
-				if( cgs.redflag >= 0 && cgs.redflag <= 2 ) {
-					CG_DrawPic( x, y1-4, w, BIGCHAR_HEIGHT+8, cgs.media.redFlagShader[cgs.redflag] );
-				}
-			}
-		}
-#endif
-
-#ifndef SMOKINGUNS
-		if ( cgs.gametype == GT_1FCTF ) {
-			// Display flag status
-			item = BG_FindItemForPowerup( PW_NEUTRALFLAG );
-
-			if (item) {
-				y1 = y - BIGCHAR_HEIGHT - 8;
-				if( cgs.flagStatus >= 0 && cgs.flagStatus <= 3 ) {
-					CG_DrawPic( x, y1-4, w, BIGCHAR_HEIGHT+8, cgs.media.flagShader[cgs.flagStatus] );
-				}
-			}
-		}
-
-		if ( cgs.gametype >= GT_CTF ) {
-			v = cgs.capturelimit;
-#else
-		if ( cgs.gametype >= GT_RTP ) {
-			v = cgs.scorelimit;
-		} else if(cgs.gametype == GT_DUEL) {
-			v = cgs.duellimit;
-#endif
-		} else {
-			v = cgs.fraglimit;
-		}
-		if ( v ) {
-			s = va( "%2i", v );
-			w = CG_DrawStrlen( s ) * BIGCHAR_WIDTH + 8;
-			x -= w;
-			CG_DrawBigString( x + 4, y, s, 1.0F);
-		}
-
-	} else {
-		qboolean	spectator;
-
-		x = 640;
-		score = cg.snap->ps.persistant[PERS_SCORE];
-		spectator = ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR );
-
-		// always show your score in the second box if not in first place
-		if ( s1 != score ) {
-			s2 = score;
-		}
-		if ( s2 != SCORE_NOT_PRESENT ) {
-			s = va( "%2i", s2 );
-			w = CG_DrawStrlen( s ) * BIGCHAR_WIDTH + 8;
-			x -= w;
-			if ( !spectator && score == s2 && score != s1 ) {
-				color[0] = 1.0f;
-				color[1] = 0.0f;
-				color[2] = 0.0f;
-				color[3] = 0.33f;
-				CG_FillRect( x, y-4, w, BIGCHAR_HEIGHT+8, color );
-				CG_DrawPic( x, y-4, w, BIGCHAR_HEIGHT+8, cgs.media.selectShader );
-			} else {
-				color[0] = 0.5f;
-				color[1] = 0.5f;
-				color[2] = 0.5f;
-				color[3] = 0.33f;
-				CG_FillRect( x, y-4, w, BIGCHAR_HEIGHT+8, color );
-			}
-			CG_DrawBigString( x + 4, y, s, 1.0F);
-		}
-
-		// first place
-		if ( s1 != SCORE_NOT_PRESENT ) {
-			s = va( "%2i", s1 );
-			w = CG_DrawStrlen( s ) * BIGCHAR_WIDTH + 8;
-			x -= w;
-			if ( !spectator && score == s1 ) {
-				color[0] = 0.0f;
-				color[1] = 0.0f;
-				color[2] = 1.0f;
-				color[3] = 0.33f;
-				CG_FillRect( x, y-4, w, BIGCHAR_HEIGHT+8, color );
-				CG_DrawPic( x, y-4, w, BIGCHAR_HEIGHT+8, cgs.media.selectShader );
-			} else {
-				color[0] = 0.5f;
-				color[1] = 0.5f;
-				color[2] = 0.5f;
-				color[3] = 0.33f;
-				CG_FillRect( x, y-4, w, BIGCHAR_HEIGHT+8, color );
-			}
-			CG_DrawBigString( x + 4, y, s, 1.0F);
-		}
-
-		if ( cgs.fraglimit ) {
-			s = va( "%2i", cgs.fraglimit );
-			w = CG_DrawStrlen( s ) * BIGCHAR_WIDTH + 8;
-			x -= w;
-			CG_DrawBigString( x + 4, y, s, 1.0F);
-		}
-
-	}
-
-	return y1 - 8;
-}
-#endif // MISSIONPACK
 
 /*
 ================
 CG_DrawPowerups
 ================
 */
-#ifndef SMOKINGUNS
-static float CG_DrawPowerups( float y ) {
-	int		sorted[MAX_POWERUPS];
-	int		sortedTime[MAX_POWERUPS];
-	int		i, j, k;
-	int		active;
-	playerState_t	*ps;
-	int		t;
-	gitem_t	*item;
-	int		x;
-	int		color;
-	float	size;
-	float	f;
-	static float colors[2][4] = {
-		{ 0.2f, 1.0f, 0.2f, 1.0f } ,
-		{ 1.0f, 0.2f, 0.2f, 1.0f }
-	};
-
-	ps = &cg.snap->ps;
-
-	if ( ps->stats[STAT_HEALTH] <= 0 ) {
-		return y;
-	}
-
-	// sort the list by time remaining
-	active = 0;
-	for ( i = 0 ; i < MAX_POWERUPS ; i++ ) {
-		if ( !ps->powerups[ i ] ) {
-			continue;
-		}
-		t = ps->powerups[ i ] - cg.time;
-		// ZOID--don't draw if the power up has unlimited time (999 seconds)
-		// This is true of the CTF flags
-		if ( t < 0 || t > 999000) {
-			continue;
-		}
-
-		// insert into the list
-		for ( j = 0 ; j < active ; j++ ) {
-			if ( sortedTime[j] >= t ) {
-				for ( k = active - 1 ; k >= j ; k-- ) {
-					sorted[k+1] = sorted[k];
-					sortedTime[k+1] = sortedTime[k];
-				}
-				break;
-			}
-		}
-		sorted[j] = i;
-		sortedTime[j] = t;
-		active++;
-	}
-
-	// draw the icons and timers
-	x = 640 - ICON_SIZE - CHAR_WIDTH * 2;
-	for ( i = 0 ; i < active ; i++ ) {
-		item = BG_FindItemForPowerup( sorted[i] );
-
-		if (item) {
-
-			color = 1;
-
-			y -= ICON_SIZE;
-
-			trap_R_SetColor( colors[color] );
-			CG_DrawField( x, y, 2, sortedTime[ i ] / 1000 );
-
-			t = ps->powerups[ sorted[i] ];
-			if ( t - cg.time >= POWERUP_BLINKS * POWERUP_BLINK_TIME ) {
-				trap_R_SetColor( NULL );
-			} else {
-				vec4_t	modulate;
-
-				f = (float)( t - cg.time ) / POWERUP_BLINK_TIME;
-				f -= (int)f;
-				modulate[0] = modulate[1] = modulate[2] = modulate[3] = f;
-				trap_R_SetColor( modulate );
-			}
-
-			if ( cg.powerupActive == sorted[i] &&
-				cg.time - cg.powerupTime < PULSE_TIME ) {
-				f = 1.0 - ( ( (float)cg.time - cg.powerupTime ) / PULSE_TIME );
-				size = ICON_SIZE * ( 1.0 + ( PULSE_SCALE - 1.0 ) * f );
-			} else {
-				size = ICON_SIZE;
-			}
-
-			CG_DrawPic( 640 - size, y + ICON_SIZE / 2 - size / 2,
-				size, size, trap_R_RegisterShader( item->icon ) );
-		}
-	}
-	trap_R_SetColor( NULL );
-
-	return y;
-}
-#endif // MISSIONPACK
 
 /*
 =====================
@@ -1885,52 +1149,12 @@ CG_DrawLowerRight
 
 =====================
 */
-#ifndef SMOKINGUNS
-static void CG_DrawLowerRight( void ) {
-	float	y;
-
-	y = 480 - ICON_SIZE;
-
-	if ( cgs.gametype >= GT_TEAM && cg_drawTeamOverlay.integer == 2 ) {
-		y = CG_DrawTeamOverlay( y, qtrue, qfalse );
-	}
-
-	y = CG_DrawScores( y );
-	y = CG_DrawPowerups( y );
-}
-#endif // MISSIONPACK
 
 /*
 ===================
 CG_DrawPickupItem
 ===================
 */
-#ifndef SMOKINGUNS
-static int CG_DrawPickupItem( int y ) {
-	int		value;
-	float	*fadeColor;
-
-	if ( cg.snap->ps.stats[STAT_HEALTH] <= 0 ) {
-		return y;
-	}
-
-	y -= ICON_SIZE;
-
-	value = cg.itemPickup;
-	if ( value ) {
-		fadeColor = CG_FadeColor( cg.itemPickupTime, 3000 );
-		if ( fadeColor ) {
-			CG_RegisterItemVisuals( value );
-			trap_R_SetColor( fadeColor );
-			CG_DrawPic( 8, y, ICON_SIZE, ICON_SIZE, cg_items[ value ].icon );
-			CG_DrawBigString( ICON_SIZE + 16, y + (ICON_SIZE/2 - BIGCHAR_HEIGHT/2), bg_itemlist[ value ].pickup_name, fadeColor[0] );
-			trap_R_SetColor( NULL );
-		}
-	}
-
-	return y;
-}
-#else
 static int CG_DrawPickupItem( int y ) {
 	int		value;
 	int		quantity;
@@ -1987,7 +1211,6 @@ static int CG_DrawPickupItem( int y ) {
 
 	return y;
 }
-#endif // MISSIONPACK
 
 /*
 =====================
@@ -1995,21 +1218,13 @@ CG_DrawLowerLeft
 
 =====================
 */
-#ifdef SMOKINGUNS
 static void CG_DrawLowerLeft( void ) {
 	float	y;
 
 	y = 480 - ICON_SIZE;
 
-#ifndef SMOKINGUNS
-	if ( cgs.gametype >= GT_TEAM && cg_drawTeamOverlay.integer == 3 ) {
-		y = CG_DrawTeamOverlay( y, qfalse, qfalse );
-	}
-#endif
-
 	y = CG_DrawPickupItem( y );
 }
-#endif
 
 
 //===========================================================================================
@@ -2019,63 +1234,6 @@ static void CG_DrawLowerLeft( void ) {
 CG_DrawTeamInfo
 =================
 */
-#ifndef SMOKINGUNS
-static void CG_DrawTeamInfo( void ) {
-	int h;
-	int i;
-	vec4_t		hcolor;
-	int		chatHeight;
-
-#define CHATLOC_Y 420 // bottom end
-#define CHATLOC_X 0
-
-	if (cg_teamChatHeight.integer < TEAMCHAT_HEIGHT)
-		chatHeight = cg_teamChatHeight.integer;
-	else
-		chatHeight = TEAMCHAT_HEIGHT;
-	if (chatHeight <= 0)
-		return; // disabled
-
-	if (cgs.teamLastChatPos != cgs.teamChatPos) {
-		if (cg.time - cgs.teamChatMsgTimes[cgs.teamLastChatPos % chatHeight] > cg_teamChatTime.integer) {
-			cgs.teamLastChatPos++;
-		}
-
-		h = (cgs.teamChatPos - cgs.teamLastChatPos) * TINYCHAR_HEIGHT;
-
-		if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_RED ) {
-			hcolor[0] = 1.0f;
-			hcolor[1] = 0.0f;
-			hcolor[2] = 0.0f;
-			hcolor[3] = 0.33f;
-		} else if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_BLUE ) {
-			hcolor[0] = 0.0f;
-			hcolor[1] = 0.0f;
-			hcolor[2] = 1.0f;
-			hcolor[3] = 0.33f;
-		} else {
-			hcolor[0] = 0.0f;
-			hcolor[1] = 1.0f;
-			hcolor[2] = 0.0f;
-			hcolor[3] = 0.33f;
-		}
-
-		trap_R_SetColor( hcolor );
-		CG_DrawPic( CHATLOC_X, CHATLOC_Y - h, 640, h, cgs.media.teamStatusBar );
-		trap_R_SetColor( NULL );
-
-		hcolor[0] = hcolor[1] = hcolor[2] = 1.0f;
-		hcolor[3] = 1.0f;
-
-		for (i = cgs.teamChatPos - 1; i >= cgs.teamLastChatPos; i--) {
-			CG_DrawStringExt( CHATLOC_X + TINYCHAR_WIDTH,
-				CHATLOC_Y - (cgs.teamChatPos - i)*TINYCHAR_HEIGHT,
-				cgs.teamChatMsgs[i % chatHeight], hcolor, qfalse, qfalse,
-				TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0 );
-		}
-	}
-}
-#else
 static void CG_DrawChatMessages( void ) {
 	int i, x, y;
 	int w = CHATCHAR_WIDTH;
@@ -2124,44 +1282,12 @@ static void CG_DrawChatMessages( void ) {
 		}
 	}
 }
-#endif // SMOKINGUNS
 
 /*
 ===================
 CG_DrawHoldableItem
 ===================
 */
-#ifndef SMOKINGUNS
-static void CG_DrawHoldableItem( void ) {
-	int		value;
-
-	value = cg.snap->ps.stats[STAT_HOLDABLE_ITEM];
-	if ( value ) {
-		CG_RegisterItemVisuals( value );
-		CG_DrawPic( 640-ICON_SIZE, (SCREEN_HEIGHT-ICON_SIZE)/2, ICON_SIZE, ICON_SIZE, cg_items[ value ].icon );
-	}
-
-}
-#endif // MISSIONPACK
-
-#ifndef SMOKINGUNS
-/*
-===================
-CG_DrawPersistantPowerup
-===================
-*/
-#if 0 // sos001208 - DEAD
-static void CG_DrawPersistantPowerup( void ) {
-	int		value;
-
-	value = cg.snap->ps.stats[STAT_PERSISTANT_POWERUP];
-	if ( value ) {
-		CG_RegisterItemVisuals( value );
-		CG_DrawPic( 640-ICON_SIZE, (SCREEN_HEIGHT-ICON_SIZE)/2 - ICON_SIZE, ICON_SIZE, ICON_SIZE, cg_items[ value ].icon );
-	}
-}
-#endif
-#endif // MISSIONPACK
 
 
 /*
@@ -2236,7 +1362,6 @@ static void CG_DrawReward( void ) {
 	trap_R_SetColor( NULL );
 }
 
-#ifdef SMOKINGUNS
 #define IND_SIZE	32.0f
 void CG_DrawEscapeIndicators(void){
 	vec3_t dir, angles, viewangles;
@@ -2300,7 +1425,6 @@ void CG_DrawEscapeIndicators(void){
 	trap_R_SetColor(NULL);
 	CG_DrawPic(x, y, width, height, pic);
 }
-#endif
 
 /*
 ===============================================================================
@@ -2416,29 +1540,19 @@ static void CG_DrawLagometer( void ) {
 	int		color;
 	float	vscale;
 
-#ifndef SMOKINGUNS
-	if ( !cg_lagometer.integer || cgs.localServer ) {
-#else
 //unlagged - misc
 	if ( !cg_lagometer.integer ) {
 //unlagged - misc
-#endif
 		CG_DrawDisconnect();
 		return;
 	}
 
-#ifdef SMOKINGUNS
 	if(!cg.scoreBoardShowing && cg_lagometer.integer != 2)
 		return;
-#endif
 
 	//
 	// draw the graph
 	//
-#ifndef SMOKINGUNS
-	x = 640 - 48;
-	y = 480 - 144;
-#else
 	if (cg_lagometer.integer == 2) {
 		x = 640 - 162;
 		y = 480 - 48;
@@ -2446,15 +1560,12 @@ static void CG_DrawLagometer( void ) {
 		x = 640 - 48;
 		y = 480 - 48;
 	}
-#endif
 
 	trap_R_SetColor( NULL );
-#ifdef SMOKINGUNS
 	if (cg_lagometer.integer == 2) {
 		vec4_t lagocolor = { 1.0f, 1.0f, 1.0f, 0.33f };
 		trap_R_SetColor( lagocolor );
 	}
-#endif
 	CG_DrawPic( x, y, 48, 48, cgs.media.lagometerShader );
 
 	ax = x;
@@ -2586,18 +1697,9 @@ CG_DrawCenterString
 ===================
 */
 static void CG_DrawCenterString( void ) {
-#ifndef SMOKINGUNS
-	char	*start;
-	int		l;
-	int		x, y, w;
-#ifdef MISSIONPACK
-	int h;
-#endif
-#else
 	int		w;
 	vec4_t	color2	= {0.85f, 0.69f, 0.04f, 1.00f};
 	float scale;
-#endif
 	float	*color;
 
 	if ( !cg.centerPrintTime ) {
@@ -2609,51 +1711,6 @@ static void CG_DrawCenterString( void ) {
 		return;
 	}
 
-#ifndef SMOKINGUNS
-	trap_R_SetColor( color );
-
-	start = cg.centerPrint;
-
-	y = cg.centerPrintY - cg.centerPrintLines * BIGCHAR_HEIGHT / 2;
-
-	while ( 1 ) {
-		char linebuffer[1024];
-
-		for ( l = 0; l < 50; l++ ) {
-			if ( !start[l] || start[l] == '\n' ) {
-				break;
-			}
-			linebuffer[l] = start[l];
-		}
-		linebuffer[l] = 0;
-
-#ifdef MISSIONPACK
-		w = CG_Text_Width(linebuffer, 0.5, 0);
-		h = CG_Text_Height(linebuffer, 0.5, 0);
-		x = (SCREEN_WIDTH - w) / 2;
-		CG_Text_Paint(x, y + h, 0.5, color, linebuffer, 0, 0, ITEM_TEXTSTYLE_SHADOWEDMORE);
-		y += h + 6;
-#else
-		w = cg.centerPrintCharWidth * CG_DrawStrlen( linebuffer );
-
-		x = ( SCREEN_WIDTH - w ) / 2;
-		//UI_DrawProportionalString2( x, y, linebuffer, color, 0.75f, cgs.media.charsetProp );
-		CG_DrawStringExt( x, y, linebuffer, color, qfalse, qtrue,
-			cg.centerPrintCharWidth, (int)(cg.centerPrintCharWidth * 1.5), 0 );
-
-		y += cg.centerPrintCharWidth * 1.5;
-#endif
-		while ( *start && ( *start != '\n' ) ) {
-			start++;
-		}
-		if ( !*start ) {
-			break;
-		}
-		start++;
-	}
-
-	trap_R_SetColor( NULL );
-#else
 	color2[3] = color[3];
 
 #define FIRST_PRINT	50
@@ -2673,7 +1730,6 @@ static void CG_DrawCenterString( void ) {
 	trap_R_SetColor( NULL );
 	return;
 
-#endif
 }
 
 
@@ -2692,11 +1748,7 @@ CROSSHAIR
 CG_DrawCrosshair
 =================
 */
-#ifndef SMOKINGUNS
-static void CG_DrawCrosshair(void)
-#else
 static void CG_DrawCrosshair( qboolean changeCrosshair, qboolean isPlayer)
-#endif
 {
 	float		w, h;
 	qhandle_t	hShader;
@@ -2704,7 +1756,6 @@ static void CG_DrawCrosshair( qboolean changeCrosshair, qboolean isPlayer)
 	float		x, y;
 	int			ca;
 
-#ifdef SMOKINGUNS
 	vec4_t		colorActivate = {1.0f, 0.75f, 0.0f, 1.0f};
 	qboolean	drawFriendWarning = qfalse;
 
@@ -2748,32 +1799,11 @@ static void CG_DrawCrosshair( qboolean changeCrosshair, qboolean isPlayer)
 	}//modified by Spoon
 
 	CG_ZoomUp_f();
-#endif
 
 	if ( !cg_drawCrosshair.integer ) {
 		return;
 	}
 
-#ifndef SMOKINGUNS
-	if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR) {
-		return;
-	}
-
-	if ( cg.renderingThirdPerson ) {
-		return;
-	}
-
-	// set color based on health
-	if ( cg_crosshairHealth.integer ) {
-		vec4_t		hcolor;
-
-		CG_ColorForHealth( hcolor );
-		trap_R_SetColor( hcolor );
-	} else {
-		trap_R_SetColor( NULL );
-	}
-
-#else
 	//if a pickable item is in front of the player
 	if(cgs.gametype == GT_DUEL && cg.introend - DU_INTRO_DRAW <= cg.time
 		&& cg.introend + DU_CROSSHAIR_FADE >= cg.time){
@@ -2793,7 +1823,6 @@ static void CG_DrawCrosshair( qboolean changeCrosshair, qboolean isPlayer)
 			trap_R_SetColor( colorActivate );
 		}
 	}
-#endif
 
 	w = h = cg_crosshairSize.value;
 
@@ -2819,7 +1848,6 @@ static void CG_DrawCrosshair( qboolean changeCrosshair, qboolean isPlayer)
 		y + cg.refdef.y + 0.5 * (cg.refdef.height - h),
 		w, h, 0, 0, 1, 1, hShader );
 
-#ifdef SMOKINGUNS
 	if (drawFriendWarning) {
 		trap_R_SetColor(colorRed);
 		hShader = cgs.media.crosshairFriendShader;
@@ -2827,7 +1855,6 @@ static void CG_DrawCrosshair( qboolean changeCrosshair, qboolean isPlayer)
 	}
 
 	trap_R_SetColor( NULL );
-#endif
 }
 
 /*
@@ -2852,11 +1879,7 @@ static void CG_DrawCrosshair3D(void)
 		return;
 	}
 
-#ifndef SMOKINGUNS
-	if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR) {
-#else
 	if ( cg.snap->ps.persistant[PERS_TEAM] >= TEAM_SPECTATOR) {
-#endif
 		return;
 	}
 
@@ -2916,11 +1939,7 @@ static void CG_DrawCrosshair3D(void)
 CG_ScanForCrosshairEntity
 =================
 */
-#ifndef SMOKINGUNS
-static void CG_ScanForCrosshairEntity( void ) {
-#else
 static void CG_ScanForCrosshairEntity( qboolean *changeCrosshair, qboolean *isPlayer ) {
-#endif
 	trace_t		trace;
 	vec3_t		start, end;
 	int			content;
@@ -2931,11 +1950,6 @@ static void CG_ScanForCrosshairEntity( qboolean *changeCrosshair, qboolean *isPl
 	CG_Trace( &trace, start, vec3_origin, vec3_origin, end,
 	          cg.snap->ps.clientNum, CONTENTS_SOLID|CONTENTS_BODY );
 	// Tequila comment: In SG, we want to check through windows entities and activable entities, so we don't return early
-#ifndef SMOKINGUNS
-	if ( trace.entityNum >= MAX_CLIENTS ) {
-		return;
-	}
-#endif
 
 	// if the player is in fog, don't show it
 	content = CG_PointContents( trace.endpos, 0 );
@@ -2943,12 +1957,6 @@ static void CG_ScanForCrosshairEntity( qboolean *changeCrosshair, qboolean *isPl
 		return;
 	}
 
-#ifndef SMOKINGUNS
-	// if the player is invisible, don't show it
-	if ( cg_entities[ trace.entityNum ].currentState.powerups & ( 1 << PW_INVIS ) ) {
-		return;
-	}
-#else
 	// can spot teammates through windows
 	while ( trace.surfaceFlags & SURF_GLASS ) {
 		VectorCopy(trace.endpos, start);
@@ -2960,13 +1968,11 @@ static void CG_ScanForCrosshairEntity( qboolean *changeCrosshair, qboolean *isPl
 		if (VectorCompare(trace.endpos, start))
 			break;
 	}
-#endif
 
 	// update the fade timer
 	cg.crosshairClientNum = trace.entityNum;
 	cg.crosshairClientTime = cg.time;
 
-#ifdef SMOKINGUNS
 	*changeCrosshair = qfalse;
 	*isPlayer = qfalse;
 	if ( trace.entityNum < MAX_CLIENTS && cg_entities[trace.entityNum].currentState.eType == ET_PLAYER) {
@@ -2987,7 +1993,6 @@ static void CG_ScanForCrosshairEntity( qboolean *changeCrosshair, qboolean *isPl
 		// gatling gun
 		*changeCrosshair = qtrue;
 	}
-#endif
 }
 
 /*
@@ -2995,20 +2000,14 @@ static void CG_ScanForCrosshairEntity( qboolean *changeCrosshair, qboolean *isPl
 CG_DrawCrosshairNames
 =====================
 */
-#ifndef SMOKINGUNS
-static void CG_DrawCrosshairNames( void ) {
-#else
 static void CG_DrawCrosshairNames(qboolean isPlayer) {
-#endif
 	float		*color;
 	char		*name;
 	float		w;
 
-#ifdef SMOKINGUNS
 	if (!isPlayer) {
 		return;
 	}
-#endif
 	if ( !cg_drawCrosshair.integer ) {
 		return;
 	}
@@ -3019,10 +2018,6 @@ static void CG_DrawCrosshairNames(qboolean isPlayer) {
 		return;
 	}
 
-#ifndef SMOKINGUNS
-	// scan the known entities to see if the crosshair is sighted on one
-	CG_ScanForCrosshairEntity();
-#else
 	if ( cg.snap->ps.pm_type == PM_CHASECAM
 	              && cg.crosshairClientNum == cg.snap->ps.stats[CHASECLIENT]) {
 		return;
@@ -3030,7 +2025,6 @@ static void CG_DrawCrosshairNames(qboolean isPlayer) {
 
 	if( Distance(cg.snap->ps.origin, cg_entities[ cg.crosshairClientNum ].lerpOrigin) > 250)
 		return;
-#endif
 
 	// draw the name of the player being looked at
 	color = CG_FadeColor( cg.crosshairClientTime, 1000 );
@@ -3040,14 +2034,9 @@ static void CG_DrawCrosshairNames(qboolean isPlayer) {
 	}
 
 	name = cgs.clientinfo[ cg.crosshairClientNum ].name;
-#ifdef SMOKINGUNS
 	color[3] *= 0.5f;
 	w = CG_Text_Width(name, 0.3f, 0);
 	CG_Text_Paint( 320 - w / 2, 190, 0.3f, color, name, 0, 0, ITEM_TEXTSTYLE_SHADOWED);
-#else
-	w = CG_DrawStrlen( name ) * BIGCHAR_WIDTH;
-	CG_DrawBigString( 320 - w / 2, 170, name, color[3] * 0.5f );
-#endif
 	trap_R_SetColor( NULL );
 }
 
@@ -3060,15 +2049,6 @@ CG_DrawSpectator
 =================
 */
 static void CG_DrawSpectator(void) {
-#ifndef SMOKINGUNS
-	CG_DrawBigString(320 - 9 * 8, 440, "SPECTATOR", 1.0F);
-	if ( cgs.gametype == GT_TOURNAMENT ) {
-		CG_DrawBigString(320 - 15 * 8, 460, "waiting to play", 1.0F);
-	}
-	else if ( cgs.gametype >= GT_TEAM ) {
-		CG_DrawBigString(320 - 39 * 8, 460, "press ESC and use the JOIN menu to play", 1.0F);
-	}
-#else
 	const char	*info;
 
 	if(cg.scoreBoardShowing)
@@ -3099,7 +2079,6 @@ static void CG_DrawSpectator(void) {
 		if(cg.snap->ps.stats[STAT_FLAGS] & SF_DU_WON)
 			CG_Text_PaintCenter(320, 320, 0.3f, color, "Press \"FIRE\" to watch the remaining duels", 0, 0, 3);
 	}
-#endif
 }
 
 /*
@@ -3118,26 +2097,17 @@ static void CG_DrawVote(void) {
 	// play a talk beep whenever it is modified
 	if ( cgs.voteModified ) {
 		cgs.voteModified = qfalse;
-#ifndef SMOKINGUNS
-		trap_S_StartLocalSound( cgs.media.talkSound, CHAN_LOCAL_SOUND );
-#else
 		CG_PlayTalkSound();
-#endif
 	}
 
 	sec = ( VOTE_TIME - ( cg.time - cgs.voteTime ) ) / 1000;
 	if ( sec < 0 ) {
 		sec = 0;
 	}
-#ifdef SMOKINGUNS
 	s = va("VOTE(%i):%s yes:%i no:%i", sec, cgs.voteString, cgs.voteYes, cgs.voteNo);
 	CG_DrawSmallString( 0, 58, s, 1.0F );
 	s = "or press ESC then click Vote";
 	CG_DrawSmallString( 0, 58 + SMALLCHAR_HEIGHT + 2, s, 1.0F );
-#else
-	s = va("VOTE(%i):%s yes:%i no:%i", sec, cgs.voteString, cgs.voteYes, cgs.voteNo );
-	CG_DrawSmallString( 0, 58, s, 1.0F );
-#endif
 }
 
 /*
@@ -3163,11 +2133,7 @@ static void CG_DrawTeamVote(void) {
 	// play a talk beep whenever it is modified
 	if ( cgs.teamVoteModified[cs_offset] ) {
 		cgs.teamVoteModified[cs_offset] = qfalse;
-#ifndef SMOKINGUNS
-		trap_S_StartLocalSound( cgs.media.talkSound, CHAN_LOCAL_SOUND );
-#else
 		CG_PlayTalkSound();
-#endif
 	}
 
 	sec = ( VOTE_TIME - ( cg.time - cgs.teamVoteTime[cs_offset] ) ) / 1000;
@@ -3179,12 +2145,9 @@ static void CG_DrawTeamVote(void) {
 	CG_DrawSmallString( 0, 90, s, 1.0F );
 }
 
-#ifdef SMOKINGUNS
 void Menu_UpdatePosition(menuDef_t *menu);
-#endif
 
 static qboolean CG_DrawScoreboard( void ) {
-#ifdef SMOKINGUNS
 	static qboolean firstTime = qtrue;
 
 	if (menuScoreboard) {
@@ -3208,12 +2171,8 @@ static qboolean CG_DrawScoreboard( void ) {
 		return qfalse;
 	}
 
-#ifndef SMOKINGUNS
-	if ( cg.showScores || cg.predictedPlayerState.pm_type == PM_DEAD || cg.predictedPlayerState.pm_type == PM_INTERMISSION ) {
-#else
 	if ( cg.showScores || (cg.predictedPlayerState.pm_type == PM_DEAD && !(cg.snap->ps.pm_flags & PMF_FOLLOW))
 	                              || cg.predictedPlayerState.pm_type == PM_INTERMISSION ) {
-#endif
 	} else {
 		if ( !CG_FadeColor( cg.scoreFadeTime, FADE_TIME ) ) {
 			// next time scoreboard comes up, don't print killer
@@ -3237,12 +2196,10 @@ static qboolean CG_DrawScoreboard( void ) {
 			CG_SetScoreSelection(menuScoreboard);
 			firstTime = qfalse;
 		}
-#ifdef SMOKINGUNS
 		menuScoreboard->window.rect.x = 0;
 
 		menuScoreboard->window.rect.y = (cgs.gametype >= GT_TEAM) ? -20 : 0;
 		Menu_UpdatePosition(menuScoreboard);
-#endif
 		Menu_Paint(menuScoreboard, qtrue);
 	}
 
@@ -3252,9 +2209,6 @@ static qboolean CG_DrawScoreboard( void ) {
 	}
 
 	return qtrue;
-#else
-	return CG_DrawOldScoreboard();
-#endif
 }
 
 /*
@@ -3264,17 +2218,10 @@ CG_DrawIntermission
 */
 static void CG_DrawIntermission( void ) {
 //	int key;
-#ifdef SMOKINGUNS
 	//if (cg_singlePlayer.integer) {
 	//	CG_DrawCenterString();
 	//	return;
 	//}
-#else
-	if ( cgs.gametype == GT_SINGLE_PLAYER ) {
-		CG_DrawCenterString();
-		return;
-	}
-#endif
 	cg.scoreFadeTime = cg.time;
 	cg.scoreBoardShowing = CG_DrawScoreboard();
 }
@@ -3285,36 +2232,14 @@ CG_DrawFollow
 =================
 */
 static qboolean CG_DrawFollow( void ) {
-#ifndef SMOKINGUNS
-	float		x;
-	vec4_t		color;
-#else
 	vec4_t		color, colorrect;
-#endif
 	const char	*name;
-#ifdef SMOKINGUNS
 	char		health[4];
 	int x, w;
-#endif
 
 	if ( !(cg.snap->ps.pm_flags & PMF_FOLLOW) ) {
 		return qfalse;
 	}
-#ifndef SMOKINGUNS
-	color[0] = 1;
-	color[1] = 1;
-	color[2] = 1;
-	color[3] = 1;
-
-
-	CG_DrawBigString( 320 - 9 * 8, 24, "following", 1.0F );
-
-	name = cgs.clientinfo[ cg.snap->ps.clientNum ].name;
-
-	x = 0.5 * ( 640 - GIANT_WIDTH * CG_DrawStrlen( name ) );
-
-	CG_DrawStringExt( x, 40, name, color, qtrue, qtrue, GIANT_WIDTH, GIANT_HEIGHT, 0 );
-#else
 	color[0] = 1.0f;
 	color[1] = 1.0f;
 	color[2] = 1.0f;
@@ -3343,7 +2268,6 @@ static qboolean CG_DrawFollow( void ) {
 		w = CG_Text_Width(name, 0.5f, 0);
 		CG_Text_Paint( 320 - w / 2, 375, 0.5f, color, name, 0, 0, ITEM_TEXTSTYLE_SHADOWED);
 	}
-#endif
 
 	return qtrue;
 }
@@ -3355,69 +2279,6 @@ static qboolean CG_DrawFollow( void ) {
 CG_DrawAmmoWarning
 =================
 */
-#ifndef SMOKINGUNS
-static void CG_DrawAmmoWarning( void ) {
-	const char	*s;
-	int			w;
-
-	if ( cg_drawAmmoWarning.integer == 0 ) {
-		return;
-	}
-
-	if ( !cg.lowAmmoWarning ) {
-		return;
-	}
-
-	if ( cg.lowAmmoWarning == 2 ) {
-		s = "OUT OF AMMO";
-	} else {
-		s = "LOW AMMO WARNING";
-	}
-	w = CG_DrawStrlen( s ) * BIGCHAR_WIDTH;
-	CG_DrawBigString(320 - w / 2, 64, s, 1.0F);
-}
-#endif
-
-
-#ifndef SMOKINGUNS
-/*
-=================
-CG_DrawProxWarning
-=================
-*/
-static void CG_DrawProxWarning( void ) {
-	char s [32];
-	int			w;
-	static int proxTime;
-	static int proxCounter;
-	static int proxTick;
-
-	if( !(cg.snap->ps.eFlags & EF_TICKING ) ) {
-		proxTime = 0;
-		return;
-	}
-
-	if (proxTime == 0) {
-		proxTime = cg.time + 5000;
-		proxCounter = 5;
-		proxTick = 0;
-	}
-
-	if (cg.time > proxTime) {
-		proxTick = proxCounter--;
-		proxTime = cg.time + 1000;
-	}
-
-	if (proxTick != 0) {
-		Com_sprintf(s, sizeof(s), "INTERNAL COMBUSTION IN: %i", proxTick);
-	} else {
-		Com_sprintf(s, sizeof(s), "YOU HAVE BEEN MINED");
-	}
-
-	w = CG_DrawStrlen( s ) * BIGCHAR_WIDTH;
-	CG_DrawBigStringColor( 320 - w / 2, 64 + BIGCHAR_HEIGHT, s, g_color_table[ColorIndex(COLOR_RED)] );
-}
-#endif
 
 
 /*
@@ -3429,16 +2290,10 @@ static void CG_DrawWarmup( void ) {
 	int			w;
 	int			sec;
 	int			i;
-#ifdef SMOKINGUNS
 	float		scale;
-#else
-	int			cw;
-#endif
 	clientInfo_t	*ci1, *ci2;
 	const char	*s;
-#ifdef SMOKINGUNS
 	vec4_t	color	= {0.85f, 0.69f, 0.04f, 1.0f};
-#endif
 
 	sec = cg.warmup;
 	if ( !sec ) {
@@ -3447,22 +2302,13 @@ static void CG_DrawWarmup( void ) {
 
 	if ( sec < 0 ) {
 		s = "Waiting for players";
-#ifndef SMOKINGUNS
-		w = CG_DrawStrlen( s ) * BIGCHAR_WIDTH;
-		CG_DrawBigString(320 - w / 2, 24, s, 1.0F);
-#else
 		w = CG_DrawStrlen( s ) * 20*0.75f;
 		UI_DrawProportionalString2( 320 - w / 2, 24, s, color, 0.75f, cgs.media.charsetProp );
-#endif
 		cg.warmupCount = 0;
 		return;
 	}
 
-#ifndef SMOKINGUNS
-	if (cgs.gametype == GT_TOURNAMENT) {
-#else
 	if (cgs.gametype == GT_DUEL) {
-#endif
 		// find the two active players
 		ci1 = NULL;
 		ci2 = NULL;
@@ -3478,51 +2324,19 @@ static void CG_DrawWarmup( void ) {
 
 		if ( ci1 && ci2 ) {
 			s = va( "%s vs %s", ci1->name, ci2->name );
-#ifdef SMOKINGUNS
 			w = CG_Text_Width(s, 0.6f, 0);
 			CG_Text_Paint(320 - w / 2, 60, 0.6f, colorWhite, s, 0, 0, ITEM_TEXTSTYLE_SHADOWEDMORE);
-#else
-			w = CG_DrawStrlen( s );
-			if ( w > 640 / GIANT_WIDTH ) {
-				cw = 640 / w;
-			} else {
-				cw = GIANT_WIDTH;
-			}
-			CG_DrawStringExt( 320 - w * cw/2, 20,s, colorWhite,
-					qfalse, qtrue, cw, (int)(cw * 1.5f), 0 );
-#endif
 		}
 	} else {
 		if ( cgs.gametype == GT_FFA ) {
 			s = "Free For All";
 		} else if ( cgs.gametype == GT_TEAM ) {
 			s = "Team Deathmatch";
-#ifndef SMOKINGUNS
-		} else if ( cgs.gametype == GT_CTF ) {
-			s = "Capture the Flag";
-		} else if ( cgs.gametype == GT_1FCTF ) {
-			s = "One Flag CTF";
-		} else if ( cgs.gametype == GT_OBELISK ) {
-			s = "Overload";
-		} else if ( cgs.gametype == GT_HARVESTER ) {
-			s = "Harvester";
-#endif
 		} else {
 			s = "";
 		}
-#ifdef SMOKINGUNS
 		w = CG_Text_Width(s, 0.6f, 0);
 		CG_Text_Paint(320 - w / 2, 90, 0.6f, colorWhite, s, 0, 0, ITEM_TEXTSTYLE_SHADOWEDMORE);
-#else
-		w = CG_DrawStrlen( s );
-		if ( w > 640 / GIANT_WIDTH ) {
-			cw = 640 / w;
-		} else {
-			cw = GIANT_WIDTH;
-		}
-		CG_DrawStringExt( 320 - w * cw/2, 25,s, colorWhite,
-				qfalse, qtrue, cw, (int)(cw * 1.1f), 0 );
-#endif
 	}
 
 	sec = ( sec - cg.time ) / 1000;
@@ -3533,26 +2347,9 @@ static void CG_DrawWarmup( void ) {
 	s = va( "Starts in: %i", sec + 1 );
 	if ( sec != cg.warmupCount ) {
 		cg.warmupCount = sec;
-#ifndef SMOKINGUNS
-		switch ( sec ) {
-		case 0:
-			trap_S_StartLocalSound( cgs.media.count1Sound, CHAN_ANNOUNCER );
-			break;
-		case 1:
-			trap_S_StartLocalSound( cgs.media.count2Sound, CHAN_ANNOUNCER );
-			break;
-		case 2:
-			trap_S_StartLocalSound( cgs.media.count3Sound, CHAN_ANNOUNCER );
-			break;
-		default:
-			break;
-		}
-#else
 		trap_S_StartLocalSound( cgs.media.bang[rand()%3], CHAN_ANNOUNCER );
-#endif
 	}
 
-#ifdef SMOKINGUNS
 	switch ( cg.warmupCount ) {
 	case 0:
 		scale = 0.54f;
@@ -3570,30 +2367,9 @@ static void CG_DrawWarmup( void ) {
 
 	w = CG_Text_Width(s, scale, 0);
 	CG_Text_Paint(320 - w / 2, 125, scale, colorWhite, s, 0, 0, ITEM_TEXTSTYLE_SHADOWEDMORE);
-#else
-	switch ( cg.warmupCount ) {
-	case 0:
-		cw = 28;
-		break;
-	case 1:
-		cw = 24;
-		break;
-	case 2:
-		cw = 20;
-		break;
-	default:
-		cw = 16;
-		break;
-	}
-
-	w = CG_DrawStrlen( s );
-	CG_DrawStringExt( 320 - w * cw/2, 70, s, colorWhite,
-			qfalse, qtrue, cw, (int)(cw * 1.5), 0 );
-#endif
 }
 
 //==================================================================================
-#ifdef SMOKINGUNS
 /*
 =================
 CG_DrawTimedMenus
@@ -3609,9 +2385,7 @@ void CG_DrawTimedMenus( void ) {
 		}
 	}
 }
-#endif
 
-#ifdef SMOKINGUNS
 // maximum of 6 menu items
 menu_items_t menu_items[MAX_MENU_ITEMS];
 
@@ -4163,7 +2937,6 @@ static void CG_DrawBuyMenu( void ) {
 
 	}
 }
-#endif
 
 /*
 =================
@@ -4172,14 +2945,12 @@ CG_Draw2D
 */
 static void CG_Draw2D(stereoFrame_t stereoFrame)
 {
-#ifdef SMOKINGUNS
 	qboolean isPlayer=qfalse;
 	qboolean changeCrosshair=qfalse;
 
 	if (cgs.orderPending && cg.time > cgs.orderTime) {
 		CG_CheckOrderPending();
 	}
-#endif
 	// if we are taking a levelshot for the menu, don't draw anything
 	if ( cg.levelShot ) {
 		return;
@@ -4200,44 +2971,6 @@ static void CG_Draw2D(stereoFrame_t stereoFrame)
 	}
 */
 
-#ifndef SMOKINGUNS
-	if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR ) {
-		CG_DrawSpectator();
-
-		if(stereoFrame == STEREO_CENTER)
-			CG_DrawCrosshair();
-
-		CG_DrawCrosshairNames();
-	} else {
-		// don't draw any status if dead or the scoreboard is being explicitly shown
-		if ( !cg.showScores && cg.snap->ps.stats[STAT_HEALTH] > 0 ) {
-			CG_DrawStatusBar();
-
-			CG_DrawAmmoWarning();
-
-#ifdef MISSIONPACK
-			CG_DrawProxWarning();
-#endif
-			if(stereoFrame == STEREO_CENTER)
-				CG_DrawCrosshair();
-			CG_DrawCrosshairNames();
-			CG_DrawWeaponSelect();
-
-#ifndef MISSIONPACK
-			CG_DrawHoldableItem();
-#else
-			//CG_DrawPersistantPowerup();
-#endif
-			CG_DrawReward();
-		}
-
-		if ( cgs.gametype >= GT_TEAM ) {
-#ifndef MISSIONPACK
-			CG_DrawTeamInfo();
-#endif
-		}
-	}
-#else
 	// Draw chat messages
 	CG_DrawChatMessages();
 
@@ -4273,40 +3006,20 @@ static void CG_Draw2D(stereoFrame_t stereoFrame)
 			CG_DrawEscapeIndicators();
 		}
 	}
-#endif
 
 	CG_DrawVote();
 	CG_DrawTeamVote();
 
 	CG_DrawLagometer();
 
-#ifndef SMOKINGUNS
-	CG_DrawUpperRight(stereoFrame);
-#else
 	if (!cg_paused.integer) {
 		CG_DrawUpperRight(stereoFrame);
 	}
-#endif
 
-#ifndef SMOKINGUNS
-	CG_DrawLowerRight();
-#else
 	CG_DrawLowerLeft();
-#endif
-
-#ifndef SMOKINGUNS
-	if ( !CG_DrawFollow() ) {
-		CG_DrawWarmup();
-	}
-#endif
 
 	// don't draw center string if scoreboard is up
 	cg.scoreBoardShowing = CG_DrawScoreboard();
-#ifndef SMOKINGUNS
-	if ( !cg.scoreBoardShowing) {
-		CG_DrawCenterString();
-	}
-#else
 	CG_DrawCenterString();
 
 	//draw menu in every case
@@ -4331,20 +3044,9 @@ static void CG_Draw2D(stereoFrame_t stereoFrame)
 		// draw the cursor
 		CG_DrawPic(cgs.cursorX-16, cgs.cursorY-16, 32, 32, cgDC.Assets.cursor);
 	}
-#endif
 }
 
 
-#ifndef SMOKINGUNS
-static void CG_DrawTourneyScoreboard( void ) {
-#ifdef MISSIONPACK
-#else
-	CG_DrawOldTourneyScoreboard();
-#endif
-}
-#endif
-
-#ifdef SMOKINGUNS
 static void CheckWeaponChange(void){
 	playerState_t *ps = &cg.snap->ps;
 	static int delay;
@@ -4445,7 +3147,6 @@ static void CheckWeaponChange(void){
 		}
 	}*/
 }
-#endif
 
 static void CG_AddNumber( refEntity_t *re, int number, int size ) {
 	vec3_t	origin, dir, vec, up = {0, 0, 1};
@@ -4529,21 +3230,12 @@ void CG_DrawActive( stereoFrame_t stereoView ) {
 		return;
 	}
 
-#ifndef SMOKINGUNS
-	// optionally draw the tournement scoreboard instead
-	if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR &&
-		( cg.snap->ps.pm_flags & PMF_SCOREBOARD ) ) {
-		CG_DrawTourneyScoreboard();
-		return;
-	}
-#else
 	CheckWeaponChange();
 
 	CG_PlayMusic();
 
 	if(cg_cheats)
 		CG_DrawNodes();
-#endif
 
 	// clear around the rendered view if sized down
 	CG_TileClear();

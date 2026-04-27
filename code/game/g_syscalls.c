@@ -119,7 +119,6 @@ void trap_LocateGameData( gentity_t *gEnts, int numGEntities, int sizeofGEntity_
 	syscall( G_LOCATE_GAME_DATA, gEnts, numGEntities, sizeofGEntity_t, clients, sizeofGClient );
 }
 
-#ifdef SMOKINGUNS
 // Joe Kari: It is needed to change type of "reason" from const char * to char * if you want custom user reason
 char	trap_DropClient_string[MAX_TOKEN_CHARS];
 
@@ -128,11 +127,6 @@ void trap_DropClient( int clientNum, char *reason ) {
 	trap_DropClient_string[MAX_TOKEN_CHARS - 1] = 0 ;	// to prevent some nasty bugs
 	syscall( G_DROP_CLIENT, clientNum, trap_DropClient_string );
 }
-#else
-void trap_DropClient( int clientNum, const char *reason ) {
-	syscall( G_DROP_CLIENT, clientNum, reason );
-}
-#endif
 
 void trap_SendServerCommand( int clientNum, const char *text ) {
 	syscall( G_SEND_SERVER_COMMAND, clientNum, text );
@@ -159,14 +153,10 @@ void trap_GetServerinfo( char *buffer, int bufferSize ) {
 }
 
 void trap_SetBrushModel( gentity_t *ent, const char *name ) {
-#ifndef SMOKINGUNS
-	syscall( G_SET_BRUSH_MODEL, ent, name );
-#else
 	// only set it if not already set
 	if(!(ent->flags & FL_INITIALIZED))
 		syscall( G_SET_BRUSH_MODEL, ent, name );
 	ent->flags |= FL_INITIALIZED;
-#endif
 }
 
 void trap_Trace( trace_t *results, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int passEntityNum, int contentmask ) {

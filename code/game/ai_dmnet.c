@@ -195,16 +195,8 @@ int BotNearbyGoal(bot_state_t *bs, int tfl, bot_goal_t *ltg, float range) {
 
 	//check if the bot should go for air
 	if (BotGoForAir(bs, tfl, ltg, range)) return qtrue;
-#ifndef SMOKINGUNS
-	// if the bot is carrying a flag or cubes
-	if (BotCTFCarryingFlag(bs)
-#ifdef MISSIONPACK
-		|| Bot1FCTFCarryingFlag(bs) || BotHarvesterCarryingCubes(bs)
-#endif
-#else
 	// Tequila: Handle case bot has the money bag in BR mode
 	if (BotBRCarryingMoneyBag(bs)
-#endif
 		) {
 		//if the bot is just a few secs away from the base 
 		if (trap_AAS_AreaTravelTimeToGoalArea(bs->areanum, bs->origin,
@@ -276,12 +268,8 @@ int BotReachedGoal(bot_state_t *bs, bot_goal_t *goal) {
 	}
 	else {
 		//if touching the goal
-#ifndef SMOKINGUNS
-		if (trap_BotTouchingGoal(bs->origin, goal)) return qtrue;
-#else
 		if ((bs->flags & BFL_SEEK) && Distance(bs->origin, goal->origin) < (200+(rand()%100-50))) return qtrue;
 		else if(trap_BotTouchingGoal(bs->origin, goal)) return qtrue;
-#endif
 	}
 	return qfalse;
 }
@@ -293,7 +281,6 @@ WAYPOINT SYSTEM
 =============================
 */
 /////////////////////////////
-#ifdef SMOKINGUNS
 #define SIZE 50
 qboolean ValidNode(vec3_t start, vec3_t end){
 	int area1, area2;
@@ -702,7 +689,6 @@ static void BotAI_LookForNodes(bot_state_t *bs, bot_goal_t *goal, int money1, in
 	// goto the node
 	BotAI_GoTo(goal->origin, bs, goal);
 }
-#endif
 
 /*
 ==================
@@ -721,7 +707,6 @@ int BotGetItemLongTermGoal(bot_state_t *bs, int tfl, bot_goal_t *goal) {
 		bs->ltg_time = 0;
 	}
 
-#ifdef SMOKINGUNS
 	if((bs->flags & BFL_AVOID) || (bs->flags & BFL_ESCAPE)){
 		bs->waypointtime = level.time;
 		return qtrue;
@@ -736,42 +721,9 @@ int BotGetItemLongTermGoal(bot_state_t *bs, int tfl, bot_goal_t *goal) {
 		bs->orientation.money2 = 0;
 		bs->waypointtime = level.time;
 	}
-#endif
 
 	//if it is time to find a new long term goal
 	if (bs->ltg_time < FloatTime()) {
-#ifndef SMOKINGUNS
-		//pop the current goal from the stack
-		trap_BotPopGoal(bs->gs);
-		//BotAI_Print(PRT_MESSAGE, "%s: choosing new ltg\n", ClientName(bs->client, netname, sizeof(netname)));
-		//choose a new goal
-		//BotAI_Print(PRT_MESSAGE, "%6.1f client %d: BotChooseLTGItem\n", FloatTime(), bs->client);
-		if (trap_BotChooseLTGItem(bs->gs, bs->origin, bs->inventory, tfl)) {
-			/*
-			char buf[128];
-			//get the goal at the top of the stack
-			trap_BotGetTopGoal(bs->gs, goal);
-			trap_BotGoalName(goal->number, buf, sizeof(buf));
-			BotAI_Print(PRT_MESSAGE, "%1.1f: new long term goal %s\n", FloatTime(), buf);
-            */
-			bs->ltg_time = FloatTime() + 20;
-		}
-		else {//the bot gets sorta stuck with all the avoid timings, shouldn't happen though
-			//
-#ifdef DEBUG
-			char netname[128];
-
-			BotAI_Print(PRT_MESSAGE, "%s: no valid ltg (probably stuck)\n", ClientName(bs->client, netname, sizeof(netname)));
-#endif
-			//trap_BotDumpAvoidGoals(bs->gs);
-			//reset the avoid goals and the avoid reach
-			trap_BotResetAvoidGoals(bs->gs);
-			trap_BotResetAvoidReach(bs->ms);
-		}
-		//get the goal at the top of the stack
-		return trap_BotGetTopGoal(bs->gs, goal);
-	}
-#else
 		int return_value;
 		int count = 0;
 		qboolean valid;
@@ -921,7 +873,6 @@ int BotGetItemLongTermGoal(bot_state_t *bs, int tfl, bot_goal_t *goal) {
 
 		return return_value;
 	}
-#endif
 	return qtrue;
 }
 
@@ -1154,16 +1105,7 @@ int BotGetLongTermGoal(bot_state_t *bs, int tfl, int retreat, bot_goal_t *goal) 
 		if (VectorLengthSquared(dir) < Square(70)) {
 			trap_BotResetAvoidReach(bs->ms);
 			bs->defendaway_time = FloatTime() + 3 + 3 * random();
-#ifndef SMOKINGUNS
-			if (BotHasPersistantPowerupAndWeapon(bs)) {
-				bs->defendaway_range = 100;
-			}
-			else {
-				bs->defendaway_range = 350;
-			}
-#else
 			bs->defendaway_range = 350;
-#endif
 		}
 		return qtrue;
 	}
@@ -1269,11 +1211,7 @@ int BotGetLongTermGoal(bot_state_t *bs, int tfl, int retreat, bot_goal_t *goal) 
 			//don't crouch if crouched less than 5 seconds ago
 			if (bs->attackcrouch_time < FloatTime() - 5) {
 				croucher = trap_Characteristic_BFloat(bs->character, CHARACTERISTIC_CROUCHER, 0, 1);
-#ifndef SMOKINGUNS
-				if (random() < bs->thinktime * croucher) {
-#else
 				if (random() < bs->thinktime * croucher * 2) {
-#endif
 					bs->attackcrouch_time = FloatTime() + 5 + croucher * 15;
 				}
 			}
@@ -1357,293 +1295,6 @@ int BotGetLongTermGoal(bot_state_t *bs, int tfl, int retreat, bot_goal_t *goal) 
 		memcpy(goal, &bs->curpatrolpoint->goal, sizeof(bot_goal_t));
 		return qtrue;
 	}
-#ifndef SMOKINGUNS
-#ifdef CTF
-	if (gametype == GT_CTF) {
-		//if going for enemy flag
-		if (bs->ltgtype == LTG_GETFLAG) {
-			//check for bot typing status message
-			if (bs->teammessage_time && bs->teammessage_time < FloatTime()) {
-				BotAI_BotInitialChat(bs, "captureflag_start", NULL);
-				trap_BotEnterChat(bs->cs, 0, CHAT_TEAM);
-				BotVoiceChatOnly(bs, -1, VOICECHAT_ONGETFLAG);
-				bs->teammessage_time = 0;
-			}
-			//
-			switch(BotTeam(bs)) {
-				case TEAM_RED: memcpy(goal, &ctf_blueflag, sizeof(bot_goal_t)); break;
-				case TEAM_BLUE: memcpy(goal, &ctf_redflag, sizeof(bot_goal_t)); break;
-				default: bs->ltgtype = 0; return qfalse;
-			}
-			//if touching the flag
-			if (trap_BotTouchingGoal(bs->origin, goal)) {
-				// make sure the bot knows the flag isn't there anymore
-				switch(BotTeam(bs)) {
-					case TEAM_RED: bs->blueflagstatus = 1; break;
-					case TEAM_BLUE: bs->redflagstatus = 1; break;
-				}
-				bs->ltgtype = 0;
-			}
-			//stop after 3 minutes
-			if (bs->teamgoal_time < FloatTime()) {
-				bs->ltgtype = 0;
-			}
-			BotAlternateRoute(bs, goal);
-			return qtrue;
-		}
-		//if rushing to the base
-		if (bs->ltgtype == LTG_RUSHBASE && bs->rushbaseaway_time < FloatTime()) {
-			switch(BotTeam(bs)) {
-				case TEAM_RED: memcpy(goal, &ctf_redflag, sizeof(bot_goal_t)); break;
-				case TEAM_BLUE: memcpy(goal, &ctf_blueflag, sizeof(bot_goal_t)); break;
-				default: bs->ltgtype = 0; return qfalse;
-			}
-			//if not carrying the flag anymore
-			if (!BotCTFCarryingFlag(bs)) bs->ltgtype = 0;
-			//quit rushing after 2 minutes
-			if (bs->teamgoal_time < FloatTime()) bs->ltgtype = 0;
-			//if touching the base flag the bot should loose the enemy flag
-			if (trap_BotTouchingGoal(bs->origin, goal)) {
-				//if the bot is still carrying the enemy flag then the
-				//base flag is gone, now just walk near the base a bit
-				if (BotCTFCarryingFlag(bs)) {
-					trap_BotResetAvoidReach(bs->ms);
-					bs->rushbaseaway_time = FloatTime() + 5 + 10 * random();
-					//FIXME: add chat to tell the others to get back the flag
-				}
-				else {
-					bs->ltgtype = 0;
-				}
-			}
-			BotAlternateRoute(bs, goal);
-			return qtrue;
-		}
-		//returning flag
-		if (bs->ltgtype == LTG_RETURNFLAG) {
-			//check for bot typing status message
-			if (bs->teammessage_time && bs->teammessage_time < FloatTime()) {
-				BotAI_BotInitialChat(bs, "returnflag_start", NULL);
-				trap_BotEnterChat(bs->cs, 0, CHAT_TEAM);
-				BotVoiceChatOnly(bs, -1, VOICECHAT_ONRETURNFLAG);
-				bs->teammessage_time = 0;
-			}
-			//
-			switch(BotTeam(bs)) {
-				case TEAM_RED: memcpy(goal, &ctf_blueflag, sizeof(bot_goal_t)); break;
-				case TEAM_BLUE: memcpy(goal, &ctf_redflag, sizeof(bot_goal_t)); break;
-				default: bs->ltgtype = 0; return qfalse;
-			}
-			//if touching the flag
-			if (trap_BotTouchingGoal(bs->origin, goal)) bs->ltgtype = 0;
-			//stop after 3 minutes
-			if (bs->teamgoal_time < FloatTime()) {
-				bs->ltgtype = 0;
-			}
-			BotAlternateRoute(bs, goal);
-			return qtrue;
-		}
-	}
-#endif //CTF
-#ifdef MISSIONPACK
-	else if (gametype == GT_1FCTF) {
-		if (bs->ltgtype == LTG_GETFLAG) {
-			//check for bot typing status message
-			if (bs->teammessage_time && bs->teammessage_time < FloatTime()) {
-				BotAI_BotInitialChat(bs, "captureflag_start", NULL);
-				trap_BotEnterChat(bs->cs, 0, CHAT_TEAM);
-				BotVoiceChatOnly(bs, -1, VOICECHAT_ONGETFLAG);
-				bs->teammessage_time = 0;
-			}
-			memcpy(goal, &ctf_neutralflag, sizeof(bot_goal_t));
-			//if touching the flag
-			if (trap_BotTouchingGoal(bs->origin, goal)) {
-				bs->ltgtype = 0;
-			}
-			//stop after 3 minutes
-			if (bs->teamgoal_time < FloatTime()) {
-				bs->ltgtype = 0;
-			}
-			return qtrue;
-		}
-		//if rushing to the base
-		if (bs->ltgtype == LTG_RUSHBASE) {
-			switch(BotTeam(bs)) {
-				case TEAM_RED: memcpy(goal, &ctf_blueflag, sizeof(bot_goal_t)); break;
-				case TEAM_BLUE: memcpy(goal, &ctf_redflag, sizeof(bot_goal_t)); break;
-				default: bs->ltgtype = 0; return qfalse;
-			}
-			//if not carrying the flag anymore
-			if (!Bot1FCTFCarryingFlag(bs)) {
-				bs->ltgtype = 0;
-			}
-			//quit rushing after 2 minutes
-			if (bs->teamgoal_time < FloatTime()) {
-				bs->ltgtype = 0;
-			}
-			//if touching the base flag the bot should loose the enemy flag
-			if (trap_BotTouchingGoal(bs->origin, goal)) {
-				bs->ltgtype = 0;
-			}
-			BotAlternateRoute(bs, goal);
-			return qtrue;
-		}
-		//attack the enemy base
-		if (bs->ltgtype == LTG_ATTACKENEMYBASE &&
-				bs->attackaway_time < FloatTime()) {
-			//check for bot typing status message
-			if (bs->teammessage_time && bs->teammessage_time < FloatTime()) {
-				BotAI_BotInitialChat(bs, "attackenemybase_start", NULL);
-				trap_BotEnterChat(bs->cs, 0, CHAT_TEAM);
-				BotVoiceChatOnly(bs, -1, VOICECHAT_ONOFFENSE);
-				bs->teammessage_time = 0;
-			}
-			switch(BotTeam(bs)) {
-				case TEAM_RED: memcpy(goal, &ctf_blueflag, sizeof(bot_goal_t)); break;
-				case TEAM_BLUE: memcpy(goal, &ctf_redflag, sizeof(bot_goal_t)); break;
-				default: bs->ltgtype = 0; return qfalse;
-			}
-			//quit rushing after 2 minutes
-			if (bs->teamgoal_time < FloatTime()) {
-				bs->ltgtype = 0;
-			}
-			//if touching the base flag the bot should loose the enemy flag
-			if (trap_BotTouchingGoal(bs->origin, goal)) {
-				bs->attackaway_time = FloatTime() + 2 + 5 * random();
-			}
-			return qtrue;
-		}
-		//returning flag
-		if (bs->ltgtype == LTG_RETURNFLAG) {
-			//check for bot typing status message
-			if (bs->teammessage_time && bs->teammessage_time < FloatTime()) {
-				BotAI_BotInitialChat(bs, "returnflag_start", NULL);
-				trap_BotEnterChat(bs->cs, 0, CHAT_TEAM);
-				BotVoiceChatOnly(bs, -1, VOICECHAT_ONRETURNFLAG);
-				bs->teammessage_time = 0;
-			}
-			//
-			if (bs->teamgoal_time < FloatTime()) {
-				bs->ltgtype = 0;
-			}
-			//just roam around
-			return BotGetItemLongTermGoal(bs, tfl, goal);
-		}
-	}
-	else if (gametype == GT_OBELISK) {
-		if (bs->ltgtype == LTG_ATTACKENEMYBASE &&
-				bs->attackaway_time < FloatTime()) {
-
-			//check for bot typing status message
-			if (bs->teammessage_time && bs->teammessage_time < FloatTime()) {
-				BotAI_BotInitialChat(bs, "attackenemybase_start", NULL);
-				trap_BotEnterChat(bs->cs, 0, CHAT_TEAM);
-				BotVoiceChatOnly(bs, -1, VOICECHAT_ONOFFENSE);
-				bs->teammessage_time = 0;
-			}
-			switch(BotTeam(bs)) {
-				case TEAM_RED: memcpy(goal, &blueobelisk, sizeof(bot_goal_t)); break;
-				case TEAM_BLUE: memcpy(goal, &redobelisk, sizeof(bot_goal_t)); break;
-				default: bs->ltgtype = 0; return qfalse;
-			}
-			//if the bot no longer wants to attack the obelisk
-			if (BotFeelingBad(bs) > 50) {
-				return BotGetItemLongTermGoal(bs, tfl, goal);
-			}
-			//if touching the obelisk
-			if (trap_BotTouchingGoal(bs->origin, goal)) {
-				bs->attackaway_time = FloatTime() + 3 + 5 * random();
-			}
-			// or very close to the obelisk
-			VectorSubtract(bs->origin, goal->origin, dir);
-			if (VectorLengthSquared(dir) < Square(60)) {
-				bs->attackaway_time = FloatTime() + 3 + 5 * random();
-			}
-			//quit rushing after 2 minutes
-			if (bs->teamgoal_time < FloatTime()) {
-				bs->ltgtype = 0;
-			}
-			BotAlternateRoute(bs, goal);
-			//just move towards the obelisk
-			return qtrue;
-		}
-	}
-	else if (gametype == GT_HARVESTER) {
-		//if rushing to the base
-		if (bs->ltgtype == LTG_RUSHBASE) {
-			switch(BotTeam(bs)) {
-				case TEAM_RED: memcpy(goal, &blueobelisk, sizeof(bot_goal_t)); break;
-				case TEAM_BLUE: memcpy(goal, &redobelisk, sizeof(bot_goal_t)); break;
-				default: BotGoHarvest(bs); return qfalse;
-			}
-			//if not carrying any cubes
-			if (!BotHarvesterCarryingCubes(bs)) {
-				BotGoHarvest(bs);
-				return qfalse;
-			}
-			//quit rushing after 2 minutes
-			if (bs->teamgoal_time < FloatTime()) {
-				BotGoHarvest(bs);
-				return qfalse;
-			}
-			//if touching the base flag the bot should loose the enemy flag
-			if (trap_BotTouchingGoal(bs->origin, goal)) {
-				BotGoHarvest(bs);
-				return qfalse;
-			}
-			BotAlternateRoute(bs, goal);
-			return qtrue;
-		}
-		//attack the enemy base
-		if (bs->ltgtype == LTG_ATTACKENEMYBASE &&
-				bs->attackaway_time < FloatTime()) {
-			//check for bot typing status message
-			if (bs->teammessage_time && bs->teammessage_time < FloatTime()) {
-				BotAI_BotInitialChat(bs, "attackenemybase_start", NULL);
-				trap_BotEnterChat(bs->cs, 0, CHAT_TEAM);
-				BotVoiceChatOnly(bs, -1, VOICECHAT_ONOFFENSE);
-				bs->teammessage_time = 0;
-			}
-			switch(BotTeam(bs)) {
-				case TEAM_RED: memcpy(goal, &blueobelisk, sizeof(bot_goal_t)); break;
-				case TEAM_BLUE: memcpy(goal, &redobelisk, sizeof(bot_goal_t)); break;
-				default: bs->ltgtype = 0; return qfalse;
-			}
-			//quit rushing after 2 minutes
-			if (bs->teamgoal_time < FloatTime()) {
-				bs->ltgtype = 0;
-			}
-			//if touching the base flag the bot should loose the enemy flag
-			if (trap_BotTouchingGoal(bs->origin, goal)) {
-				bs->attackaway_time = FloatTime() + 2 + 5 * random();
-			}
-			return qtrue;
-		}
-		//harvest cubes
-		if (bs->ltgtype == LTG_HARVEST &&
-			bs->harvestaway_time < FloatTime()) {
-			//check for bot typing status message
-			if (bs->teammessage_time && bs->teammessage_time < FloatTime()) {
-				BotAI_BotInitialChat(bs, "harvest_start", NULL);
-				trap_BotEnterChat(bs->cs, 0, CHAT_TEAM);
-				BotVoiceChatOnly(bs, -1, VOICECHAT_ONOFFENSE);
-				bs->teammessage_time = 0;
-			}
-			memcpy(goal, &neutralobelisk, sizeof(bot_goal_t));
-			//
-			if (bs->teamgoal_time < FloatTime()) {
-				bs->ltgtype = 0;
-			}
-			//
-			if (trap_BotTouchingGoal(bs->origin, goal)) {
-				bs->harvestaway_time = FloatTime() + 4 + 3 * random();
-			}
-			return qtrue;
-		}
-	}
-#else
-	// Smokin'Guns TODO: Handle BR mode here
-#endif
-#endif
 	//normal goal stuff
 	return BotGetItemLongTermGoal(bs, tfl, goal);
 }
@@ -1872,11 +1523,9 @@ AINode_Respawn
 ==================
 */
 int AINode_Respawn(bot_state_t *bs) {
-#ifdef SMOKINGUNS
 	bs->flags &= ~BFL_MONEY;
 	bs->flags &= ~BFL_AVOID;
 	bs->flags &= ~BFL_ESCAPE;
-#endif
 
 	// if waiting for the actual respawn
 	if (bs->respawn_wait) {
@@ -1911,33 +1560,6 @@ BotSelectActivateWeapon
 ==================
 */
 int BotSelectActivateWeapon(bot_state_t *bs) {
-#ifndef SMOKINGUNS
-	//
-	if (bs->inventory[INVENTORY_MACHINEGUN] > 0 && bs->inventory[INVENTORY_BULLETS] > 0)
-		return WEAPONINDEX_MACHINEGUN;
-	else if (bs->inventory[INVENTORY_SHOTGUN] > 0 && bs->inventory[INVENTORY_SHELLS] > 0)
-		return WEAPONINDEX_SHOTGUN;
-	else if (bs->inventory[INVENTORY_PLASMAGUN] > 0 && bs->inventory[INVENTORY_CELLS] > 0)
-		return WEAPONINDEX_PLASMAGUN;
-	else if (bs->inventory[INVENTORY_LIGHTNING] > 0 && bs->inventory[INVENTORY_LIGHTNINGAMMO] > 0)
-		return WEAPONINDEX_LIGHTNING;
-#ifdef MISSIONPACK
-	else if (bs->inventory[INVENTORY_CHAINGUN] > 0 && bs->inventory[INVENTORY_BELT] > 0)
-		return WEAPONINDEX_CHAINGUN;
-	else if (bs->inventory[INVENTORY_NAILGUN] > 0 && bs->inventory[INVENTORY_NAILS] > 0)
-		return WEAPONINDEX_NAILGUN;
-	else if (bs->inventory[INVENTORY_PROXLAUNCHER] > 0 && bs->inventory[INVENTORY_MINES] > 0)
-		return WEAPONINDEX_PROXLAUNCHER;
-#endif
-	else if (bs->inventory[INVENTORY_GRENADELAUNCHER] > 0 && bs->inventory[INVENTORY_GRENADES] > 0)
-		return WEAPONINDEX_GRENADE_LAUNCHER;
-	else if (bs->inventory[INVENTORY_RAILGUN] > 0 && bs->inventory[INVENTORY_SLUGS] > 0)
-		return WEAPONINDEX_RAILGUN;
-	else if (bs->inventory[INVENTORY_ROCKETLAUNCHER] > 0 && bs->inventory[INVENTORY_ROCKETS] > 0)
-		return WEAPONINDEX_ROCKET_LAUNCHER;
-	else if (bs->inventory[INVENTORY_BFG10K] > 0 && bs->inventory[INVENTORY_BFGAMMO] > 0)
-		return WEAPONINDEX_BFG;
-#else
 	if(bs->activatestack->weapon > 0)
 		return bs->activatestack->weapon;
 	//
@@ -1967,7 +1589,6 @@ int BotSelectActivateWeapon(bot_state_t *bs) {
 		return WP_MOLOTOV;
 	else if (bs->inventory[INVENTORY_KNIFE] > 0)
 		return WP_KNIFE;
-#endif
 	else {
 		return -1;
 	}
@@ -1980,60 +1601,12 @@ BotClearPath
  try to deactivate obstacles like proximity mines on the bot's path
 ==================
 */
-#ifdef SMOKINGUNS
 extern bot_state_t	*botstates[MAX_CLIENTS];
-#endif
 void BotClearPath(bot_state_t *bs, bot_moveresult_t *moveresult) {
-#ifndef SMOKINGUNS
-	int i, bestmine;
-	float dist, bestdist;
-	vec3_t target, dir;
-	bsp_trace_t bsptrace;
-#else
 	int mark = -1;
-#endif
 	entityState_t state;
 
 	// if there is a dead body wearing kamikze nearby
-#ifndef SMOKINGUNS
-	if (bs->kamikazebody) {
-		// if the bot's view angles and weapon are not used for movement
-		if ( !(moveresult->flags & (MOVERESULT_MOVEMENTVIEW | MOVERESULT_MOVEMENTWEAPON)) ) {
-			//
-			BotAI_GetEntityState(bs->kamikazebody, &state);
-			VectorCopy(state.pos.trBase, target);
-			target[2] += 8;
-			VectorSubtract(target, bs->eye, dir);
-			vectoangles(dir, moveresult->ideal_viewangles);
-			//
-			moveresult->weapon = BotSelectActivateWeapon(bs);
-			if (moveresult->weapon == -1) {
-				// FIXME: run away!
-				moveresult->weapon = 0;
-			}
-			if (moveresult->weapon) {
-				//
-				moveresult->flags |= MOVERESULT_MOVEMENTWEAPON | MOVERESULT_MOVEMENTVIEW;
-				// if holding the right weapon
-				if (bs->cur_ps.weapon == moveresult->weapon) {
-					// if the bot is pretty close with its aim
-					if (InFieldOfVision(bs->viewangles, 20, moveresult->ideal_viewangles)) {
-						//
-						BotAI_Trace(&bsptrace, bs->eye, NULL, NULL, target, bs->entitynum, MASK_SHOT);
-						// if the mine is visible from the current position
-						if (bsptrace.fraction >= 1.0 || bsptrace.ent == state.number) {
-							// shoot at the mine
-							trap_EA_Attack(bs->client);
-						}
-					}
-				}
-			}
-		}
-	}
-	if (moveresult->flags & MOVERESULT_BLOCKEDBYAVOIDSPOT) {
-		bs->blockedbyavoidspot_time = FloatTime() + 5;
-	}
-#else
 #define BOX 300
 	{
 		vec3_t mins, maxs;
@@ -2063,64 +1636,8 @@ void BotClearPath(bot_state_t *bs, bot_moveresult_t *moveresult) {
 			break;
 		}
 	}
-#endif
 
 	// if blocked by an avoid spot and the view angles and weapon are used for movement
-#ifndef SMOKINGUNS
-	if (bs->blockedbyavoidspot_time > FloatTime() &&
-		!(moveresult->flags & (MOVERESULT_MOVEMENTVIEW | MOVERESULT_MOVEMENTWEAPON)) ) {
-		bestdist = 300;
-		bestmine = -1;
-		for (i = 0; i < bs->numproxmines; i++) {
-			BotAI_GetEntityState(bs->proxmines[i], &state);
-			VectorSubtract(state.pos.trBase, bs->origin, dir);
-			dist = VectorLength(dir);
-			if (dist < bestdist) {
-				bestdist = dist;
-				bestmine = i;
-			}
-		}
-		if (bestmine != -1) {
-			//
-			// state->generic1 == TEAM_RED || state->generic1 == TEAM_BLUE
-			//
-			// deactivate prox mines in the bot's path by shooting
-			// rockets or plasma cells etc. at them
-			BotAI_GetEntityState(bs->proxmines[bestmine], &state);
-			VectorCopy(state.pos.trBase, target);
-			target[2] += 2;
-			VectorSubtract(target, bs->eye, dir);
-			vectoangles(dir, moveresult->ideal_viewangles);
-			// if the bot has a weapon that does splash damage
-			if (bs->inventory[INVENTORY_PLASMAGUN] > 0 && bs->inventory[INVENTORY_CELLS] > 0)
-				moveresult->weapon = WEAPONINDEX_PLASMAGUN;
-			else if (bs->inventory[INVENTORY_ROCKETLAUNCHER] > 0 && bs->inventory[INVENTORY_ROCKETS] > 0)
-				moveresult->weapon = WEAPONINDEX_ROCKET_LAUNCHER;
-			else if (bs->inventory[INVENTORY_BFG10K] > 0 && bs->inventory[INVENTORY_BFGAMMO] > 0)
-				moveresult->weapon = WEAPONINDEX_BFG;
-			else {
-				moveresult->weapon = 0;
-			}
-			if (moveresult->weapon) {
-				//
-				moveresult->flags |= MOVERESULT_MOVEMENTWEAPON | MOVERESULT_MOVEMENTVIEW;
-				// if holding the right weapon
-				if (bs->cur_ps.weapon == moveresult->weapon) {
-					// if the bot is pretty close with its aim
-					if (InFieldOfVision(bs->viewangles, 20, moveresult->ideal_viewangles)) {
-						//
-						BotAI_Trace(&bsptrace, bs->eye, NULL, NULL, target, bs->entitynum, MASK_SHOT);
-						// if the mine is visible from the current position
-						if (bsptrace.fraction >= 1.0 || bsptrace.ent == state.number) {
-							// shoot at the mine
-							trap_EA_Attack(bs->client);
-						}
-					}
-				}
-			}
-		}
-	}
-#else
 	if (bs->blockedbyavoidspot_time > level.time &&
 		!(bs->flags & BFL_AVOID)) {
 
@@ -2160,7 +1677,6 @@ void BotClearPath(bot_state_t *bs, bot_moveresult_t *moveresult) {
 		bs->flags &= ~BFL_AVOID;
 		//AIEnter_Seek_LTG(bs, "avoiding finished: seeking LTG");
 	}
-#endif
 }
 
 /*
@@ -2238,11 +1754,6 @@ int AINode_Seek_ActivateEntity(bot_state_t *bs) {
 				VectorSubtract(bs->activatestack->target, bs->eye, dir);
 				vectoangles(dir, ideal_viewangles);
 				// if the bot is pretty close with its aim
-#ifndef SMOKINGUNS
-				if (InFieldOfVision(bs->viewangles, 20, ideal_viewangles)) {
-					trap_EA_Attack(bs->client);
-				}
-#else
 				if (InFieldOfVision(bs->viewangles, 20, ideal_viewangles, bs->client)) {
 					bs->flags |= BFL_ATTACK;
 
@@ -2262,7 +1773,6 @@ int AINode_Seek_ActivateEntity(bot_state_t *bs) {
 						}
 					}
 				}
-#endif
 			}
 		}
 	}
@@ -2275,7 +1785,6 @@ int AINode_Seek_ActivateEntity(bot_state_t *bs) {
 #ifdef DEBUG
 			BotAI_Print(PRT_MESSAGE, "hit shootable button or trigger\n");
 #endif //DEBUG
-#ifdef SMOKINGUNS
 			if(g_entities[bs->activatestack->goal.entitynum].health <= 0 ||
 				Q_stricmp(g_entities[bs->activatestack->goal.entitynum].classname,
 				"func_breakable"))
@@ -2285,7 +1794,6 @@ int AINode_Seek_ActivateEntity(bot_state_t *bs) {
 		if(g_entities[bs->activatestack->goal.entitynum].health <= 0 &&
 			!Q_stricmp(g_entities[bs->activatestack->goal.entitynum].classname,
 			"func_breakable")) {
-#endif
 			bs->activatestack->time = 0;
 		}
 		// if the activate goal has been activated or the bot takes too long
@@ -2347,12 +1855,8 @@ int AINode_Seek_ActivateEntity(bot_state_t *bs) {
 	//
 	BotClearPath(bs, &moveresult);
 	// if the bot has to shoot to activate
-#ifndef SMOKINGUNS
-	if (bs->activatestack->shoot) {
-#else
 	// Tequila: Avoid using a NULL pointer as activatestack may have been clear in modified BotClearPath() API
 	if (bs->activatestack && bs->activatestack->shoot) {
-#endif
 		// if the view angles aren't yet used for the movement
 		if (!(moveresult.flags & MOVERESULT_MOVEMENTVIEW)) {
 			VectorSubtract(bs->activatestack->target, bs->eye, dir);
@@ -2399,15 +1903,7 @@ int AINode_Seek_ActivateEntity(bot_state_t *bs) {
 		bs->weaponnum = moveresult.weapon;
 	// if there is an enemy
 	if (BotFindEnemy(bs, -1)) {
-#ifndef SMOKINGUNS
-		if (BotWantsToRetreat(bs)) {
-			//keep the current long term goal and retreat
-			AIEnter_Battle_NBG(bs, "activate entity: found enemy");
-		}
-		else {
-#else
 		{
-#endif
 			trap_BotResetLastAvoidReach(bs->ms);
 			//empty the goal stack
 			trap_BotEmptyGoalStack(bs->gs);
@@ -2447,9 +1943,7 @@ int AINode_Seek_NBG(bot_state_t *bs) {
 	bot_goal_t goal;
 	vec3_t target, dir;
 	bot_moveresult_t moveresult;
-#ifdef SMOKINGUNS
 	qboolean override = ((bs->flags & BFL_AVOID )||( bs->flags & BFL_ESCAPE));
-#endif
 #ifdef DEBUG
 	Com_Printf("seek NBG:\n");
 #endif
@@ -2474,42 +1968,27 @@ int AINode_Seek_NBG(bot_state_t *bs) {
 	//if in lava or slime the bot should be able to get out
 	if (BotInLavaOrSlime(bs)) bs->tfl |= TFL_LAVA|TFL_SLIME;
 	//
-#ifndef SMOKINGUNS
-	if (BotCanAndWantsToRocketJump(bs)) {
-		bs->tfl |= TFL_ROCKETJUMP;
-	}
-#endif
 	//map specific code
 	BotMapScripts(bs);
 	//no enemy
 	bs->enemy = -1;
 
 	// force the teamgoal
-#ifdef SMOKINGUNS
 	if(bs->flags & BFL_SEEK)
 		memcpy(&goal, &bs->teamgoal, sizeof(bot_goal_t));
-#endif
 
 	//if the bot has no goal
-#ifndef SMOKINGUNS
-	if (!trap_BotGetTopGoal(bs->gs, &goal)) bs->nbg_time = 0;
-#else
 	if (!trap_BotGetTopGoal(bs->gs, &goal) && !(bs->flags & BFL_SEEK) &&
 		goal.entitynum>=0 && goal.entitynum<MAX_GENTITIES &&
 		!Q_stricmp("item_money", g_entities[goal.entitynum].classname))
 		bs->nbg_time = 0;
-#endif
 	//if the bot touches the current goal
 	else if (BotReachedGoal(bs, &goal)) {
 		BotChooseWeapon(bs);
 		bs->nbg_time = 0;
 	}
 	//
-#ifndef SMOKINGUNS
-	if (bs->nbg_time < FloatTime()) {
-#else
 	if (bs->nbg_time < FloatTime() && !override) {
-#endif
 		//pop the current goal from the stack
 		trap_BotPopGoal(bs->gs);
 		//check for new nearby items right away
@@ -2530,7 +2009,6 @@ int AINode_Seek_NBG(bot_state_t *bs) {
 	//initialize the movement state
 	BotSetupForMovement(bs);
 
-#ifdef SMOKINGUNS
 #define BSIZE 30
 	if(override){
 		goal.entitynum = 0;
@@ -2543,7 +2021,6 @@ int AINode_Seek_NBG(bot_state_t *bs) {
 		goal.areanum = BotPointAreaNum(goal.origin);
 //		Com_Printf("goal overrided %f %f %f\n", goal.origin[0], goal.origin[1], goal.origin[2]);
 	}
-#endif
 	//move towards the goal
 	trap_BotMoveToGoal(&moveresult, bs->ms, &goal, bs->tfl);
 	//if the movement failed
@@ -2583,25 +2060,15 @@ int AINode_Seek_NBG(bot_state_t *bs) {
 	if (moveresult.flags & MOVERESULT_MOVEMENTWEAPON) bs->weaponnum = moveresult.weapon;
 	//if there is an enemy
 	if (BotFindEnemy(bs, -1)) {
-#ifndef SMOKINGUNS
-		if (BotWantsToRetreat(bs)) {
-			//keep the current long term goal and retreat
-			AIEnter_Battle_NBG(bs, "seek nbg: found enemy");
-		}
-		else {
-#else
 		{
-#endif
 			trap_BotResetLastAvoidReach(bs->ms);
 			//empty the goal stack
 			trap_BotEmptyGoalStack(bs->gs);
 			//go fight
 			AIEnter_Battle_Fight(bs, "seek nbg: found enemy");
 
-#ifdef SMOKINGUNS
 			bs->orientation.count = 0;
 			bs->flags &= ~BFL_SEEK;
-#endif
 		}
 	}
 	return qtrue;
@@ -2641,9 +2108,7 @@ int AINode_Seek_LTG(bot_state_t *bs)
 	bot_moveresult_t moveresult;
 	int range;
 
-#ifdef SMOKINGUNS
 	qboolean override = ((bs->flags & BFL_AVOID )||( bs->flags & BFL_ESCAPE));
-#endif
 	//char buf[128];
 	//bot_goal_t tmpgoal;
 #ifdef DEBUG
@@ -2678,11 +2143,6 @@ int AINode_Seek_LTG(bot_state_t *bs)
 	//if in lava or slime the bot should be able to get out
 	if (BotInLavaOrSlime(bs)) bs->tfl |= TFL_LAVA|TFL_SLIME;
 	//
-#ifndef SMOKINGUNS
-	if (BotCanAndWantsToRocketJump(bs)) {
-		bs->tfl |= TFL_ROCKETJUMP;
-	}
-#endif
 	//map specific code
 	BotMapScripts(bs);
 	//no enemy
@@ -2695,16 +2155,7 @@ int AINode_Seek_LTG(bot_state_t *bs)
 	}
 	//if there is an enemy
 	if (BotFindEnemy(bs, -1)) {
-#ifndef SMOKINGUNS
-		if (BotWantsToRetreat(bs)) {
-			//keep the current long term goal and retreat
-			AIEnter_Battle_Retreat(bs, "seek ltg: found enemy");
-			return qfalse;
-		}
-		else {
-#else
 		{
-#endif
 			trap_BotResetLastAvoidReach(bs->ms);
 			//empty the goal stack
 			trap_BotEmptyGoalStack(bs->gs);
@@ -2726,11 +2177,7 @@ int AINode_Seek_LTG(bot_state_t *bs)
 	Com_Printf("goal: %d. nearbygoal.\n", goal.number);
 #endif
 	//check for nearby goals periodicly
-#ifndef SMOKINGUNS
-	if (bs->check_time < FloatTime()) {
-#else
 	if (bs->check_time < FloatTime() && !override) {
-#endif
 		bs->check_time = FloatTime() + 0.5;
 		//check if the bot wants to camp
 		BotWantsToCamp(bs);
@@ -2738,25 +2185,6 @@ int AINode_Seek_LTG(bot_state_t *bs)
 		if (bs->ltgtype == LTG_DEFENDKEYAREA) range = 400;
 		else range = 150;
 		//
-#ifndef SMOKINGUNS
-#ifdef CTF
-		if (gametype == GT_CTF) {
-			//if carrying a flag the bot shouldn't be distracted too much
-			if (BotCTFCarryingFlag(bs))
-				range = 50;
-		}
-#endif //CTF
-#ifdef MISSIONPACK
-		else if (gametype == GT_1FCTF) {
-			if (Bot1FCTFCarryingFlag(bs))
-				range = 50;
-		}
-		else if (gametype == GT_HARVESTER) {
-			if (BotHarvesterCarryingCubes(bs))
-				range = 80;
-		}
-#endif
-#endif
 		//
 		if (BotNearbyGoal(bs, bs->tfl, &goal, range)) {
 			trap_BotResetLastAvoidReach(bs->ms);
@@ -2781,7 +2209,6 @@ int AINode_Seek_LTG(bot_state_t *bs)
 	//initialize the movement state
 	BotSetupForMovement(bs);
 
-#ifdef SMOKINGUNS
 	if(override){
 		bot_goal_t goal;
 
@@ -2795,7 +2222,6 @@ int AINode_Seek_LTG(bot_state_t *bs)
 		goal.areanum = BotPointAreaNum(goal.origin);
 //		Com_Printf("goal overrided %f %f %f\n", goal.origin[0], goal.origin[1], goal.origin[2]);
 	}
-#endif
 	//move towards the goal
 	trap_BotMoveToGoal(&moveresult, bs->ms, &goal, bs->tfl);
 	//if the movement failed
@@ -2883,9 +2309,7 @@ int AINode_Battle_Fight(bot_state_t *bs) {
 	vec3_t target;
 	aas_entityinfo_t entinfo;
 	bot_moveresult_t moveresult;
-#ifdef SMOKINGUNS
 	qboolean override = ((bs->flags & BFL_AVOID )||( bs->flags & BFL_ESCAPE));
-#endif
 
 	if (BotIsObserver(bs)) {
 		AIEnter_Observer(bs, "battle fight: observer");
@@ -2949,13 +2373,6 @@ int AINode_Battle_Fight(bot_state_t *bs) {
 	VectorCopy(entinfo.origin, target);
 	// if not a player enemy
 	if (bs->enemy >= MAX_CLIENTS) {
-#ifndef SMOKINGUNS
-		// if attacking an obelisk
-		if ( bs->enemy == redobelisk.entitynum ||
-			bs->enemy == blueobelisk.entitynum ) {
-			target[2] += 16;
-		}
-#endif
 	}
 	//update the reachability area and origin if possible
 	areanum = BotPointAreaNum(target);
@@ -2983,12 +2400,6 @@ int AINode_Battle_Fight(bot_state_t *bs) {
 	}
 	//if the enemy is not visible
 	if (!BotEntityVisible(bs->entitynum, bs->eye, bs->viewangles, 360, bs->enemy)) {
-#ifndef SMOKINGUNS
-		if (bs->enemy == redobelisk.entitynum || bs->enemy == blueobelisk.entitynum) {
-			AIEnter_Battle_Chase(bs, "battle fight: obelisk out of sight");
-			return qfalse;
-		}
-#endif
 		if (BotWantsToChase(bs)) {
 			AIEnter_Battle_Chase(bs, "battle fight: enemy out of sight");
 			return qfalse;
@@ -3006,15 +2417,9 @@ int AINode_Battle_Fight(bot_state_t *bs) {
 	//if in lava or slime the bot should be able to get out
 	if (BotInLavaOrSlime(bs)) bs->tfl |= TFL_LAVA|TFL_SLIME;
 	//
-#ifndef SMOKINGUNS
-	if (BotCanAndWantsToRocketJump(bs)) {
-		bs->tfl |= TFL_ROCKETJUMP;
-	}
-#endif
 	//choose the best weapon to fight with
 	BotChooseWeapon(bs);
 
-#ifdef SMOKINGUNS
 	if(override){
 		bot_goal_t goal;
 
@@ -3029,7 +2434,6 @@ int AINode_Battle_Fight(bot_state_t *bs) {
 //		Com_Printf("goal overrided %f %f %f\n", goal.origin[0], goal.origin[1], goal.origin[2]);
 		trap_BotMoveToGoal(&moveresult, bs->ms, &goal, bs->tfl);
 	} else
-#endif
 		//do attack movements
 		moveresult = BotAttackMove(bs, bs->tfl);
 
@@ -3047,14 +2451,6 @@ int AINode_Battle_Fight(bot_state_t *bs) {
 	//attack the enemy if possible
 	BotCheckAttack(bs);
 	//if the bot wants to retreat
-#ifndef SMOKINGUNS
-	if (!(bs->flags & BFL_FIGHTSUICIDAL)) {
-		if (BotWantsToRetreat(bs)) {
-			AIEnter_Battle_Retreat(bs, "battle fight: wants to retreat");
-			return qtrue;
-		}
-	}
-#endif
 	return qtrue;
 }
 
@@ -3080,9 +2476,7 @@ int AINode_Battle_Chase(bot_state_t *bs)
 	vec3_t target, dir;
 	bot_moveresult_t moveresult;
 	float range;
-#ifdef SMOKINGUNS
 	qboolean override = ((bs->flags & BFL_AVOID )||( bs->flags & BFL_ESCAPE));
-#endif
 
 	if (BotIsObserver(bs)) {
 		AIEnter_Observer(bs, "battle chase: observer");
@@ -3124,11 +2518,6 @@ int AINode_Battle_Chase(bot_state_t *bs)
 	//if in lava or slime the bot should be able to get out
 	if (BotInLavaOrSlime(bs)) bs->tfl |= TFL_LAVA|TFL_SLIME;
 	//
-#ifndef SMOKINGUNS
-	if (BotCanAndWantsToRocketJump(bs)) {
-		bs->tfl |= TFL_ROCKETJUMP;
-	}
-#endif
 	//map specific code
 	BotMapScripts(bs);
 	//create the chase goal
@@ -3145,11 +2534,7 @@ int AINode_Battle_Chase(bot_state_t *bs)
 		return qfalse;
 	}
 	//check for nearby goals periodicly
-#ifndef SMOKINGUNS
-	if (bs->check_time < FloatTime()) {
-#else
 	if (bs->check_time < FloatTime() && !override) {
-#endif
 		bs->check_time = FloatTime() + 1;
 		range = 150;
 		//
@@ -3166,7 +2551,6 @@ int AINode_Battle_Chase(bot_state_t *bs)
 	//initialize the movement state
 	BotSetupForMovement(bs);
 
-#ifdef SMOKINGUNS
 	if(override){
 		goal.entitynum = 0;
 		goal.flags = 0;
@@ -3178,7 +2562,6 @@ int AINode_Battle_Chase(bot_state_t *bs)
 		goal.areanum = BotPointAreaNum(goal.origin);
 //		Com_Printf("goal overrided %f %f %f\n", goal.origin[0], goal.origin[1], goal.origin[2]);
 	}
-#endif
 	//move towards the goal
 	trap_BotMoveToGoal(&moveresult, bs->ms, &goal, bs->tfl);
 	//if the movement failed
@@ -3214,12 +2597,6 @@ int AINode_Battle_Chase(bot_state_t *bs)
 	//if the bot is in the area the enemy was last seen in
 	if (bs->areanum == bs->lastenemyareanum) bs->chase_time = 0;
 	//if the bot wants to retreat (the bot could have been damage during the chase)
-#ifndef SMOKINGUNS
-	if (BotWantsToRetreat(bs)) {
-		AIEnter_Battle_Retreat(bs, "battle chase: wants to retreat");
-		return qtrue;
-	}
-#endif
 	return qtrue;
 }
 
@@ -3245,9 +2622,7 @@ int AINode_Battle_Retreat(bot_state_t *bs) {
 	vec3_t target, dir;
 	float attack_skill, range;
 	int areanum;
-#ifdef SMOKINGUNS
 	qboolean override = ((bs->flags & BFL_AVOID )||( bs->flags & BFL_ESCAPE));
-#endif
 
 	if (BotIsObserver(bs)) {
 		AIEnter_Observer(bs, "battle retreat: observer");
@@ -3301,18 +2676,6 @@ int AINode_Battle_Retreat(bot_state_t *bs) {
 	if (BotEntityVisible(bs->entitynum, bs->eye, bs->viewangles, 360, bs->enemy)) {
 		bs->enemyvisible_time = FloatTime();
 		VectorCopy(entinfo.origin, target);
-#ifndef SMOKINGUNS
-		// if not a player enemy
-		if (bs->enemy >= MAX_CLIENTS) {
-#ifdef MISSIONPACK
-			// if attacking an obelisk
-			if ( bs->enemy == redobelisk.entitynum ||
-				bs->enemy == blueobelisk.entitynum ) {
-				target[2] += 16;
-			}
-#endif
-		}
-#endif
 		//update the reachability area and origin if possible
 		areanum = BotPointAreaNum(target);
 		if (areanum && trap_AAS_AreaReachability(areanum)) {
@@ -3343,32 +2706,9 @@ int AINode_Battle_Retreat(bot_state_t *bs) {
 		return qfalse;
 	}
 	//check for nearby goals periodicly
-#ifndef SMOKINGUNS
-	if (bs->check_time < FloatTime()) {
-#else
 	if (bs->check_time < FloatTime() && !override) {
-#endif
 		bs->check_time = FloatTime() + 1;
 		range = 150;
-#ifndef SMOKINGUNS
-#ifdef CTF
-		if (gametype == GT_CTF) {
-			//if carrying a flag the bot shouldn't be distracted too much
-			if (BotCTFCarryingFlag(bs))
-				range = 50;
-		}
-#endif //CTF
-#ifdef MISSIONPACK
-		else if (gametype == GT_1FCTF) {
-			if (Bot1FCTFCarryingFlag(bs))
-				range = 50;
-		}
-		else if (gametype == GT_HARVESTER) {
-			if (BotHarvesterCarryingCubes(bs))
-				range = 80;
-		}
-#endif
-#endif
 		//
 		if (BotNearbyGoal(bs, bs->tfl, &goal, range)) {
 			trap_BotResetLastAvoidReach(bs->ms);
@@ -3381,7 +2721,6 @@ int AINode_Battle_Retreat(bot_state_t *bs) {
 	//initialize the movement state
 	BotSetupForMovement(bs);
 
-#ifdef SMOKINGUNS
 	if(override){
 		bot_goal_t goal;
 
@@ -3395,7 +2734,6 @@ int AINode_Battle_Retreat(bot_state_t *bs) {
 		goal.areanum = BotPointAreaNum(goal.origin);
 //		Com_Printf("goal overrided %f %f %f\n", goal.origin[0], goal.origin[1], goal.origin[2]);
 	}
-#endif
 	//move towards the goal
 	trap_BotMoveToGoal(&moveresult, bs->ms, &goal, bs->tfl);
 	//if the movement failed
@@ -3461,9 +2799,7 @@ int AINode_Battle_NBG(bot_state_t *bs) {
 	bot_moveresult_t moveresult;
 	float attack_skill;
 	vec3_t target, dir;
-#ifdef SMOKINGUNS
 	qboolean override = ((bs->flags & BFL_AVOID )||( bs->flags & BFL_ESCAPE));
-#endif
 
 	if (BotIsObserver(bs)) {
 		AIEnter_Observer(bs, "battle nbg: observer");
@@ -3496,29 +2832,12 @@ int AINode_Battle_NBG(bot_state_t *bs) {
 	//if in lava or slime the bot should be able to get out
 	if (BotInLavaOrSlime(bs)) bs->tfl |= TFL_LAVA|TFL_SLIME;
 	//
-#ifndef SMOKINGUNS
-	if (BotCanAndWantsToRocketJump(bs)) {
-		bs->tfl |= TFL_ROCKETJUMP;
-	}
-#endif
 	//map specific code
 	BotMapScripts(bs);
 	//update the last time the enemy was visible
 	if (BotEntityVisible(bs->entitynum, bs->eye, bs->viewangles, 360, bs->enemy)) {
 		bs->enemyvisible_time = FloatTime();
 		VectorCopy(entinfo.origin, target);
-#ifndef SMOKINGUNS
-		// if not a player enemy
-		if (bs->enemy >= MAX_CLIENTS) {
-#ifdef MISSIONPACK
-			// if attacking an obelisk
-			if ( bs->enemy == redobelisk.entitynum ||
-				bs->enemy == blueobelisk.entitynum ) {
-				target[2] += 16;
-			}
-#endif
-		}
-#endif
 		//update the reachability area and origin if possible
 		areanum = BotPointAreaNum(target);
 		if (areanum && trap_AAS_AreaReachability(areanum)) {
@@ -3528,31 +2847,19 @@ int AINode_Battle_NBG(bot_state_t *bs) {
 	}
 
 	// force the teamgoal
-#ifdef SMOKINGUNS
 	if((bs->flags & BFL_SEEK) /*&& (g_gametype.integer != GT_BR || !bs->cur_ps.persistant[PERS_ROBBER])*/)
 		memcpy(&goal, &bs->teamgoal, sizeof(bot_goal_t));
-#endif
 
 	//if the bot has no goal or touches the current goal
-#ifndef SMOKINGUNS
-	if (!trap_BotGetTopGoal(bs->gs, &goal)) {
-		bs->nbg_time = 0;
-	}
-	else if (BotReachedGoal(bs, &goal)) {
-#else
 	if (!trap_BotGetTopGoal(bs->gs, &goal) && !(bs->flags & BFL_SEEK) &&
 		Q_stricmp("item_money", g_entities[goal.entitynum].classname)
 		/*&& (g_gametype.integer != GT_BR || !bs->cur_ps.persistant[PERS_ROBBER])*/) {
 		bs->nbg_time = 0;
 	//if the bot touches the current goal
 	} else if (BotReachedGoal(bs, &goal)) {
-#endif
 		bs->nbg_time = 0;
 	}
 	//
-#ifndef SMOKINGUNS
-	if (bs->nbg_time < FloatTime()) {
-#else
 	if (bs->nbg_time < FloatTime() && !override &&
 		Q_stricmp("item_money", g_entities[goal.entitynum].classname)) {
 		// if bot is going to the tresory
@@ -3560,7 +2867,6 @@ int AINode_Battle_NBG(bot_state_t *bs) {
 			AIEnter_Seek_NBG(bs, "battle retreat: NGB");
 			return qfalse;
 		}
-#endif
 
 		//pop the current goal from the stack
 		trap_BotPopGoal(bs->gs);
@@ -3575,7 +2881,6 @@ int AINode_Battle_NBG(bot_state_t *bs) {
 	//initialize the movement state
 	BotSetupForMovement(bs);
 
-#ifdef SMOKINGUNS
 	if(override){
 		goal.entitynum = 0;
 		goal.flags = 0;
@@ -3587,7 +2892,6 @@ int AINode_Battle_NBG(bot_state_t *bs) {
 		goal.areanum = BotPointAreaNum(goal.origin);
 //		Com_Printf("goal overrided %f %f %f\n", goal.origin[0], goal.origin[1], goal.origin[2]);
 	}
-#endif
 	//move towards the goal
 	trap_BotMoveToGoal(&moveresult, bs->ms, &goal, bs->tfl);
 	//if the movement failed

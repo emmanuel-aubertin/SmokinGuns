@@ -3937,20 +3937,6 @@ void AAS_SetWeaponJumpAreaFlags(void)
 	{
 		if (!AAS_ValueForBSPEpairKey(ent, "classname", classname, MAX_EPAIRKEY)) continue;
 		if (
-#ifndef SMOKINGUNS
-			!strcmp(classname, "item_armor_body") ||
-			!strcmp(classname, "item_armor_combat") ||
-			!strcmp(classname, "item_health_mega") ||
-			!strcmp(classname, "weapon_grenadelauncher") ||
-			!strcmp(classname, "weapon_rocketlauncher") ||
-			!strcmp(classname, "weapon_lightning") ||
-			!strcmp(classname, "weapon_plasmagun") ||
-			!strcmp(classname, "weapon_railgun") ||
-			!strcmp(classname, "weapon_bfg") ||
-			!strcmp(classname, "item_quad") ||
-			!strcmp(classname, "item_regen") ||
-			!strcmp(classname, "item_invulnerability"))
-#else
 			!strcmp(classname, "item_boiler_plate") ||
 			!strcmp(classname, "item_money") ||
 			!strcmp(classname, "item_scope") ||
@@ -3968,7 +3954,6 @@ void AAS_SetWeaponJumpAreaFlags(void)
 			!strcmp(classname, "weapon_shotgun") ||
 			!strcmp(classname, "weapon_sawedoff") ||
 			!strcmp(classname, "weapon_winch97"))
-#endif
 		{
 			if (AAS_VectorForBSPEpairKey(ent, "origin", origin))
 			{

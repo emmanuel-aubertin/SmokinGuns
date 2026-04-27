@@ -40,10 +40,8 @@ markPoly_t	*cg_freeMarkPolys;			// single linked list
 markPoly_t	cg_markPolys[MAX_MARK_POLYS];
 static		int	markTotal;
 
-#ifdef SMOKINGUNS
 #define	MARK_TOTAL_TIME		20000
 #define	MARK_FADE_TIME		1000
-#endif
 
 /*
 ===================
@@ -131,22 +129,13 @@ temporary marks will not be stored or randomly oriented, but immediately
 passed to the renderer.
 =================
 */
-#ifndef SMOKINGUNS
-#define	MAX_MARK_FRAGMENTS	128
-#define	MAX_MARK_POINTS		384
-#else
 // Tequila: doubled to support more marks if r_marksOnTriangleMeshes is on, see README
 #define	MAX_MARK_FRAGMENTS	256
 #define	MAX_MARK_POINTS		768
-#endif
 
 void CG_ImpactMark( qhandle_t markShader, const vec3_t origin, const vec3_t dir,
 				   float orientation, float red, float green, float blue, float alpha,
-#ifndef SMOKINGUNS
-				   qboolean alphaFade, float radius, qboolean temporary ) {
-#else
 				   qboolean alphaFade, float radius, qboolean temporary, int duration ) {
-#endif
 	vec3_t			axis[3];
 	float			texCoordScale;
 	vec3_t			originalPoints[4];
@@ -236,9 +225,7 @@ void CG_ImpactMark( qhandle_t markShader, const vec3_t origin, const vec3_t dir,
 
 		// otherwise save it persistantly
 		mark = CG_AllocMark();
-#ifdef SMOKINGUNS
 		mark->duration = (duration == -1 ? MARK_TOTAL_TIME : duration);
-#endif
 		mark->time = cg.time;
 		mark->alphaFade = alphaFade;
 		mark->markShader = markShader;
@@ -258,10 +245,6 @@ void CG_ImpactMark( qhandle_t markShader, const vec3_t origin, const vec3_t dir,
 CG_AddMarks
 ===============
 */
-#ifndef SMOKINGUNS
-#define	MARK_TOTAL_TIME		10000
-#define	MARK_FADE_TIME		1000
-#endif
 
 void CG_AddMarks( void ) {
 	int			j;
@@ -280,11 +263,7 @@ void CG_AddMarks( void ) {
 		next = mp->nextMark;
 
 		// see if it is time to completely remove it
-#ifndef SMOKINGUNS
-		if ( cg.time > mp->time + MARK_TOTAL_TIME ) {
-#else
 		if ( cg.time > mp->time + mp->duration ) {
-#endif
 			CG_FreeMarkPoly( mp );
 			continue;
 		}
@@ -308,11 +287,7 @@ void CG_AddMarks( void ) {
 		}
 
 		// fade all marks out with time
-#ifndef SMOKINGUNS
-		t = mp->time + MARK_TOTAL_TIME - cg.time;
-#else
 		t = mp->time + mp->duration - cg.time;
-#endif
 		if ( t < MARK_FADE_TIME ) {
 			fade = 255 * t / MARK_FADE_TIME;
 			if ( mp->alphaFade ) {
