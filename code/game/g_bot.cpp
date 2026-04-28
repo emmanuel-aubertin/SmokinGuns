@@ -128,7 +128,7 @@ static void G_LoadArenasFromFile( const char *filename ) {
 	fileHandle_t	f;
 	char			buf[MAX_ARENAS_TEXT];
 
-	len = trap_FS_FOpenFile( filename, &f, fsMode_t::FS_READ );
+	len = trap_FS_OpenPakFile( filename, f );
 	if ( !f ) {
 		trap_Print( va( S_COLOR_RED "file not found: %s\n", filename ) );
 		return;

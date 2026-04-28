@@ -576,7 +576,7 @@ static void CG_OpenFileAiNode_f(void){
 	map = Info_ValueForKey( info, "mapname" );
 	filename = va("maps/%s.ai", map);
 
-	len = trap_FS_FOpenFile( filename, &file, fsMode_t::FS_READ );
+	len = BG_FOpenGameOrPakPath( filename, file );
 	if ( !file ) {
 		trap_FS_FCloseFile( file );
 		return;

@@ -1063,7 +1063,7 @@ int AAS_ReadRouteCache(void)
 	aas_routingcache_t *cache;
 
 	Com_sprintf(filename, MAX_QPATH, "maps/%s.rcd", aasworld.mapname);
-	trap_FS_FOpenFile( filename, &fp, fsMode_t::FS_READ );
+	trap_FS_FOpenFile( filename, &fp, fsMode_t::FS_READ ); // homepath only
 	if (!fp)
 	{
 		return qfalse;

@@ -563,7 +563,6 @@ qboolean Keyword( const char *key, const char *token, const char* filename){
 G_ParseTexFile
 
 Read texture information of a map using map.tex
-not used anymore
 ======================
 */
 qboolean G_ParseTexFile(const char *filename){
@@ -573,7 +572,7 @@ qboolean G_ParseTexFile(const char *filename){
 	const char **p, *ptr;
 	const char *token;
 
-	len = trap_FS_FOpenFile( filename, &f, fsMode_t::FS_READ );
+	len = trap_FS_OpenPakFile( filename, f );
 	if ( !f ) {
 		G_Printf(  "tex file not found: %s\n", filename  );
 		trap_FS_FCloseFile( f );
