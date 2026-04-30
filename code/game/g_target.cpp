@@ -436,7 +436,9 @@ static void target_location_linkup(gentity_t *ent)
 		if (ent->classname && !Q_stricmp(ent->classname, "target_location")) {
 			// lets overload some variables!
 			ent->health = n; // use for location marking
-			trap_SetConfigstring( CS_LOCATIONS + n, ent->message );
+			if ( ent->message ) {
+				trap_SetConfigstring( CS_LOCATIONS + n, ent->message );
+			}
 			n++;
 			ent->nextTrain = level.locationHead;
 			level.locationHead = ent;
