@@ -1890,13 +1890,6 @@ void CG_Turret( centity_t *cent ){
 		eFlags = player->currentState.eFlags;
 	}
 
-	irefEntity_t		tripod{};
-	irefEntity_t		middle{};
-	irefEntity_t		gatling{};
-	irefEntity_t		barrel{};
-	irefEntity_t		crank{};
-	irefEntity_t		mag{};
-
 	//gatling will be picked up
 	if(cent->currentState.time2 < 0){
 		time *= -1;
@@ -1931,6 +1924,7 @@ void CG_Turret( centity_t *cent ){
 ====================================
 */
 
+	irefEntity_t		tripod{};
 	tripod.hModel = cgs.media.g_tripod;
 	VectorCopy( cent->lerpOrigin, tripod.origin );
 	tripod.renderfx = renderfx;
@@ -1978,6 +1972,7 @@ void CG_Turret( centity_t *cent ){
 		(cent->currentState.time2 - 4*STAGE_TIME - TRIPOD_TIME/2) > time)
 		return;
 
+	irefEntity_t		middle{};
 	middle.hModel = cgs.media.g_middle;
 
 	if (!middle.hModel) {
@@ -2010,6 +2005,7 @@ void CG_Turret( centity_t *cent ){
 ====================================
 */
 
+	irefEntity_t		gatling{};
 	gatling.hModel = cgs.media.g_gatling;
 
 	if (!gatling.hModel) {
@@ -2042,6 +2038,7 @@ void CG_Turret( centity_t *cent ){
 ====================================
 */
 
+	irefEntity_t		barrel{};
 	barrel.hModel = cgs.media.g_barrel;
 
 	if (!barrel.hModel) {
@@ -2070,6 +2067,7 @@ void CG_Turret( centity_t *cent ){
 ====================================
 */
 
+	irefEntity_t		crank{};
 	crank.hModel = cgs.media.g_crank;
 
 	if (!crank.hModel) {
@@ -2102,6 +2100,8 @@ void CG_Turret( centity_t *cent ){
 		return;
 
 #define	MAG_FRAMES		41
+
+	irefEntity_t		mag{};
 
 	if(cent->currentState.eventParm == cg.snap->ps.clientNum
 		&& cg.snap->ps.weapon == WP_GATLING &&
@@ -2254,7 +2254,7 @@ void CG_Turret( centity_t *cent ){
 
 	if(	cg.time >= cg.predictedPlayerEntity.lastSmokeTime &&
 		cg.predictedPlayerEntity.lastSmokeTime && cg_gunsmoke.integer && thisplayer){
-		irefEntity_t		re;
+		refEntity_t		re;
 
 		if(cg.predictedPlayerEntity.lastSmokeTime - cg.predictedPlayerEntity.smokeTime > SMOKE_TIME){
 			cg.predictedPlayerEntity.lastSmokeTime = 0;

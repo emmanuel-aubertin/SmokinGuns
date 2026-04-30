@@ -479,6 +479,7 @@ typedef struct weaponInfo_s {
 	qboolean		registered;
 	gitem_t			*item;
 
+	// FIXME handsModel, barrelModel never exist
 	qhandle_t		handsModel;			// the hands don't actually draw, they just position the weapon
 	qhandle_t		l_weaponModel;		// "real" hands-model, first person view, left handed
 	qhandle_t		r_weaponModel;		// right handed
