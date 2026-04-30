@@ -201,8 +201,12 @@ void CG_RegisterWeapon( int weaponNum ) {
 	strcpy( path, bg_weaponlist[weaponNum].path );
 	COM_StripExtension(path, path, sizeof(path));
 	strcat( path, "flash.md3" );
-	weaponInfo->flashModel = trap_R_RegisterModel( path );
+	// optional
+	if ( FS::PakPath::FileExists( path ) ) {
+		weaponInfo->flashModel = trap_R_RegisterModel( path );
+	}
 
+#if 0
 	strcpy( path, item->world_model[0] );
 	COM_StripExtension(path, path, sizeof(path));
 	strcat( path, "_barrel.md3" );
@@ -216,6 +220,7 @@ void CG_RegisterWeapon( int weaponNum ) {
 	if ( !weaponInfo->handsModel ) {
 		weaponInfo->handsModel = trap_R_RegisterModel( "models/weapons2/shotgun/shotgun_hand.md3" );
 	}
+#endif
 
 	// first person view weaponmodel
 	//right handed
