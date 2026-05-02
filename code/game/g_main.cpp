@@ -345,7 +345,7 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 			IPC::HandleMsg<GameInitMsg>(VM::rootChannel, std::move(reader), [](int levelTime, int randomSeed, bool cheats, bool inClient) {
 				g_cheats.integer = cheats;
 				Cvar::SetValue("dedicated", std::to_string(+!inClient));
-				G_InitGame(levelTime, randomSeed, false); // DAEMON_TODO restart
+				G_InitGame(levelTime, randomSeed, false);
 			});
 			break;
 
@@ -817,6 +817,10 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 
 	//DAEMON_TODO latch
 	if ( trap_Cvar_VariableIntegerValue( "bot_enable" ) ) {
+		// DAEMON_TODO with ioq3, in case of a map_restart the bots stay connected and `restart`
+		// is true here. But for this code to work the game VM needs to retain its state. In
+		// Daemon the VM is wiped and reloaded on map_restart. So for now restart=false always
+		// and carried-over bots are rejected in ClientConnect.
 		BotAISetup( restart );
 		BotAILoadMap( restart );
 		G_InitBots( restart );
