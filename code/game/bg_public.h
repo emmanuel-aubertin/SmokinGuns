@@ -1336,7 +1336,12 @@ extern	vmCvar_t	cg_maxMoney;
 
 // shared trap call shims...
 
-#define trap_Print Log::Notice
+inline std::string StripLF(std::string s) {
+	if (!s.empty() && s.back() == '\n') s.pop_back();
+	return s;
+}
+
+#define trap_Print(s) Log::Notice(StripLF(s))
 #define trap_Error Sys::Drop
 
 #include "common/cm/cm_public.h"
