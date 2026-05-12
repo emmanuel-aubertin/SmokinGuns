@@ -35,7 +35,7 @@ USER INTERFACE MAIN
 
 #include "ui_local.h"
 
-#define Com_Clamp Math::Clamp<float>
+#define Com_Clamp(min, max, val) Math::Clamp<float>(val, min, max)
 
 void trap_R_RegisterFont(const char* fontName, int pointSize, fontInfo_t* font) {
 	// the font name actually isn't used by RE_RegisterFont, WTF?
