@@ -2654,7 +2654,7 @@ void CG_CloseBuyMenu(void){
 	Menus_CloseByName("buymenu");
 	Menus_CloseByName("buymenu_items");
 
-	trap_Key_SetCatcher(0);
+	CG_Key_SetCatcher(0);
 
 	// Notify the server we close the buy menu.
 	// The "client" engine code will reset BTN_BUYMENU to usercmd_t.buttons .
@@ -2664,7 +2664,7 @@ void CG_CloseBuyMenu(void){
 static qboolean menu_exit( void ){
 
 	// Esc closes menu
-	if (!(trap_Key_GetCatcher() & KEYCATCH_CGAME)) {
+	if (!(CG_Key_GetCatcher() & KEYCATCH_CGAME)) {
 		CG_CloseBuyMenu();
 		return qtrue;
 	}

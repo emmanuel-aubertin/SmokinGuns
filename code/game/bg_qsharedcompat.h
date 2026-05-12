@@ -27,8 +27,6 @@ typedef enum {
 	EXEC_APPEND			// add to end of the command buffer (normal case)
 } cbufExec_t;
 
-#define KEYCATCH_CGAME (KEYCATCH_UI_KEY | KEYCATCH_UI_MOUSE) // DAEMON_TODO
-
 #define CVAR_NORESTART 0 // DAEMON_TODO
 
 extern	vec4_t		colorBlack;

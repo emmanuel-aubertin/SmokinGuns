@@ -1602,7 +1602,7 @@ void CG_MouseEvent(int x, int y) {
 
 	if ( ((cg.predictedPlayerState.pm_type == PM_NORMAL || cg.predictedPlayerState.pm_type == PM_SPECTATOR) && cg.showScores == qfalse)
 		&& !cg.menu) {
-		trap_Key_SetCatcher(0);
+		CG_Key_SetCatcher(0);
 		return;
 	}
 
@@ -1692,7 +1692,7 @@ void CG_KeyEvent(int key, qboolean down) {
 	if ( (cg.predictedPlayerState.pm_type == PM_NORMAL || (cg.predictedPlayerState.pm_type == PM_SPECTATOR && cg.showScores == qfalse))
 		&& !cg.menu) {
 		CG_EventHandling(CGAME_EVENT_NONE);
-		trap_Key_SetCatcher(0);
+		CG_Key_SetCatcher(0);
 		return;
 	}
 

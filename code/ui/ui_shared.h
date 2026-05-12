@@ -508,4 +508,9 @@ inline int trap_CIN_PlayCinematic(const char* arg0, int xpos, int ypos, int widt
 	return -1;
 }
 
+#define KEYCATCH_UI BIT( 7 )
+#define KEYCATCH_CGAME BIT( 8 )
+void CG_Key_SetCatcher(int catcher);
+int CG_Key_GetCatcher();
+
 #endif

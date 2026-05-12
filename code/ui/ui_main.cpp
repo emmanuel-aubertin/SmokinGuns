@@ -35,7 +35,6 @@ USER INTERFACE MAIN
 
 #include "ui_local.h"
 
-#define KEYCATCH_UI (KEYCATCH_UI_KEY | KEYCATCH_UI_MOUSE)
 #define Com_Clamp Math::Clamp<float>
 
 void trap_R_RegisterFont(const char* fontName, int pointSize, fontInfo_t* font) {
@@ -53,6 +52,26 @@ void trap_R_RegisterFont(const char* fontName, int pointSize, fontInfo_t* font) 
 	for (int i = GLYPH_START; i < GLYPH_END; i++) {
 		font->glyphs[i].glyph = trap_R_RegisterShaderNoMip(font->glyphs[i].shaderName);
 	}
+}
+
+static int myCatchers;
+
+static void UpdateEngineCatchers()
+{
+	if ( myCatchers ) {
+		trap_Key_SetCatcher( trap_Key_GetCatcher() | KEYCATCH_UI_KEY | KEYCATCH_UI_MOUSE );
+	} else {
+		trap_Key_SetCatcher( trap_Key_GetCatcher() & ~KEYCATCH_UI_KEY & ~KEYCATCH_UI_MOUSE );
+	}
+}
+
+void CG_Key_SetCatcher( int catcher ) {
+	myCatchers = catcher;
+	UpdateEngineCatchers();
+}
+
+int CG_Key_GetCatcher() {
+	return myCatchers;
 }
 
 uiInfo_t uiInfo;
@@ -728,6 +747,8 @@ void _UI_Refresh( int realtime )
 		uiInfo.uiDC.FPS = 1000 * UI_FPS_FRAMES / total;
 	}
 
+	// DAEMON_TODO I added this but is it a good idea? unvanquished does the reverse updating from the engine state
+	UpdateEngineCatchers();
 
 
 	UI_UpdateCvars();
@@ -747,7 +768,7 @@ void _UI_Refresh( int realtime )
 
 	// draw cursor
 	UI_SetColor( NULL );
-	if (Menu_Count() > 0 && (trap_Key_GetCatcher() & KEYCATCH_UI)) {
+	if (Menu_Count() > 0 && (CG_Key_GetCatcher() & KEYCATCH_UI)) {
 		UI_DrawHandlePic( uiInfo.uiDC.cursorx-12, uiInfo.uiDC.cursory-12, 24, 24, uiInfo.uiDC.Assets.cursor);
 	}
 
@@ -3477,12 +3498,12 @@ static void UI_RunMenuScript(const char **args) {
 			trap_Cmd_ExecuteText( EXEC_NOW, "quit");
 		} else if (Q_stricmp(name, "Controls") == 0) {
 			trap_Cvar_Set( "cl_paused", "1" );
-			trap_Key_SetCatcher( KEYCATCH_UI );
+			CG_Key_SetCatcher( KEYCATCH_UI );
 			Menus_CloseAll();
 			Menus_ActivateByName("setup_menu2");
 		} else if (Q_stricmp(name, "Leave") == 0) {
 			trap_Cmd_ExecuteText( EXEC_APPEND, "disconnect\n" );
-			trap_Key_SetCatcher( KEYCATCH_UI );
+			CG_Key_SetCatcher( KEYCATCH_UI );
 			Menus_CloseAll();
 			Menus_ActivateByName("main");
 		} else if (Q_stricmp(name, "ServerSort") == 0) {
@@ -3496,7 +3517,7 @@ static void UI_RunMenuScript(const char **args) {
 				UI_ServersSort(sortColumn, qtrue);
 			}
 		} else if (Q_stricmp(name, "closeingame") == 0) {
-			trap_Key_SetCatcher( trap_Key_GetCatcher() & ~KEYCATCH_UI );
+			CG_Key_SetCatcher( CG_Key_GetCatcher() & ~KEYCATCH_UI );
 			trap_Key_ClearStates();
 			trap_Cvar_Set( "cl_paused", "0" );
 			Menus_CloseAll();
@@ -3685,7 +3706,7 @@ static void UI_RunMenuScript(const char **args) {
 						trap_Cmd_ExecuteText( EXEC_APPEND, "\n" );
 					}
 				}
-				trap_Key_SetCatcher( trap_Key_GetCatcher() & ~KEYCATCH_UI );
+				CG_Key_SetCatcher( CG_Key_GetCatcher() & ~KEYCATCH_UI );
 				trap_Key_ClearStates();
 				trap_Cvar_Set( "cl_paused", "0" );
 				Menus_CloseAll();
@@ -3698,7 +3719,7 @@ static void UI_RunMenuScript(const char **args) {
 					trap_Cmd_ExecuteText( EXEC_APPEND, orders );
 					trap_Cmd_ExecuteText( EXEC_APPEND, "\n" );
 				}
-				trap_Key_SetCatcher( trap_Key_GetCatcher() & ~KEYCATCH_UI );
+				CG_Key_SetCatcher( CG_Key_GetCatcher() & ~KEYCATCH_UI );
 				trap_Key_ClearStates();
 				trap_Cvar_Set( "cl_paused", "0" );
 				Menus_CloseAll();
@@ -3712,7 +3733,7 @@ static void UI_RunMenuScript(const char **args) {
 					trap_Cmd_ExecuteText( EXEC_APPEND, va(buff, uiInfo.teamClientNums[selectedPlayer]) );
 					trap_Cmd_ExecuteText( EXEC_APPEND, "\n" );
 				}
-				trap_Key_SetCatcher( trap_Key_GetCatcher() & ~KEYCATCH_UI );
+				CG_Key_SetCatcher( CG_Key_GetCatcher() & ~KEYCATCH_UI );
 				trap_Key_ClearStates();
 				trap_Cvar_Set( "cl_paused", "0" );
 				Menus_CloseAll();
@@ -4822,10 +4843,10 @@ static void UI_Pause(qboolean b) {
 	if (b) {
 		// pause the game and set the ui keycatcher
 		trap_Cvar_Set( "cl_paused", "1" );
-		trap_Key_SetCatcher( KEYCATCH_UI );
+		CG_Key_SetCatcher( KEYCATCH_UI );
 	} else {
 		// unpause the game and clear the ui keycatcher
-		trap_Key_SetCatcher( trap_Key_GetCatcher() & ~KEYCATCH_UI );
+		CG_Key_SetCatcher( CG_Key_GetCatcher() & ~KEYCATCH_UI );
 		trap_Key_ClearStates();
 		trap_Cvar_Set( "cl_paused", "0" );
 	}
@@ -5112,12 +5133,12 @@ void _UI_KeyEvent( int key, qboolean down ) {
 				Menu_HandleKey(menu, key, down );
 			}
 		} else {
+			CG_Key_SetCatcher( CG_Key_GetCatcher() & ~KEYCATCH_UI );
 #ifdef DAEMON_TODO
-			trap_Key_SetCatcher( trap_Key_GetCatcher() & ~KEYCATCH_UI );
-			// this makes movement keys get stuck
+			// this makes movement keys get stuck https://github.com/DaemonEngine/Daemon/issues/1961
 			trap_Key_ClearStates();
-			trap_Cvar_Set( "cl_paused", "0" );
 #endif
+			trap_Cvar_Set( "cl_paused", "0" );
 		}
 	}
 
@@ -5173,14 +5194,14 @@ void _UI_SetActiveMenu( uiMenuCommand_t menu ) {
 		v[0] = v[1] = v[2] = 0;
 		switch ( menu ) {
 		case UIMENU_NONE:
-			trap_Key_SetCatcher( trap_Key_GetCatcher() & ~KEYCATCH_UI );
+			CG_Key_SetCatcher( CG_Key_GetCatcher() & ~KEYCATCH_UI );
 			trap_Key_ClearStates();
 			trap_Cvar_Set( "cl_paused", "0" );
 			Menus_CloseAll();
 
 			return;
 		case UIMENU_MAIN:
-			trap_Key_SetCatcher( KEYCATCH_UI );
+			CG_Key_SetCatcher( KEYCATCH_UI );
 			//trap_S_StartLocalSound( trap_S_RegisterSound("sound/misc/menu_background.wav", qfalse) , soundChannel_t::CHAN_LOCAL_SOUND );
 			trap_S_StartBackgroundTrack("music/menu.wav", "music/menu.wav");
 			if (uiInfo.inGameLoad) {
@@ -5198,7 +5219,7 @@ void _UI_SetActiveMenu( uiMenuCommand_t menu ) {
 			}
 			return;
 		case UIMENU_TEAM:
-			trap_Key_SetCatcher( KEYCATCH_UI );
+			CG_Key_SetCatcher( KEYCATCH_UI );
 			Menus_ActivateByName("team");
 			return;
 		case UIMENU_NEED_CD:
@@ -5214,7 +5235,7 @@ void _UI_SetActiveMenu( uiMenuCommand_t menu ) {
 			//UI_ConfirmMenu( "Bad CD Key", NULL, NeedCDKeyAction );
 			return;
 		case UIMENU_POSTGAME:
-			trap_Key_SetCatcher( KEYCATCH_UI );
+			CG_Key_SetCatcher( KEYCATCH_UI );
 			if (uiInfo.inGameLoad) {
 				UI_LoadNonIngame();
 			}
@@ -5227,7 +5248,7 @@ void _UI_SetActiveMenu( uiMenuCommand_t menu ) {
 			if(trap_Cvar_VariableValue("cl_menu"))
 				return;
 			trap_Cvar_Set( "cl_paused", "1" );
-			trap_Key_SetCatcher( KEYCATCH_UI );
+			CG_Key_SetCatcher( KEYCATCH_UI );
 			UI_BuildPlayerList();
 			UI_BuildMapCycleList();
 			Menus_CloseAll();

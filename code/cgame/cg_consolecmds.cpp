@@ -186,7 +186,7 @@ void CG_BuyMenu (void) {
 	}
 
 	trap_Cvar_Set("cl_menu", "0");
-	trap_Key_SetCatcher(KEYCATCH_CGAME);
+	CG_Key_SetCatcher(KEYCATCH_CGAME);
 
 	// Notify the server we open the buy menu.
 	// The "client" engine code will set BTN_BUYMENU to usercmd_t.buttons .
