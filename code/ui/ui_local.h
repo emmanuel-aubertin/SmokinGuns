@@ -839,6 +839,8 @@ typedef struct {
 
 	qboolean inGameLoad;
 
+	cgClientState_t cstate;
+
 }	uiInfo_t;
 
 extern uiInfo_t uiInfo;

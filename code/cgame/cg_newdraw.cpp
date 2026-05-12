@@ -1689,8 +1689,8 @@ void CG_KeyEvent(int key, qboolean down) {
 		return;
 	}
 
-	if ( (cg.predictedPlayerState.pm_type == PM_NORMAL || (cg.predictedPlayerState.pm_type == PM_SPECTATOR && cg.showScores == qfalse))
-		&& !cg.menu) {
+	if ( ( (cg.predictedPlayerState.pm_type == PM_NORMAL || (cg.predictedPlayerState.pm_type == PM_SPECTATOR && cg.showScores == qfalse))
+		&& !cg.menu ) || key == K_ESCAPE ) {
 		CG_EventHandling(CGAME_EVENT_NONE);
 		CG_Key_SetCatcher(0);
 		return;

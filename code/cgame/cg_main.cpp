@@ -39,7 +39,16 @@ void _UI_Init( const WindowConfig & );
 void _UI_Shutdown( void );
 void _UI_KeyEvent( int key, qboolean down );
 void _UI_MouseEvent( int dx, int dy );
-void _UI_Refresh( int realtime );
+void _UI_Refresh( int realtime, cgClientState_t cstate );
+
+// DAEMON_TODO does AsLegacyInt really work?
+static void RouteKeyEvent( Keyboard::Key key, bool down ) {
+	if ( CG_Key_GetCatcher() & KEYCATCH_UI ) {
+		_UI_KeyEvent( key.AsLegacyInt(), down );
+	} else if ( CG_Key_GetCatcher() & KEYCATCH_CGAME ) {
+		CG_KeyEvent( key.AsLegacyInt(), down );
+	}
+}
 
 /*
 ================
@@ -90,9 +99,7 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 #endif
 			case CG_KEY_DOWN_EVENT:
 				IPC::HandleMsg<CGameKeyDownEventMsg>(VM::rootChannel, std::move(reader), [] (Keyboard::Key key, bool /*repeat*/, bool& consumed) {
-					// DAEMON_TODO does AsLegacyInt really work?
-					CG_KeyEvent(key.AsLegacyInt(), true);
-					_UI_KeyEvent(key.AsLegacyInt(), true);
+					RouteKeyEvent(key, true);
 					consumed = false;
 					cmdBuffer.TryFlush();
 				});
@@ -100,8 +107,7 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 
 			case CG_KEY_UP_EVENT:
 				IPC::HandleMsg<CGameKeyUpEventMsg>(VM::rootChannel, std::move(reader), [] (Keyboard::Key key) {
-					CG_KeyEvent(key.AsLegacyInt(), false);
-					_UI_KeyEvent(key.AsLegacyInt(), false);
+					RouteKeyEvent(key, false);
 					cmdBuffer.TryFlush();
 				});
 				break;
@@ -131,7 +137,7 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 
 			case CG_ROCKET_FRAME:
 				IPC::HandleMsg<CGameRocketFrameMsg>(VM::rootChannel, std::move(reader), [] (cgClientState_t cs) {
-					_UI_Refresh(trap_Milliseconds());
+					_UI_Refresh(trap_Milliseconds(), cs);
 					cmdBuffer.TryFlush();
 				});
 				break;

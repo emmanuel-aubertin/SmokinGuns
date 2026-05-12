@@ -720,10 +720,12 @@ int frameCount = 0;
 int startTime;
 
 #define	UI_FPS_FRAMES	4
-void _UI_Refresh( int realtime )
+void _UI_Refresh( int realtime, cgClientState_t cstate )
 {
 	static int index;
 	static int	previousTimes[UI_FPS_FRAMES];
+
+	uiInfo.cstate = cstate;
 
 	//if ( !( trap_Key_GetCatcher() & KEYCATCH_UI ) ) {
 	//	return;
@@ -5954,3 +5956,15 @@ static void UI_StartServerRefresh(qboolean full)
 	}
 }
 
+class ToggleMenuCmd : public Cmd::StaticCmd {
+public:
+	ToggleMenuCmd() : StaticCmd("togglemenu", "open menu") {}
+
+	void Run(const Cmd::Args&) const override {
+		if ( uiInfo.cstate.connState == connstate_t::CA_ACTIVE ) {
+			// DAEMON_TODO not allow if demo
+			_UI_SetActiveMenu( UIMENU_INGAME );
+		}
+	}
+};
+static ToggleMenuCmd togglemenuRegistration;
