@@ -752,6 +752,13 @@ void _UI_Refresh( int realtime, cgClientState_t cstate )
 	// DAEMON_TODO I added this but is it a good idea? unvanquished does the reverse updating from the engine state
 	UpdateEngineCatchers();
 
+	if ( trap_Key_GetCatcher() & KEYCATCH_CONSOLE ) {
+		trap_SetMouseMode(MouseMode::SystemCursor);
+	} else if ( CG_Key_GetCatcher() ) {
+		trap_SetMouseMode(MouseMode::CustomCursor);
+	} else {
+		trap_SetMouseMode(MouseMode::Deltas);
+	}
 
 	UI_UpdateCvars();
 	void CG_UpdateCvars();
@@ -770,7 +777,7 @@ void _UI_Refresh( int realtime, cgClientState_t cstate )
 
 	// draw cursor
 	UI_SetColor( NULL );
-	if (Menu_Count() > 0 && (CG_Key_GetCatcher() & KEYCATCH_UI)) {
+	if (Menu_Count() > 0 && CG_Key_GetCatcher() & KEYCATCH_UI && !(trap_Key_GetCatcher() & KEYCATCH_CONSOLE) ) {
 		UI_DrawHandlePic( uiInfo.uiDC.cursorx-12, uiInfo.uiDC.cursory-12, 24, 24, uiInfo.uiDC.Assets.cursor);
 	}
 
@@ -4844,6 +4851,7 @@ static void UI_ParseGameInfo(const char *teamFile) {
 static void UI_Pause(qboolean b) {
 	if (b) {
 		// pause the game and set the ui keycatcher
+		// DAEMON_TODO there is no cl_paused
 		trap_Cvar_Set( "cl_paused", "1" );
 		CG_Key_SetCatcher( KEYCATCH_UI );
 	} else {
@@ -5154,20 +5162,11 @@ void _UI_KeyEvent( int key, qboolean down ) {
 UI_MouseEvent
 =================
 */
-void _UI_MouseEvent( int dx, int dy )
+void _UI_MouseEvent( int absx, int absy )
 {
 	// update mouse screen position
-	uiInfo.uiDC.cursorx += dx;
-	if (uiInfo.uiDC.cursorx < 0)
-		uiInfo.uiDC.cursorx = 0;
-	else if (uiInfo.uiDC.cursorx > SCREEN_WIDTH)
-		uiInfo.uiDC.cursorx = SCREEN_WIDTH;
-
-	uiInfo.uiDC.cursory += dy;
-	if (uiInfo.uiDC.cursory < 0)
-		uiInfo.uiDC.cursory = 0;
-	else if (uiInfo.uiDC.cursory > SCREEN_HEIGHT)
-		uiInfo.uiDC.cursory = SCREEN_HEIGHT;
+	uiInfo.uiDC.cursorx = absx;
+	uiInfo.uiDC.cursory = absy;
 
 	if (Menu_Count() > 0) {
 		//menuDef_t *menu = Menu_GetFocused();

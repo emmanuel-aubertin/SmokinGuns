@@ -1597,8 +1597,14 @@ void CG_OwnerDraw(itemDef_t *item, float x, float y, float w, float h, float tex
   }
 }
 
-void CG_MouseEvent(int x, int y) {
+void CG_MouseEvent(int absx, int absy) {
 	int n;
+
+	static int oldx, oldy;
+	int x = absx - oldx;
+	int y = absy - oldy;
+	oldx = absx;
+	oldy = absy;
 
 	if ( ((cg.predictedPlayerState.pm_type == PM_NORMAL || cg.predictedPlayerState.pm_type == PM_SPECTATOR) && cg.showScores == qfalse)
 		&& !cg.menu) {
@@ -1606,17 +1612,8 @@ void CG_MouseEvent(int x, int y) {
 		return;
 	}
 
-	cgs.cursorX+= x;
-	if (cgs.cursorX < 0)
-		cgs.cursorX = 0;
-	else if (cgs.cursorX > 640)
-		cgs.cursorX = 640;
-
-	cgs.cursorY += y;
-	if (cgs.cursorY < 0)
-		cgs.cursorY = 0;
-	else if (cgs.cursorY > 480)
-		cgs.cursorY = 480;
+	cgs.cursorX = absx;
+	cgs.cursorY = absy;
 
 	n = Display_CursorType(cgs.cursorX, cgs.cursorY);
 	cgs.activeCursor = 0;

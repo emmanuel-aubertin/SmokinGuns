@@ -38,7 +38,7 @@ void CG_Shutdown( void );
 void _UI_Init( const WindowConfig & );
 void _UI_Shutdown( void );
 void _UI_KeyEvent( int key, qboolean down );
-void _UI_MouseEvent( int dx, int dy );
+void _UI_MouseEvent( int absx, int absy );
 void _UI_Refresh( int realtime, cgClientState_t cstate );
 
 // DAEMON_TODO does AsLegacyInt really work?
@@ -113,12 +113,7 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 				break;
 
 			case CG_MOUSE_EVENT:
-			cgDC.cursorx = cgs.cursorX;
-			cgDC.cursory = cgs.cursorY;
 				IPC::HandleMsg<CGameMouseEventMsg>(VM::rootChannel, std::move(reader), [] (int dx, int dy) {
-					CG_MouseEvent(dx, dy);
-					_UI_MouseEvent(dx, dy);
-					cmdBuffer.TryFlush();
 				});
 				break;
 
@@ -143,7 +138,14 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 				break;
 			case CG_MOUSE_POS_EVENT:
 				IPC::HandleMsg<CGameMousePosEventMsg>(VM::rootChannel, std::move(reader), [] (int x, int y) {
-					// DAEMON_TODO?
+					if ( trap_Key_GetCatcher() & KEYCATCH_CONSOLE ) return;
+
+					if ( CG_Key_GetCatcher() & KEYCATCH_UI ) {
+						_UI_MouseEvent(x / cgs.screenXScale, y / cgs.screenYScale);
+					} else {
+						CG_MouseEvent(x / cgs.screenXScale, y / cgs.screenYScale);
+					}
+					cmdBuffer.TryFlush();
 				});
 				break;
 
