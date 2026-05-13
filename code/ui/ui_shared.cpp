@@ -29,8 +29,6 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 namespace UI_NS {
 
-#define K_CHAR_FLAG 0 //DAEMON_TODO
-
 #define SCROLL_TIME_START			500
 #define SCROLL_TIME_ADJUST			150
 #define SCROLL_TIME_ADJUSTOFFSET	40
@@ -2047,11 +2045,15 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 		if (editPtr->maxChars && len > editPtr->maxChars) {
 			len = editPtr->maxChars;
 		}
+
+		if (key == K_BACKSPACE) goto backspace;
+
 		if ( key & K_CHAR_FLAG ) {
 			key &= ~K_CHAR_FLAG;
 
-
+			// DAEMON_TODO
 			if (key == 'h' - 'a' + 1 )	{	// ctrl-h is backspace
+				backspace:
 				if ( item->cursorPos > 0 ) {
 					memmove( &buff[item->cursorPos - 1], &buff[item->cursorPos], len + 1 - item->cursorPos);
 					item->cursorPos--;

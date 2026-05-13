@@ -42,11 +42,11 @@ void _UI_MouseEvent( int absx, int absy );
 void _UI_Refresh( int realtime, cgClientState_t cstate );
 
 // DAEMON_TODO does AsLegacyInt really work?
-static void RouteKeyEvent( Keyboard::Key key, bool down ) {
+static void RouteKeyEvent( int key, bool down ) {
 	if ( CG_Key_GetCatcher() & KEYCATCH_UI ) {
-		_UI_KeyEvent( key.AsLegacyInt(), down );
+		_UI_KeyEvent( key, down );
 	} else if ( CG_Key_GetCatcher() & KEYCATCH_CGAME ) {
-		CG_KeyEvent( key.AsLegacyInt(), down );
+		CG_KeyEvent( key, down );
 	}
 }
 
@@ -170,7 +170,7 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 #endif
 			case CG_KEY_DOWN_EVENT:
 				IPC::HandleMsg<CGameKeyDownEventMsg>(VM::rootChannel, std::move(reader), [] (Keyboard::Key key, bool /*repeat*/, bool& consumed) {
-					RouteKeyEvent(key, true);
+					RouteKeyEvent(key.AsLegacyInt(), true);
 					consumed = false;
 					cmdBuffer.TryFlush();
 				});
@@ -178,7 +178,7 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 
 			case CG_KEY_UP_EVENT:
 				IPC::HandleMsg<CGameKeyUpEventMsg>(VM::rootChannel, std::move(reader), [] (Keyboard::Key key) {
-					RouteKeyEvent(key, false);
+					RouteKeyEvent(key.AsLegacyInt(), false);
 					cmdBuffer.TryFlush();
 				});
 				break;
@@ -222,7 +222,9 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 
 			case CG_CHARACTER_INPUT_EVENT:
 				IPC::HandleMsg<CGameCharacterInputMsg>(VM::rootChannel, std::move(reader), [] (int c) {
-					// DAEMON_TODO?
+					if (c < 127) {
+						RouteKeyEvent(c | K_CHAR_FLAG, true);
+					}
 				});
 				break;
 
