@@ -5025,8 +5025,8 @@ void _UI_Init(const WindowConfig & wc) {
 	uiInfo.uiDC.getCVarString = trap_Cvar_VariableStringBuffer;
 	uiInfo.uiDC.getCVarValue = trap_Cvar_VariableValue;
 	uiInfo.uiDC.drawTextWithCursor = &Text_PaintWithCursor;
-	//uiInfo.uiDC.setOverstrikeMode = &trap_Key_SetOverstrikeMode;
-	//uiInfo.uiDC.getOverstrikeMode = &trap_Key_GetOverstrikeMode;
+	uiInfo.uiDC.setOverstrikeMode = &trap_Key_SetOverstrikeMode;
+	uiInfo.uiDC.getOverstrikeMode = &trap_Key_GetOverstrikeMode;
 	uiInfo.uiDC.startLocalSound = &trap_S_StartLocalSound;
 	uiInfo.uiDC.ownerDrawHandleKey = &UI_OwnerDrawHandleKey;
 	uiInfo.uiDC.feederCount = &UI_FeederCount;
@@ -5967,3 +5967,7 @@ public:
 	}
 };
 static ToggleMenuCmd togglemenuRegistration;
+
+static qboolean insertMode;
+void trap_Key_SetOverstrikeMode(qboolean m) { insertMode = m; }
+int trap_Key_GetOverstrikeMode() { return insertMode; }

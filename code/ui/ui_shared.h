@@ -513,4 +513,7 @@ inline int trap_CIN_PlayCinematic(const char* arg0, int xpos, int ypos, int widt
 void CG_Key_SetCatcher(int catcher);
 int CG_Key_GetCatcher();
 
+void trap_Key_SetOverstrikeMode(qboolean m);
+int trap_Key_GetOverstrikeMode();
+
 #endif
