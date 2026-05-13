@@ -23,6 +23,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 //
 #include "g_local.h"
+#include "common/FileSystem.h"
 
 /*
 ==================
@@ -1372,9 +1373,8 @@ static qboolean IsAvailableMap(const char *mapname) {
 
 	// make sure the map level file exists
 	Com_sprintf (expanded, sizeof(expanded), "maps/%s.bsp", mapname);
-	trap_FS_FOpenFile( expanded, &f, fsMode_t::FS_READ );
 
-	return f ? qtrue : qfalse ;
+	return FS::PakPath::FileExists(expanded);
 }
 
 
