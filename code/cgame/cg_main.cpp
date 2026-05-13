@@ -2427,21 +2427,21 @@ void CG_Init( int serverMessageNum, int clientNum, const GameStateCSs &gamestate
 
 	trap_RegisterButtonCommands(
 		"attack," // DAEMON_TODO also +button0?
-		"button1,"
-		"button2,"
-		"button3,"
-		"button4,"
-		"button5,"
-		"button6,"
-		"button7,"
-		"button8,"
-		"button9,"
-		"button10,"
-		"button11,"
-		"button12,"
-		"button13,"
-		"button14,"
-		"button15"
+		"button1," // internal
+		"button2," // USE_HOLDABLE
+		"button3," // GESTURE
+		"button4," // internal
+		"button5," // RELOAD
+		"button6," // ALT_ATTACK
+		"button7," // ACTIVATE
+		"button8," // internal
+		","
+		","
+		","
+		","
+		"button13," // internal
+		"button14," // internal
+		""
 	);
 }
 
