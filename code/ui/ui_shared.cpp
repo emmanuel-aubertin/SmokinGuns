@@ -3209,7 +3209,11 @@ static void Controls_GetKeyAssignment (const char *command, int *twokeys)
 
 	for ( j = 0; j < 256; j++ )
 	{
+#ifdef DAEMON_TODO
 		DC->getBindingBuf( j, b, 256 );
+#else
+		*b = '\0';
+#endif
 		if ( *b == 0 ) {
 			continue;
 		}
