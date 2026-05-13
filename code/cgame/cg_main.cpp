@@ -50,6 +50,76 @@ static void RouteKeyEvent( Keyboard::Key key, bool down ) {
 	}
 }
 
+#define NUM_CON_TIMES 4
+static Cvar::Cvar<float> con_notifytime("con_notifytime", "how long in seconds to show console messages in-game", Cvar::NONE, 3);
+static Cvar::Cvar<int> cl_conXOffset("cl_conXOffset", "", Cvar::NONE, 0);
+static struct {
+	int time = 0;
+	std::string text;
+} conlog[NUM_CON_TIMES];
+static unsigned current;
+void Con_DrawNotify (void)
+{
+	int		x, v;
+	short	*text;
+	int		time;
+	int		skip;
+
+	v = 0;
+	int realtime = Sys::Milliseconds();
+	for (unsigned i= current-NUM_CON_TIMES+1 ; i<=current ; i++)
+	{
+		const auto& log = conlog[i % NUM_CON_TIMES];
+		if (i < 0)
+			continue;
+		time = log.time;
+		if (time == 0)
+			continue;
+		time = realtime - time;
+		if (time > con_notifytime.Get()*1000)
+			continue;
+
+#ifdef DAEMON_TODO
+		if (cl.snap.ps.pm_type != PM_INTERMISSION && CG_Key_GetCatcher( ) & (KEYCATCH_UI | KEYCATCH_CGAME) ) {
+			continue;
+		}
+#endif
+
+		trap_R_SetColor( NULL );
+
+		// DAEMON_TODO line wrap, unicode
+		CG_DrawStringExt( 5 + cl_conXOffset.Get(), v / cgs.screenYScale, log.text.c_str(), g_color_table[7], false, false, SMALLCHAR_WIDTH / cgs.screenXScale, SMALLCHAR_HEIGHT / cgs.screenYScale, 999);
+
+		v += SMALLCHAR_HEIGHT;
+	}
+
+	trap_R_SetColor( NULL );
+
+#ifdef DAEMON_TODO
+	if (Key_GetCatcher( ) & (KEYCATCH_UI | KEYCATCH_CGAME) ) {
+		return;
+	}
+
+	// draw the chat line
+	if ( Key_GetCatcher( ) & KEYCATCH_MESSAGE )
+	{
+		if (chat_team)
+		{
+			SCR_DrawBigString (8, v, "say_team:", 1.0f, qfalse );
+			skip = 10;
+		}
+		else
+		{
+			SCR_DrawBigString (8, v, "say:", 1.0f, qfalse );
+			skip = 5;
+		}
+
+		Field_BigDraw( &chatField, skip * BIGCHAR_WIDTH, v,
+			SCREEN_WIDTH - ( skip + 1 ) * BIGCHAR_WIDTH, qtrue, qtrue );
+	}
+#endif
+}
+
 /*
 ================
 vmMain
@@ -88,6 +158,7 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 			case CG_DRAW_ACTIVE_FRAME:
 				IPC::HandleMsg<CGameDrawActiveFrameMsg>(VM::rootChannel, std::move(reader), [] (int serverTime, bool demoPlayback) {
 					CG_DrawActiveFrame(serverTime, STEREO_CENTER, demoPlayback);
+					Con_DrawNotify();
 					cmdBuffer.TryFlush();
 				});
 				break;
@@ -157,6 +228,9 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 
 			case CG_CONSOLE_LINE:
 				IPC::HandleMsg<CGameConsoleLineMsg>(VM::rootChannel, std::move(reader), [](std::string str) {
+					auto& log = conlog[++current % NUM_CON_TIMES];
+					log.text = std::move(str);
+					log.time = Sys::Milliseconds();
 				});
 				break;
 
