@@ -568,7 +568,7 @@ UI_PlayerFloatSprite
 ===============
 */
 static void UI_PlayerFloatSprite( playerInfo_t *pi, vec3_t origin, qhandle_t shader ) {
-	irefEntity_t		ent{};
+	refEntity_t		ent{};
 
 	VectorCopy( origin, ent.origin );
 	ent.origin[2] += 48;
@@ -623,6 +623,8 @@ UI_DrawPlayer
 ===============
 */
 void UI_DrawPlayer( float x, float y, float w, float h, playerInfo_t *pi, int time ) {
+	refEntity_t		gun;
+	refEntity_t		flash;
 	vec3_t			origin;
 	int				renderfx;
 	vec3_t			mins = {-16, -16, -24};
@@ -656,9 +658,9 @@ void UI_DrawPlayer( float x, float y, float w, float h, playerInfo_t *pi, int ti
 	y -= jumpHeight;
 
 	refdef_t		refdef{};
-	irefEntity_t		legs{};
-	irefEntity_t		torso{};
-	irefEntity_t		head{};
+	refEntity_t		legs{};
+	refEntity_t		torso{};
+	refEntity_t		head{};
 
 	refdef.rdflags = RDF_NOWORLDMODEL;
 
@@ -744,15 +746,12 @@ void UI_DrawPlayer( float x, float y, float w, float h, playerInfo_t *pi, int ti
 	//
 	// add the gun
 	//
-	irefEntity_t gun = {};
 	if ( pi->currentWeapon != WP_NONE ) {
+		gun = {};
 		gun.hModel = pi->weaponModel;
 		UI_PositionEntityOnTag( &gun, &torso, pi->torsoModel, "tag_weapon");
 		gun.renderfx = renderfx;
 		trap_R_AddRefEntityToScene( &gun );
-	}
-	else {
-		gun.added = true;
 	}
 
 	//
@@ -763,14 +762,13 @@ void UI_DrawPlayer( float x, float y, float w, float h, playerInfo_t *pi, int ti
 	// add muzzle flash
 	//
 	if ( dp_realtime <= pi->muzzleFlashTime ) {
-		irefEntity_t flash = {};
 		if ( pi->flashModel ) {
+			flash = {};
 			flash.hModel = pi->flashModel;
 			UI_PositionEntityOnTag( &flash, &gun, pi->weaponModel, "tag_flash");
 			flash.renderfx = renderfx;
 			trap_R_AddRefEntityToScene( &flash );
 		}
-		else flash.added = true;
 
 		// make a dlight for the flash
 		if ( pi->flashDlightColor[0] || pi->flashDlightColor[1] || pi->flashDlightColor[2] ) {

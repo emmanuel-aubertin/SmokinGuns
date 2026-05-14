@@ -473,36 +473,6 @@ inline void trap_R_SetColor(const vec4_t c) { trap_R_SetColor( c ? Color::Color(
 inline void trap_R_AddLightToScene( const vec3_t org, float intensity, float r, float g, float b ) { /*DAEMON_TODO*/ }
 void trap_R_LerpTag( orientation_t *tag, clipHandle_t mod, int startFrame, int endFrame,float frac, const char *tagName );
 
-// ONLY ALLOC ON STACK
-struct irefEntity_t : public refEntity_t {
-	static int counter;
-
-	uint16_t id = counter++;
-	bool added = false;
-
-	irefEntity_t() = default;
-
-	irefEntity_t(const irefEntity_t&) = delete;
-	irefEntity_t(irefEntity_t&&) = delete;
-	irefEntity_t& operator=(const irefEntity_t&) = delete;
-	irefEntity_t& operator=(irefEntity_t&&) = delete;
-
-	void copy(const refEntity_t& other) {
-		refEntity_t &me(*this);
-		me = other;
-	}
-
-	~irefEntity_t() {
-		if (!added)
-			Log::Verbose("irefEntity_t not added");
-	}
-};
-
-void trap_R_AddRefEntityToScene( const irefEntity_t *ent ) = delete;
-void trap_R_AddRefEntityToScene( irefEntity_t *ent, bool active = true );
-
-void RenderScene( const refdef_t *def );
-
 //DAEMON_TODO
 inline int trap_CIN_PlayCinematic(const char* arg0, int xpos, int ypos, int width, int height, int bits) {
 	Log::Warn("PlayCinematic %s", arg0);

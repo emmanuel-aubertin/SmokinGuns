@@ -505,7 +505,7 @@ float	CG_MachinegunSpinAngle( centity_t *cent ) {
 CG_AddWeaponWithPowerups
 ========================
 */
-static void CG_AddWeaponWithPowerups( irefEntity_t *gun, int powerups ) {
+static void CG_AddWeaponWithPowerups( refEntity_t *gun, int powerups ) {
 	// add powerup effects
 	trap_R_AddRefEntityToScene( gun );
 }
@@ -547,7 +547,10 @@ The main player will have this called for BOTH cases, so effects like light and
 sound should only be done on the world model case.
 =============
 */
-void CG_AddPlayerWeapon( irefEntity_t *parent, playerState_t *ps, centity_t *cent, int team ) {
+void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent, int team ) {
+	refEntity_t	gun;
+	refEntity_t	gun2;
+	refEntity_t	flash;
 	vec3_t		angles;
 	weapon_t	weaponNum, weapon2Num;
 	weaponInfo_t	*weapon, *weapon2=NULL;
@@ -643,18 +646,17 @@ void CG_AddPlayerWeapon( irefEntity_t *parent, playerState_t *ps, centity_t *cen
 	}
 
 	// add the weapon
-	irefEntity_t gun = {};
+	gun = {};
 	gun.shadowPlane = parent->shadowPlane;
 	gun.renderfx = parent->renderfx;
 
-	irefEntity_t gun2{};
 	//2nd weapon if akimbo
 	if((ps && ps->weapon2) || weapon2Num){
 
+		gun2 = {};
 		gun2.shadowPlane = parent->shadowPlane;
 		gun2.renderfx = parent->renderfx;
 	}
-	else gun2.added = true;
 
 	if(ps && bg_weaponlist[weaponNum].v_model){
 		clientInfo_t	*ci;
@@ -701,8 +703,6 @@ void CG_AddPlayerWeapon( irefEntity_t *parent, playerState_t *ps, centity_t *cen
 	}
 
 	if (!gun.hModel) {
-		gun.added = true;
-		parent->added = true;
 		return;
 	}
 
@@ -746,8 +746,11 @@ void CG_AddPlayerWeapon( irefEntity_t *parent, playerState_t *ps, centity_t *cen
 	// add scope if nessecary
 	if(ps && ps->weapon == WP_SHARPS &&
 		(ps->powerups[PW_SCOPE] == 2 || ps->powerups[PW_SCOPE] == -1 )){
+		refEntity_t scope;
+
 		// make a move from the scope to the eye
 		if(cg.scopetime + SCOPE_TIME > cg.time && cg.scopetime){
+			refEntity_t temp;
 			vec3_t	dist;
 			int		delta;
 			float factor;
@@ -760,7 +763,7 @@ void CG_AddPlayerWeapon( irefEntity_t *parent, playerState_t *ps, centity_t *cen
 				factor = (float)(SCOPE_TIME-delta)/(float)SCOPE_TIME;
 				factor = factor*factor;
 			}
-			irefEntity_t temp = {};
+			temp = {};
 			CG_PositionViewWeaponOnTag( &temp, &gun, gun.hModel, "tag_eye");
 
 			VectorSubtract(cg.refdef.vieworg, temp.origin, dist);
@@ -769,7 +772,7 @@ void CG_AddPlayerWeapon( irefEntity_t *parent, playerState_t *ps, centity_t *cen
 			VectorMA(gun.origin, factor, dist, gun.origin);
 		}
 
-		irefEntity_t scope = {};
+		scope = {};
 		scope.shadowPlane = gun.shadowPlane;
 		scope.renderfx = gun.renderfx;
 
@@ -820,7 +823,7 @@ void CG_AddPlayerWeapon( irefEntity_t *parent, playerState_t *ps, centity_t *cen
 		cg_thirdPerson.integer)){
 
 		if(weaponNum == WP_DYNAMITE){
-			irefEntity_t		sparks{};
+			refEntity_t		sparks{};
 			vec3_t			origin;
 
 			sparks.reType = refEntityType_t::RT_SPRITE;
@@ -843,7 +846,7 @@ void CG_AddPlayerWeapon( irefEntity_t *parent, playerState_t *ps, centity_t *cen
 
 		// add burning flame to the molotov
 		} else if(weaponNum == WP_MOLOTOV){
-			irefEntity_t		fire{};
+			refEntity_t		fire{};
 			vec3_t			origin;
 
 			fire.reType = refEntityType_t::RT_SPRITE;
@@ -893,7 +896,6 @@ void CG_AddPlayerWeapon( irefEntity_t *parent, playerState_t *ps, centity_t *cen
 				goto muzzle;
 			}
 
-			// DAEMON_TODO this is like the attachment_t unvanquished case
 			// get position of tag_flash
 			CG_PositionRotatedEntityOnTag( &re, &gun, gun.hModel, "tag_flash");
 
@@ -921,7 +923,6 @@ void CG_AddPlayerWeapon( irefEntity_t *parent, playerState_t *ps, centity_t *cen
 				goto muzzle;
 			}
 
-			// DAEMON_TODO this is like the attachment_t unvanquished case
 			// get position of tag_flash
 			CG_PositionRotatedEntityOnTag( &re, &gun2, gun2.hModel, "tag_flash");
 
@@ -939,7 +940,7 @@ muzzle:
 
 	// decide which weapon to add the flash
 	for(i = 0; i < 2; i++){
-		irefEntity_t flash = {};
+		flash = {};
 		flash.shadowPlane = parent->shadowPlane;
 		flash.renderfx = parent->renderfx;
 
@@ -953,7 +954,6 @@ muzzle:
 			i = 2;
 		}
 		if (!flash.hModel) {
-			flash.added = true;
 			if(!i)
 				return;
 			else
@@ -1041,7 +1041,7 @@ void CG_AddViewWeapon( playerState_t *ps ) {
 	CG_RegisterWeapon( ps->weapon );
 	weapon = &cg_weapons[ ps->weapon ];
 
-	irefEntity_t hand{};
+	refEntity_t hand{};
 
 	// set up gun position
 	CG_CalculateWeaponPosition( hand.origin, angles );
@@ -1067,10 +1067,6 @@ void CG_AddViewWeapon( playerState_t *ps ) {
 
 	hand.hModel = weapon->handsModel;
 	hand.renderfx = RF_DEPTHHACK | RF_FIRST_PERSON;
-
-	// there's no hand model (possible exception of gatling?) but this dummy
-	// ent must be added to the cache for relative positioning
-	trap_R_AddRefEntityToScene(&hand);
 
 	// add everything onto the hand
 	CG_AddPlayerWeapon( &hand, ps, &cg.predictedPlayerEntity, ps->persistant[PERS_TEAM] );

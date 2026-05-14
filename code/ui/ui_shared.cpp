@@ -3583,7 +3583,7 @@ void Item_Model_Paint(itemDef_t *item) {
 
 	// add the model
 
-	irefEntity_t ent = {};
+	refEntity_t ent = {};
 
 	//adjust = 5.0 * sin( (float)uis.realtime / 500 );
 	//adjust = 360 % (int)((float)uis.realtime / 1000);
@@ -3606,7 +3606,7 @@ void Item_Model_Paint(itemDef_t *item) {
 
 	DC->addRefEntityToScene( &ent );
 	refdef.gradingWeights[0] = 1.0f;
-	RenderScene( &refdef );
+	trap_R_RenderScene( &refdef );
 
 }
 

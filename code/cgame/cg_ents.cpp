@@ -28,46 +28,23 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "engine/client/cg_msgdef.h"
 
-int irefEntity_t::counter;
-
-void RenderScene( const refdef_t *def ) {
-	trap_R_RenderScene(def);
-	std::vector<EntityUpdate> clear(irefEntity_t::counter);
-	for (int i = irefEntity_t::counter; i--;) {
-		clear[i].ent.active = false;
-		clear[i].id = i;
-	}
-	cmdBuffer.SendMsg<Render::SyncRefEntitiesMsg>( clear ); // must NOT be SyncMsg - should happen after RenderScene
-	irefEntity_t::counter = 0;
-}
-
-void trap_R_AddRefEntityToScene(irefEntity_t* ent, bool active) {
-	if (ent->added)
-		Log::Warn("irefEntity_t double add");
-	ent->added = true;
-	std::vector<EntityUpdate> update(1);
-	update[0].ent = *ent;
-	update[0].ent.active = active;
-	update[0].id = ent->id;
-	trap_R_SyncRefEntities(update);
-}
-
 void trap_R_LerpTag( orientation_t *tag, clipHandle_t mod, int startFrame, int endFrame,float frac, const char *tagName ) {
-	irefEntity_t carrier{};
-	carrier.hModel = mod;
-	carrier.frame = endFrame;
-	carrier.oldframe = startFrame;
-	carrier.backlerp = 1.0f - frac;
+	EntityUpdate carrier{};
+	carrier.ent.hModel = mod;
+	carrier.ent.frame = endFrame;
+	carrier.ent.oldframe = startFrame;
+	carrier.ent.backlerp = 1.0f - frac;
+	trap_R_SyncRefEntities({carrier});
+
+	cmdBuffer.TryFlush();
 
 	LerpTagUpdate tagup;
 	tagup.tag = tagName;
 	tagup.id = carrier.id;
 	
-	trap_R_AddRefEntityToScene(&carrier, false);
-	cmdBuffer.TryFlush();
 	auto response = trap_R_SyncLerpTags({tagup});
 	if (response.size() != 1)
-		return;
+		Sys::Drop("aaaaaaaaaa");
 	*tag = response[0].orientation;
 }
 
@@ -81,7 +58,7 @@ Modifies the entities position and axis by the given
 tag location
 ======================
 */
-void CG_PositionEntityOnTag( refEntity_t *entity, const irefEntity_t *parent,
+void CG_PositionEntityOnTag( refEntity_t *entity, const refEntity_t *parent,
 							qhandle_t parentModel, const char *tagName ) {
 #if 1
 	int				i;
@@ -107,7 +84,7 @@ void CG_PositionEntityOnTag( refEntity_t *entity, const irefEntity_t *parent,
 #endif
 }
 
-void CG_PositionViewWeaponOnTag( refEntity_t *entity, const irefEntity_t *parent,
+void CG_PositionViewWeaponOnTag( refEntity_t *entity, const refEntity_t *parent,
 							qhandle_t parentModel, const char *tagName ) {
 #if 1
 	int				i;
@@ -144,7 +121,7 @@ Modifies the entities position and axis by the given
 tag location
 ======================
 */
-void CG_PositionRotatedEntityOnTag( refEntity_t *entity, const irefEntity_t *parent,
+void CG_PositionRotatedEntityOnTag( refEntity_t *entity, const refEntity_t *parent,
 							qhandle_t parentModel, const char *tagName ) {
 #if 1
 	int				i;
@@ -171,6 +148,7 @@ void CG_PositionRotatedEntityOnTag( refEntity_t *entity, const irefEntity_t *par
 	entity->tag = tagName;
 #endif
 }
+
 
 
 /*
@@ -248,6 +226,7 @@ CG_General
 ==================
 */
 static void CG_General( centity_t *cent ) {
+	refEntity_t			ent{};
 	entityState_t		*s1;
 
 	s1 = &cent->currentState;
@@ -256,8 +235,6 @@ static void CG_General( centity_t *cent ) {
 	if (!s1->modelindex) {
 		return;
 	}
-
-	irefEntity_t			ent{};
 
 	// set frame
 
@@ -311,6 +288,7 @@ CG_Item
 ==================
 */
 static void CG_Item( centity_t *cent ) {
+	refEntity_t		ent;
 	entityState_t	*es;
 	gitem_t			*item;
 	int				msec;
@@ -329,7 +307,7 @@ static void CG_Item( centity_t *cent ) {
 
 	item = &bg_itemlist[ es->modelindex ];
 	if ( cg_simpleItems.integer && item->giType != IT_TEAM ) {
-		irefEntity_t ent = {};
+		ent = {};
 		ent.reType = refEntityType_t::RT_SPRITE;
 		VectorCopy( cent->lerpOrigin, ent.origin );
 		ent.radius = 7;
@@ -350,7 +328,7 @@ static void CG_Item( centity_t *cent ) {
 
 	// items bob up and down continuously
 
-	irefEntity_t ent = {};
+	ent = {};
 
 	//angle assignment, new by Spoon
 	AnglesToAxis( cent->lerpAngles, ent.axis );
@@ -432,7 +410,7 @@ static void CG_Item( centity_t *cent ) {
 	trap_R_AddRefEntityToScene(&ent);
 
 	if ( item->giType == IT_WEAPON && wi->barrelModel ) {
-		irefEntity_t	barrel{};
+		refEntity_t	barrel{};
 
 		barrel.hModel = wi->barrelModel;
 
@@ -484,6 +462,7 @@ CG_Missile
 ===============
 */
 static void CG_Missile( centity_t *cent ) {
+	refEntity_t			ent;
 	entityState_t		*s1;
 	const weaponInfo_t		*weapon;
 //	int	col;
@@ -542,7 +521,7 @@ static void CG_Missile( centity_t *cent ) {
 	}
 
 	// create the render entity
-	irefEntity_t ent = {};
+	ent = {};
 	VectorCopy( cent->lerpOrigin, ent.origin);
 	VectorCopy( cent->lerpOrigin, ent.oldorigin);
 
@@ -577,7 +556,6 @@ static void CG_Missile( centity_t *cent ) {
 			ent.frame++;
 
 		if(ent.frame > num){
-			ent.added = true;
 			return;
 		}
 
@@ -590,7 +568,7 @@ static void CG_Missile( centity_t *cent ) {
 
 	//add the sparks to the dynamite
 	if(s1->weapon == WP_DYNAMITE && (int)s1->apos.trDelta[0]){
-		irefEntity_t		sparks{};
+		refEntity_t		sparks{};
 		vec3_t			origin;
 
 		sparks.reType = refEntityType_t::RT_SPRITE;
@@ -613,7 +591,7 @@ static void CG_Missile( centity_t *cent ) {
 	}
 
 	if(s1->weapon == WP_MOLOTOV && s1->apos.trDelta[0] != 0.0f){
-		irefEntity_t		fire{};
+		refEntity_t		fire{};
 		vec3_t			origin;
 
 		fire.reType = refEntityType_t::RT_SPRITE;
@@ -749,7 +727,7 @@ Generates a flare
 #define NO_GLOW	1
 #define	NO_LENSFLARES	2
 static void CG_Flare( centity_t *cent ){
-	irefEntity_t			ent{};
+	refEntity_t			ent{};
 	entityState_t		*s1;
 
 	s1 = &cent->currentState;
@@ -808,7 +786,7 @@ static void CG_Flare( centity_t *cent ){
 		distance = Distance(s1->origin, cg.refdef.vieworg);
 
 		if(!(cent->currentState.eFlags & NO_GLOW)){
-			irefEntity_t	ent2{};
+			refEntity_t	ent2{};
 
 			VectorCopy( s1->origin, ent2.origin );
 			ent2.reType = refEntityType_t::RT_SPRITE;
@@ -863,6 +841,14 @@ static void CG_Mover( centity_t *cent ) {
 	
 	s1 = &cent->currentState;
 	
+	// create the render entity
+	refEntity_t ent{};
+	VectorCopy( cent->lerpOrigin, ent.origin);
+	VectorCopy( cent->lerpOrigin, ent.oldorigin);
+	AnglesToAxis( cent->lerpAngles, ent.axis );
+
+	ent.renderfx = RF_NOSHADOW;
+	
 	// Joe Kari: for func_static (yes there are classified as mover)
 	// if a LOD is specified for this entity, then try to clip it !!!
 	if ( cent->currentState.powerups & MAPLOD_BINARY_MASK ) {
@@ -881,14 +867,6 @@ static void CG_Mover( centity_t *cent ) {
 		if ( !invert_clip && CG_Farclip_Tester[farclip_type]( s1->origin , cg.refdef.vieworg , farclip_dist , farclip_alt_dist ) )  return;
 		else if ( invert_clip && !CG_Farclip_Tester[farclip_type]( s1->origin , cg.refdef.vieworg , farclip_dist , farclip_alt_dist ) )  return;
 	}
-
-	// create the render entity
-	irefEntity_t ent{};
-	VectorCopy( cent->lerpOrigin, ent.origin);
-	VectorCopy( cent->lerpOrigin, ent.oldorigin);
-	AnglesToAxis( cent->lerpAngles, ent.axis );
-
-	ent.renderfx = RF_NOSHADOW;
 	
 	// flicker between two skins (FIXME?)
 	ent.skinNum = ( cg.time >> 6 ) & 1;
@@ -947,7 +925,7 @@ CG_Portal
 ===============
 */
 static void CG_Portal( centity_t *cent ) {
-	irefEntity_t			ent{};
+	refEntity_t			ent{};
 	entityState_t		*s1;
 
 	s1 = &cent->currentState;

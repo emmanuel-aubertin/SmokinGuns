@@ -1620,7 +1620,7 @@ void CG_Turret( centity_t *cent );
 void CG_Fly( centity_t *cent);
 void CG_Player( centity_t *cent );
 void CG_ResetPlayerEntity( centity_t *cent );
-void CG_AddRefEntityWithPowerups( irefEntity_t *ent, entityState_t *state, int team );
+void CG_AddRefEntityWithPowerups( refEntity_t *ent, entityState_t *state, int team );
 void CG_NewClientInfo( int clientNum );
 sfxHandle_t	CG_CustomSound( int clientNum, const char *soundName );
 
@@ -1664,11 +1664,11 @@ void CG_AddPacketEntities( void );
 void CG_Beam( centity_t *cent );
 void CG_AdjustPositionForMover(const vec3_t in, int moverNum, int fromTime, int toTime, vec3_t out, vec3_t angles_in, vec3_t angles_out);
 
-void CG_PositionEntityOnTag( refEntity_t *entity, const irefEntity_t *parent,
+void CG_PositionEntityOnTag( refEntity_t *entity, const refEntity_t *parent,
 							qhandle_t parentModel, const char *tagName );
-void CG_PositionViewWeaponOnTag( refEntity_t *entity, const irefEntity_t *parent,
+void CG_PositionViewWeaponOnTag( refEntity_t *entity, const refEntity_t *parent,
 							qhandle_t parentModel, const char *tagName );
-void CG_PositionRotatedEntityOnTag( refEntity_t *entity, const irefEntity_t *parent,
+void CG_PositionRotatedEntityOnTag( refEntity_t *entity, const refEntity_t *parent,
 							qhandle_t parentModel, const char *tagName );
 
 
@@ -1695,7 +1695,7 @@ void CG_BulletTracer( vec3_t start, vec3_t end, int number, int entityNum );
 void CG_RailTrail( clientInfo_t *ci, vec3_t start, vec3_t end );
 void CG_GrappleTrail( centity_t *ent, const weaponInfo_t *wi );
 void CG_AddViewWeapon (playerState_t *ps);
-void CG_AddPlayerWeapon( irefEntity_t *parent, playerState_t *ps, centity_t *cent, int team );
+void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent, int team );
 void CG_DrawWeaponSelect( void );
 
 void CG_OutOfAmmoChange( void );	// should this be in pmove?

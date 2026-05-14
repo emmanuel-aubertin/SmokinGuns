@@ -387,7 +387,7 @@ void CG_Draw3DModel( float x, float y, float w, float h, qhandle_t model, qhandl
 
 	memset( &refdef, 0, sizeof( refdef ) );
 
-	irefEntity_t ent{};
+	refEntity_t ent{};
 	AnglesToAxis( angles, ent.axis );
 	VectorCopy( origin, ent.origin );
 	ent.hModel = model;
@@ -411,7 +411,7 @@ void CG_Draw3DModel( float x, float y, float w, float h, qhandle_t model, qhandl
 
 	trap_R_ClearScene();
 	trap_R_AddRefEntityToScene( &ent );
-	RenderScene( &refdef );
+	trap_R_RenderScene( &refdef );
 }
 
 /*
@@ -1918,7 +1918,7 @@ static void CG_DrawCrosshair3D(void)
 	VectorMA(cg.refdef.vieworg, maxdist, cg.refdef.viewaxis[0], endpos);
 	CG_Trace(&trace, cg.refdef.vieworg, NULL, NULL, endpos, 0, MASK_SHOT);
 
-	irefEntity_t ent = {};
+	refEntity_t ent = {};
 	ent.reType = refEntityType_t::RT_SPRITE;
 	ent.renderfx = RF_DEPTHHACK 
 #ifdef DAEMON_TODO
@@ -3200,7 +3200,7 @@ static void CG_DrawNodes(void){
 
 	for(i=0; i < ai_nodepointer; i++){
 		vec3_t angles;
-		irefEntity_t node{};
+		refEntity_t node{};
 		node.customShader = 0;
 		node.hModel = cgs.media.ai_node;
 		VectorCopy( ai_nodes[i], node.origin );
@@ -3252,7 +3252,7 @@ void CG_DrawActive( stereoFrame_t stereoView ) {
 	cg.refdef.gradingWeights[0] = 1.0f;
 
 	// draw 3D view
-	RenderScene( &cg.refdef );
+	trap_R_RenderScene( &cg.refdef );
 
 	// draw status bar and other floating elements
  	CG_Draw2D(stereoView);
