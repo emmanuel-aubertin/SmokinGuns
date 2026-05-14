@@ -164,7 +164,7 @@ Coordinates are at 640 by 480 virtual resolution
 ==================
 */
 void CG_DrawStringExt( int x, int y, const char *string, const float *setColor,
-		qboolean forceColor, qboolean shadow, int charWidth, int charHeight, int maxChars ) {
+		qboolean forceColor, qboolean shadow, int charWidth, int charHeight, int maxChars, bool parseColor ) {
 	vec4_t		color;
 	const char	*s;
 	int			xx;
@@ -182,7 +182,7 @@ void CG_DrawStringExt( int x, int y, const char *string, const float *setColor,
 		xx = x;
 		cnt = 0;
 		while ( *s && cnt < maxChars) {
-			if ( Q_IsColorString( s ) ) {
+			if ( parseColor && Q_IsColorString( s ) ) {
 				s += 2;
 				continue;
 			}
@@ -199,7 +199,7 @@ void CG_DrawStringExt( int x, int y, const char *string, const float *setColor,
 	cnt = 0;
 	trap_R_SetColor( setColor );
 	while ( *s && cnt < maxChars) {
-		if ( Q_IsColorString( s ) ) {
+		if ( parseColor && Q_IsColorString( s ) ) {
 			if ( !forceColor ) {
 				memcpy( color, g_color_table[ColorIndex(*(s+1))], sizeof( color ) );
 				color[3] = setColor[3];

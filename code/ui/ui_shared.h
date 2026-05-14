@@ -398,6 +398,7 @@ void Display_ExpandMacros(char * buff);
 void Menu_Init(menuDef_t *menu);
 void Item_Init(itemDef_t *item);
 void Item_Text_Paint(itemDef_t *item);
+qboolean Item_TextField_HandleKey(itemDef_t *item, int key);
 void Menu_PostParse(menuDef_t *menu);
 menuDef_t *Menu_GetFocused( void );
 void Menu_HandleKey(menuDef_t *menu, int key, qboolean down);
@@ -511,7 +512,8 @@ inline int trap_CIN_PlayCinematic(const char* arg0, int xpos, int ypos, int widt
 #define K_CHAR_FLAG 1024
 
 #define KEYCATCH_UI BIT( 7 )
-#define KEYCATCH_CGAME BIT( 8 )
+#define KEYCATCH_MESSAGE BIT( 8 )
+#define KEYCATCH_CGAME BIT( 9 )
 void CG_Key_SetCatcher(int catcher);
 int CG_Key_GetCatcher();
 

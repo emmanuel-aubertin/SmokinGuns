@@ -41,10 +41,59 @@ void _UI_KeyEvent( int key, qboolean down );
 void _UI_MouseEvent( int absx, int absy );
 void _UI_Refresh( int realtime, cgClientState_t cstate );
 
+static itemDef_t messageEditItem;
+static editFieldDef_t messageEditDef{};
+std::string messageEditCmd;
+static void MessageKeyEvent( int key ) {
+	if ( key == K_ENTER || key == K_KP_ENTER ) {
+		std::string chat = Cvar::GetValue(messageEditItem.cvar);
+		if (!chat.empty()) {
+			trap_SendConsoleCommand((messageEditCmd + " " + Cmd::Escape(chat)).c_str());
+		}
+		CG_Key_SetCatcher(CG_Key_GetCatcher() & ~KEYCATCH_MESSAGE);
+	} else if ( key == K_ESCAPE ) {
+		CG_Key_SetCatcher(CG_Key_GetCatcher() & ~KEYCATCH_MESSAGE);
+	} else {
+		Item_TextField_HandleKey(&messageEditItem, key);
+	}
+}
+
+class MessageModeCmd : public Cmd::StaticCmd {
+	bool team_;
+public:
+	MessageModeCmd(std::string name, bool team) :
+		StaticCmd(std::move(name), "compose chat message"), team_(team) {}
+
+	void Run(const Cmd::Args& args) const override {
+		int oldCatch = CG_Key_GetCatcher();
+		CG_Key_SetCatcher(oldCatch ^ KEYCATCH_MESSAGE);
+		if (oldCatch & KEYCATCH_MESSAGE) {
+			return;
+		}
+		messageEditItem = {};
+		messageEditItem.typeData = &messageEditDef;
+		messageEditItem.cvar = "ui_messageedit";
+		messageEditDef = {};
+		messageEditDef.maxChars = 999;
+
+		if (team_) {
+			messageEditCmd = "say_team";
+		} else {
+			messageEditCmd = "say";
+		}
+
+		Cvar::SetValue(messageEditItem.cvar, "");
+	}
+};
+static MessageModeCmd messagemodeRegistration("messagemode", false);
+static MessageModeCmd messagemode2Registration("messagemode2", true);
+
 // DAEMON_TODO does AsLegacyInt really work?
 static void RouteKeyEvent( int key, bool down ) {
 	if ( CG_Key_GetCatcher() & KEYCATCH_UI ) {
 		_UI_KeyEvent( key, down );
+	} else if ( CG_Key_GetCatcher() & KEYCATCH_MESSAGE ) {
+		if (down) MessageKeyEvent(key);
 	} else if ( CG_Key_GetCatcher() & KEYCATCH_CGAME ) {
 		CG_KeyEvent( key, down );
 	}
@@ -58,6 +107,7 @@ static struct {
 	std::string text;
 } conlog[NUM_CON_TIMES];
 static unsigned current;
+// DAEMON_TODO line wrap, unicode, ugly chat cursor...
 void Con_DrawNotify (void)
 {
 	int		x, v;
@@ -87,7 +137,7 @@ void Con_DrawNotify (void)
 
 		trap_R_SetColor( NULL );
 
-		// DAEMON_TODO line wrap, unicode
+		
 		CG_DrawStringExt( 5 + cl_conXOffset.Get(), v / cgs.screenYScale, log.text.c_str(), g_color_table[7], false, false, SMALLCHAR_WIDTH / cgs.screenXScale, SMALLCHAR_HEIGHT / cgs.screenYScale, 999);
 
 		v += SMALLCHAR_HEIGHT;
@@ -95,29 +145,24 @@ void Con_DrawNotify (void)
 
 	trap_R_SetColor( NULL );
 
-#ifdef DAEMON_TODO
-	if (Key_GetCatcher( ) & (KEYCATCH_UI | KEYCATCH_CGAME) ) {
-		return;
-	}
-
 	// draw the chat line
-	if ( Key_GetCatcher( ) & KEYCATCH_MESSAGE )
+	if ( CG_Key_GetCatcher( ) & KEYCATCH_MESSAGE )
 	{
-		if (chat_team)
-		{
-			SCR_DrawBigString (8, v, "say_team:", 1.0f, qfalse );
-			skip = 10;
-		}
-		else
-		{
-			SCR_DrawBigString (8, v, "say:", 1.0f, qfalse );
-			skip = 5;
+		std::string chat = Cvar::GetValue( messageEditItem.cvar );
+		bool blinkOn = ( Sys::Milliseconds() / BLINK_DIVISOR ) & 1;
+		if ( trap_Key_GetOverstrikeMode() ) {
+			if ( blinkOn ) {
+				chat.erase( messageEditItem.cursorPos, 1 );
+				chat.insert( messageEditItem.cursorPos, "_" );
+			}
+		} else {
+			chat.insert( messageEditItem.cursorPos, blinkOn ? "|" : " " );
 		}
 
-		Field_BigDraw( &chatField, skip * BIGCHAR_WIDTH, v,
-			SCREEN_WIDTH - ( skip + 1 ) * BIGCHAR_WIDTH, qtrue, qtrue );
+		chat.insert( 0, messageEditCmd + ": " );
+
+		CG_DrawStringExt( 5 + cl_conXOffset.Get(), v / cgs.screenYScale + BIGCHAR_HEIGHT, chat.c_str(), g_color_table[7], false, true, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 999, false);
 	}
-#endif
 }
 
 /*
@@ -213,7 +258,7 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 
 					if ( CG_Key_GetCatcher() & KEYCATCH_UI ) {
 						_UI_MouseEvent(x / cgs.screenXScale, y / cgs.screenYScale);
-					} else {
+					} else if (!(CG_Key_GetCatcher() & KEYCATCH_MESSAGE)) {
 						CG_MouseEvent(x / cgs.screenXScale, y / cgs.screenYScale);
 					}
 					cmdBuffer.TryFlush();

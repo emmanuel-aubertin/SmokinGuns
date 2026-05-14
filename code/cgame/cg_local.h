@@ -1545,7 +1545,7 @@ void CG_DrawString( float x, float y, const char *string,
 
 
 void CG_DrawStringExt( int x, int y, const char *string, const float *setColor,
-		qboolean forceColor, qboolean shadow, int charWidth, int charHeight, int maxChars );
+		qboolean forceColor, qboolean shadow, int charWidth, int charHeight, int maxChars, bool parseColor = true );
 void CG_DrawBigString( int x, int y, const char *s, float alpha );
 void CG_DrawBigStringColor( int x, int y, const char *s, vec4_t color );
 void CG_DrawSmallString( int x, int y, const char *s, float alpha );
