@@ -92,8 +92,8 @@ static void CG_Viewpos_f (void) {
 
 
 static void CG_ScoresDown_f( void ) {
-
-		CG_BuildSpectatorString();
+	trap_PrepareKeyUp();
+	CG_BuildSpectatorString();
 	if ( cg.scoresRequestTime + 2000 < cg.time ) {
 		// the scores are more than two seconds out of data,
 		// so request new ones
