@@ -292,7 +292,7 @@ void CG_RegisterWeapon( int weaponNum ) {
 
 	case WP_DYNAMITE:
 		weaponInfo->missileModel = trap_R_RegisterModel( "models/weapons2/dyn/e_dynamite.md3" ); // Spoon
-		cgs.media.dynamiteExplosionShader = trap_R_RegisterShader( "wqfx/dynexp");
+		cgs.media.dynamiteExplosionShader = trap_R_RegisterShader( "wqfx/dynexp_soft");
 		weaponInfo->missileSound = cgs.media.dynamiteburn;
 		weaponInfo->missileDlight = 30;
 		VectorSet(weaponInfo->missileDlightColor, 1, 0.75f, 0.4f);

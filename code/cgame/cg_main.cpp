@@ -1331,7 +1331,7 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.holster_l		= trap_R_RegisterModel("models/wq3_players/holster_l.md3");
 	cgs.media.holster_r		= trap_R_RegisterModel("models/wq3_players/holster_r.md3");
 
-	cgs.media.wqfx_fire		= trap_R_RegisterShader("wqfx/fire");
+	cgs.media.wqfx_fire		= trap_R_RegisterShader("wqfx/fire_soft");
 	cgs.media.firesound		= trap_S_RegisterSound("sound/world/fire.wav", qfalse);
 
 	//particles
