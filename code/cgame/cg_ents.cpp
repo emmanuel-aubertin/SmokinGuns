@@ -28,6 +28,13 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "engine/client/cg_msgdef.h"
 
+static Cvar::Cvar<float> cg_dlightRadius("cg_dlightRadius", "dynamic light radius", Cvar::NONE, 40);
+static Cvar::Cvar<float> cg_dlightScale("cg_dlightScale", "dynamic light intensity scale", Cvar::NONE, 0.4);
+// DAEMON_TODO adjust. ioq3's lights are a lot more orangey somehow
+void trap_R_AddLightToScene( const vec3_t org, float intensity, float r, float g, float b ) {
+	trap_R_AddLightToScene( org, cg_dlightRadius.Get(), cg_dlightScale.Get() * intensity, r, g, b, 0);
+}
+
 void trap_R_LerpTag( orientation_t *tag, clipHandle_t mod, int startFrame, int endFrame,float frac, const char *tagName ) {
 	EntityUpdate carrier{};
 	carrier.ent.hModel = mod;
