@@ -169,6 +169,47 @@ static void CG_AddTestModel (void) {
 	trap_R_AddRefEntityToScene( &cg.testModelEntity );
 }
 
+class TestShaderCmd : public Cmd::StaticCmd
+{
+public:
+	TestShaderCmd() : StaticCmd("testshader", "draw a polygon with specified q3shader") {}
+
+	void Run( const Cmd::Args &args ) const override
+	{
+		if ( args.Argc() < 2 )
+		{
+			Print("Disabling test shader");
+			cg.hTestShader = 0;
+			return;
+		}
+
+		cg.hTestShader = trap_R_RegisterShader( args.Argv( 1 ).c_str(), RSF_DEFAULT );
+		if ( !cg.hTestShader )
+		{
+			Print( "Shader %s not found", args.Argv( 1 ) );
+			return;
+		}
+
+		vec3_t center, left, up, tmp;
+		VectorMA(cg.refdef.vieworg, 200, cg.refdef.viewaxis[ 0 ], center);
+		VectorScale(cg.refdef.viewaxis[1], 50, left);
+		VectorScale(cg.refdef.viewaxis[2], 50, up);
+		VectorAdd(center, left, tmp); VectorAdd(tmp, up, cg.testShaderPoly[ 0 ].xyz);
+		VectorSubtract(center, left, tmp); VectorAdd(tmp, up, cg.testShaderPoly[ 1 ].xyz);
+		VectorSubtract(center, left, tmp); VectorSubtract(tmp, up, cg.testShaderPoly[ 2 ].xyz);
+		VectorAdd(center, left, tmp); VectorSubtract(tmp, up, cg.testShaderPoly[ 3 ].xyz);
+		Vector2Set( cg.testShaderPoly[ 0 ].st, 0, 0 );
+		Vector2Set( cg.testShaderPoly[ 1 ].st, 1, 0 );
+		Vector2Set( cg.testShaderPoly[ 2 ].st, 1, 1 );
+		Vector2Set( cg.testShaderPoly[ 3 ].st, 0, 1 );
+
+		for ( polyVert_t &v : cg.testShaderPoly )
+		{
+			Vector4Set( v.modulate, 255, 255, 255, 255 );
+		}
+	}
+};
+static TestShaderCmd testShaderCmdRegistration;
 
 
 //============================================================================
@@ -982,6 +1023,9 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 	// finish up the rest of the refdef
 	if ( cg.testModelEntity.hModel ) {
 		CG_AddTestModel();
+	}
+	if ( cg.hTestShader ) {
+		trap_R_AddPolyToScene( cg.hTestShader, 4, cg.testShaderPoly );
 	}
 	cg.refdef.time = cg.time;
 	memcpy( cg.refdef.areamask, cg.snap->areamask, sizeof( cg.refdef.areamask ) );

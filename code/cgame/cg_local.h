@@ -745,6 +745,8 @@ typedef struct {
 	refEntity_t		testModelEntity;
 	char			testModelName[MAX_QPATH];
 	qboolean		testGun;
+	qhandle_t hTestShader;
+	polyVert_t testShaderPoly[ 4 ];
 
 //unlagged - optimized prediction
 	int			lastPredictedCommand;
