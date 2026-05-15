@@ -1136,7 +1136,7 @@ bool	ConsoleCommand( void ) {
 			return qtrue;
 		}
 		// everything else will also be printed as a say command
-		// DAEMON_TODO: won't work
+		// DAEMON_TODO3: won't work
 		trap_SendServerCommand( -1, va("print \"server: %s\n\"", ConcatArgs(0) ) );
 		return qtrue;
 	}

@@ -198,7 +198,7 @@ static void BotImport_BSPModelMinsMaxsOrigin(int modelnum, vec3_t angles, vec3_t
         if (origin) VectorClear(origin);
 }
 
-//DAEMON_TODO: are there are "server level commands" that might be missing?
+//DAEMON_TODO2: are there are "server level commands" that might be missing?
 static void BotClientCommand(int num, const char *cmd) {
 	Cmd::PushArgs(cmd);
 	ClientCommand(num);
@@ -275,7 +275,7 @@ BotAI_GetSnapshotEntity
 int BotAI_GetSnapshotEntity( int clientNum, int sequence, entityState_t *state ) {
 	int		entNum = -1;
 
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO2
 	entNum = trap_BotGetSnapshotEntity( clientNum, sequence );
 #endif
 	if ( entNum == -1 ) {
@@ -1476,7 +1476,7 @@ int BotAIStartFrame(int time) {
 			botstates[i]->lastucmd.upmove = 0;
 			usercmdClearButtons(botstates[i]->lastucmd.buttons);
 			botstates[i]->lastucmd.serverTime = time;
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO3
 			trap_BotUserCommand(botstates[i]->client, &botstates[i]->lastucmd);
 #endif
 		}
@@ -1712,7 +1712,7 @@ int BotInitLibrary(void) {
 BotAISetup
 ==============
 */
-// DAEMON_TODO remove restart arg, because sgame restarts
+// DAEMON_TODO2 remove restart arg, because sgame restarts
 int BotAISetup( int restart ) {
 	int			errnum;
 

@@ -1921,7 +1921,7 @@ static void CG_DrawCrosshair3D(void)
 	refEntity_t ent = {};
 	ent.reType = refEntityType_t::RT_SPRITE;
 	ent.renderfx = RF_DEPTHHACK 
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO4
 		| RF_CROSSHAIR
 #endif
 	;

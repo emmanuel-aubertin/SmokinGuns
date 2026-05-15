@@ -1292,7 +1292,7 @@ void PushMinilog( const char *str ) ;
 void PushMinilogf( const char *msg, ... ) ;
 
 inline void trap_SendConsoleCommand(cbufExec_t when, const char* cmd) {
-	//DAEMON_TODO when is not respected
+	//DAEMON_TODO2 when is not respected
 	trap_SendConsoleCommand(cmd);
 }
 

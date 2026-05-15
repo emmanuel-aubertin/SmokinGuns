@@ -27,7 +27,7 @@ typedef enum {
 	EXEC_APPEND			// add to end of the command buffer (normal case)
 } cbufExec_t;
 
-#define CVAR_NORESTART 0 // DAEMON_TODO
+#define CVAR_NORESTART 0 // DAEMON_TODO4
 
 extern	vec4_t		colorBlack;
 extern	vec4_t		colorRed;
@@ -396,6 +396,6 @@ typedef enum _flag_status {
 #define SAY_TELL	2
 
 #define SVF_BOT (1<<28)
-#define SVF_USE_CURRENT_ORIGIN 0 //DAEMON_TODO
+#define SVF_USE_CURRENT_ORIGIN 0 //DAEMON_TODO2
 
 #endif //QSHAREDCOMPAT_H_

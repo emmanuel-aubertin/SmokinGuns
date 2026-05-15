@@ -180,7 +180,7 @@ vmCvar_t  ui_farclip;
 qboolean _UI_IsFullscreen( void );
 void Send_KeyBindings(void);
 
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO2
 Q_EXPORT intptr_t vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9, int arg10, int arg11 ) {
 #ifndef _WIN32
 	Send_KeyBindings();
@@ -213,7 +213,7 @@ static void Controls_GetKeyBindings (const char *command, int *twokeys)
 
 	for ( j = 0; j < 256; j++ )
 	{
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO1
 		trap_Key_GetBindingBuf( j, b, 256 );
 		if ( *b == 0 ) {
 			continue;
@@ -749,7 +749,7 @@ void _UI_Refresh( int realtime, cgClientState_t cstate )
 		uiInfo.uiDC.FPS = 1000 * UI_FPS_FRAMES / total;
 	}
 
-	// DAEMON_TODO I added this but is it a good idea? unvanquished does the reverse updating from the engine state
+	// DAEMON_TODO3 I added this but is it a good idea? unvanquished does the reverse updating from the engine state
 	UpdateEngineCatchers();
 
 	if ( trap_Key_GetCatcher() & KEYCATCH_CONSOLE ) {
@@ -799,7 +799,7 @@ _UI_Shutdown
 =================
 */
 void _UI_Shutdown( void ) {
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO4
 	trap_LAN_SaveCachedServers();
 #endif
 }
@@ -1156,7 +1156,7 @@ int UI_SourceForLAN(void) {
 		case UIAS_GLOBAL4:
 		case UIAS_GLOBAL5:
 			return AS_GLOBAL;
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO4
 		case UIAS_FAVORITES:
 			return AS_FAVORITES;
 #endif
@@ -1977,7 +1977,7 @@ static void UI_BuildPlayerList( void ) {
 	int		n, count, team, team2, playerTeamNumber;
 	char	info[MAX_INFO_STRING];
 
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO2
 	trap_GetClientState( &cs );
 #endif
 	trap_GetConfigString( CS_PLAYERS + cs.clientNum, info, MAX_INFO_STRING );
@@ -2112,7 +2112,7 @@ static void UI_DrawKeyBindStatus(rectDef_t *rect, float scale, vec4_t color, int
 }
 
 static void UI_DrawGLInfo(rectDef_t *rect, float scale, vec4_t color, int textStyle) {
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO4
 	char * eptr;
 	char buff[1024];
 	const char *lines[64];
@@ -2974,7 +2974,7 @@ static float UI_GetValue(int ownerDraw) {
 UI_ServersQsortCompare
 =================
 */
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO3
 static int QDECL UI_ServersQsortCompare( const void *arg1, const void *arg2 ) {
 	return trap_LAN_CompareServers( UI_SourceForLAN(), uiInfo.serverStatus.sortKey, uiInfo.serverStatus.sortDir, *(int*)arg1, *(int*)arg2);
 }
@@ -2987,7 +2987,7 @@ UI_ServersSort
 =================
 */
 void UI_ServersSort(int column, qboolean force) {
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO3
 	if ( !force ) {
 		if ( uiInfo.serverStatus.sortKey == column ) {
 			return;
@@ -3114,7 +3114,7 @@ UI_LoadDemos
 ===============
 */
 static void UI_LoadDemos( void ) {
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO3
 	char	demolist[NAMEBUFSIZE];
 	char	demoExt[32];
 	char	*demoname;
@@ -3474,7 +3474,7 @@ static void UI_RunMenuScript(const char **args) {
 			UI_BuildServerDisplayList(qtrue);
 			UI_FeederSelection(FEEDER_SERVERS, 0);
 		} else if (Q_stricmp(name, "ServerStatus") == 0) {
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO3
 			trap_LAN_GetServerAddressString(UI_SourceForLAN(), uiInfo.serverStatus.displayServers[uiInfo.serverStatus.currentServer], uiInfo.serverStatusAddress, sizeof(uiInfo.serverStatusAddress));
 #endif
 			UI_BuildServerStatus(qtrue);
@@ -3488,7 +3488,7 @@ static void UI_RunMenuScript(const char **args) {
 			uiInfo.serverStatusInfo.numLines = 0;
 			Menu_SetFeederSelection(NULL, FEEDER_FINDPLAYER, 0, NULL);
 		} else if (Q_stricmp(name, "JoinServer") == 0) {
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO1
 			trap_Cvar_Set("cg_thirdPerson", "0");
 			trap_Cvar_Set("cg_cameraOrbit", "0");
 			trap_Cvar_Set("ui_singlePlayerActive", "0");
@@ -3593,7 +3593,7 @@ static void UI_RunMenuScript(const char **args) {
 				trap_Cmd_ExecuteText( EXEC_APPEND, va("addbot %s %i %s\n", UI_GetBotNameByNumber(uiInfo.botIndex), uiInfo.skillIndex+1, (uiInfo.redBlue == 0) ? "Red" : "Blue") );
 			}
 		} else if (Q_stricmp(name, "addFavorite") == 0) {
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO4
 			if (ui_netSource.integer != UIAS_FAVORITES) {
 				char name[MAX_NAME_LENGTH];
 				char addr[MAX_ADDRESSLENGTH];
@@ -3632,7 +3632,7 @@ static void UI_RunMenuScript(const char **args) {
 			Q_strncpyz(addr, uiInfo.serverStatusInfo.address, MAX_NAME_LENGTH);
 			Q_strncpyz(name, Info_ValueForKey(info, "hostname"), MAX_NAME_LENGTH);
 
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO4
 			if (strlen(name) > 0 && strlen(addr) > 0) {
 				res = trap_LAN_AddServer(AS_FAVORITES, name, addr);
 				if (res == 0) {
@@ -3650,7 +3650,7 @@ static void UI_RunMenuScript(const char **args) {
 			} else Com_Printf("No Server added\n");
 #endif
 		} else if (Q_stricmp(name, "deleteFavorite") == 0) {
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO4
 			if (ui_netSource.integer == UIAS_FAVORITES) {
 				char addr[MAX_ADDRESSLENGTH];
 				trap_LAN_GetServerInfo(AS_FAVORITES, uiInfo.serverStatus.displayServers[uiInfo.serverStatus.currentServer], buff, MAX_STRING_CHARS);
@@ -3672,7 +3672,7 @@ static void UI_RunMenuScript(const char **args) {
 				trap_Cmd_ExecuteText( EXEC_APPEND, "\n" );
 			}
 		} else if (Q_stricmp(name, "createFavorite") == 0) {
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO4
 			char name[MAX_NAME_LENGTH];
 			char addr[MAX_ADDRESSLENGTH];
 			int res;
@@ -3848,7 +3848,7 @@ UI_BinaryServerInsertion
 ==================
 */
 static void UI_BinaryServerInsertion(int num) {
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO3
 	int mid, offset, res, len;
 
 	// use binary search to insert server
@@ -3889,7 +3889,7 @@ UI_BuildServerDisplayList
 ==================
 */
 static void UI_BuildServerDisplayList(int force) {
-#if DAEMON_TODO
+#if DAEMON_TODO1
 	int i, count, clients, maxClients, ping, game, len, visible;
 	char info[MAX_STRING_CHARS];
 	static int numinvisible;
@@ -4288,7 +4288,7 @@ static void UI_BuildFindPlayerList(qboolean force) {
 			// reuse pending slot
 			uiInfo.pendingServerStatus.server[i].valid = qfalse;
 			// if we didn't try to get the status of all servers in the main browser yet
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO3
 			if (uiInfo.pendingServerStatus.num < uiInfo.serverStatus.numDisplayServers) {
 				uiInfo.pendingServerStatus.server[i].startTime = uiInfo.uiDC.realTime;
 				lanSource = UI_SourceForLAN();
@@ -4543,7 +4543,7 @@ static const char *UI_FeederItemText(float feederID, int index, int column, qhan
 	} else if (feederID == FEEDER_MAPCYCLES) {
 		return uiInfo.mapCycles[index];
 	} else if (feederID == FEEDER_SERVERS) {
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO1
 		if (index >= 0 && index < uiInfo.serverStatus.numDisplayServers) {
 			int ping, game;
 			if (lastColumn != column || lastTime > uiInfo.uiDC.realTime + 5000) {
@@ -4702,7 +4702,7 @@ static void UI_FeederSelection(float feederID, int index) {
 	} else if (feederID == FEEDER_MAPCYCLES) {
 		uiInfo.mapCycleIndex = index;
 	} else if (feederID == FEEDER_SERVERS) {
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO1
 		const char *mapName = NULL;
 		uiInfo.serverStatus.currentServer = index;
 		trap_LAN_GetServerInfo(UI_SourceForLAN(), uiInfo.serverStatus.displayServers[index], info, MAX_STRING_CHARS);
@@ -4851,7 +4851,7 @@ static void UI_ParseGameInfo(const char *teamFile) {
 static void UI_Pause(qboolean b) {
 	if (b) {
 		// pause the game and set the ui keycatcher
-		// DAEMON_TODO there is no cl_paused
+		// DAEMON_TODO2 there is no cl_paused
 		trap_Cvar_Set( "cl_paused", "1" );
 		CG_Key_SetCatcher( KEYCATCH_UI );
 	} else {
@@ -5086,7 +5086,7 @@ void _UI_Init(const WindowConfig & wc) {
 
 	Menus_CloseAll();
 
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO4
 	trap_LAN_LoadCachedServers();
 #endif
 	UI_LoadBestScores(uiInfo.mapList[ui_currentMap.integer].mapLoadName, uiInfo.gameTypes[ui_gameType.integer].gtEnum);
@@ -5122,7 +5122,7 @@ void _UI_Init(const WindowConfig & wc) {
 
 	trap_Cvar_Set("ui_actualNetGameType", va("%d", uiInfo.gameTypes[ui_netGameType.integer].gtEnum));
 
-	// DAEMON_TODO I added this previously to see the main menu but it won't go away when the map starts
+	// DAEMON_TODO1 I added this previously to see the main menu but it won't go away when the map starts
 	//_UI_SetActiveMenu(UIMENU_MAIN);
 }
 
@@ -5144,7 +5144,7 @@ void _UI_KeyEvent( int key, qboolean down ) {
 			}
 		} else {
 			CG_Key_SetCatcher( CG_Key_GetCatcher() & ~KEYCATCH_UI );
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO3
 			// this makes movement keys get stuck https://github.com/DaemonEngine/Daemon/issues/1961
 			trap_Key_ClearStates();
 #endif
@@ -5460,7 +5460,7 @@ void UI_DrawConnectScreen( qboolean overlay ) {
 		return;
 	}
 
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO2
 	// see what information we should display
 	trap_GetClientState( &cstate );
 #endif
@@ -5686,7 +5686,7 @@ static cvarTable_t		cvarTable[] = {
 	{ &ui_spScores5, "g_spScores5", "", CVAR_ARCHIVE },
 	{ &ui_spAwards, "g_spAwards", "", CVAR_ARCHIVE },
 	{ &ui_spVideos, "g_spVideos", "", CVAR_ARCHIVE },
-	//{ &ui_spSkill, "g_spSkill", "2", CVAR_ARCHIVE }, // DAEMON_TODO
+	//{ &ui_spSkill, "g_spSkill", "2", CVAR_ARCHIVE }, // DAEMON_TODO3
 
 	{ &ui_spSelection, "ui_spSelection", "", GAMELOGIC_CVAR_ROM },
 
@@ -5908,7 +5908,7 @@ static void UI_StartServerRefresh(qboolean full)
 	int		lanSource;
 
 	qtime_t q{};
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO3
 	trap_RealTime(&q);
 #endif
 	trap_Cvar_Set( va("ui_lastServerRefresh_%i", ui_netSource.integer), va("%s-%i, %i at %i:%i", MonthAbbrev[q.tm_mon],q.tm_mday, 1900+q.tm_year,q.tm_hour,q.tm_min));
@@ -5961,7 +5961,7 @@ public:
 
 	void Run(const Cmd::Args&) const override {
 		if ( uiInfo.cstate.connState == connstate_t::CA_ACTIVE ) {
-			// DAEMON_TODO not allow if demo
+			// DAEMON_TODO3 not allow if demo
 			_UI_SetActiveMenu( UIMENU_INGAME );
 		}
 	}

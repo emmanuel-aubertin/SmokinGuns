@@ -623,7 +623,7 @@ void CG_CheckSparkGen(localEntity_t	*le){
 
 		CG_Printf("%i (%i, %i)\n", deltaTime, cg.time, (le2[i-1]->startTime + le2[i-1]->refEntity.frame*SPARK_TIME));
 
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO2
 		le2[i] = CG_CreateSparkTrail(le2[i-1]->refEntity.oldorigin, le2[i-1]->refEntity.lightingOrigin);
 #endif
 
@@ -661,7 +661,7 @@ void CG_LightForPoint(vec3_t origin, vec3_t normal, vec4_t color){
 	vec3_t			lightDir;
 	vec3_t			directedLight;
 
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO2
 	trap_R_LightForPoint( origin, ambientLight, directedLight, lightDir );
 
 	incoming = DotProduct (normal, lightDir);
@@ -1287,7 +1287,7 @@ void CG_SetupFrustum( void ) {
 	float	xs, xc;
 	float	ang;
 
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO4
 	if (sa_engine_inuse) {
 		trap_R_GetFrustumPlane( cg_frustum );
 		return;
@@ -1337,7 +1337,7 @@ static int CG_CullPointAndRadius(vec3_t pt, float radius) {
 	cplane_t	*frust;
 	qboolean mightBeClipped = qfalse;
 
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO4
 	if (sa_engine_inuse)
 		return trap_R_CullPointAndRadius( pt, radius );
 #endif
@@ -1376,7 +1376,7 @@ static int CG_CullBoundingBox(vec3_t box_vertex[8]) {
 	int			anyBack;
 	int			front, back;
 
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO4
 	if (sa_engine_inuse)
 		return trap_R_CullBoundingBox( box_vertex );
 #endif

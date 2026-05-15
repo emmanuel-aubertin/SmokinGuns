@@ -385,7 +385,7 @@ int AAS_LoadAASFile(char *filename)
 		AAS_DData((unsigned char *) &header + 8, sizeof(aas_header_t) - 8);
 	} //end if
 	//
-#if DAEMON_TODO
+#if DAEMON_TODO2
 	aasworld.bspchecksum = atoi(LibVarGetString( "sv_mapChecksum"));
 	if (LittleLong(header.bspchecksum) != aasworld.bspchecksum)
 	{

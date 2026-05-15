@@ -3257,7 +3257,7 @@ vec4_t  g_color_table[NUM_COLORS] =
 
 void CompleteCommand(int) {}
 
-// DAEMON_TODO increase bits of anything that could be an entitynum?
+// DAEMON_TODO4 increase bits of anything that could be an entitynum?
 #define PSF( x ) # x, offsetof( playerState_t, x )
 NetcodeTable	playerStateFields =
 {

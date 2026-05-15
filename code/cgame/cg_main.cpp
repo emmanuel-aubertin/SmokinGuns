@@ -88,7 +88,6 @@ public:
 static MessageModeCmd messagemodeRegistration("messagemode", false);
 static MessageModeCmd messagemode2Registration("messagemode2", true);
 
-// DAEMON_TODO does AsLegacyInt really work?
 static void RouteKeyEvent( int key, bool down ) {
 	if ( CG_Key_GetCatcher() & KEYCATCH_UI ) {
 		_UI_KeyEvent( key, down );
@@ -107,7 +106,7 @@ static struct {
 	std::string text;
 } conlog[NUM_CON_TIMES];
 static unsigned current;
-// DAEMON_TODO line wrap, unicode, ugly chat cursor...
+// DAEMON_TODO3 line wrap, unicode, ugly chat cursor...
 void Con_DrawNotify (void)
 {
 	int		x, v;
@@ -129,7 +128,7 @@ void Con_DrawNotify (void)
 		if (time > con_notifytime.Get()*1000)
 			continue;
 
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO3
 		if (cl.snap.ps.pm_type != PM_INTERMISSION && CG_Key_GetCatcher( ) & (KEYCATCH_UI | KEYCATCH_CGAME) ) {
 			continue;
 		}
@@ -207,7 +206,7 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 					cmdBuffer.TryFlush();
 				});
 				break;
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO3
 		case CG_CROSSHAIR_PLAYER:
 			return CG_CrosshairPlayer();
 		case CG_LAST_ATTACKER:
@@ -233,7 +232,7 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 				});
 				break;
 
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO2
 		case CG_EVENT_HANDLING:
 			CG_EventHandling(arg0);
 			return 0;
@@ -691,7 +690,7 @@ void CG_RegisterCvars( void ) {
 			cv->defaultString, cv->cvarFlags );
 	}
 
-	// DAEMON_TODO this shouldn't be an engine cvar, but it is
+	// DAEMON_TODO3 this shouldn't be an engine cvar, but it is
 	cg_shadows.integer = trap_Cvar_VariableIntegerValue("cg_shadows");
 
 	// see if we are also running the server on this machine
@@ -2473,7 +2472,7 @@ void CG_Init( int serverMessageNum, int clientNum, const GameStateCSs &gamestate
 	trap_S_ClearLoopingSounds( qtrue );
 
 	trap_RegisterButtonCommands(
-		"attack," // DAEMON_TODO also +button0?
+		"attack," // DAEMON_TODO4 also +button0?
 		"button1," // internal
 		"button2," // USE_HOLDABLE
 		"button3," // GESTURE

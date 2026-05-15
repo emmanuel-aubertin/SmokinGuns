@@ -328,7 +328,7 @@ void trap_LinkEntity( gentity_t *gEnt ) {
 			// doors may legally straggle two areas,
 			// but nothing should evern need more than that
 			if (gEnt->r.areanum != -1 && gEnt->r.areanum != area) {
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO4
 				if (ent->areanum2 != -1 && ent->areanum2 != area && sv.state == SS_LOADING) {
 					Com_DPrintf ("Object %i touching 3 areas at %f %f %f\n",
 					gEnt->s.number,

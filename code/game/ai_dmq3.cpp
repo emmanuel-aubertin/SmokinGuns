@@ -3597,7 +3597,7 @@ void BotCheckConsoleMessages(bot_state_t *bs) {
 			}
 		}
 		//unify the white spaces in the message
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO4
 		trap_UnifyWhiteSpaces(ptr);
 #endif
 		//replace synonyms in the right context
@@ -3626,7 +3626,7 @@ void BotCheckConsoleMessages(bot_state_t *bs) {
 					continue;
 				}
 				//unify the message
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO4
 				trap_UnifyWhiteSpaces(message);
 #endif
 				//

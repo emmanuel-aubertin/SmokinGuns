@@ -1797,7 +1797,7 @@ void CG_CheckChangedPredictableEvents( playerState_t *ps );
 
 #include "shared/client/cg_api.h"
 inline bool trap_Key_IsDown(int k) {
-	std::vector<Keyboard::Key> v{ Keyboard::Key::FromLegacyInt(k) }; // DAEMON_TODO really?
+	std::vector<Keyboard::Key> v{ Keyboard::Key::FromLegacyInt(k) }; // DAEMON_TODO2 really?
 	return trap_Key_KeysDown(v)[0];
 }
 inline bool trap_GetSnapshot(int num, snapshot_t *out) {
@@ -1828,7 +1828,7 @@ inline int trap_CM_MarkFragments(int numPoints, const vec3_t* points,
 inline int trap_MemoryRemaining() { return 1 << 30; }
 inline void trap_Args( char *buf, int len ) { Q_strncpyz( buf, trap_Args().ConcatArgs(1).c_str(), len ); }
 
-// DAEMON_TODO disable shadow plane
+// DAEMON_TODO4 disable shadow plane
 #define RF_SHADOW_PLANE 0
 #define shadowPlane lerp2
 
@@ -2104,7 +2104,7 @@ extern int CG_Farclip_Tester_Table_Size ;
 
 #define MAX_TRACKS	10
 
-// DAEMON_TODO actual max is 2048
+// DAEMON_TODO4 actual max is 2048
 #define	MAX_ENTITIES_IN_SNAPSHOT	256
 
 enum {

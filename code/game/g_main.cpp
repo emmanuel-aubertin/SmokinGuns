@@ -238,7 +238,7 @@ static cvarTable_t		gameCvarTable[] = {
 
 	{ &g_password, "g_password", "", CVAR_USERINFO, 0, qfalse  },
 
-	{ &g_banIPs, "g_banIPs", "", CVAR_ARCHIVE, 0, qfalse  }, // DAEMON_TODO this won't persist: servers can't archive variables
+	{ &g_banIPs, "g_banIPs", "", CVAR_ARCHIVE, 0, qfalse  }, // DAEMON_TODO1 this won't persist: servers can't archive variables
 	{ &g_filterBan, "g_filterBan", "1", CVAR_ARCHIVE, 0, qfalse  },
 
 	{ &g_needpass, "g_needpass", "0", CVAR_SERVERINFO | GAMELOGIC_CVAR_ROM, 0, qfalse },
@@ -815,9 +815,9 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 		G_ModelIndex( SP_PODIUM_MODEL );
 	}
 
-	//DAEMON_TODO latch
+	//DAEMON_TODO3 latch
 	if ( trap_Cvar_VariableIntegerValue( "bot_enable" ) ) {
-		// DAEMON_TODO with ioq3, in case of a map_restart the bots stay connected and `restart`
+		// DAEMON_TODO2 with ioq3, in case of a map_restart the bots stay connected and `restart`
 		// is true here. But for this code to work the game VM needs to retain its state. In
 		// Daemon the VM is wiped and reloaded on map_restart. So for now restart=false always
 		// and carried-over bots are rejected in ClientConnect.
@@ -1520,7 +1520,7 @@ void LogExit( const char *string ) {
 			level.teamScores[TEAM_RED], level.teamScores[TEAM_BLUE] );
 	}
 
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO3
 	trap_RealTime(&q);
 #endif
 

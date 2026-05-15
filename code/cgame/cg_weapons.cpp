@@ -2769,7 +2769,7 @@ void CG_MakeSmokePuff(entityState_t *ent){
 }
 
 void CG_BulletTracer( vec3_t start, vec3_t end, int number, int entityNum ) {
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO2
 	vec3_t forward;
 
 	localEntity_t *le;

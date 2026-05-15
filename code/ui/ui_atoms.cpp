@@ -136,7 +136,7 @@ void UI_SetBestScores(postGameInfo_t *newInfo, qboolean postGame) {
 
 void UI_LoadBestScores(const char *map, int game)
 {
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO3
 	char		fileName[MAX_QPATH];
 	fileHandle_t f;
 	postGameInfo_t newInfo;

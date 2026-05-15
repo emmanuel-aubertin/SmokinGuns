@@ -1128,9 +1128,9 @@ typedef struct postGameInfo_s {
 	int baseScore;
 } postGameInfo_t;
 
-#define trap_Cmd_ExecuteText(when, text) trap_SendConsoleCommand(text) // DAEMON_TODO this is always EXEC_APPEND
+#define trap_Cmd_ExecuteText(when, text) trap_SendConsoleCommand(text) // DAEMON_TODO2 this is always EXEC_APPEND
 inline void trap_Cvar_SetValue(const char* var, float val) {
-	//DAEMON_TODO changed semantics a tiny bit
+	//DAEMON_TODO4 changed semantics a tiny bit
 	Cvar::SetValue(var, Str::Format("%g", val));
 }
 inline void trap_GetConfigString(int cs, char* buf, int size) {

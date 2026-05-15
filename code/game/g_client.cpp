@@ -1193,7 +1193,7 @@ void ClientUserinfoChanged( int clientNum ) {
 		}
 
 		// Tequila: Advertize client if we have changed significantly his player name to a suitable one
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO1
 		Q_CleanStr( s ); // Here s is a requested name backup, clean it and compare it to the cleanname set
 #endif
 		if ( Q_stricmp( s, client->pers.cleanname ) )
@@ -1376,7 +1376,7 @@ const char *ClientConnect( int clientNum, qboolean firstTime, qboolean isBot ) {
 	ent = &g_entities[ clientNum ];
 
 	if ( isBot && !firstTime ) {
-		return "DAEMON_TODO: bot reconnect not implemented";
+		return "DAEMON_TODO2: bot reconnect not implemented";
 	}
 
 	trap_GetUserinfo( clientNum, userinfo, sizeof( userinfo ) );

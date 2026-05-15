@@ -613,7 +613,7 @@ DebugLine
 ================
 */
 int DebugLine(vec3_t start, vec3_t end, int color) {
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO3
 	vec3_t points[4], dir, cross, up = {0, 0, 1};
 	float dot;
 

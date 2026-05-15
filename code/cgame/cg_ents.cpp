@@ -30,7 +30,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 static Cvar::Cvar<float> cg_dlightRadius("cg_dlightRadius", "dynamic light radius", Cvar::NONE, 40);
 static Cvar::Cvar<float> cg_dlightScale("cg_dlightScale", "dynamic light intensity scale", Cvar::NONE, 0.4);
-// DAEMON_TODO adjust. ioq3's lights are a lot more orangey somehow
+// DAEMON_TODO3 adjust. ioq3's lights are a lot more orangey somehow
 void trap_R_AddLightToScene( const vec3_t org, float intensity, float r, float g, float b ) {
 	trap_R_AddLightToScene( org, cg_dlightRadius.Get(), cg_dlightScale.Get() * intensity, r, g, b, 0);
 }
@@ -55,8 +55,8 @@ void trap_R_LerpTag( orientation_t *tag, clipHandle_t mod, int startFrame, int e
 	*tag = response[0].orientation;
 }
 
-// DAEMON_TODO use the new style implementation with EntityTag::ON_TAG for
-// PositionEntity variants that don't read out of the axis or whatever
+// DAEMON_TODO2 use the new style implementation with EntityTag::ON_TAG for
+// PositionEntity variants that don't read out of the axis or whatever, for performance
 /*
 ======================
 CG_PositionEntityOnTag
@@ -400,7 +400,7 @@ static void CG_Item( centity_t *cent ) {
 	// so they are always visible
 	if ( ( item->giType == IT_WEAPON ) ||
 		 ( item->giType == IT_ARMOR ) ) {
-#ifdef DAEMON_TODO
+#ifdef DAEMON_TODO4
 		ent.renderfx |= RF_MINLIGHT;
 #endif
 	}
@@ -905,7 +905,7 @@ Also called as an event
 ===============
 */
 void CG_Beam( centity_t *cent ) {
-#ifdef DAEMON_TODO
+#if 0
 	refEntity_t			ent;
 	entityState_t		*s1;
 
