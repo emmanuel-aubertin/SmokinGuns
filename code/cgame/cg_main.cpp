@@ -2492,6 +2492,8 @@ void CG_Init( int serverMessageNum, int clientNum, const GameStateCSs &gamestate
 		"button14," // internal
 		""
 	);
+
+	trap_notify_onTeamChange( 2 ); // TEAM_HUMANS
 }
 
 /*
