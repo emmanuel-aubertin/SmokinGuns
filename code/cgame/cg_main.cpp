@@ -2477,12 +2477,12 @@ void CG_Init( int serverMessageNum, int clientNum, const GameStateCSs &gamestate
 	trap_RegisterButtonCommands(
 		"attack," // DAEMON_TODO4 also +button0?
 		"button1," // internal
-		"button2," // USE_HOLDABLE
-		"button3," // GESTURE
+		"sprint," // USE_HOLDABLE
+		"taunt," // GESTURE
 		"button4," // internal
 		"button5," // RELOAD
-		"button6," // ALT_ATTACK
-		"button7," // ACTIVATE
+		"attack2," // ALT_ATTACK
+		"activate," // ACTIVATE
 		"button8," // internal
 		","
 		","

@@ -350,7 +350,7 @@ static void CG_ConfirmOrder_f (void ) {
 
 static void CG_DenyOrder_f (void ) {
 	trap_SendConsoleCommand(va("cmd vtell %d %s\n", cgs.acceptLeader, VOICECHAT_NO));
-	trap_SendConsoleCommand("+button6; delay 1f -button6");
+	trap_SendConsoleCommand("+attack2; delay 1f -attack2");
 	if (cg.time < cgs.acceptOrderTime) {
 		cgs.acceptOrderTime = 0;
 	}
