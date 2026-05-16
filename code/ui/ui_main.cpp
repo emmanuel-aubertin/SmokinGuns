@@ -5665,6 +5665,9 @@ vmCvar_t	ui_sv_bot_minplayers;
 vmCvar_t	ui_sv_version;
 vmCvar_t	ui_sv_sg_version;
 
+#undef CVAR_ARCHIVE
+#define CVAR_ARCHIVE 0
+
 static cvarTable_t		cvarTable[] = {
 	{ &ui_ffa_fraglimit, "ui_ffa_fraglimit", "20", CVAR_ARCHIVE },
 	{ &ui_ffa_timelimit, "ui_ffa_timelimit", "0", CVAR_ARCHIVE },

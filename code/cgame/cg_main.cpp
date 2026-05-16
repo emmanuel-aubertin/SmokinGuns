@@ -495,6 +495,9 @@ typedef struct {
 	int		cvarFlags;
 } cvarTable_t;
 
+#undef CVAR_ARCHIVE
+#define CVAR_ARCHIVE 0
+
 static cvarTable_t		cvarTable[] = {
 	{ &cg_ignore, "cg_ignore", "0", 0 },	// used for debugging
 	{ &cg_drawGun, "cg_drawGun", "1", CVAR_ARCHIVE },

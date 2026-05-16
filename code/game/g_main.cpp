@@ -188,6 +188,9 @@ qboolean b_sWaitingForPlayers = qfalse;
 int i_sNextWaitPrint = 0;
 int i_sNextCount = 0;
 
+#undef CVAR_ARCHIVE
+#define CVAR_ARCHIVE 0
+
 static cvarTable_t		gameCvarTable[] = {
 	// don't override the cheat state set by the system
 	//{ &g_cheats, "sv_cheats", "", 0, 0, qfalse },

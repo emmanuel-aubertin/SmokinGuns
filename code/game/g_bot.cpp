@@ -26,6 +26,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "g_local.h"
 
+#undef CVAR_ARCHIVE
+#define CVAR_ARCHIVE 0
 
 static int		g_numBots;
 static char		*g_botInfos[MAX_BOTS];
