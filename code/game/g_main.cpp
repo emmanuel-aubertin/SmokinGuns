@@ -2229,9 +2229,6 @@ void CheckRound(void){
 	if(level.intermissiontime)
 		return;
 
-	if (g_doWarmup.integer != 0)
-		trap_SendConsoleCommand( EXEC_INSERT, "g_doWarmup 0" );
-
 	// if we don't have two players, go back to "waiting for players"
 	if ( !(TeamCount( -1, TEAM_RED)+TeamCount( -1, TEAM_RED_SPECTATOR)) ||
 		!(TeamCount( -1, TEAM_BLUE)+TeamCount( -1, TEAM_BLUE_SPECTATOR))) {
@@ -2418,6 +2415,9 @@ void CheckRound(void){
 			level.warmupTime = 0;
 			trap_SetConfigstring( CS_WARMUP, va("%i", level.warmupTime) );
 			level.nextroundstart = level.time + 8000;
+			if ( g_doWarmup.integer ) {
+				level.nextroundstart = std::max( level.nextroundstart, level.startTime + g_warmup.integer * 1000 );
+			}
 		} else if ( level.time > level.nextroundstart && level.warmupTime != -1 && level.nextroundstart != -1) {
 			Setup_NewRound();
 		}
