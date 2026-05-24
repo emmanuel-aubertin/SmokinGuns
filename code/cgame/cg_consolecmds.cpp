@@ -835,3 +835,18 @@ void CG_InitConsoleCommands( void ) {
 	trap_AddCommand ("cg_buy");
 	trap_AddCommand ("buy");
 }
+
+class ItemactCmd : public Cmd::StaticCmd {
+public:
+	ItemactCmd() : StaticCmd("itemact", "") {}
+
+	void Run(const Cmd::Args& args) const override {
+		std::string a = Str::ToLower(args.ConcatArgs(1));
+		if (a == "gren" || a == "grenade" || a == "firebomb") {
+			trap_SendClientCommand("dropweapon");
+		} else {
+			CG_BuyMenu();
+		}
+	}
+};
+static ItemactCmd itemactRegistration;

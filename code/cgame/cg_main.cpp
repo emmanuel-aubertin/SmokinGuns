@@ -88,6 +88,9 @@ public:
 static MessageModeCmd messagemodeRegistration("messagemode", false);
 static MessageModeCmd messagemode2Registration("messagemode2", true);
 
+static MessageModeCmd messagemodePRegistration("message_public", false);
+static MessageModeCmd messagemodeTRegistration("message_team", true);
+
 static void RouteKeyEvent( int key, bool down ) {
 	if ( CG_Key_GetCatcher() & KEYCATCH_UI ) {
 		_UI_KeyEvent( key, down );
@@ -2493,6 +2496,8 @@ void CG_Init( int serverMessageNum, int clientNum, const GameStateCSs &gamestate
 		""
 	);
 
+	trap_SendConsoleCommand( "alias reload +button5" );
+
 	trap_notify_onTeamChange( 2 ); // TEAM_HUMANS
 }
 
@@ -2506,6 +2511,7 @@ Called before every level change or subsystem restart
 void CG_Shutdown( void ) {
 	// some mods may need to do cleanup work here,
 	// like closing files or archiving session data
+	trap_SendConsoleCommand( "unalias reload" );
 }
 
 
