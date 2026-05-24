@@ -2482,9 +2482,9 @@ void CG_Init( int serverMessageNum, int clientNum, const GameStateCSs &gamestate
 		"button4," // internal
 		"button5," // RELOAD
 		"attack2," // ALT_ATTACK
-		"activate," // ACTIVATE
+		"," // BUTTON_ANY
 		"button8," // internal
-		","
+		"activate," // ACTIVATE
 		","
 		","
 		","

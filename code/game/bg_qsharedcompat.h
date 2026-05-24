@@ -223,7 +223,7 @@ enum buttonNumber_e
 
 	BTN_RELOAD = 5,
 	BTN_ALT_ATTACK = 6,
-	BTN_ACTIVATE = 7,
+	BTN_ACTIVATE = 9, // 7 is BUTTON_ANY in Daemon
 	BTN_BUYMENU = 8,			// +button8/-button8, open/close the buy menu
 	BTN_CHOOSE_CANCEL = 13,		// +button13, cancel weapon choose mode
 	BTN_CHOOSE_MODE = 14,	// +button14, to notify the server that the client
