@@ -30,6 +30,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 // display context for new ui stuff
 displayContextDef_t cgDC;
 
+static Cvar::Cvar<bool> cg_weaponSwitchNumKeys("cg_weaponSwitchNumKeys", "use number keys to switch weapons (without binds)", Cvar::NONE, true);
+
 int forceModelModificationCount = -1;
 
 void CG_Init( int serverMessageNum, int clientNum, const GameStateCSs &gamestate, const WindowConfig &glconf );
@@ -217,8 +219,15 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 #endif
 			case CG_KEY_DOWN_EVENT:
 				IPC::HandleMsg<CGameKeyDownEventMsg>(VM::rootChannel, std::move(reader), [] (Keyboard::Key key, bool /*repeat*/, bool& consumed) {
-					RouteKeyEvent(key.AsLegacyInt(), true);
-					consumed = false;
+					if ( cg_weaponSwitchNumKeys.Get() && key.AsCharacter() >= '1' && key.AsCharacter() <= '4' ) {
+						std::string cmd = "weapon ";
+						cmd.push_back(key.AsCharacter());
+						trap_SendConsoleCommand(cmd.c_str());
+						consumed = true;
+					} else {
+						RouteKeyEvent(key.AsLegacyInt(), true);
+						consumed = false;
+					}
 					cmdBuffer.TryFlush();
 				});
 				break;
