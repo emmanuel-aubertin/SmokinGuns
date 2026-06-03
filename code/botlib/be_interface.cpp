@@ -155,6 +155,7 @@ int Export_BotLibSetup(void)
 
 		if (*homedir)
 		{
+#define PATH_SEP '/'
 			if(*gamedir)
 				Com_sprintf(logfilename, sizeof(logfilename), "%s%c%s%cbotlib.log", homedir, PATH_SEP, gamedir, PATH_SEP);
 			else if(*basegame)
