@@ -224,6 +224,9 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 						cmd.push_back(key.AsCharacter());
 						trap_SendConsoleCommand(cmd.c_str());
 						consumed = true;
+					} else if ( key == Keyboard::Key(K_ESCAPE) && !CG_Key_GetCatcher() ) {
+						trap_SendConsoleCommand("togglemenu");
+						consumed = true;
 					} else {
 						RouteKeyEvent(key.AsLegacyInt(), true);
 						consumed = false;
