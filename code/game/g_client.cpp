@@ -1412,6 +1412,14 @@ const char *ClientConnect( int clientNum, qboolean firstTime, qboolean isBot ) {
 	}
 #endif
 
+	value = Info_ValueForKey( userinfo, "version" );
+	int verMinor;
+	if ( 1 == sscanf( value, "Unvanquished 0.56.%d", &verMinor ) ) {
+		if ( verMinor < 2 ) {
+			return "Daemon engine 0.56.2 required";
+		}
+	}
+
 	// if a player reconnects quickly after a disconnect, the client disconnect may never be called, thus flag can get lost in the ether
 	if (ent->inuse) {
 		G_LogPrintf("Forcing disconnect on active client: %i\n", clientNum);
