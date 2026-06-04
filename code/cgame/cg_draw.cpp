@@ -1824,7 +1824,7 @@ static void CG_DrawCrosshair( qboolean changeCrosshair, qboolean isPlayer)
 		}
 	}
 
-	w = h = cg_crosshairSize.value;
+	w = h = 24; //cg_crosshairSize.value;
 
 	// pulse the size of the crosshair when picking up items
 	f = cg.time - cg.itemPickupBlendTime;
