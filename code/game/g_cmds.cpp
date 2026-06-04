@@ -2312,6 +2312,10 @@ void Cmd_BuyItem_f( gentity_t *ent, qboolean cgame) {
 		}
 	}
 
+	if (item->giType == IT_POWERUP && item->giTag == PW_SCOPE) {
+		trap_SendServerCommand(ent-g_entities, "hint \"Press sprint button while holding Sharps Rifle to equip scope\"");
+	}
+
 	// give full ammo to all weapon-clips
 	if(item->giType == IT_POWERUP && item->giTag == PW_BELT){
 		belt = 2;

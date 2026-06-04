@@ -350,6 +350,7 @@ typedef struct {
 // Tequila: Keep a cleanname as unique name, players shouldn't be able to have same cleanname
 	char		cleanname[MAX_NETNAME];
 
+	int humanSpawnCount;
 } clientPersistant_t;
 
 //unlagged - backward reconciliation #1

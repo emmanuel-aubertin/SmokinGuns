@@ -1919,6 +1919,15 @@ void ClientSpawn(gentity_t *ent) {
 	SetClientViewAngle( ent, spawn_angles );
 
 	if ( ent->client->sess.sessionTeam < TEAM_SPECTATOR ) {
+		switch (++ent->client->pers.humanSpawnCount) {
+		case 1:
+			trap_SendServerCommand( index, "hint \"Use weapnext/weapprev OR ^31 2 3 4^7; followed by clicking, to switch weapon\"");
+			break;
+		case 2:
+			trap_SendServerCommand( index, "hint \"Use the medkit button to open buy menu\"");
+			break;
+		}
+
 		if ( g_gametype.integer == GT_DUEL )  {
 			min_money = DU_MIN_MONEY ;
 		}

@@ -3081,6 +3081,10 @@ static void CheckWeaponChange(void){
 			if (cg.markedweapon != cg.weaponSelect)
 				cg.lastusedweapon = cg.weaponSelect;
 
+			if (cg.markedweapon == WP_AKIMBO) {
+				CG_Hint("To reload, hold reload and fire the corresponding pistol");
+			}
+
 			if (ps->stats[STAT_FLAGS] & SF_SEC_PISTOL
 				&& cg.markedweapon != WP_AKIMBO
 				&& bg_weaponlist[cg.markedweapon].wp_sort == WPS_PISTOL

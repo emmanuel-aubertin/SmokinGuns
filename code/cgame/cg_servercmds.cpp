@@ -472,6 +472,14 @@ static void CG_RemoveChatEscapeChar( char *text ) {
 	text[l] = '\0';
 }
 
+static Cvar::Cvar<bool> cg_hints("cg_hints", "print hints", Cvar::NONE, true);
+void CG_Hint( const char* hint ) {
+	if (!cg_hints.Get()) return;
+
+	Log::Notice("^6Hint^7: %s", hint);
+}
+
+
 /*
 =================
 CG_ServerCommand
@@ -582,6 +590,11 @@ static void CG_ServerCommand( void ) {
 	// the menu system during development
 	if ( !strcmp( cmd, "clientLevelShot" ) ) {
 		cg.levelShot = qtrue;
+		return;
+	}
+
+	if ( !strcmp( cmd, "hint" ) ) {
+		CG_Hint( CG_Argv( 1 ) );
 		return;
 	}
 

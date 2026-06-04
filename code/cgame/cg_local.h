@@ -1779,6 +1779,7 @@ void CG_ExecuteNewServerCommands( const snapshot_t &snap );
 void CG_ParseServerinfo( void );
 void CG_SetConfigValues( void );
 void CG_ShaderStateChanged(void);
+void CG_Hint( const char* hint );
 
 //
 // cg_playerstate.c
