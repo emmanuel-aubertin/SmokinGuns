@@ -63,7 +63,12 @@ class VMCvarProxy : public Cvar::CvarProxy {
                 cvar->value = 0.0;
             }
             if (not Str::ParseInt(cvar->integer, value)) {
-                cvar->integer = 0;
+                bool bol;
+                if (Cvar::ParseCvarValue(value, bol)) {
+                   cvar->integer = bol;
+                } else {
+                  cvar->integer = 0;
+                }
             }
 
             cvar->modificationCount = modificationCount;
