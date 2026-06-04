@@ -106,6 +106,7 @@ static void RouteKeyEvent( int key, bool down ) {
 #define NUM_CON_TIMES 4
 static Cvar::Cvar<float> con_notifytime("con_notifytime", "how long in seconds to show console messages in-game", Cvar::NONE, 3);
 static Cvar::Cvar<int> cl_conXOffset("cl_conXOffset", "", Cvar::NONE, 0);
+static Cvar::Cvar<float> cg_conTextScale("cg_conTextScale", "in-game console text size", Cvar::NONE, 0.0f);
 static struct {
 	int time = 0;
 	std::string text;
@@ -141,8 +142,14 @@ void Con_DrawNotify (void)
 
 		trap_R_SetColor( NULL );
 
+		float scale = cg_conTextScale.Get();
+		if ( scale <= 0.0f ) {
+			int size = std::min(cgs.glconfig.vidHeight, cgs.glconfig.vidWidth);
+			scale = std::max(1.0f, size / 700.f);
+		}
 		
-		CG_DrawStringExt( 5 + cl_conXOffset.Get(), v / cgs.screenYScale, log.text.c_str(), g_color_table[7], false, false, SMALLCHAR_WIDTH / cgs.screenXScale, SMALLCHAR_HEIGHT / cgs.screenYScale, 999);
+		CG_DrawStringExt( 5 + cl_conXOffset.Get(), v * scale / cgs.screenYScale, log.text.c_str(), g_color_table[7],
+			false, false, SMALLCHAR_WIDTH * scale / cgs.screenXScale, SMALLCHAR_HEIGHT * scale / cgs.screenYScale, 999);
 
 		v += SMALLCHAR_HEIGHT;
 	}
