@@ -1447,6 +1447,8 @@ static const char *gameNames[] = {
 	"Bank Robbery",
 };
 
+static Cvar::Cvar<std::string> g_disabledVotes("g_disabledVotes", "disabled vote types (space separated)", Cvar::NONE, "");
+
 /*
 ==================
 Cmd_CallVote_f
@@ -1511,6 +1513,15 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 	// make sure it is a valid command to vote on
 	trap_Argv( 1, arg1, sizeof( arg1 ) );
 	trap_Argv( 2, arg2, sizeof( arg2 ) );
+
+	std::istringstream disabledVotes(g_disabledVotes.Get());
+	std::string disabledVote;
+	while ( disabledVotes >> disabledVote ) {
+		if ( Str::IsIEqual( disabledVote, arg1 ) ) {
+			trap_SendServerCommand( ent-g_entities, "print \"Vote type is disabled.\n\"" );
+			return;
+		}
+	}
 
 	// check for command separators in arg2
 	for( c = arg2; *c; ++c) {
