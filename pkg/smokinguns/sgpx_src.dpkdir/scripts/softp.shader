@@ -8,6 +8,7 @@ wqfx/dynexp_soft
 	//	*************************************************
 	
 	cull none
+	entityMergable
 
 	{
 		animMap 8 wqfx/dynexp00.tga wqfx/dynexp01.tga wqfx/dynexp02.tga wqfx/dynexp03.tga wqfx/dynexp04.tga wqfx/dynexp05.tga wqfx/dynexp06.tga wqfx/dynexp07.tga 
@@ -32,6 +33,7 @@ wqfx/fire_soft
 	//	*************************************************
 	
 	cull none
+	entityMergable
 
 	{
 		animMap 10 wqfx/fire1.tga wqfx/fire2.tga wqfx/fire3.tga wqfx/fire4.tga wqfx/fire5.tga wqfx/fire6.tga wqfx/fire7.tga wqfx/fire8.tga
