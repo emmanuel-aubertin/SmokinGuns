@@ -261,7 +261,8 @@ namespace VM {
         FS_HOMEPATH_LISTFILES,
         FS_HOMEPATH_LISTFILESRECURSIVE,
         FS_PAKPATH_TIMESTAMP,
-        FS_PAKPATH_LOADPAK
+        FS_PAKPATH_LOADPAK,
+        FS_GETAVAILABLEMAPS
     };
 
     using FSInitializeMsg = IPC::SyncMessage<
@@ -298,6 +299,12 @@ namespace VM {
     >;
     using FSPakPathLoadPakMsg = IPC::SyncMessage<
         IPC::Message<IPC::Id<FILESYSTEM, FS_PAKPATH_LOADPAK>, uint32_t, Util::optional<uint32_t>, std::string, bool>
+    >;
+    // The engine lists the maps: a VM only sees the paks loaded when it started,
+    // so it can't find the maps inside legacy paks itself.
+    using FSGetAvailableMapsMsg = IPC::SyncMessage<
+        IPC::Message<IPC::Id<FILESYSTEM, FS_GETAVAILABLEMAPS>, bool>,
+        IPC::Reply<std::vector<std::string>>
     >;
 
 }

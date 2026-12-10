@@ -2839,6 +2839,15 @@ std::set<std::string> GetAvailableMaps(bool allowLegacyPaks)
 {
 	std::set<std::string> maps;
 
+	#ifdef BUILD_VM
+		// Ask the engine: this VM's view of the loaded paks is the one it got
+		// at startup, which doesn't include the legacy paks loaded below.
+		std::vector<std::string> engineMaps;
+		VM::SendMsg<VM::FSGetAvailableMapsMsg>(allowLegacyPaks, engineMaps);
+		maps.insert(engineMaps.begin(), engineMaps.end());
+		return maps;
+	#endif
+
 	#ifndef BUILD_VM
 		RefreshPaks();
 	#endif
@@ -2979,6 +2988,13 @@ void HandleFileSystemSyscall(int minor, Util::Reader& reader, IPC::Channel& chan
 			} catch (std::system_error& err) {
 				fsLogs.Warn("Could not load pak %s: %s", availablePaks[pakIndex].path, err.what());
 			}
+		});
+		break;
+
+	case VM::FS_GETAVAILABLEMAPS:
+		IPC::HandleMsg<VM::FSGetAvailableMapsMsg>(channel, std::move(reader), [](bool allowLegacyPaks, std::vector<std::string>& out) {
+			std::set<std::string> maps = GetAvailableMaps(allowLegacyPaks);
+			out.assign(maps.begin(), maps.end());
 		});
 		break;
 
