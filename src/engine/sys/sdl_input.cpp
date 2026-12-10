@@ -44,6 +44,9 @@ Maryland 20850 USA.
 #include "framework/CvarSystem.h"
 #include "sys/sys_events.h"
 
+// sdl_glimp.cpp: mouse position in the window to the picture's pixels.
+void GLimp_WindowToRender( float &x, float &y );
+
 static Log::Logger mouseLog("client.mouse", "");
 static Log::Logger controllerLog = Log::Logger("client.controller", "", Log::Level::NOTICE);
 
@@ -1126,7 +1129,9 @@ static void IN_ProcessEvents( bool dropInput )
 				{
 					if ( mouse_mode != MouseMode::Deltas )
 					{
-						Com_QueueEvent( Util::make_unique<Sys::MousePosEvent>(e.motion.x, e.motion.y) );
+						float x = e.motion.x, y = e.motion.y;
+						GLimp_WindowToRender( x, y );
+						Com_QueueEvent( Util::make_unique<Sys::MousePosEvent>(x, y) );
 					}
 					else
 					{

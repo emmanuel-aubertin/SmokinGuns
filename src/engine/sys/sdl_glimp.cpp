@@ -3130,11 +3130,156 @@ GLimp_EndFrame
 Responsible for doing a swapbuffers
 ===============
 */
+/*
+===============
+Fitting the picture to the window
+
+A fullscreen window covers the whole display (SDL3's default fullscreen is the
+desktop mode), but the renderer draws at the chosen resolution, into the
+bottom-left corner of the window. When the two differ, as with a 4:3
+resolution on a 16:9 display, the picture is copied out and scaled to the
+window just before the swap: stretched to fill it (r_stretch, the default,
+like "4:3 stretched"), or at its own shape with black bars.
+===============
+*/
+static Cvar::Cvar<bool> r_stretch( "r_stretch",
+	"stretch the picture to fill a window of another shape than the resolution; "
+	"off keeps its shape with black bars", Cvar::ARCHIVE, true );
+
+static GLuint fitFBO = 0, fitRenderbuffer = 0;
+static int fitWidth = 0, fitHeight = 0;
+
+// The window's area that shows the picture, in units of the given window size.
+static bool GLimp_FitRect( int winWidth, int winHeight, float &x, float &y, float &w, float &h )
+{
+	int vidWidth = windowConfig.vidWidth, vidHeight = windowConfig.vidHeight;
+
+	if ( vidWidth <= 0 || vidHeight <= 0 || winWidth <= 0 || winHeight <= 0 )
+	{
+		return false;
+	}
+
+	x = 0; y = 0; w = winWidth; h = winHeight;
+
+	if ( !r_stretch.Get() )
+	{
+		float scale = std::min( float( winWidth ) / vidWidth, float( winHeight ) / vidHeight );
+		w = vidWidth * scale;
+		h = vidHeight * scale;
+		x = ( winWidth - w ) * 0.5f;
+		y = ( winHeight - h ) * 0.5f;
+	}
+
+	return true;
+}
+
+static bool GLimp_NeedsFit( int &drawWidth, int &drawHeight )
+{
+	if ( !window || !SDL_GetWindowSizeInPixels( window, &drawWidth, &drawHeight ) )
+	{
+		return false;
+	}
+
+	// The picture must fit in the window's buffer to be copied out of it.
+	return ( drawWidth != windowConfig.vidWidth || drawHeight != windowConfig.vidHeight )
+		&& windowConfig.vidWidth <= drawWidth && windowConfig.vidHeight <= drawHeight;
+}
+
+static void GLimp_FitToWindow()
+{
+	int drawWidth, drawHeight;
+
+	if ( !GLimp_NeedsFit( drawWidth, drawHeight ) )
+	{
+		return;
+	}
+
+	int vidWidth = windowConfig.vidWidth, vidHeight = windowConfig.vidHeight;
+
+	if ( fitWidth != vidWidth || fitHeight != vidHeight )
+	{
+		if ( !fitFBO )
+		{
+			glGenFramebuffers( 1, &fitFBO );
+			glGenRenderbuffers( 1, &fitRenderbuffer );
+		}
+
+		glBindRenderbuffer( GL_RENDERBUFFER, fitRenderbuffer );
+		glRenderbufferStorage( GL_RENDERBUFFER, GL_RGBA8, vidWidth, vidHeight );
+		glBindRenderbuffer( GL_RENDERBUFFER, 0 );
+		glBindFramebuffer( GL_FRAMEBUFFER, fitFBO );
+		glFramebufferRenderbuffer( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, fitRenderbuffer );
+		fitWidth = vidWidth;
+		fitHeight = vidHeight;
+	}
+
+	float x, y, w, h;
+	GLimp_FitRect( drawWidth, drawHeight, x, y, w, h );
+
+	GLboolean scissor = glIsEnabled( GL_SCISSOR_TEST );
+	glDisable( GL_SCISSOR_TEST );
+
+	// Copy the picture out of the window's buffer, then scale it back in.
+	glBindFramebuffer( GL_READ_FRAMEBUFFER, 0 );
+	glBindFramebuffer( GL_DRAW_FRAMEBUFFER, fitFBO );
+	glBlitFramebuffer( 0, 0, vidWidth, vidHeight, 0, 0, vidWidth, vidHeight, GL_COLOR_BUFFER_BIT, GL_NEAREST );
+
+	glBindFramebuffer( GL_READ_FRAMEBUFFER, fitFBO );
+	glBindFramebuffer( GL_DRAW_FRAMEBUFFER, 0 );
+
+	if ( !r_stretch.Get() )
+	{
+		static const GLfloat black[] = { 0.0f, 0.0f, 0.0f, 1.0f };
+		glClearBufferfv( GL_COLOR, 0, black );
+	}
+
+	int x0 = int( x + 0.5f ), y0 = int( y + 0.5f );
+	glBlitFramebuffer( 0, 0, vidWidth, vidHeight, x0, y0, x0 + int( w + 0.5f ), y0 + int( h + 0.5f ),
+		GL_COLOR_BUFFER_BIT, GL_LINEAR );
+
+	// Give the renderer back the framebuffer it thinks is bound.
+	glBindFramebuffer( GL_FRAMEBUFFER, glState.currentFBO ? glState.currentFBO->frameBuffer : 0 );
+
+	if ( scissor )
+	{
+		glEnable( GL_SCISSOR_TEST );
+	}
+}
+
+/*
+===============
+GLimp_WindowToRender
+
+Maps a mouse position in window units to the picture's pixels, so the menus
+follow the cursor when the picture is stretched or has black bars.
+===============
+*/
+void GLimp_WindowToRender( float &x, float &y )
+{
+	int winWidth, winHeight, drawWidth, drawHeight;
+
+	if ( !GLimp_NeedsFit( drawWidth, drawHeight ) || !SDL_GetWindowSize( window, &winWidth, &winHeight ) )
+	{
+		return;
+	}
+
+	float fx, fy, fw, fh;
+
+	if ( !GLimp_FitRect( winWidth, winHeight, fx, fy, fw, fh ) )
+	{
+		return;
+	}
+
+	x = Math::Clamp( ( x - fx ) * windowConfig.vidWidth / fw, 0.0f, float( windowConfig.vidWidth - 1 ) );
+	y = Math::Clamp( ( y - fy ) * windowConfig.vidHeight / fh, 0.0f, float( windowConfig.vidHeight - 1 ) );
+}
+
 void GLimp_EndFrame()
 {
 	// don't flip if drawing to front buffer
 	if ( Q_stricmp( r_drawBuffer->string, "GL_FRONT" ) != 0 )
 	{
+		GLimp_FitToWindow();
 		SDL_GL_SwapWindow( window );
 	}
 }
