@@ -181,7 +181,7 @@ bool CG_HudVitalsRml( std::string &rml ) {
 	std::string items;
 	if ( cgs.gametype == GT_DUEL ) {
 		for ( int i = 0; i < ps->stats[ STAT_WINS ] && i < 10; i++ ) {
-			items += "<span class=\"hud-star\">&#xf005;</span>";
+			items += "<span class=\"hud-star\">\uf005</span>";
 		}
 	} else {
 		if ( ps->stats[ STAT_ARMOR ] ) {
@@ -359,5 +359,236 @@ bool CG_HudScoreRml( std::string &rml ) {
 		"<div class=\"hud-team best\"><span class=\"hud-score\">%s</span><span class=\"hud-teamname\">%s</span></div>",
 		_( "You" ), mine, middle, otherText,
 		other != SCORE_NOT_PRESENT && other > mine ? _( "Leader" ) : _( "Next" ) );
+	return true;
+}
+
+/*
+===================
+Kill feed, top right
+
+Every death, as in Counter-Strike 2: killer, weapon, victim, in the team's
+colour, your own kills and death outlined. SG 1.1 listed only kills by
+another player (CG_DrawDeathMessages); falls, drownings and the like only
+went to the console, and here they get a symbol.
+===================
+*/
+
+#define KILLFEED_MAX		6
+#define KILLFEED_TIME		6000	// ms an entry stays
+#define KILLFEED_TIME_MINE	9000	// ... when it's about you
+#define KILLFEED_FADE		500
+
+struct hudKill_t {
+	int time;
+	int attacker, target;	// client numbers; attacker -1 when nobody killed
+	int mod;
+	bool teamkill;
+	std::string attackerName, targetName;
+	int attackerTeam, targetTeam;
+};
+
+static std::deque<hudKill_t> hudKills;
+
+static std::string CG_HudPlayerName( int client ) {
+	if ( client < 0 || client >= MAX_CLIENTS ) {
+		return "";
+	}
+	const char *info = CG_ConfigString( CS_PLAYERS + client );
+	return info ? Color::StripColors( Info_ValueForKey( info, "n" ) ) : "";
+}
+
+void CG_HudAddKill( int attacker, int target, int mod, bool teamkill ) {
+	hudKill_t kill;
+
+	if ( attacker < 0 || attacker >= MAX_CLIENTS || attacker == target ) {
+		attacker = -1;
+	}
+	kill.time = cg.time;
+	kill.attacker = attacker;
+	kill.target = target;
+	kill.mod = mod;
+	kill.teamkill = teamkill;
+	kill.attackerName = CG_HudPlayerName( attacker );
+	kill.targetName = CG_HudPlayerName( target );
+	kill.attackerTeam = attacker >= 0 ? cgs.clientinfo[ attacker ].team : TEAM_FREE;
+	kill.targetTeam = cgs.clientinfo[ target ].team;
+
+	hudKills.push_front( kill );
+	if ( hudKills.size() > KILLFEED_MAX ) {
+		hudKills.pop_back();
+	}
+}
+
+static const char *CG_HudTeamClass( int team ) {
+	if ( cgs.gametype < GT_TEAM ) {
+		return "";
+	}
+	return team == TEAM_RED ? " lawmen" : team == TEAM_BLUE ? " outlaws" : "";
+}
+
+// The weapon's picture, or a symbol (FontAwesome 4, as UTF-8: this RmlUi
+// doesn't decode &#x...; references) for other deaths
+static std::string CG_HudKillIcon( int mod ) {
+	if ( mod > MOD_UNKNOWN && mod <= MOD_MOLOTOV ) {
+		gitem_t *item = BG_FindItemForWeapon( (weapon_t) mod );
+		return Str::Format( "<img class=\"kf-weapon%s\" src=\"/%s\"/>",
+			item && item->xyrelation == 1 ? " square" : "", CG_WeaponSelectIcon( mod ) );
+	}
+
+	const char *glyph;
+	switch ( mod ) {
+	case MOD_FALLING:	glyph = "\uf063"; break;	// arrow down
+	case MOD_WATER:		glyph = "\uf043"; break;	// drop
+	case MOD_SLIME:
+	case MOD_LAVA:		glyph = "\uf06d"; break;	// fire
+	case MOD_TELEFRAG:	glyph = "\uf0e7"; break;	// bolt
+	default:			glyph = "\uf00d"; break;	// cross
+	}
+	return Str::Format( "<span class=\"kf-glyph\">%s</span>", glyph );
+}
+
+bool CG_HudKillFeedRml( std::string &rml ) {
+	int me = cg.snap->ps.clientNum;
+
+	rml.clear();
+	while ( !hudKills.empty() && ( hudKills.back().time > cg.time
+		|| cg.time - hudKills.back().time > KILLFEED_TIME_MINE ) ) {
+		hudKills.pop_back();
+	}
+
+	for ( const hudKill_t &kill : hudKills ) {
+		bool mine = kill.attacker == me || kill.target == me;
+		int left = ( mine ? KILLFEED_TIME_MINE : KILLFEED_TIME ) - ( cg.time - kill.time );
+
+		if ( left <= 0 ) {
+			continue;
+		}
+		// Fade out in steps, so the RML changes only a few times
+		float alpha = left < KILLFEED_FADE ? ceilf( left * 5.f / KILLFEED_FADE ) / 5.f : 1.f;
+
+		rml += Str::Format( "<div class=\"kf-row%s%s%s\" style=\"opacity: %.1f;\">",
+			kill.attacker == me ? " mykill" : "", kill.target == me ? " mydeath" : "",
+			kill.teamkill ? " teamkill" : "", alpha );
+		if ( kill.attacker >= 0 ) {
+			rml += Str::Format( "<span class=\"kf-name%s\">%s</span>", CG_HudTeamClass( kill.attackerTeam ),
+				CG_EscapeHTMLText( kill.attackerName ) );
+		}
+		rml += CG_HudKillIcon( kill.mod );
+		rml += Str::Format( "<span class=\"kf-name%s\">%s</span></div>", CG_HudTeamClass( kill.targetTeam ),
+			CG_EscapeHTMLText( kill.targetName ) );
+	}
+	return true;
+}
+
+/*
+===================
+Hits: yours under the crosshair with a hit marker, the ones you take
+above your health, in place of 1.1's console lines ("You hit Bob's head",
+"Your leg is hit")
+===================
+*/
+
+#define HITS_MAX			3
+#define HIT_TIME			2200	// ms a hit line stays
+#define HIT_FADE			400
+#define HITMARKER_TIME		220
+
+struct hudHit_t {
+	int time;
+	bool taken;
+	std::string name, parts, range;
+};
+
+static std::deque<hudHit_t> hudHits;
+static int hitMarkerTime, hitMarkerHead;
+
+void CG_HudAddHit( bool taken, const char *name, const std::vector<std::string> &parts ) {
+	hudHit_t hit;
+
+	hit.time = cg.time;
+	hit.taken = taken;
+	hit.name = Color::StripColors( name ? name : "" );
+	for ( size_t i = 0; i < parts.size(); i++ ) {
+		hit.parts += ( i ? ( i + 1 == parts.size() ? " & " : ", " ) : "" ) + parts[ i ];
+	}
+
+	if ( !taken ) {
+		hitMarkerTime = cg.time;
+		hitMarkerHead = std::find( parts.begin(), parts.end(), "head" ) != parts.end();
+	}
+
+	// Several pellets of one shot arrive together: one line per shot
+	for ( hudHit_t &old : hudHits ) {
+		if ( old.time == cg.time && old.taken == taken && old.name == hit.name ) {
+			old.parts += ", " + hit.parts;
+			return;
+		}
+	}
+	hudHits.push_front( hit );
+	if ( hudHits.size() > HITS_MAX * 2 ) {
+		hudHits.pop_back();
+	}
+}
+
+// 1.1's "At this range, your weapon's damage was reduced to x%"
+void CG_HudAddRange( float ratio ) {
+	for ( hudHit_t &hit : hudHits ) {
+		if ( !hit.taken && cg.time - hit.time < 200 ) {
+			hit.range = Str::Format( "-%.0f%%", ratio );
+			return;
+		}
+	}
+	hudHit_t hit;
+	hit.time = cg.time;
+	hit.taken = false;
+	hit.range = Str::Format( "-%.0f%%", ratio );
+	hudHits.push_front( hit );
+}
+
+static void CG_HudHitLines( std::string &rml, bool taken ) {
+	int shown = 0;
+
+	for ( const hudHit_t &hit : hudHits ) {
+		int left = HIT_TIME - ( cg.time - hit.time );
+
+		if ( hit.taken != taken || left <= 0 || hit.time > cg.time || shown == HITS_MAX ) {
+			continue;
+		}
+		shown++;
+		float alpha = left < HIT_FADE ? ceilf( left * 4.f / HIT_FADE ) / 4.f : 1.f;
+		std::string range = hit.range.empty() ? "" : Str::Format(
+			"<span class=\"hit-range\">%s %s</span>", _( "range" ), hit.range );
+
+		if ( taken ) {
+			rml += Str::Format( "<div class=\"hit-line taken\" style=\"opacity: %.2f;\">"
+				"<span class=\"hit-part\">%s</span><span class=\"hit-by\">%s</span></div>", alpha,
+				CG_EscapeHTMLText( hit.parts ), CG_EscapeHTMLText( hit.name ) );
+		} else if ( !hit.parts.empty() ) {
+			rml += Str::Format( "<div class=\"hit-line dealt\" style=\"opacity: %.2f;\">"
+				"<span class=\"hit-name\">%s</span><span class=\"hit-part\">%s</span>%s</div>", alpha,
+				CG_EscapeHTMLText( hit.name ), CG_EscapeHTMLText( hit.parts ), range );
+		} else {
+			rml += Str::Format( "<div class=\"hit-line dealt\" style=\"opacity: %.2f;\">%s</div>", alpha, range );
+		}
+	}
+}
+
+bool CG_HudHitsRml( std::string &rml ) {
+	rml.clear();
+	if ( cg.time < hitMarkerTime ) {
+		hitMarkerTime = 0;
+		hudHits.clear();
+	}
+
+	std::string dealt, taken;
+	CG_HudHitLines( dealt, false );
+	CG_HudHitLines( taken, true );
+
+	if ( hitMarkerTime && cg.time - hitMarkerTime < HITMARKER_TIME && CG_HudPlaying() ) {
+		rml += Str::Format( "<div class=\"hitmarker%s\"><div class=\"hm a\"/><div class=\"hm b\"/>"
+			"<div class=\"hm c\"/><div class=\"hm d\"/></div>", hitMarkerHead ? " head" : "" );
+	}
+	rml += "<div class=\"hits-dealt\">" + dealt + "</div>";
+	rml += "<div class=\"hits-taken\">" + taken + "</div>";
 	return true;
 }

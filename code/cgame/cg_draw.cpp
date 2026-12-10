@@ -1100,8 +1100,10 @@ static void CG_DrawUpperRight(stereoFrame_t stereoFrame)
 		y = CG_DrawStatusEntities( y );
 	}
 
-	y = CG_DrawDeathMessages( y );
-
+	// The modern HUD has its own kill feed (cg_hud.cpp)
+	if ( cg_hudStyle.integer != HUDSTYLE_MODERN ) {
+		y = CG_DrawDeathMessages( y );
+	}
 }
 
 /*

@@ -994,3 +994,156 @@ body.sg-hud {
 .hud-clock.hurry {
 	color: #ff6a5c;
 }
+
+/* Kill feed, top right: killer, weapon, victim, as in Counter-Strike 2 */
+.sg-hud sg_hudkills {
+	display: block;
+	position: absolute;
+	top: 44dp;
+	right: 20dp;
+	width: 520dp;
+}
+
+.kf-row {
+	float: right;
+	clear: right;
+	height: 28dp;
+	line-height: 28dp;
+	margin-bottom: 4dp;
+	padding: 0 10dp;
+	white-space: nowrap;
+	background-color: #0b0704c8;
+	border: 2dp #00000000;
+}
+
+.kf-row.mykill {
+	border-color: #d9862b;
+}
+
+.kf-row.mydeath {
+	background-color: #5a140ed0;
+}
+
+.kf-row.teamkill {
+	border-color: #ff6a5c;
+}
+
+.kf-name {
+	font-size: 15dp;
+	font-weight: bold;
+	color: #e9dcc4;
+}
+
+.kf-name.lawmen {
+	color: #e0574b;
+}
+
+.kf-name.outlaws {
+	color: #6f9be6;
+}
+
+.kf-weapon {
+	width: 66dp;
+	height: 22dp;
+	margin: 0 8dp;
+	vertical-align: middle;
+}
+
+.kf-weapon.square {
+	width: 24dp;
+	height: 24dp;
+}
+
+.kf-glyph {
+	font-family: FontAwesome;
+	font-size: 15dp;
+	margin: 0 8dp;
+	color: #e9dcc4;
+}
+
+/* Hits: marker and your hits by the crosshair, hits taken above health */
+.sg-hud sg_hudhits {
+	display: block;
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+}
+
+.hitmarker {
+	display: block;
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 0;
+	height: 0;
+}
+
+.hm {
+	display: block;
+	position: absolute;
+	width: 2dp;
+	height: 9dp;
+	background-color: #ffffff;
+}
+
+.hm.a { left: 8dp; top: -13dp; transform: rotate(45deg); }
+.hm.b { left: -10dp; top: -13dp; transform: rotate(-45deg); }
+.hm.c { left: -10dp; top: 5dp; transform: rotate(45deg); }
+.hm.d { left: 8dp; top: 5dp; transform: rotate(-45deg); }
+
+.hitmarker.head .hm {
+	background-color: #ff6a5c;
+}
+
+.hits-dealt {
+	display: block;
+	position: absolute;
+	left: 0;
+	top: 50%;
+	width: 100%;
+	margin-top: 34dp;
+	text-align: center;
+}
+
+.hits-taken {
+	display: block;
+	position: absolute;
+	left: 28dp;
+	bottom: 152dp;
+	width: 330dp;
+}
+
+.hit-line {
+	display: block;
+	line-height: 19dp;
+	font-size: 14dp;
+	white-space: nowrap;
+}
+
+.hit-name {
+	color: #e9dcc4;
+}
+
+.hit-part {
+	font-weight: bold;
+	text-transform: uppercase;
+	color: #ffc766;
+}
+
+.hit-line.taken .hit-part {
+	color: #ff6a5c;
+}
+
+.hit-line.dealt .hit-part,
+.hit-by,
+.hit-range {
+	margin-left: 6dp;
+}
+
+.hit-by,
+.hit-range {
+	font-size: 12dp;
+	color: #a8977c;
+}

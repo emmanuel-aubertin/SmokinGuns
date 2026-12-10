@@ -9,9 +9,14 @@
        sg_hudvitals  health, boiler plate, money, items      bottom left
        sg_hudammo    weapon, rounds loaded / spare, pips      bottom right
        sg_hudscore   team or your score and the time left    top centre
+       sg_hudkills   kill feed                               top right
+       sg_hudhits    hit marker and your hits by the crosshair, hits you
+                     take above your health
      cg_hudStyle 0 brings back the 1.1 wooden HUD (ui/hud.menu). -->
 <body id="sghud" class="sg-hud">
 	<sg_hudscore />
+	<sg_hudkills />
+	<sg_hudhits />
 	<sg_hudvitals />
 	<sg_hudammo />
 </body>

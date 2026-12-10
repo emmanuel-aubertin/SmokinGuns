@@ -81,6 +81,11 @@ static void CG_Hit_Far_Message( float ratio, int otherEntityNum ) {
 	if(!cg_hitmsg.value || ratio<cg_hitmsg.value)
 		return;
 
+	if ( cg_hudStyle.integer == HUDSTYLE_MODERN ) {
+		CG_HudAddRange( ratio );
+		return;
+	}
+
 	CG_Printf("^xAt this range, your weapon's damage was reduced to %.1f%%\n", 100-ratio);
 }
 
@@ -173,6 +178,12 @@ static void CG_Hit_Message( entityState_t *ent ){
 				strcpy(part[i], hit_info[(int)ent->angles2[i]].backname);
 		}
 
+		if ( cg_hudStyle.integer == HUDSTYLE_MODERN ) {
+			CG_HudAddHit( target == cg.snap->ps.clientNum, name,
+				std::vector<std::string>( part, part + count ) );
+			return;
+		}
+
 		if(target == cg.snap->ps.clientNum){
 			if(count == 3)
 				CG_Printf("^1Your %s, your %s and your %s are hit.\n", part[0], part[1], part[2]);
@@ -192,6 +203,12 @@ static void CG_Hit_Message( entityState_t *ent ){
 
 		if(ent->frame < 0 || ent->frame > NUM_HIT_LOCATIONS)
 			return;
+
+		if ( cg_hudStyle.integer == HUDSTYLE_MODERN ) {
+			CG_HudAddHit( target == cg.snap->ps.clientNum, name, { ent->weapon
+				? hit_info[ent->frame].forename : hit_info[ent->frame].backname } );
+			return;
+		}
 
 		if(target == cg.snap->ps.clientNum){
 			if(ent->weapon)
@@ -310,7 +327,10 @@ static void CG_Obituary( entityState_t *ent ) {
 	}
 
 	if (message) {
-		CG_Printf( "%s %s.\n", targetName, message);
+		CG_HudAddKill( attacker, target, mod, false );
+		if ( cg_hudStyle.integer != HUDSTYLE_MODERN ) {
+			CG_Printf( "%s %s.\n", targetName, message);
+		}
 		return;
 	}
 
@@ -326,6 +346,8 @@ static void CG_Obituary( entityState_t *ent ) {
 			Q_strncpyz( cg.killerName, attackerName, sizeof( cg.killerName ) );
 		}
 	}
+
+	CG_HudAddKill( attacker, target, mod, ( ent->eFlags & EF_SAME_TEAM ) != 0 );
 
 	if(mod ==MOD_TELEFRAG){
 		message = "tried to invade";
@@ -365,7 +387,9 @@ static void CG_Obituary( entityState_t *ent ) {
 	}
 
 	// we don't know what has happened
-	CG_Printf( "%s bit the dust\n", targetName );
+	if ( cg_hudStyle.integer != HUDSTYLE_MODERN ) {
+		CG_Printf( "%s bit the dust\n", targetName );
+	}
 }
 
 //==========================================================================

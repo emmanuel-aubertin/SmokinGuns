@@ -40,6 +40,13 @@ They come from the Smokin' Guns menus written on top of Unvanquished 0.56.2
   each part (`code/cgame/cg_hud.cpp`) from the same player state as the
   1.1 HUD; styles in `sg_ingame.rcss`; `assets/sg/store/moneybag.png` is
   the gold's icon. The choice is in Options > User interface.
+  The same unit holds the kill feed (top right: killer, weapon icon,
+  victim; your kills edged amber, your deaths in red, team kills with a red
+  edge; 6 rows, 6 s, 9 s for your own) and the hits: a hit marker on the
+  crosshair (red for the head), your hits under it with the range penalty
+  ("-35%"), and the hits you take above the health panel. They replace
+  1.1's top-right obituaries and its console hit lines (`CG_Obituary`,
+  `CG_Hit_Message` in `cg_event.cpp`); the classic HUD keeps those.
 - Mouse pointer (`shared/basics.rcss`): `assets/sg/cursor.png`, a cream
   arrow, and `cursor_hover.png`, the same arrow inverted (dark, cream
   outline) over anything clickable (`[onclick]`, buttons, links, lists,
