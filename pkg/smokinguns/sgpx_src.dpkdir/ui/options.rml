@@ -1,0 +1,26 @@
+<rml>
+	<head>
+		<link type="text/rcss" href="/ui/shared/basics.rcss" />
+		<link type="text/template" href="/ui/shared/window.rml" />
+		<link type="text/rcss" href="menu.rcss" />
+	</head>
+	<body template="window" id="options" style="top: 27%; left: 34%; width: 20em; margin: 1em;">
+	<!-- I've removed the FOV menu. It was in comment, but, It's been two years since he was in commentary -->
+		<h1><translate>Options</translate></h1>
+		<indent>
+			<button-menu style="width:100%" onclick='Events.pushcmd("show options_player")'><translate>Player</translate></button-menu>
+			<br/>
+			<button-menu style="width:100%" onclick='Events.pushcmd("show options_movements_cosmetic")'><translate>Movement and Cosmetic</translate></button-menu>
+			<br/>
+			<button-menu style="width:100%" onclick='Events.pushcmd("show options_graphics")'><translate>Graphics</translate></button-menu>
+			<br/>
+			<button-menu style="width:100%" onclick='Events.pushcmd("show options_keys")'><translate>Key bindings</translate></button-menu>
+			<br/>
+			<button-menu style="width:100%" onclick='Events.pushcmd("show options_mouse")'><translate>Mouse and Aiming</translate></button-menu>
+			<br/>
+			<button-menu style="width:100%" onclick='Events.pushcmd("show options_sound")'><translate>Sound</translate></button-menu>
+			<br/>
+			<button-menu style="width:100%" onclick='Events.pushcmd("show options_ui")'><translate>User interface and HUD</translate></button-menu>
+		</indent>
+	</body>
+</rml>

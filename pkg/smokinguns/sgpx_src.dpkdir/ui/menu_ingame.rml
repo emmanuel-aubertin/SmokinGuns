@@ -1,0 +1,32 @@
+<rml>
+	<head>
+		<link type="text/rcss" href="/ui/shared/basics.rcss" />
+		<link type="text/rcss" href="/ui/shared/sg_theme.rcss" />
+		<link type="text/rcss" href="sg_ingame.rcss" />
+		<script src="lua/util.lua"></script>
+	</head>
+
+	<!-- Smokin' Guns Escape menu, laid out like the main menu: what you do
+	     most (resume, team, store) first, the host's controls when you host,
+	     then leaving. -->
+	<body id="menu_ingame" class="sg-ingame" onkeydown="detectEscape(event, document)">
+		<div class="sg-nav">
+			<div class="sg-title"><translate>Paused</translate></div>
+			<div class="sg-where"><levelname/> · <hostname/></div>
+
+			<div class="sg-navitem sg-primary" onclick='Events.pushcmd("blurall")'><translate>Resume</translate></div>
+			<div class="sg-navitem" onclick='Events.pushcmd("hide menu_ingame; show ingame_teamselect")'><translate>Choose a side</translate></div>
+			<div class="sg-navitem" onclick='Events.pushcmd("hide menu_ingame; show sg_store")'><translate>Store</translate></div>
+			<div class="sg-navitem" onclick='Events.pushcmd("show options")'><translate>Options</translate></div>
+
+			<if cvar="sv_running" condition="==" value="1">
+				<div class="sg-navgroup"><translate>Your server</translate></div>
+				<div class="sg-navitem sg-small" onclick='Cmd.exec("map_restart")'><translate>Restart the map</translate></div>
+			</if>
+
+			<div class="sg-navgroup"><translate>Leave</translate></div>
+			<div class="sg-navitem sg-small" onclick='Cmd.exec("disconnect")'><translate>Back to the main menu</translate></div>
+			<div class="sg-navitem sg-small" onclick='Cmd.exec("quit")'><translate>Quit the game</translate></div>
+		</div>
+	</body>
+</rml>

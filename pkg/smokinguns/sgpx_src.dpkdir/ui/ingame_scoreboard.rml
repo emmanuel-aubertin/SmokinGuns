@@ -1,0 +1,58 @@
+<rml>
+<head>
+	<link type="text/rcss" href="/ui/shared/basics.rcss" />
+	<link type="text/rcss" href="/ui/shared/sg_theme.rcss" />
+	<link type="text/rcss" href="sg_ingame.rcss" />
+</head>
+
+<!-- Smokin' Guns scoreboard: Lawmen (red) and Outlaws (blue) side by side,
+     then spectators and the match details. -->
+<body id="scoreboard" class="sg-score">
+	<inlinecvar cvar="ui_winner" class="sg-winner" />
+
+	<!-- ui_teamgame is set by the cgame from the server's game type -->
+	<if cvar="ui_teamgame" condition="==" value="1">
+	<div class="sg-half sg-lawmen">
+		<div class="sg-teamhead"><translate>Lawmen</translate> <span class="sg-count">(<playerCount team="lawmen"/>)</span></div>
+		<datagrid source="playerList.lawmen" id="lawmen">
+			<col fields="num" formatter="PlayerName" width="58%"><translate>Name</translate></col>
+			<col fields="score" width="14%"><translate>Score</translate></col>
+			<col fields="time" width="14%"><translate>Time</translate></col>
+			<col fields="ping" width="14%"><translate>Ping</translate></col>
+		</datagrid>
+	</div>
+
+	<div class="sg-half sg-outlaws">
+		<div class="sg-teamhead"><translate>Outlaws</translate> <span class="sg-count">(<playerCount team="outlaws"/>)</span></div>
+		<datagrid source="playerList.outlaws" id="outlaws">
+			<col fields="num" formatter="PlayerName" width="58%"><translate>Name</translate></col>
+			<col fields="score" width="14%"><translate>Score</translate></col>
+			<col fields="time" width="14%"><translate>Time</translate></col>
+			<col fields="ping" width="14%"><translate>Ping</translate></col>
+		</datagrid>
+	</div>
+
+	</if>
+	<if cvar="ui_teamgame" condition="!=" value="1">
+	<div class="sg-half sg-players">
+		<div class="sg-teamhead"><translate>Players</translate> <span class="sg-count">(<playerCount team="players"/>)</span></div>
+		<datagrid source="playerList.players" id="players">
+			<col fields="num" formatter="PlayerName" width="58%"><translate>Name</translate></col>
+			<col fields="score" width="14%"><translate>Score</translate></col>
+			<col fields="time" width="14%"><translate>Time</translate></col>
+			<col fields="ping" width="14%"><translate>Ping</translate></col>
+		</datagrid>
+	</div>
+
+	</if>
+
+	<div class="sg-specs">
+		<translate>Spectators</translate> (<playerCount team="spectators"/>):
+		<datasource source="playerList.spectators" fields="num" formatter="PlayerName" />
+	</div>
+
+	<div class="sg-info">
+		<span><hostname/></span> · <translate>Map</translate> <span><levelname/></span> · <translate>Time</translate> <span><timer/></span>
+	</div>
+</body>
+</rml>

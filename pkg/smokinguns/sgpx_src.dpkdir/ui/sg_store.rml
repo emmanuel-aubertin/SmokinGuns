@@ -1,0 +1,67 @@
+<rml>
+<head>
+	<link type="text/rcss" href="/ui/shared/basics.rcss" />
+	<link type="text/rcss" href="/ui/shared/sg_theme.rcss" />
+	<link type="text/rcss" href="sg_ingame.rcss" />
+	<script src="lua/util.lua"></script>
+	<script>
+		-- Smokin' Guns 1.1 buys with the server command "buy <item>". The SG
+		-- game code isn't ported yet, so for now the server answers that the
+		-- item is unknown.
+		function Buy(item)
+			Cmd.exec("cmd buy " .. item)
+		end
+	</script>
+</head>
+
+<!-- Smokin' Guns store. Categories, items and prices are those of SG 1.1
+     (bg_itemlist in bg_misc.c and ui/buymenu.menu). The icons are copies of
+     the 1.1 hud/weapons/ and hud/ammo_* images, in ui/assets/sg/store/.
+     TODO when the SG game code is ported: fill this from a cgame data source
+     instead of a copy of the item list, show the player's money, and grey
+     out what they can't afford or when the buy time is over. -->
+<body id="sg_store" class="sg-store" onshow='Cmd.exec("+button8")' onhide='Cmd.exec("-button8")' onkeydown="detectEscape(event, document)" onmousedown="RightClickClose(event, document)">
+	<div class="sg-panel">
+		<h1><translate>General Store</translate></h1>
+		<tabset>
+			<tab><translate>Pistols</translate></tab>
+			<panel>
+				<div class="sg-item" onclick='Buy("weapon_remington58")'><img src="/ui/assets/sg/store/rem58" /><span class="sg-name">Remington 58</span><span class="sg-price">$15</span></div>
+				<div class="sg-item" onclick='Buy("weapon_schofield")'><img src="/ui/assets/sg/store/schofield" /><span class="sg-name">S&amp;W Schofield</span><span class="sg-price">$18</span></div>
+				<div class="sg-item" onclick='Buy("weapon_peacemaker")'><img src="/ui/assets/sg/store/peacemaker" /><span class="sg-name">Colt Peacemaker</span><span class="sg-price">$22</span></div>
+			</panel>
+			<tab><translate>Rifles</translate></tab>
+			<panel>
+				<div class="sg-item" onclick='Buy("weapon_winch66")'><img src="/ui/assets/sg/store/winch66" /><span class="sg-name">Winchester 1866</span><span class="sg-price">$25</span></div>
+				<div class="sg-item" onclick='Buy("weapon_lightning")'><img src="/ui/assets/sg/store/lightning" /><span class="sg-name">Colt Lightning</span><span class="sg-price">$30</span></div>
+				<div class="sg-item" onclick='Buy("weapon_sharps")'><img src="/ui/assets/sg/store/sharps" /><span class="sg-name">Sharps Rifle</span><span class="sg-price">$40</span></div>
+			</panel>
+			<tab><translate>Shotguns</translate></tab>
+			<panel>
+				<div class="sg-item" onclick='Buy("weapon_shotgun")'><img src="/ui/assets/sg/store/remington" /><span class="sg-name">Remington 12 Gauge</span><span class="sg-price">$24</span></div>
+				<div class="sg-item" onclick='Buy("weapon_sawedoff")'><img src="/ui/assets/sg/store/sawedoff" /><span class="sg-name">Sawed Off Shotgun</span><span class="sg-price">$27</span></div>
+				<div class="sg-item" onclick='Buy("weapon_winch97")'><img src="/ui/assets/sg/store/winch97" /><span class="sg-name">Winchester 1897</span><span class="sg-price">$33</span></div>
+			</panel>
+			<tab><translate>Machine gun</translate></tab>
+			<panel>
+				<div class="sg-item" onclick='Buy("weapon_gatling")'><img src="/ui/assets/sg/store/gatling" /><span class="sg-name">Gatling Gun</span><span class="sg-price">$53</span></div>
+			</panel>
+			<tab><translate>Misc</translate></tab>
+			<panel>
+				<div class="sg-item" onclick='Buy("weapon_knife")'><img src="/ui/assets/sg/store/knife" /><span class="sg-name">Bowie Knife</span><span class="sg-price">$8</span></div>
+				<div class="sg-item" onclick='Buy("weapon_dynamite")'><img src="/ui/assets/sg/store/dynamite" /><span class="sg-name">Dynamite</span><span class="sg-price">$10</span></div>
+				<div class="sg-item" onclick='Buy("weapon_molotov")'><img src="/ui/assets/sg/store/molotov" /><span class="sg-name">Molotov Cocktail</span><span class="sg-price">$10</span></div>
+				<div class="sg-item" onclick='Buy("item_belt")'><img src="/ui/assets/sg/store/belt" /><span class="sg-name">Ammunition Belt</span><span class="sg-price">$10</span></div>
+				<div class="sg-item" onclick='Buy("item_boiler_plate")'><img src="/ui/assets/sg/store/boiler" /><span class="sg-name">Boiler Plate</span><span class="sg-price">$15</span></div>
+				<div class="sg-item" onclick='Buy("item_scope")'><img src="/ui/assets/sg/store/scope" /><span class="sg-name">Scope</span><span class="sg-price">$15</span></div>
+			</panel>
+			<tab><translate>Ammo</translate></tab>
+			<panel>
+				<div class="sg-item" onclick='Buy("ammo_bullets")'><img src="/ui/assets/sg/store/ammo_bullet" /><span class="sg-name"><translate>Pistol bullets</translate></span><span class="sg-price">$5</span></div>
+				<div class="sg-item" onclick='Buy("ammo_cartridges")'><img src="/ui/assets/sg/store/ammo_cart" /><span class="sg-name"><translate>Rifle cartridges</translate></span><span class="sg-price">$5</span></div>
+			</panel>
+		</tabset>
+		<div class="sg-storebar"><translate>Click an item to buy it. Esc or right-click to close. In round-based modes, you can only buy at the start of the round.</translate></div>
+	</div>
+</body>
+</rml>

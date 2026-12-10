@@ -1,0 +1,64 @@
+/* Smokin' Guns look for the connecting, downloading and loading screens.
+ * Linked last in each transition document, so these rules win over the
+ * inline Unvanquished styles they keep for layout.
+ */
+
+body#connecting,
+body#download {
+	font-family: Roboto Condensed;
+	color: #e9dcc4;
+	decorator: image( /ui/assets/sg/background cover center center );
+}
+
+connecting {
+	color: #e9dcc4;
+	font-size: 1.3em;
+	background-color: #120c07d0;
+	border-top: 3dp #d9862b;
+	padding: 1em;
+}
+
+/* Upstream loading.rcss misspells this selector ("button-meny"), so the
+   Disconnect button was never placed: put it at the top left. */
+button-menu.disconnect {
+	position: absolute;
+	top: 24dp;
+	left: 24dp;
+	padding: 6dp 18dp;
+	font-family: Roboto Condensed;
+	font-weight: bold;
+	font-size: 15dp;
+	color: #e9dcc4;
+	background-color: #120c07d0;
+	border: 1dp #d9862b;
+}
+
+button-menu.disconnect:hover {
+	color: #120c07;
+	background-color: #d9862b;
+}
+
+progress {
+	image-color: #d9862b;
+}
+
+statusbox,
+percentage {
+	color: #e9dcc4;
+}
+
+infobox {
+	background-color: #120c07c8;
+	border-color: #d9862b;
+	color: #e9dcc4;
+}
+
+.serverlevelname {
+	font-family: Rye;
+	font-weight: normal;
+	color: #ffc766;
+}
+
+.servername {
+	font-size: 1.8em;
+}

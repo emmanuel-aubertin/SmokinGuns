@@ -1,0 +1,6 @@
+// Smokin' Guns draws its own in-game HUD. The only RmlUi HUD document is
+// the scoreboard, shown while +scores is held.
+units
+{
+	ui/ingame_scoreboard.rml
+}

@@ -1,0 +1,78 @@
+<rml>
+	<head>
+		<link type="text/rcss" href="/ui/shared/basics.rcss" />
+		<link type="text/template" href="/ui/shared/window.rml" />
+		<style>
+			/* TODO: find out why this is a subclass */
+			.levelshot {
+				width: 100%;
+			}
+			/* select and selectbox elements are implicit, but their styles must be explicitely written */
+			row#maplist dataselect,
+			row#maplist select,
+			input#hostname,
+			input#password {
+				width: 25em;
+			}
+			row#maplist selectbox {
+				max-height: 25em;
+				overflow-y: auto;
+			}
+		</style>
+		<script>
+			function MapMode(document)
+				local AsInput = Element.As.ElementFormControlInput
+				if AsInput(document:GetElementById("devmode")).checked
+				then
+					return 'execForm "devmap $map$ $layout$"'
+				end
+				return 'execForm "map $map$ $layout$"'
+			end
+
+			function OnLoad(document)
+				-- The engine's default name is "Unnamed <product> Server".
+				if Cvar.get("sv_hostname"):match("^Unnamed .* Server$") then
+					Cvar.set("sv_hostname", "Smokin' Guns server")
+				end
+				-- Native game modules (vm.*.type 2 or 3, as in a development build)
+				-- are cheat-protected settings: only devmap keeps them.
+				local native = (tonumber(Cvar.get("vm.sgame.type")) or 0) >= 2
+				Element.As.ElementFormControlInput(document:GetElementById("devmode")).checked = Cvar.get("vm.nacl.available") == "off" or native
+			end
+		</script>
+
+	</head>
+	<body template="window" id="createserver" onload="OnLoad(document)" onshow='Events.pushcmd("buildDS mapList")' style="width: 40em; margin: 15% auto auto auto;">
+		<h1><translate>Host a game</translate></h1>
+		<form onsubmit='Events.pushevent(MapMode(document), event)'>
+			<row>
+				<input type="text" cvar="sv_hostname" class="text" id="hostname"/>
+				<h3><translate>Hostname</translate></h3>
+			</row>
+
+			<row>
+				<input type="text" cvar="g_password" class="text" id="password"/>
+				<h3><translate>Password</translate></h3>
+			</row>
+
+			<row>
+				<input type="checkbox" id="devmode" style="margin-right:1em;"/>
+				<h3><translate>Developer mode (cheats on)</translate></h3>
+			</row>
+
+			<!-- Unvanquished building layouts don't exist in Smokin' Guns. The
+			     field stays, hidden and empty, because the start command uses it. -->
+			<row class="hidden">
+				<input type="text" class="text" id="layout" name="layout"/>
+			</row>
+
+			<row id="maplist">
+				<dataselect source="mapList.default" fields="mapName" valuefield="mapLoadName" name="map" />
+				<h3><translate>Map</translate></h3>
+			</row>
+
+			<input type="submit"><button class="primary"><translate>Start</translate></button></input>
+			<levelshot />
+		</form>
+	</body>
+</rml>

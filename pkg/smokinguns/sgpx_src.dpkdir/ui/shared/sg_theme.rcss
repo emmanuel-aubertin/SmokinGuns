@@ -1,0 +1,268 @@
+/* Smokin' Guns theme.
+ *
+ * Linked by the window templates (window.rml, window_unmovable.rml), so
+ * every window shares one look: dark wood panels, amber
+ * accents, Rye titles and Roboto Condensed text.
+ *
+ * Palette
+ *   panel      #120c07 (92%)   border  #6b4a2a   accent #d9862b
+ *   highlight  #ffc766         text    #e9dcc4   muted  #a8977c
+ *
+ * Every selector starts with "body" so it outranks basics.rcss and
+ * controls.rcss, which documents link after the template's styles.
+ */
+
+body window {
+	font-family: Roboto Condensed;
+	color: #e9dcc4;
+	font-effect: none;
+}
+
+body h1 {
+	font-family: Rye;
+	font-weight: normal;
+	font-size: 1.7em;
+	text-align: left;
+	color: #ffc766;
+	border-bottom: 1dp #6b4a2a;
+	padding-bottom: 0.25em;
+	margin-bottom: 0.6em;
+}
+
+body h2 {
+	font-family: Rye;
+	font-size: 1.3em;
+	color: #ffc766;
+}
+
+body h3 {
+	color: #e9dcc4;
+}
+
+body ilink {
+	color: #ffc766;
+}
+
+body ilink:hover {
+	color: #ffffff;
+}
+
+/* #### Windows #### */
+
+body window {
+	background-color: #120c07eb;
+	border: 1dp #6b4a2a;
+	border-top: 3dp #d9862b;
+}
+
+body closebutton {
+	decorator: image( /ui/assets/sg/close );
+	image-color: #d9862b;
+	opacity: 0.9;
+	top: 0.6em;
+	left: auto;
+	right: 0.6em;
+}
+
+/* #### Tabs #### */
+
+body tab {
+	color: #a8977c;
+	border-color: #00000000;
+}
+
+body tab:hover {
+	color: #e9dcc4;
+}
+
+body tab:selected {
+	color: #ffc766;
+	border-left: 2dp #d9862b;
+}
+
+/* #### Buttons #### */
+
+body button,
+body button-menu {
+	color: #e9dcc4;
+	background-color: #00000000;
+	border: 1dp #6b4a2a;
+	border-radius: 0;
+	text-align: center;
+}
+
+body button:hover,
+body button-menu:hover {
+	color: #ffc766;
+	border-color: #d9862b;
+	background-color: #d9862b26;
+}
+
+body button:active,
+body button-menu:active {
+	color: #ffffff;
+	background-color: #d9862b4d;
+}
+
+/* The main action of a window (Join, Start, Buy...). */
+body button.primary {
+	color: #1a1009;
+	font-weight: bold;
+	border-color: #d9862b;
+	background-color: #d9862b;
+}
+
+body button.primary:hover {
+	color: #000000;
+	background-color: #ffb24d;
+}
+
+/* #### Inputs #### */
+
+body colorinput,
+body dataselect,
+body select,
+body input.text {
+	color: #e9dcc4;
+	background-color: #00000080;
+	border: 1dp #6b4a2a;
+}
+
+body colorinput:hover,
+body dataselect:hover,
+body select:hover,
+body input.text:hover,
+body input.text:focus {
+	color: #ffffff;
+	border-color: #d9862b;
+}
+
+body dataselect selectbox,
+body select selectbox {
+	background-color: #1a120b;
+	border: 1dp #6b4a2a;
+}
+
+body dataselect selectbox option:nth-child(even),
+body select selectbox option:nth-child(even) {
+	background-color: #ffffff08;
+}
+
+body dataselect selectbox option:nth-child(odd),
+body select selectbox option:nth-child(odd) {
+	background-color: #00000000;
+}
+
+body dataselect selectbox option:hover,
+body select selectbox option:hover,
+body dataselect selectbox option:checked,
+body select selectbox option:checked {
+	color: #ffc766;
+	background-color: #d9862b40;
+}
+
+/* Amber triangle on the right, as tall as the box so it sits centred.
+ * "display: block" makes RmlUi honour the height: as an inline box the
+ * arrow took its line height and spilled out of small boxes. */
+body dataselect selectarrow,
+body select selectarrow {
+	display: block;
+	width: 1.5em;
+	height: 1.5em;
+	margin: 0;
+	decorator: image( /ui/assets/sg/select_arrow );
+}
+
+body dataselect:hover selectarrow,
+body select:hover selectarrow,
+body dataselect selectarrow:checked,
+body select selectarrow:checked {
+	decorator: image( /ui/assets/sg/select_arrow_hover );
+}
+
+/* Checkboxes and radio buttons: amber squares instead of the cyan images. */
+body input.checkbox,
+body input.radio,
+body input.checkbox:hover,
+body input.radio:hover,
+body input.checkbox:active,
+body input.radio:active {
+	decorator: none;
+	width: 0.9em;
+	height: 0.9em;
+	border: 1dp #6b4a2a;
+	background-color: #00000080;
+}
+
+body input.checkbox:hover,
+body input.radio:hover {
+	border-color: #d9862b;
+}
+
+body input.checkbox:checked,
+body input.radio:checked,
+body input.checkbox:checked:hover,
+body input.radio:checked:hover,
+body input.checkbox:checked:active,
+body input.radio:checked:active {
+	decorator: none;
+	border-color: #d9862b;
+	background-color: #d9862b;
+}
+
+body input.range slidertrack {
+	background: #6b4a2a66;
+}
+
+body input.range sliderbar {
+	background: #d9862b;
+}
+
+body input.range sliderbar:hover,
+body input.range sliderbar:active {
+	background: #ffc766;
+}
+
+body keybind {
+	color: #e9dcc4;
+}
+
+body keybind:hover {
+	color: #ffc766;
+}
+
+/* #### Lists #### */
+
+body datagridheader {
+	color: #a8977c;
+	border-bottom: 1dp #6b4a2a;
+}
+
+body datagridrow:nth-child(even) {
+	background-color: #ffffff08;
+}
+
+body datagridrow:nth-child(odd) {
+	background-color: #00000000;
+}
+
+body datagridrow:hover {
+	background-color: #d9862b26;
+}
+
+body datagridrow:selected {
+	color: #ffffff;
+	background-color: #d9862b59;
+}
+
+body scrollbarvertical sliderbar {
+	background-color: #6b4a2a;
+}
+
+body scrollbarvertical sliderbar:hover {
+	background-color: #d9862b;
+}
+
+body progress {
+	color: #d9862b;
+}

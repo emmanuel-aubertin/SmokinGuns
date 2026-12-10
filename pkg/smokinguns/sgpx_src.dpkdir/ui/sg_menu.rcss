@@ -1,0 +1,744 @@
+/* Smokin' Guns lobby (menu_main.rml).
+ *
+ * A row of tabs along the top over a full-screen view of the Alamo II
+ * saloon; each tab's page sits under it. Sizes are in dp, em and
+ * percentages only: Dæmon makes 1dp one pixel at 768 pixels of screen
+ * height, so the layout keeps its proportions from 4:3 to 21:9 and stays
+ * sharp on high-DPI screens.
+ *
+ * Palette (as in shared/sg_theme.rcss)
+ *   panel      #120c07 (85-92%)  border  #6b4a2a   accent #d9862b
+ *   highlight  #ffc766           text    #e9dcc4   muted  #a8977c
+ *   ink (on parchment)  #3a200c
+ */
+
+body.sg-menu {
+	width: 100%;
+	height: 100%;
+	/* Stay behind every other window (options, server setup...), as the
+	   Unvanquished main menu does in menu.rcss. */
+	z-index: -10;
+	font-family: Roboto Condensed;
+	font-size: 13dp;
+	color: #e9dcc4;
+	font-effect: none;
+	decorator: image( /ui/assets/sg/saloon cover center center );
+}
+
+.sg-hidden {
+	display: none;
+}
+
+/* ##### Shades over the scene ##### */
+
+.sg-shade-top,
+.sg-shade-left,
+.sg-shade-bottom,
+.sg-dim {
+	position: absolute;
+}
+
+.sg-shade-top {
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 120dp;
+	decorator: gradient( vertical #0b0704e6 #0b070400 );
+}
+
+.sg-shade-left {
+	left: 0;
+	top: 0;
+	width: 45%;
+	height: 100%;
+	decorator: gradient( horizontal #0b0704b0 #0b070400 );
+}
+
+.sg-shade-bottom {
+	left: 0;
+	bottom: 0;
+	width: 100%;
+	height: 40%;
+	decorator: gradient( vertical #0b070400 #0b0704d0 );
+}
+
+/* Every tab but the Saloon dims the scene behind its panels. */
+.sg-dim {
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	background-color: #0b0704a0;
+	opacity: 0;
+	transition: opacity 0.25s cubic-out;
+}
+
+body.sg-on-solo .sg-dim,
+body.sg-on-multi .sg-dim,
+body.sg-on-settings .sg-dim {
+	opacity: 1;
+}
+
+/* ##### Top bar ##### */
+
+.sg-topbar {
+	position: absolute;
+	left: 3%;
+	right: 3%;
+	top: 0;
+	height: 60dp;
+	border-bottom: 1dp #6b4a2a80;
+}
+
+/* RmlUi doesn't lay out an absolutely positioned flex box: the row sits
+   inside the positioned bar. */
+.sg-topbar-row {
+	display: flex;
+	align-items: center;
+	height: 60dp;
+}
+
+.sg-brand {
+	width: 120dp;
+	height: 47dp;
+	margin-right: 22dp;
+	decorator: image( /ui/assets/sg/logo contain left center );
+}
+
+.sg-maintab {
+	height: 60dp;
+	line-height: 60dp;
+	padding: 0 16dp;
+	font-weight: bold;
+	font-size: 16dp;
+	text-transform: uppercase;
+	color: #c9b99a;
+	border-bottom: 3dp #00000000;
+	transition: color 0.15s;
+}
+
+.sg-maintab:hover {
+	color: #ffffff;
+}
+
+.sg-maintab.sg-active {
+	color: #ffc766;
+	border-bottom-color: #d9862b;
+}
+
+.sg-topbar-space {
+	flex: 1;
+}
+
+/* Flex items can't be flex boxes in this RmlUi: plain lines of text. */
+.sg-player,
+.sg-iconbutton {
+	white-space: nowrap;
+	height: 32dp;
+	line-height: 32dp;
+	padding: 0 12dp;
+	margin-left: 8dp;
+	font-size: 13dp;
+	color: #e9dcc4;
+	border: 1dp #6b4a2a;
+	background-color: #120c07b0;
+}
+
+.sg-player:hover,
+.sg-iconbutton:hover {
+	color: #ffc766;
+	border-color: #d9862b;
+}
+
+.sg-player .material-icon,
+.sg-iconbutton .material-icon {
+	font-size: 16dp;
+	color: #d9862b;
+	margin: 0 4dp 0 0;
+}
+
+/* ##### Pages ##### */
+
+.sg-page {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 60dp;
+	bottom: 0;
+}
+
+.sg-panel {
+	position: absolute;
+	padding: 18dp 20dp;
+	background-color: #120c07e0;
+	border: 1dp #6b4a2a;
+	border-top: 3dp #d9862b;
+}
+
+.sg-panel-title {
+	display: block;
+	font-family: Rye;
+	font-size: 22dp;
+	color: #ffc766;
+	margin-bottom: 12dp;
+}
+
+/* ##### Saloon: wanted poster ##### */
+
+.sg-wanted {
+	position: absolute;
+	left: 4%;
+	top: 36dp;
+	width: 200dp;
+	height: 266dp;
+	padding: 36dp 20dp 0 20dp;
+	text-align: center;
+	color: #3a200c;
+	decorator: image( /ui/assets/sg/wanted );
+}
+
+.sg-wanted-title {
+	font-family: Rye;
+	font-size: 38dp;
+	line-height: 42dp;
+	text-transform: uppercase;
+}
+
+.sg-wanted-rule {
+	height: 0;
+	margin: 8dp 6dp;
+	border-top: 2dp #3a200c99;
+}
+
+.sg-wanted-sub {
+	font-family: Rye;
+	font-size: 12dp;
+	text-transform: uppercase;
+	color: #5a3414;
+}
+
+.sg-wanted-name {
+	height: 92dp;
+	padding-top: 16dp;
+	font-family: Rye;
+	font-size: 22dp;
+	line-height: 28dp;
+	overflow: hidden;
+}
+
+.sg-wanted-hint {
+	font-size: 11dp;
+	color: #5a3414;
+	opacity: 0.55;
+	transition: opacity 0.2s;
+}
+
+.sg-wanted:hover .sg-wanted-hint {
+	opacity: 1;
+}
+
+/* ##### Saloon: what Play starts, and the Play button ##### */
+
+.sg-launch {
+	position: absolute;
+	left: 4%;
+	bottom: 8%;
+	width: 330dp;
+}
+
+.sg-modecard {
+	position: relative;
+	height: 54dp;
+	padding: 9dp 12dp 9dp 106dp;
+	margin-bottom: 8dp;
+	background-color: #120c07d9;
+	border: 1dp #6b4a2a;
+	border-left: 3dp #d9862b;
+}
+
+.sg-modecard:hover {
+	border-color: #d9862b;
+	background-color: #1e140bdd;
+}
+
+.sg-modecard-thumb {
+	position: absolute;
+	left: 9dp;
+	top: 9dp;
+	width: 86dp;
+	height: 48dp;
+}
+
+.sg-modecard-label {
+	font-size: 11dp;
+	font-weight: bold;
+	text-transform: uppercase;
+	color: #d9862b;
+}
+
+.sg-modecard-map {
+	font-family: Rye;
+	font-size: 17dp;
+	color: #ffc766;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+.sg-modecard-details {
+	font-size: 12dp;
+	color: #a8977c;
+	white-space: nowrap;
+}
+
+.sg-play {
+	height: 66dp;
+	line-height: 66dp;
+	text-align: center;
+	font-family: Rye;
+	font-size: 32dp;
+	color: #1a1009;
+	background-color: #d9862b;
+	border: 1dp #ffc766;
+	transition: background-color 0.15s;
+}
+
+.sg-play:hover {
+	color: #000000;
+	background-color: #ffb24d;
+}
+
+.sg-play:active {
+	background-color: #c2741f;
+}
+
+/* ##### Saloon: notices ##### */
+
+.sg-board {
+	position: absolute;
+	right: 4%;
+	bottom: 8%;
+	width: 290dp;
+}
+
+.sg-board-title {
+	font-family: Rye;
+	font-size: 16dp;
+	color: #ffc766;
+	margin-bottom: 6dp;
+}
+
+.sg-notice {
+	padding: 9dp 12dp;
+	margin-bottom: 6dp;
+	background-color: #120c07c8;
+	border-left: 3dp #6b4a2a;
+}
+
+.sg-notice:hover {
+	border-left-color: #d9862b;
+	background-color: #1e140bdd;
+}
+
+.sg-notice-head {
+	font-weight: bold;
+	font-size: 14dp;
+	color: #e9dcc4;
+}
+
+.sg-notice-text {
+	font-size: 12dp;
+	color: #a8977c;
+}
+
+/* ##### Solo: map grid ##### */
+
+.sg-solo-list {
+	left: 4%;
+	right: 39%;
+	top: 22dp;
+	bottom: 7%;
+}
+
+.sg-mapgrid {
+	position: absolute;
+	left: 14dp;
+	right: 8dp;
+	top: 60dp;
+	bottom: 14dp;
+	overflow-y: auto;
+}
+
+.sg-mapcard {
+	position: relative;
+	float: left;
+	box-sizing: border-box;
+	width: 31.3%;
+	margin: 0 1% 2% 1%;
+	border: 2dp #00000000;
+	background-color: #000000;
+}
+
+.sg-mapcard img {
+	display: block;
+	width: 100%;
+	opacity: 0.8;
+	transition: opacity 0.15s;
+}
+
+.sg-mapcard:hover img,
+.sg-mapcard.sg-active img {
+	opacity: 1;
+}
+
+.sg-mapcard:hover {
+	border-color: #6b4a2a;
+}
+
+.sg-mapcard.sg-active {
+	border-color: #d9862b;
+}
+
+.sg-mapcard-label {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	padding: 16dp 8dp 5dp 8dp;
+	decorator: gradient( vertical #0b070400 #0b0704e6 );
+}
+
+.sg-mapcard-name {
+	font-family: Rye;
+	font-size: 14dp;
+	color: #ffc766;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+.sg-mapcard-tags {
+	font-size: 10dp;
+}
+
+/* Scroll bars: a thin wooden rail with an amber grip. */
+.sg-menu scrollbarvertical {
+	width: 6dp;
+	margin-left: 4dp;
+}
+
+.sg-menu scrollbarvertical slidertrack {
+	background-color: #6b4a2a40;
+}
+
+.sg-menu scrollbarvertical sliderbar {
+	width: 6dp;
+	min-height: 30dp;
+	decorator: none;
+	background-color: #6b4a2a;
+}
+
+.sg-menu scrollbarvertical sliderbar:hover,
+.sg-menu scrollbarvertical sliderbar:active {
+	background-color: #d9862b;
+}
+
+.sg-menu scrollbarvertical sliderarrowdec,
+.sg-menu scrollbarvertical sliderarrowinc {
+	width: 0;
+	height: 0;
+	decorator: none;
+}
+
+.sg-tag {
+	margin-right: 4dp;
+	padding: 0 4dp;
+	color: #e9dcc4;
+	border: 1dp #a8977c80;
+}
+
+/* ##### Solo: chosen map and settings ##### */
+
+.sg-solo-detail {
+	right: 4%;
+	top: 22dp;
+	bottom: 7%;
+	width: 31%;
+}
+
+/* As tall as a share of the panel, so the settings and Start fit on any
+   screen shape; the levelshot is cropped to fill it. */
+.sg-solo-shot {
+	height: 36%;
+	border: 1dp #6b4a2a;
+}
+
+.sg-solo-name {
+	margin-top: 10dp;
+	font-family: Rye;
+	font-size: 24dp;
+	color: #ffc766;
+}
+
+.sg-solo-author {
+	font-size: 12dp;
+	color: #a8977c;
+}
+
+.sg-field {
+	margin-top: 14dp;
+	margin-bottom: 6dp;
+	font-size: 11dp;
+	font-weight: bold;
+	text-transform: uppercase;
+	color: #a8977c;
+}
+
+.sg-chips {
+	display: flex;
+	flex-wrap: wrap;
+}
+
+.sg-chip {
+	padding: 5dp 12dp;
+	margin: 0 6dp 6dp 0;
+	font-size: 13dp;
+	color: #e9dcc4;
+	border: 1dp #6b4a2a;
+	background-color: #00000060;
+}
+
+.sg-chip.sg-small {
+	width: 22dp;
+	text-align: center;
+}
+
+.sg-chip:hover {
+	color: #ffc766;
+	border-color: #d9862b;
+}
+
+.sg-chip.sg-active {
+	color: #1a1009;
+	font-weight: bold;
+	border-color: #d9862b;
+	background-color: #d9862b;
+}
+
+.sg-chip.sg-disabled,
+.sg-chip.sg-disabled:hover,
+#solo-bots.sg-disabled .sg-chip {
+	color: #6b5b48;
+	border-color: #3a2a1a;
+	background-color: #00000040;
+}
+
+.sg-play-panel {
+	position: absolute;
+	left: 20dp;
+	right: 20dp;
+	bottom: 18dp;
+	height: 54dp;
+	line-height: 54dp;
+	font-size: 26dp;
+}
+
+/* ##### Multiplayer: server list ##### */
+
+.sg-servers {
+	left: 4%;
+	right: 4%;
+	top: 22dp;
+	bottom: 7%;
+}
+
+.sg-servers-head {
+	display: block;
+	height: 40dp;
+}
+
+.sg-servers-head .sg-panel-title {
+	float: left;
+}
+
+.sg-subtabs {
+	float: right;
+}
+
+.sg-subtab {
+	display: inline-block;
+	padding: 5dp 12dp;
+	margin-left: 4dp;
+	font-size: 13dp;
+	color: #a8977c;
+	border-bottom: 2dp #00000000;
+}
+
+.sg-subtab:hover {
+	color: #e9dcc4;
+}
+
+.sg-subtab.sg-active {
+	color: #ffc766;
+	border-bottom-color: #d9862b;
+}
+
+.sg-servers datagrid {
+	display: block;
+	position: absolute;
+	left: 20dp;
+	right: 20dp;
+	top: 70dp;
+	bottom: 62dp;
+}
+
+.sg-servers datagrid.sg-hidden {
+	display: none;
+}
+
+.sg-servers datagridheader {
+	margin-top: 0;
+	padding-bottom: 6dp;
+	border-bottom: 1dp #6b4a2a;
+	font-size: 12dp;
+	color: #a8977c;
+}
+
+.sg-servers datagridheader ilink {
+	color: #a8977c;
+}
+
+.sg-servers datagridheader ilink:hover {
+	color: #ffc766;
+}
+
+.sg-servers datagridbody {
+	overflow-y: auto;
+}
+
+.sg-servers datagridcell {
+	padding: 6dp 4dp;
+	overflow: hidden;
+	white-space: nowrap;
+}
+
+.sg-servers datagridrow:nth-child(even) {
+	background-color: #ffffff08;
+}
+
+.sg-servers datagridrow:nth-child(odd) {
+	background-color: #00000000;
+}
+
+.sg-servers datagridrow:hover {
+	background-color: #d9862b26;
+}
+
+.sg-servers datagridrow:selected {
+	background-color: #d9862b59;
+	color: #ffffff;
+}
+
+.sg-servers-bar {
+	position: absolute;
+	left: 20dp;
+	right: 20dp;
+	bottom: 16dp;
+	height: 34dp;
+}
+
+.sg-servers-bar .sg-status {
+	float: left;
+	padding-top: 8dp;
+	font-size: 12dp;
+	color: #a8977c;
+}
+
+.sg-button {
+	float: right;
+	margin-left: 8dp;
+	padding: 7dp 18dp;
+	font-size: 14dp;
+	color: #e9dcc4;
+	border: 1dp #6b4a2a;
+	background-color: #00000000;
+}
+
+.sg-button:hover {
+	color: #ffc766;
+	border-color: #d9862b;
+}
+
+.sg-button.sg-primary {
+	color: #1a1009;
+	font-weight: bold;
+	border-color: #d9862b;
+	background-color: #d9862b;
+}
+
+.sg-button.sg-primary:hover {
+	color: #000000;
+	background-color: #ffb24d;
+}
+
+/* ##### Settings ##### */
+
+.sg-settings {
+	position: absolute;
+	left: 4%;
+	top: 22dp;
+	width: 62%;
+}
+
+.sg-settings-grid {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	align-content: flex-start;
+}
+
+.sg-setting {
+	width: 200dp;
+	height: 112dp;
+	padding: 16dp 18dp;
+	margin: 0 12dp 12dp 0;
+	background-color: #120c07e0;
+	border: 1dp #6b4a2a;
+	border-top: 3dp #6b4a2a;
+	transition: border-color 0.15s;
+}
+
+.sg-setting:hover {
+	border-color: #d9862b;
+	background-color: #1e140be6;
+}
+
+.sg-setting-icon {
+	display: block;
+	margin: 0;
+	font-size: 28dp;
+	line-height: 32dp;
+	color: #d9862b;
+	height: 32dp;
+}
+
+.sg-setting-name {
+	margin-top: 8dp;
+	font-family: Rye;
+	font-size: 17dp;
+	color: #ffc766;
+}
+
+.sg-setting-text {
+	margin-top: 4dp;
+	font-size: 12dp;
+	color: #a8977c;
+}
+
+/* ##### Footer ##### */
+
+.sg-footer {
+	position: absolute;
+	right: 4%;
+	bottom: 2.5%;
+	font-size: 11dp;
+	color: #a8977c;
+}

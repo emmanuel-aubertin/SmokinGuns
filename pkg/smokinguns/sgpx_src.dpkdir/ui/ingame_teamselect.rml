@@ -1,0 +1,35 @@
+<rml>
+<head>
+	<link type="text/rcss" href="/ui/shared/basics.rcss" />
+	<link type="text/rcss" href="/ui/shared/sg_theme.rcss" />
+	<link type="text/rcss" href="sg_ingame.rcss" />
+	<script src="lua/util.lua"></script>
+</head>
+
+<!-- Choose a side: Lawmen (red) or Outlaws (blue), as in Smokin' Guns 1.1.
+     Until the SG game code is ported, the buttons join Unvanquished's teams:
+     Lawmen = humans, Outlaws = aliens. -->
+<body id="ingame_teamselect" class="sg-teams" onkeydown="detectEscape(event, document)">
+	<div class="sg-panel">
+		<h1><translate>Choose a side</translate></h1>
+
+		<div class="sg-team sg-lawmen" onclick='Events.pushcmd("hide ingame_teamselect; exec team red")'>
+			<div class="sg-teamname"><translate>Lawmen</translate></div>
+			<p><translate>Wear the star and keep the peace.</translate></p>
+			<p><translate>In Bank Robbery, one side robs the bank and the other defends it. The server decides who does what.</translate></p>
+		</div>
+
+		<div class="sg-team sg-outlaws" onclick='Events.pushcmd("hide ingame_teamselect; exec team blue")'>
+			<div class="sg-teamname"><translate>Outlaws</translate></div>
+			<p><translate>Ride hard and take what you can.</translate></p>
+			<p><translate>Money from kills and robberies buys better guns at the store.</translate></p>
+		</div>
+
+		<div class="sg-teambar">
+			<div class="sg-hint"><translate>Click a side to join it.</translate></div>
+			<div class="sg-btn" onclick='Events.pushcmd("hide ingame_teamselect; exec team spectator")'><translate>Spectate</translate></div>
+			<div class="sg-btn sg-primary" onclick='Events.pushcmd("hide ingame_teamselect; exec team auto")'><translate>Auto-pick</translate></div>
+		</div>
+	</div>
+</body>
+</rml>

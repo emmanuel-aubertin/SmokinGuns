@@ -1,0 +1,34 @@
+# Smokin' Guns menus (RmlUi)
+
+Menus, loading screens, store and scoreboard, drawn with Dæmon's RmlUi
+layer (`code/cgame/cg_rocket*.cpp`, `code/cgame/rocket/`). The documents
+are loaded from `rocket.txt` (menus) and `rockethud.txt` (scoreboard).
+The "main" list in `rocket.txt` must follow `rocketMenuType_t` in
+`code/cgame/cg_rocket_local.h`.
+
+They come from the Smokin' Guns menus written on top of Unvanquished 0.56.2
+(the `SmokinGuns-Daemon` repository), moved here with these SG changes:
+
+- `ingame_teamselect.rml`: `team red` (Lawmen) / `team blue` (Outlaws).
+- `menu_ingame.rml`: no Unvanquished votes, server settings, bots or pause.
+- `sg_store.rml`: sends `+button8`/`-button8` (SG's buy-menu button) when it
+  opens and closes; items are bought with SG's `buy <classname>`.
+- `ingame_scoreboard.rml`: two team lists in team modes, one list in
+  deathmatch and duel (`ui_teamgame`, set by the cgame).
+- `lua/sg_lobby.lua`: Play sets `g_gametype` and `bot_minplayers`.
+
+## Sources and licences
+
+| Files | Source | Licence |
+|---|---|---|
+| `*.rml`, `*.rcss`, `shared/`, `lua/sg_lobby.lua` | Unvanquished 0.56.2's menus, reworked for SG | CC BY-SA 2.5 (`COPYING-Unvanquished.txt`) |
+| `lua/util.lua` | Unvanquished 0.56.2 | BSD (in the file) |
+| `assets/widgets/`, `assets/circlemenu/`, `assets/cursor.png` | Unvanquished 0.56.2 | CC BY-SA 2.5 |
+| `assets/icons/` | Unvanquished 0.56.2 | GPL (`assets/icons/LICENSE.md`) |
+| `assets/sg/logo.png`, `background.jpg`, `saloon.jpg`, `maps/`, `store/` | SG 1.1 game data (`sg_pak0.pk3`, `included_fanpak0.pk3`), converted or rendered from SG maps | SG game data; check before any store release |
+| `assets/sg/close.png`, `select_arrow*.png`, `wanted.png` | Drawn for this port | Same as the port |
+| `../scripts/ui-colors.shader` | Unvanquished 0.56.2 (`gfx/colors/white`, used by RmlUi) | CC BY-SA 2.5 |
+| `../fonts/Rye-Regular.ttf` | Google Fonts, Sorkin Type Co | SIL OFL 1.1 (`../fonts/Rye-OFL.txt`) |
+| `../fonts/Roboto*.ttf`, `MaterialIcons-Regular.ttf` | Google, via Unvanquished 0.56.2 | Apache 2.0 |
+| `../fonts/DejaVuSansCondensed.ttf` | DejaVu fonts, via Unvanquished 0.56.2 | Bitstream Vera / DejaVu licence |
+| `../fonts/fontawesome-webfont.ttf` | Font Awesome 4, via Unvanquished 0.56.2 | SIL OFL 1.1 |

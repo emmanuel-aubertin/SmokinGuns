@@ -1,0 +1,191 @@
+<rml>
+	<head>
+		<link type="text/rcss" href="/ui/shared/basics.rcss" />
+		<link type="text/rcss" href="/ui/shared/datagrid.rcss" />
+		<link type="text/rcss" href="sg_menu.rcss" />
+		<script src="lua/sg_lobby.lua"></script>
+	</head>
+
+	<!-- Smokin' Guns lobby: tabs along the top (Saloon, Solo, Multiplayer,
+	     Settings) over a view of the saloon in Alamo II. The Saloon tab has
+	     the player's wanted poster and the Play button; the logic is in
+	     lua/sg_lobby.lua. -->
+	<body id="menu_main" class="sg-menu sg-on-saloon" nohide onload="SGLobby.Init(document)" onshow="SGLobby.OnShow(document)">
+		<div class="sg-shade-top" />
+		<div class="sg-shade-left" />
+		<div class="sg-shade-bottom" />
+		<div class="sg-dim" />
+
+		<!-- ##### Top bar ##### -->
+		<div class="sg-topbar"><div class="sg-topbar-row">
+			<div class="sg-brand" onclick="SGLobby.Tab(document, 'saloon')" />
+			<div class="sg-maintab sg-active" id="tab-saloon" onclick="SGLobby.Tab(document, 'saloon')"><translate>Saloon</translate></div>
+			<div class="sg-maintab" id="tab-solo" onclick="SGLobby.Tab(document, 'solo')"><translate>Solo</translate></div>
+			<div class="sg-maintab" id="tab-multi" onclick="SGLobby.Tab(document, 'multi')"><translate>Multiplayer</translate></div>
+			<div class="sg-maintab" id="tab-settings" onclick="SGLobby.Tab(document, 'settings')"><translate>Settings</translate></div>
+			<div class="sg-topbar-space" />
+			<div class="sg-player" onclick='Events.pushcmd("show options_player")'>
+				<span class="material-icon"></span>
+				<inlinecvar cvar="name" quake="" />
+			</div>
+			<div class="sg-iconbutton" onclick='Cmd.exec("quit")'>
+				<span class="material-icon"></span>
+				<translate>Quit</translate>
+			</div>
+		</div></div>
+
+		<!-- ##### Saloon ##### -->
+		<div class="sg-page" id="page-saloon">
+			<div class="sg-wanted" onclick='Events.pushcmd("show options_player")'>
+				<div class="sg-wanted-title"><translate>Wanted</translate></div>
+				<div class="sg-wanted-rule" />
+				<div class="sg-wanted-sub"><translate>Dead or alive</translate></div>
+				<div class="sg-wanted-name" id="wanted-name" />
+				<div class="sg-wanted-rule" />
+				<div class="sg-wanted-hint"><translate>Click to change your name</translate></div>
+			</div>
+
+			<div class="sg-launch">
+				<div class="sg-modecard" onclick="SGLobby.Tab(document, 'solo')">
+					<img class="sg-modecard-thumb" id="launch-thumb" src="/ui/assets/sg/maps/alamo_2" />
+					<div class="sg-modecard-label"><translate>Solo practice</translate></div>
+					<div class="sg-modecard-map" id="launch-map" />
+					<div class="sg-modecard-details" id="launch-details" />
+				</div>
+				<div class="sg-play" id="play" onclick="SGLobby.Play(document)"><translate>Play</translate></div>
+			</div>
+
+			<div class="sg-board">
+				<div class="sg-board-title"><translate>Notices</translate></div>
+				<div class="sg-notice" onclick="SGLobby.Tab(document, 'multi')">
+					<div class="sg-notice-head"><translate>Ride with others</translate></div>
+					<div class="sg-notice-text"><translate>Find a server on the Multiplayer tab, or host your own.</translate></div>
+				</div>
+				<div class="sg-notice" onclick="SGLobby.Tab(document, 'solo')">
+					<div class="sg-notice-head"><translate>Practice alone</translate></div>
+					<div class="sg-notice-text"><translate>Pick any Smokin' Guns 1.1 map on the Solo tab.</translate></div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ##### Solo ##### -->
+		<div class="sg-page sg-hidden" id="page-solo">
+			<div class="sg-panel sg-solo-list">
+				<div class="sg-panel-title"><translate>Choose a map</translate></div>
+				<div class="sg-mapgrid" id="solo-maps" />
+			</div>
+
+			<div class="sg-panel sg-solo-detail">
+				<div class="sg-solo-shot" id="solo-shot" />
+				<div class="sg-solo-name" id="solo-name" />
+				<div class="sg-solo-author" id="solo-author" />
+
+				<div class="sg-field"><translate>Mode</translate></div>
+				<div class="sg-chips">
+					<div class="sg-chip" id="mode-dm" onclick="SGLobby.PickMode(document, 'dm')"><translate>Deathmatch</translate></div>
+					<div class="sg-chip" id="mode-br" onclick="SGLobby.PickMode(document, 'br')"><translate>Bank Robbery</translate></div>
+					<div class="sg-chip" id="mode-du" onclick="SGLobby.PickMode(document, 'du')"><translate>Duel</translate></div>
+				</div>
+
+				<div id="solo-bots">
+					<div class="sg-field"><translate>Bots a side</translate></div>
+					<div class="sg-chips">
+						<div class="sg-chip sg-small" id="bots-0" onclick="SGLobby.PickBots(document, 0)">0</div>
+						<div class="sg-chip sg-small" id="bots-1" onclick="SGLobby.PickBots(document, 1)">1</div>
+						<div class="sg-chip sg-small" id="bots-2" onclick="SGLobby.PickBots(document, 2)">2</div>
+						<div class="sg-chip sg-small" id="bots-3" onclick="SGLobby.PickBots(document, 3)">3</div>
+						<div class="sg-chip sg-small" id="bots-4" onclick="SGLobby.PickBots(document, 4)">4</div>
+						<div class="sg-chip sg-small" id="bots-6" onclick="SGLobby.PickBots(document, 6)">6</div>
+					</div>
+				</div>
+
+				<div class="sg-field"><translate>Time limit (minutes)</translate></div>
+				<div class="sg-chips">
+					<div class="sg-chip sg-small" id="time-5" onclick="SGLobby.PickTime(document, 5)">5</div>
+					<div class="sg-chip sg-small" id="time-10" onclick="SGLobby.PickTime(document, 10)">10</div>
+					<div class="sg-chip sg-small" id="time-15" onclick="SGLobby.PickTime(document, 15)">15</div>
+					<div class="sg-chip sg-small" id="time-20" onclick="SGLobby.PickTime(document, 20)">20</div>
+					<div class="sg-chip sg-small" id="time-30" onclick="SGLobby.PickTime(document, 30)">30</div>
+				</div>
+
+				<div class="sg-play sg-play-panel" id="solo-start" onclick="SGLobby.Play(document)"><translate>Start</translate></div>
+			</div>
+		</div>
+
+		<!-- ##### Multiplayer ##### -->
+		<div class="sg-page sg-hidden" id="page-multi">
+			<div class="sg-panel sg-servers">
+				<div class="sg-servers-head">
+					<div class="sg-panel-title"><translate>Servers</translate></div>
+					<div class="sg-subtabs">
+						<div class="sg-subtab sg-active" id="net-internet" onclick="SGLobby.Net(document, 'internet')"><translate>Internet</translate></div>
+						<div class="sg-subtab" id="net-local" onclick="SGLobby.Net(document, 'local')"><translate>LAN</translate></div>
+					</div>
+				</div>
+
+				<datagrid id="servers-internet" source="server_browser.internet">
+					<col fields="name" width="52%" class="name"><ilink onclick="SGLobby.Sort('name')"><translate>Server</translate></ilink></col>
+					<col fields="map" width="20%" class="map"><ilink onclick="SGLobby.Sort('map')"><translate>Map</translate></ilink></col>
+					<col fields="players,bots,maxClients" width="17%" formatter="ServerPlayers" class="players"><ilink onclick="SGLobby.Sort('players')"><translate>Players</translate></ilink></col>
+					<col fields="ping" width="10%" formatter="ServerPing" class="ping"><ilink onclick="SGLobby.Sort('ping')"><translate>Ping</translate></ilink></col>
+				</datagrid>
+				<datagrid id="servers-local" class="sg-hidden" source="server_browser.local">
+					<col fields="name" width="52%" class="name"><ilink onclick="SGLobby.Sort('name')"><translate>Server</translate></ilink></col>
+					<col fields="map" width="20%" class="map"><ilink onclick="SGLobby.Sort('map')"><translate>Map</translate></ilink></col>
+					<col fields="players,bots,maxClients" width="17%" formatter="ServerPlayers" class="players"><ilink onclick="SGLobby.Sort('players')"><translate>Players</translate></ilink></col>
+					<col fields="ping" width="10%" formatter="ServerPing" class="ping"><ilink onclick="SGLobby.Sort('ping')"><translate>Ping</translate></ilink></col>
+				</datagrid>
+
+				<div class="sg-servers-bar">
+					<div class="sg-status"><translate>Click to select, double-click to join.</translate></div>
+					<button class="sg-button sg-primary" onclick="SGLobby.Join()"><translate>Join</translate></button>
+					<button class="sg-button" onclick="SGLobby.Refresh()"><translate>Refresh</translate></button>
+					<button class="sg-button" onclick='Events.pushcmd("show createserver")'><translate>Host a game</translate></button>
+				</div>
+			</div>
+		</div>
+
+		<!-- ##### Settings ##### -->
+		<div class="sg-page sg-hidden" id="page-settings">
+			<div class="sg-settings"><div class="sg-settings-grid">
+				<div class="sg-setting" onclick='Events.pushcmd("show options_player")'>
+					<div class="sg-setting-icon material-icon"></div>
+					<div class="sg-setting-name"><translate>Player</translate></div>
+					<div class="sg-setting-text"><translate>Name, language and identity.</translate></div>
+				</div>
+				<div class="sg-setting" onclick='Events.pushcmd("show options_graphics")'>
+					<div class="sg-setting-icon material-icon"></div>
+					<div class="sg-setting-name"><translate>Graphics</translate></div>
+					<div class="sg-setting-text"><translate>Resolution, presets, lighting and effects.</translate></div>
+				</div>
+				<div class="sg-setting" onclick='Events.pushcmd("show options_sound")'>
+					<div class="sg-setting-icon material-icon"></div>
+					<div class="sg-setting-name"><translate>Sound</translate></div>
+					<div class="sg-setting-text"><translate>Volume, music and voice.</translate></div>
+				</div>
+				<div class="sg-setting" onclick='Events.pushcmd("show options_keys")'>
+					<div class="sg-setting-icon material-icon"></div>
+					<div class="sg-setting-name"><translate>Key bindings</translate></div>
+					<div class="sg-setting-text"><translate>Movement, weapons and chat keys.</translate></div>
+				</div>
+				<div class="sg-setting" onclick='Events.pushcmd("show options_mouse")'>
+					<div class="sg-setting-icon material-icon"></div>
+					<div class="sg-setting-name"><translate>Mouse and aiming</translate></div>
+					<div class="sg-setting-text"><translate>Sensitivity, acceleration and field of view.</translate></div>
+				</div>
+				<div class="sg-setting" onclick='Events.pushcmd("show options_movements_cosmetic")'>
+					<div class="sg-setting-icon material-icon"></div>
+					<div class="sg-setting-name"><translate>Movement and cosmetic</translate></div>
+					<div class="sg-setting-text"><translate>How you move and look in game.</translate></div>
+				</div>
+				<div class="sg-setting" onclick='Events.pushcmd("show options_ui")'>
+					<div class="sg-setting-icon material-icon"></div>
+					<div class="sg-setting-name"><translate>User interface and HUD</translate></div>
+					<div class="sg-setting-text"><translate>Crosshair, HUD and chat.</translate></div>
+				</div>
+			</div></div>
+		</div>
+
+		<div class="sg-footer"><translate>Smokin' Guns on the Dæmon engine</translate> · <version/></div>
+	</body>
+</rml>
