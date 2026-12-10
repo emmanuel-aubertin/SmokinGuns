@@ -44,13 +44,18 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /** Default base package */
 #define DEFAULT_BASE_PAK    PRODUCT_NAME_LOWER
 
-/** URI scheme and server browser filter */
-#define GAMENAME_STRING     "unv"
-#define GAMENAME_FOR_MASTER PRODUCT_NAME_UPPER
+/** URI scheme and server browser filter.
+ * Smokin' Guns: its own name, so the server browser ignores Unvanquished
+ * servers (the client drops servers whose "gamename" differs). */
+#define GAMENAME_STRING     "smokinguns"
+#define GAMENAME_FOR_MASTER "SMOKINGUNS"
 
 #define MAX_MASTER_SERVERS  5
-#define MASTER1_SERVER_NAME "master.unvanquished.net"
-#define MASTER2_SERVER_NAME "master2.unvanquished.net"
+/* Smokin' Guns has no master server for Dæmon yet. Leave these empty so SG
+ * servers don't announce themselves on Unvanquished's masters; set
+ * sv_master1 / cl_master1 by hand to test one. */
+#define MASTER1_SERVER_NAME ""
+#define MASTER2_SERVER_NAME ""
 #define MASTER3_SERVER_NAME ""
 #define MASTER4_SERVER_NAME ""
 #define MASTER5_SERVER_NAME ""
