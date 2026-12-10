@@ -32,7 +32,42 @@ CG_AdjustFrom640
 Adjusted for resolution and screen aspect ratio
 ================
 */
+// When set, 640x480 coordinates are scaled by the same factor on both axes
+// and offset, instead of being stretched to the screen (see
+// CG_BeginUniform640).
+static struct {
+	qboolean	active;
+	float		scale, x, y;
+} uniform640;
+
+/*
+================
+CG_BeginUniform640
+
+Until CG_EndUniform640, draw 640x480 coordinates without stretching:
+virtual (0, 0) lands on screen pixel (x, y) and one virtual unit is
+"scale" screen pixels on both axes.
+================
+*/
+void CG_BeginUniform640( float scale, float x, float y ) {
+	uniform640.active = qtrue;
+	uniform640.scale = scale;
+	uniform640.x = x;
+	uniform640.y = y;
+}
+
+void CG_EndUniform640( void ) {
+	uniform640.active = qfalse;
+}
+
 void CG_AdjustFrom640( float *x, float *y, float *w, float *h ) {
+	if ( uniform640.active ) {
+		*x = uniform640.x + *x * uniform640.scale;
+		*y = uniform640.y + *y * uniform640.scale;
+		*w *= uniform640.scale;
+		*h *= uniform640.scale;
+		return;
+	}
 #if 0
 	// adjust for wide screens
 	if ( cgs.glconfig.vidWidth * 480 > cgs.glconfig.vidHeight * 640 ) {

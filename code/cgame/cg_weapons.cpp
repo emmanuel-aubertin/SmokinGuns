@@ -1096,7 +1096,31 @@ CG_DrawWeaponSelect
 #define AMMO_SHELL_WIDTH	14.5
 #define AMMO_HEIGHT				4.5
 
+static void CG_DrawWeaponSelectFields( void );
+
+/*
+===================
+CG_DrawWeaponSelect
+
+The selector was laid out for a 4:3 screen, from the top-left corner. It's
+now drawn unstretched, centred, and a little smaller, so the tallest column
+(rifles, shotguns and the Gatling) and the name under it stay above the HUD.
+===================
+*/
+#define WEAPONSELECT_SCALE	0.86f
+#define WEAPONSELECT_TOP	6.0f
+
 void CG_DrawWeaponSelect( void ) {
+	float scale = cgs.screenYScale * WEAPONSELECT_SCALE;
+	float width = ( WPS_NUM_ITEMS - 1 ) * FIELD_WIDTH * scale;
+
+	CG_BeginUniform640( scale, ( cgs.glconfig.vidWidth - width ) * 0.5f,
+		WEAPONSELECT_TOP * cgs.screenYScale );
+	CG_DrawWeaponSelectFields();
+	CG_EndUniform640();
+}
+
+static void CG_DrawWeaponSelectFields( void ) {
 
 	vec4_t	color2[4] = {
 		{1.0f, 1.0f, 1.0f, 0.5f},
@@ -1410,8 +1434,9 @@ void CG_DrawWeaponSelect( void ) {
 			name = cg_weapons[ cg.markedweapon ].item->pickup_name;
 
 		if ( name ) {
+			// centred under the column
 			w = CG_DrawStrlen( name ) * BIGCHAR_WIDTH;
-			CG_DrawBigStringColor(x, y, name, color2[0]);
+			CG_DrawBigStringColor(x + ( FIELD_WIDTH - w ) / 2, y + 4, name, color2[0]);
 		}
 	}
 }
