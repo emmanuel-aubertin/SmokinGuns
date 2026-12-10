@@ -39,6 +39,14 @@
 					<p><translate>Keys 1 to 3; 4 is always the explosives. The mouse wheel follows the same order.</translate></p>
 				</row>
 				<row>
+					<h3><translate>Weapon switch</translate></h3>
+					<select name="cg_weaponQuickSwitch" cvar="cg_weaponQuickSwitch">
+						<option value="1"><translate>Automatic</translate></option>
+						<option value="0"><translate>Fire to confirm (1.1)</translate></option>
+					</select>
+					<p><translate>Automatic: a number key switches at once; the mouse wheel switches when you stop scrolling.</translate></p>
+				</row>
+				<row>
 					<h3><translate>Game-time clock</translate></h3>
 					<input cvar="cg_drawTimer" type="checkbox" />
 					<p><translate>Show how long a match has lasted.</translate></p>

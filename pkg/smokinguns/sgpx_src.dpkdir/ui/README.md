@@ -29,7 +29,8 @@ They come from the Smokin' Guns menus written on top of Unvanquished 0.56.2
   `hud/weapons/*` shaders), plus `sharps_scope.png` and `scope_sharps.png`
   for the Sharps with a scope. The choice is in Options > User interface,
   with `cg_weaponSlots` (keys 1-3: gun, pistols, knife by default; 0 is
-  1.1's knife, pistols, gun).
+  1.1's knife, pistols, gun) and `cg_weaponQuickSwitch` (1: switch without
+  firing to confirm; 0: 1.1's fire to confirm).
 - `options_graphics.rml`: "Stretch to fill the screen" (`r_stretch`, on by
   default) under Video. It needs the engine change on the Dæmon branch
   `sg/0.56.2-macos` (`5d8e95df`).

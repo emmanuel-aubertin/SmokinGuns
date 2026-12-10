@@ -381,6 +381,7 @@ vmCvar_t	cg_crosshairHealth;
 vmCvar_t	cg_crosshairStyle;
 vmCvar_t	cg_weaponSelectStyle;
 vmCvar_t	cg_weaponSlots;
+vmCvar_t	cg_weaponQuickSwitch;
 vmCvar_t	cg_crosshairLength;
 vmCvar_t	cg_crosshairThickness;
 vmCvar_t	cg_crosshairGap;
@@ -584,6 +585,7 @@ static cvarTable_t		cvarTable[] = {
 	{ &cg_crosshairStyle, "cg_crosshairStyle", "2", CVAR_ARCHIVE },
 	{ &cg_weaponSelectStyle, "cg_weaponSelectStyle", "1", CVAR_ARCHIVE },
 	{ &cg_weaponSlots, "cg_weaponSlots", "1", CVAR_ARCHIVE },
+	{ &cg_weaponQuickSwitch, "cg_weaponQuickSwitch", "1", CVAR_ARCHIVE },
 	{ &cg_crosshairLength, "cg_crosshairLength", "8", CVAR_ARCHIVE },
 	{ &cg_crosshairThickness, "cg_crosshairThickness", "2", CVAR_ARCHIVE },
 	{ &cg_crosshairGap, "cg_crosshairGap", "4", CVAR_ARCHIVE },

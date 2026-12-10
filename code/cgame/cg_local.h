@@ -1336,6 +1336,10 @@ extern	vmCvar_t		cg_crosshairHealth;
 extern	vmCvar_t		cg_crosshairStyle;
 extern	vmCvar_t		cg_weaponSelectStyle;
 extern	vmCvar_t		cg_weaponSlots;
+extern	vmCvar_t		cg_weaponQuickSwitch;
+void CG_WeaponSelectConfirm( void );
+void CG_WeaponSelectChooseEnded( void );
+void CG_WeaponSelectCheckAuto( void );
 int CG_WeaponSlotForKey( int key );
 int CG_WeaponKeyForSlot( int sort );
 

@@ -1112,6 +1112,62 @@ now drawn unstretched, centred, and a little smaller, so the tallest column
 
 /*
 ===================
+Quick switch (cg_weaponQuickSwitch 1)
+
+The number keys take their weapon at once; the wheel's choice is taken
+once scrolling stops for WEAPON_WHEEL_DELAY. The wheel still puts the
+server in SG 1.1's choose mode (BTN_CHOOSE_MODE), so a click while it
+waits takes the weapon without firing; a choice taken without a click
+ends that mode (BTN_CHOOSE_CANCEL), or the next shot would be lost.
+===================
+*/
+#define WEAPON_WHEEL_DELAY	300
+#define WEAPON_FLASH_TIME	700
+
+static qboolean weaponChooseSignalled;	// the server is in choose mode
+static int weaponAutoConfirmTime;		// when the wheel's choice is taken, 0 for none
+static int weaponFlashTime;				// the modern selector shows the new weapon until then
+
+static void CG_WeaponSelectSignalChoose( void ) {
+	// Tequila comment: By torhu, see http://www.quake3world.com/forum/viewtopic.php?f=16&t=17815
+	trap_SendConsoleCommand("+button14; delay 1f -button14");
+	weaponChooseSignalled = qtrue;
+}
+
+void CG_WeaponSelectChooseEnded( void ) {
+	weaponChooseSignalled = qfalse;
+	weaponAutoConfirmTime = 0;
+}
+
+// Takes the marked weapon without a click.
+static void CG_WeaponSelectTake( void ) {
+	if ( !cg.markedweapon ) {
+		return;
+	}
+
+	CG_WeaponSelectConfirm();
+
+	if ( weaponChooseSignalled ) {
+		trap_SendConsoleCommand( "+button13; delay 1f -button13" );
+	}
+	CG_WeaponSelectChooseEnded();
+	weaponFlashTime = cg.time + WEAPON_FLASH_TIME;
+}
+
+void CG_WeaponSelectCheckAuto( void ) {
+	if ( cg.markedweapon && weaponAutoConfirmTime && cg.time >= weaponAutoConfirmTime ) {
+		CG_WeaponSelectTake();
+	}
+}
+
+// After a quick switch, the modern selector shows the new weapon briefly.
+static qboolean CG_WeaponSelectFlashing( void ) {
+	return cg_weaponSelectStyle.integer == WEAPONSELECT_MODERN && cg.time < weaponFlashTime
+		&& cg.time + WEAPON_FLASH_TIME >= weaponFlashTime;
+}
+
+/*
+===================
 CG_WeaponSelectActive
 
 Whether a weapon is being chosen and may be shown. Also drops the choice
@@ -1128,15 +1184,16 @@ static qboolean CG_WeaponSelectActive( void ) {
 		return qfalse;
 	}
 
-	if( !cg.markedweapon)
-		return qfalse;
-
 	// 1.1's menus set cg.menu; the RmlUi ones (Escape, store...) take the
 	// keys instead. Either way the choice is dropped, as in 1.1.
 	if( cg.menu || CG_Rocket_MenuWantsInput() ){
 		cg.markedweapon = 0;
+		weaponFlashTime = 0;
 		return qfalse;
 	}
+
+	if( !cg.markedweapon)
+		return CG_WeaponSelectFlashing();
 
 	if( cg.markedweapon != WP_AKIMBO &&
 		!(cg.snap->ps.stats[STAT_WEAPONS] & (1 << cg.markedweapon))){
@@ -1704,11 +1761,19 @@ bool CG_WeaponSelectRml( std::string &rml ) {
 	}
 
 	const playerState_t *ps = &cg.snap->ps;
-	int markedSort = cg.markedweapon == WP_AKIMBO ? WPS_PISTOL : bg_weaponlist[ cg.markedweapon ].wp_sort;
+	// The marked weapon, or after a quick switch the one now in hand
+	int shown = cg.markedweapon ? cg.markedweapon : cg.weaponSelect;
+	if ( shown != WP_AKIMBO && ( shown <= WP_NONE || shown >= WP_NUM_WEAPONS ) ) {
+		shown = cg._weaponSelect;	// WP_SEC_PISTOL: see CG_WeaponSelectConfirm
+	}
+	if ( shown != WP_AKIMBO && ( shown <= WP_NONE || shown >= WP_NUM_WEAPONS ) ) {
+		return false;
+	}
+	int markedSort = shown == WP_AKIMBO ? WPS_PISTOL : bg_weaponlist[ shown ].wp_sort;
 	std::vector<wselEntry_t> entries;
 
 	CG_WeaponSelectEntries( entries );
-	int marked = CG_WeaponSelectCurrent( entries, cg.markedweapon, cg.markedfirstpistol );
+	int marked = CG_WeaponSelectCurrent( entries, shown, cg.markedweapon ? cg.markedfirstpistol : qtrue );
 
 	rml.clear();
 
@@ -1809,8 +1874,7 @@ void CG_NextWeapon_f( void ) {
 		return;
 
 	if(first_time) { // signal BTN_CHOOSE_MODE to the server
-		// Tequila comment: By torhu, see http://www.quake3world.com/forum/viewtopic.php?f=16&t=17815
-		trap_SendConsoleCommand("+button14; delay 1f -button14");
+		CG_WeaponSelectSignalChoose();
 	}
 
 	// Slots in another order than 1.1's: follow the selector's list
@@ -1913,6 +1977,10 @@ end:
 
 	if(first_time)
 		trap_Cvar_Set("cl_menu", "1");
+
+	if ( cg_weaponQuickSwitch.integer ) {
+		weaponAutoConfirmTime = cg.time + WEAPON_WHEEL_DELAY;
+	}
 }
 
 /*
@@ -1945,8 +2013,7 @@ void CG_PrevWeapon_f( void ) {
 		return;
 
 	if(first_time) { // signal BTN_CHOOSE_MODE to the server
-		// Tequila comment: By torhu, see http://www.quake3world.com/forum/viewtopic.php?f=16&t=17815
-		trap_SendConsoleCommand("+button14; delay 1f -button14");
+		CG_WeaponSelectSignalChoose();
 	}
 
 	// Slots in another order than 1.1's: follow the selector's list
@@ -2043,6 +2110,10 @@ end:
 
 	if(first_time)
 		trap_Cvar_Set("cl_menu", "1");
+
+	if ( cg_weaponQuickSwitch.integer ) {
+		weaponAutoConfirmTime = cg.time + WEAPON_WHEEL_DELAY;
+	}
 }
 
 /*
@@ -2081,9 +2152,10 @@ void CG_Weapon_f( void ) {
 		return;
 	}
 
-	if(first_time) { // signal BTN_CHOOSE_MODE to the server
-		// Tequila comment: By torhu, see http://www.quake3world.com/forum/viewtopic.php?f=16&t=17815
-		trap_SendConsoleCommand("+button14; delay 1f -button14");
+	// signal BTN_CHOOSE_MODE to the server, unless the key takes its
+	// weapon at once (cg_weaponQuickSwitch)
+	if(first_time && !cg_weaponQuickSwitch.integer) {
+		CG_WeaponSelectSignalChoose();
 	}
 
 	if(!cg.markedweapon)
@@ -2184,6 +2256,10 @@ void CG_Weapon_f( void ) {
 
 	if(first_time)
 		trap_Cvar_Set("cl_menu", "1");
+
+	if ( cg_weaponQuickSwitch.integer ) {
+		CG_WeaponSelectTake();
+	}
 }
 
 /*
