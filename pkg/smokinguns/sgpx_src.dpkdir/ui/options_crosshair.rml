@@ -29,7 +29,6 @@
 				height: 1.6em;
 				margin-right: 0.4em;
 				border: 2px #2a1d10;
-				cursor: pointer;
 			}
 			.xh-swatch:hover { border-color: #e0a33a; }
 		</style>

@@ -40,6 +40,13 @@ They come from the Smokin' Guns menus written on top of Unvanquished 0.56.2
   each part (`code/cgame/cg_hud.cpp`) from the same player state as the
   1.1 HUD; styles in `sg_ingame.rcss`; `assets/sg/store/moneybag.png` is
   the gold's icon. The choice is in Options > User interface.
+- Mouse pointer (`shared/basics.rcss`): `assets/sg/cursor.png`, a cream
+  arrow, and `cursor_hover.png`, the same arrow inverted (dark, cream
+  outline) over anything clickable (`[onclick]`, buttons, links, lists,
+  checkboxes, sliders), so it shows on the amber buttons. Its tip is the
+  image's top-left corner, where the cgame puts the mouse position; the
+  cgame draws it at 3.2% of the screen height (`CG_Rocket_LoadCursor`).
+  Unvanquished's `assets/cursor.png` is no longer used.
 - `options_graphics.rml`: "Stretch to fill the screen" (`r_stretch`, on by
   default) under Video. It needs the engine change on the Dæmon branch
   `sg/0.56.2-macos` (`5d8e95df`).
@@ -53,7 +60,7 @@ They come from the Smokin' Guns menus written on top of Unvanquished 0.56.2
 | `assets/widgets/`, `assets/circlemenu/`, `assets/cursor.png` | Unvanquished 0.56.2 | CC BY-SA 2.5 |
 | `assets/icons/` | Unvanquished 0.56.2 | GPL (`assets/icons/LICENSE.md`) |
 | `assets/sg/logo.png`, `background.jpg`, `saloon.jpg`, `maps/`, `store/` | SG 1.1 game data (`sg_pak0.pk3`, `included_fanpak0.pk3`), converted or rendered from SG maps | SG game data; check before any store release |
-| `assets/sg/close.png`, `select_arrow*.png`, `wanted.png` | Drawn for this port | Same as the port |
+| `assets/sg/close.png`, `select_arrow*.png`, `wanted.png`, `cursor*.png` | Drawn for this port | Same as the port |
 | `../scripts/ui-colors.shader` | Unvanquished 0.56.2 (`gfx/colors/white`, used by RmlUi) | CC BY-SA 2.5 |
 | `../fonts/Rye-Regular.ttf` | Google Fonts, Sorkin Type Co | SIL OFL 1.1 (`../fonts/Rye-OFL.txt`) |
 | `../fonts/Roboto*.ttf`, `MaterialIcons-Regular.ttf` | Google, via Unvanquished 0.56.2 | Apache 2.0 |

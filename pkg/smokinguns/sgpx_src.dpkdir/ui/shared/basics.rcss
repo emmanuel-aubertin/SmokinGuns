@@ -8,9 +8,22 @@ body {
 	/* Global font default size */
 	font-family: Roboto;
 	color: #999999;
-	cursor: ui/assets/cursor;
+	/* Smokin' Guns pointer: cream, amber over what can be clicked */
+	cursor: ui/assets/sg/cursor;
 	font-size: 12dp;
 	font-effect: outline( 1px #111 );
+}
+
+[onclick],
+button,
+a,
+select,
+option,
+input[type=checkbox],
+input[type=radio],
+input[type=range],
+input[type=submit] {
+	cursor: ui/assets/sg/cursor_hover;
 }
 
 div {

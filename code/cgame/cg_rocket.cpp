@@ -547,7 +547,8 @@ bool CG_Rocket_LoadCursor( Str::StringRef cursorPath )
 	int x, y;
 	trap_R_GetTextureSize( rocketInfo.cursor, &x, &y );
 	float ratio = static_cast<float>( x ) / static_cast<float>( y );
-	rocketInfo.cursor_pos.h = cgs.glconfig.vidHeight * 0.025f;
+	// Smokin' Guns: 3.2% of the screen height (Unvanquished: 2.5%)
+	rocketInfo.cursor_pos.h = cgs.glconfig.vidHeight * 0.032f;
 	rocketInfo.cursor_pos.w = rocketInfo.cursor_pos.h * ratio;
 	return true;
 }
