@@ -10,7 +10,7 @@
 		<indent>
 			<button-menu style="width:100%" onclick='Events.pushcmd("show options_player")'><translate>Player</translate></button-menu>
 			<br/>
-			<button-menu style="width:100%" onclick='Events.pushcmd("show options_movements_cosmetic")'><translate>Movement and Cosmetic</translate></button-menu>
+			<button-menu style="width:100%" onclick='Events.pushcmd("show options_crosshair")'><translate>Crosshair</translate></button-menu>
 			<br/>
 			<button-menu style="width:100%" onclick='Events.pushcmd("show options_graphics")'><translate>Graphics</translate></button-menu>
 			<br/>

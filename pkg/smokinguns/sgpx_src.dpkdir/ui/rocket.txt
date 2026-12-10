@@ -33,6 +33,7 @@
 		ui/options_graphics.rml
 		ui/options_keys.rml
 		ui/options_mouse.rml
+		ui/options_crosshair.rml
 		ui/options_sound.rml
 		ui/options_ui.rml
 		ui/server_browser.rml

@@ -16,6 +16,11 @@ They come from the Smokin' Guns menus written on top of Unvanquished 0.56.2
 - `ingame_scoreboard.rml`: two team lists in team modes, one list in
   deathmatch and duel (`ui_teamgame`, set by the cgame).
 - `lua/sg_lobby.lua`: Play sets `g_gametype` and `bot_minplayers`.
+- `options_crosshair.rml`: SG's own page for the line crosshair
+  (`code/cgame/cg_crosshair.cpp`), with a live `<crosshair_preview>`. It
+  replaces Unvanquished's crosshair tab in `options_ui.rml`, whose
+  `cg_crosshairStyle` values meant something else, and the Settings tile
+  that pointed at the missing `options_movements_cosmetic` page.
 
 ## Sources and licences
 

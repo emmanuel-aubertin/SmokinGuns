@@ -1,0 +1,155 @@
+<rml>
+	<head>
+		<link type="text/rcss" href="/ui/shared/basics.rcss" />
+		<link type="text/template" href="/ui/shared/window.rml" />
+		<style>
+			.xh-preview {
+				display: block;
+				height: 9em;
+				margin: 0.5em 0 1em 0;
+				border: 1px #8a6a3a;
+				decorator: image( /ui/assets/sg/background cover center center );
+			}
+			crosshair_preview {
+				display: block;
+				width: 100%;
+				height: 100%;
+			}
+			/* the preview stays in view; the settings scroll under it */
+			.xh-settings {
+				display: block;
+				max-height: 58vh;
+				overflow-y: auto;
+				padding-right: 0.8em;
+			}
+			.xh-swatches { display: block; margin-top: 0.4em; }
+			.xh-swatch {
+				display: inline-block;
+				width: 1.6em;
+				height: 1.6em;
+				margin-right: 0.4em;
+				border: 2px #2a1d10;
+				cursor: pointer;
+			}
+			.xh-swatch:hover { border-color: #e0a33a; }
+		</style>
+	</head>
+	<body id="options_crosshair" template="window" class="window-options" style="margin-top: 4vh; width: 34em;">
+		<h1><translate>Crosshair</translate></h1>
+
+		<div class="xh-preview"><crosshair_preview/></div>
+		<div class="xh-settings">
+
+		<row>
+			<h3><translate>Style</translate></h3>
+			<select cvar="cg_crosshairStyle">
+				<option value="0"><translate>Classic Smokin' Guns image</translate></option>
+				<option value="1"><translate>Lines, static</translate></option>
+				<option value="2"><translate>Lines, dynamic</translate></option>
+				<option value="3"><translate>Lines, true spread</translate></option>
+			</select>
+			<p><translate>Dynamic opens as you move or jump. True spread shows where your shots can land.</translate></p>
+		</row>
+
+		<row>
+			<h3><translate>Show crosshair</translate></h3>
+			<select cvar="cg_drawCrosshair">
+				<option value="0"><translate>Never</translate></option>
+				<option value="1"><translate>Yes (image 1)</translate></option>
+				<option value="2"><translate>Yes (image 2)</translate></option>
+				<option value="3"><translate>Yes (image 3)</translate></option>
+				<option value="4"><translate>Yes (image 4)</translate></option>
+			</select>
+			<p><translate>The image is used by the classic style.</translate></p>
+		</row>
+
+		<if cvar="cg_crosshairStyle" condition="!=" value="0">
+		<row>
+			<h3><translate>Length</translate></h3>
+			<input type="range" min="0" max="30" step="1" cvar="cg_crosshairLength"/>
+			<p class="inline"><inlinecvar cvar="cg_crosshairLength" type="number" format="%.0f"/>&nbsp;px</p>
+		</row>
+		<row>
+			<h3><translate>Thickness</translate></h3>
+			<input type="range" min="1" max="10" step="1" cvar="cg_crosshairThickness"/>
+			<p class="inline"><inlinecvar cvar="cg_crosshairThickness" type="number" format="%.0f"/>&nbsp;px</p>
+		</row>
+		<row>
+			<h3><translate>Gap</translate></h3>
+			<input type="range" min="-10" max="30" step="1" cvar="cg_crosshairGap"/>
+			<p class="inline"><inlinecvar cvar="cg_crosshairGap" type="number" format="%.0f"/>&nbsp;px</p>
+		</row>
+		<row>
+			<h3><translate>Centre dot</translate></h3>
+			<input type="checkbox" cvar="cg_crosshairDot"/>
+			<p></p>
+		</row>
+		<row>
+			<h3><translate>T shape</translate></h3>
+			<input type="checkbox" cvar="cg_crosshairT"/>
+			<p><translate>Leave out the top line.</translate></p>
+		</row>
+		<row>
+			<h3><translate>Outline</translate></h3>
+			<input type="checkbox" cvar="cg_crosshairOutline"/>
+			<p><translate>Easier to see on sand and sky.</translate></p>
+		</row>
+		<if cvar="cg_crosshairOutline" condition="==" value="1">
+		<row>
+			<h3><translate>Outline thickness</translate></h3>
+			<input type="range" min="1" max="3" step="1" cvar="cg_crosshairOutlineThickness"/>
+			<p class="inline"><inlinecvar cvar="cg_crosshairOutlineThickness" type="number" format="%.0f"/>&nbsp;px</p>
+		</row>
+		</if>
+		<row>
+			<h3><translate>Colour</translate></h3>
+			<select cvar="cg_crosshairColor">
+				<option value="0"><translate>Red</translate></option>
+				<option value="1"><translate>Green</translate></option>
+				<option value="2"><translate>Yellow</translate></option>
+				<option value="3"><translate>Blue</translate></option>
+				<option value="4"><translate>Cyan</translate></option>
+				<option value="5"><translate>Custom</translate></option>
+			</select>
+			<p></p>
+		</row>
+		<if cvar="cg_crosshairColor" condition="==" value="5">
+		<row>
+			<h3><translate>Custom colour</translate></h3>
+			<p>
+				<row>
+					<input type="range" min="0" max="255" step="1" cvar="cg_crosshairColorR"/>
+					<translate>Red:</translate>&nbsp;<inlinecvar cvar="cg_crosshairColorR" type="number" format="%.0f"/>
+				</row>
+				<row>
+					<input type="range" min="0" max="255" step="1" cvar="cg_crosshairColorG"/>
+					<translate>Green:</translate>&nbsp;<inlinecvar cvar="cg_crosshairColorG" type="number" format="%.0f"/>
+				</row>
+				<row>
+					<input type="range" min="0" max="255" step="1" cvar="cg_crosshairColorB"/>
+					<translate>Blue:</translate>&nbsp;<inlinecvar cvar="cg_crosshairColorB" type="number" format="%.0f"/>
+				</row>
+				<span class="xh-swatches">
+					<span class="xh-swatch" style="background-color: #ffffff;" onclick='Cmd.exec("set cg_crosshairColorR 255; set cg_crosshairColorG 255; set cg_crosshairColorB 255")'/>
+					<span class="xh-swatch" style="background-color: #e0a33a;" onclick='Cmd.exec("set cg_crosshairColorR 224; set cg_crosshairColorG 163; set cg_crosshairColorB 58")'/>
+					<span class="xh-swatch" style="background-color: #ff40ff;" onclick='Cmd.exec("set cg_crosshairColorR 255; set cg_crosshairColorG 64; set cg_crosshairColorB 255")'/>
+					<span class="xh-swatch" style="background-color: #40ff40;" onclick='Cmd.exec("set cg_crosshairColorR 64; set cg_crosshairColorG 255; set cg_crosshairColorB 64")'/>
+				</span>
+			</p>
+		</row>
+		</if>
+		<row>
+			<h3><translate>Opacity</translate></h3>
+			<input type="range" min="0" max="255" step="1" cvar="cg_crosshairAlpha"/>
+			<p class="inline"><inlinecvar cvar="cg_crosshairAlpha" type="number" format="%.0f"/>&nbsp;/ 255</p>
+		</row>
+		</if>
+
+		<row>
+			<h3></h3>
+			<button onclick='Cmd.exec("reset cg_crosshairStyle; reset cg_drawCrosshair; reset cg_crosshairLength; reset cg_crosshairThickness; reset cg_crosshairGap; reset cg_crosshairDot; reset cg_crosshairT; reset cg_crosshairOutline; reset cg_crosshairOutlineThickness; reset cg_crosshairColor; reset cg_crosshairColorR; reset cg_crosshairColorG; reset cg_crosshairColorB; reset cg_crosshairAlpha")'><translate>Reset to defaults</translate></button>
+			<p></p>
+		</row>
+		</div>
+	</body>
+</rml>

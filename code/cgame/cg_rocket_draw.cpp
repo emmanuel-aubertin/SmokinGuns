@@ -362,6 +362,63 @@ private:
 
 };
 
+// Live preview of the crosshair settings for the options page. The dynamic
+// styles breathe in and out to show how the gap opens when you move.
+class CrosshairPreviewElement : public HudElement
+{
+public:
+	CrosshairPreviewElement( const Rml::String& tag ) :
+			HudElement( tag, ELEMENT_ALL ) {}
+
+	void DoOnRender() override
+	{
+		auto offset = GetAbsoluteOffset( Rml::Box::PADDING );
+		auto size = GetBox().GetSize( Rml::Box::PADDING );
+		float cx = offset.x + size.x * 0.5f;
+		float cy = offset.y + size.y * 0.5f;
+		float s = CG_CrosshairPixelScale();
+		float wave = 0.5f - 0.5f * cosf( trap_Milliseconds() * ( 2.0f * M_PI / 2400.0f ) );
+		vec4_t color;
+
+		if ( !cg_drawCrosshair.integer )
+		{
+			return;
+		}
+
+		if ( cg_crosshairStyle.integer == CROSSHAIR_IMAGE )
+		{
+			int ca = std::max( 0, cg_drawCrosshair.integer ) % NUM_CROSSHAIRS;
+			float w = 24.0f * cgs.glconfig.vidHeight / 480.0f;
+
+			if ( !images[ ca ] )
+			{
+				images[ ca ] = trap_R_RegisterShader( va( "hud/crosshair%c", 'a' + ca ), RSF_2D );
+			}
+			trap_R_SetColor( nullptr );
+			trap_R_DrawStretchPic( cx - w * 0.5f, cy - w * 0.5f, w, w, 0, 0, 1, 1, images[ ca ] );
+			return;
+		}
+
+		CG_CrosshairColor( color );
+
+		float extra = 0.0f;
+		if ( cg_crosshairStyle.integer == CROSSHAIR_DYNAMIC )
+		{
+			extra = wave * 22.0f * s;
+		}
+		else if ( cg_crosshairStyle.integer == CROSSHAIR_SPREAD )
+		{
+			// roughly a revolver standing still, then walking
+			extra = ( 16.0f + wave * 6.0f ) * s;
+		}
+
+		CG_DrawLineCrosshair( cx, cy, extra, color );
+	}
+
+private:
+	qhandle_t images[ NUM_CROSSHAIRS ] = {};
+};
+
 class LevelshotElement : public HudElement
 {
 public:
@@ -878,6 +935,7 @@ void CG_Rocket_RegisterElements()
 	RegisterElement<LevelshotElement>( "levelshot" );
 	RegisterElement<LevelshotLoadingElement>( "levelshot_loading" );
 	RegisterElement<WebElement>( "web" );
+	RegisterElement<CrosshairPreviewElement>( "crosshair_preview" );
 	RegisterElement<TranslateElement>( "translate" );
 	RegisterElement<PlayerCountElement>( "playerCount" );
 }

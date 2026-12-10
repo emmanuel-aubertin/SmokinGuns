@@ -173,15 +173,15 @@
 					<div class="sg-setting-name"><translate>Mouse and aiming</translate></div>
 					<div class="sg-setting-text"><translate>Sensitivity, acceleration and field of view.</translate></div>
 				</div>
-				<div class="sg-setting" onclick='Events.pushcmd("show options_movements_cosmetic")'>
-					<div class="sg-setting-icon material-icon"></div>
-					<div class="sg-setting-name"><translate>Movement and cosmetic</translate></div>
-					<div class="sg-setting-text"><translate>How you move and look in game.</translate></div>
+				<div class="sg-setting" onclick='Events.pushcmd("show options_crosshair")'>
+					<div class="sg-setting-icon material-icon"></div>
+					<div class="sg-setting-name"><translate>Crosshair</translate></div>
+					<div class="sg-setting-text"><translate>Style, size, gap, outline and colour.</translate></div>
 				</div>
 				<div class="sg-setting" onclick='Events.pushcmd("show options_ui")'>
 					<div class="sg-setting-icon material-icon"></div>
 					<div class="sg-setting-name"><translate>User interface and HUD</translate></div>
-					<div class="sg-setting-text"><translate>Crosshair, HUD and chat.</translate></div>
+					<div class="sg-setting-text"><translate>Clock, HUD and chat.</translate></div>
 				</div>
 			</div></div>
 		</div>
