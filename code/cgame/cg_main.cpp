@@ -208,6 +208,9 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 				IPC::HandleMsg<CGameShutdownMsg>(VM::rootChannel, std::move(reader), [] {
 					CG_Shutdown();
 					_UI_Shutdown();
+					// RmlUi must be shut down before the module is unloaded
+					CG_Rocket_CleanUpDataSources();
+					Rocket_Shutdown();
 				});
 				break;
 
@@ -226,13 +229,16 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 #endif
 			case CG_KEY_DOWN_EVENT:
 				IPC::HandleMsg<CGameKeyDownEventMsg>(VM::rootChannel, std::move(reader), [] (Keyboard::Key key, bool /*repeat*/, bool& consumed) {
-					if ( cg_weaponSwitchNumKeys.Get() && key.AsCharacter() >= '1' && key.AsCharacter() <= '4' ) {
+					if ( CG_Rocket_MenuWantsInput() ) {
+						// An RmlUi menu is open (cg_rocket.cpp)
+						consumed = Rocket_ProcessKeyInput( key, true );
+					} else if ( key == Keyboard::Key(K_ESCAPE) && !CG_Key_GetCatcher() ) {
+						CG_Rocket_ToggleInGameMenu();
+						consumed = true;
+					} else if ( cg_weaponSwitchNumKeys.Get() && key.AsCharacter() >= '1' && key.AsCharacter() <= '4' ) {
 						std::string cmd = "weapon ";
 						cmd.push_back(key.AsCharacter());
 						trap_SendConsoleCommand(cmd.c_str());
-						consumed = true;
-					} else if ( key == Keyboard::Key(K_ESCAPE) && !CG_Key_GetCatcher() ) {
-						trap_SendConsoleCommand("togglemenu");
 						consumed = true;
 					} else {
 						RouteKeyEvent(key.AsLegacyInt(), true);
@@ -244,6 +250,9 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 
 			case CG_KEY_UP_EVENT:
 				IPC::HandleMsg<CGameKeyUpEventMsg>(VM::rootChannel, std::move(reader), [] (Keyboard::Key key) {
+					if ( CG_Rocket_MenuWantsInput() ) {
+						Rocket_ProcessKeyInput( key, false );
+					}
 					RouteKeyEvent(key.AsLegacyInt(), false);
 					cmdBuffer.TryFlush();
 				});
@@ -263,6 +272,7 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 			case CG_ROCKET_VM_INIT:
 				IPC::HandleMsg<CGameRocketInitMsg>(VM::rootChannel, std::move(reader), [] (const WindowConfig& windowConfig) {
 					_UI_Init(windowConfig);
+					CG_Rocket_Init(windowConfig);
 					cmdBuffer.TryFlush();
 				});
 				break;
@@ -270,11 +280,20 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 			case CG_ROCKET_FRAME:
 				IPC::HandleMsg<CGameRocketFrameMsg>(VM::rootChannel, std::move(reader), [] (cgClientState_t cs) {
 					_UI_Refresh(trap_Milliseconds(), cs);
+					CG_Rocket_Frame(cs);
 					cmdBuffer.TryFlush();
 				});
 				break;
 			case CG_MOUSE_POS_EVENT:
 				IPC::HandleMsg<CGameMousePosEventMsg>(VM::rootChannel, std::move(reader), [] (int x, int y) {
+					rocketInfo.cursor_pos.x = x;
+					rocketInfo.cursor_pos.y = y;
+					if ( rocketInfo.keyCatcher & KEYCATCH_UI_MOUSE ) {
+						Rocket_MouseMove( x, y );
+						cmdBuffer.TryFlush();
+						return;
+					}
+
 					if ( trap_Key_GetCatcher() & KEYCATCH_CONSOLE ) return;
 
 					if ( CG_Key_GetCatcher() & KEYCATCH_UI ) {
@@ -288,7 +307,10 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 
 			case CG_CHARACTER_INPUT_EVENT:
 				IPC::HandleMsg<CGameCharacterInputMsg>(VM::rootChannel, std::move(reader), [] (int c) {
-					if (c < 127) {
+					if ( CG_Rocket_MenuWantsInput() ) {
+						Rocket_ProcessTextInput( c );
+						cmdBuffer.TryFlush();
+					} else if (c < 127) {
 						RouteKeyEvent(c | K_CHAR_FLAG, true);
 					}
 				});
@@ -304,6 +326,7 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 
 			case CG_FOCUS_EVENT:
 				IPC::HandleMsg<CGameFocusEventMsg>(VM::rootChannel, std::move(reader), [] (bool focus) {
+					CG_FocusEvent( focus );
 				});
 				break;
 

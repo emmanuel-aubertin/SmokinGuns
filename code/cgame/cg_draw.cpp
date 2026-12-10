@@ -2141,6 +2141,7 @@ static qboolean CG_DrawScoreboard( void ) {
 	if (cg_paused.integer) {
 		cg.deferredPlayerLoading = 0;
 		firstTime = qtrue;
+		CG_Rocket_ShowScoreboard( false );
 		return qfalse;
 	}
 
@@ -2148,11 +2149,13 @@ static qboolean CG_DrawScoreboard( void ) {
 	if (cgs.gametype == GT_SINGLE_PLAYER && cg.predictedPlayerState.pm_type == PM_INTERMISSION ) {
 		cg.deferredPlayerLoading = 0;
 		firstTime = qtrue;
+		CG_Rocket_ShowScoreboard( false );
 		return qfalse;
 	}
 
 	// don't draw scoreboard during death while warmup up
 	if ( cg.warmup && !cg.showScores ) {
+		CG_Rocket_ShowScoreboard( false );
 		return qfalse;
 	}
 
@@ -2164,29 +2167,14 @@ static qboolean CG_DrawScoreboard( void ) {
 			cg.deferredPlayerLoading = 0;
 			cg.killerName[0] = 0;
 			firstTime = qtrue;
+			CG_Rocket_ShowScoreboard( false );
 			return qfalse;
 		}
 	}
 
-	if (menuScoreboard == NULL) {
-		if ( cgs.gametype >= GT_TEAM ) {
-			menuScoreboard = Menus_FindByName("teamscore_menu");
-		} else {
-			menuScoreboard = Menus_FindByName("score_menu");
-		}
-	}
-
-	if (menuScoreboard) {
-		if (firstTime) {
-			CG_SetScoreSelection(menuScoreboard);
-			firstTime = qfalse;
-		}
-		menuScoreboard->window.rect.x = 0;
-
-		menuScoreboard->window.rect.y = (cgs.gametype >= GT_TEAM) ? -20 : 0;
-		Menu_UpdatePosition(menuScoreboard);
-		Menu_Paint(menuScoreboard, qtrue);
-	}
+	// The RmlUi scoreboard (ingame_scoreboard.rml) replaces the 1.1 menus
+	// score_menu and teamscore_menu
+	CG_Rocket_ShowScoreboard( true );
 
 	// load any models that have been deferred
 	if ( ++cg.deferredPlayerLoading > 10 ) {

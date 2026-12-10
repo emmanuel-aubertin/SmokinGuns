@@ -133,6 +133,9 @@ CG_LoadingString
 */
 void CG_LoadingString( const char *s ) {
 	Q_strncpyz( cg.infoScreenText, s, sizeof( cg.infoScreenText ) );
+	// RmlUi loading screen (cg_rocket.cpp)
+	Q_strncpyz( rocketInfo.loadingText, s, sizeof( rocketInfo.loadingText ) );
+	rocketInfo.loadingSteps++;
 
 	trap_UpdateScreen();
 }

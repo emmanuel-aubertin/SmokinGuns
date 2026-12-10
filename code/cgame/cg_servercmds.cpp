@@ -75,6 +75,9 @@ static void CG_ParseScores( void ) {
 	}
 	CG_SetScoreSelection(NULL);
 
+	// RmlUi scoreboard (ingame_scoreboard.rml)
+	CG_Rocket_BuildPlayerList( nullptr );
+
 }
 
 /*

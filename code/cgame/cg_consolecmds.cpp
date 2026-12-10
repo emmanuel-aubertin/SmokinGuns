@@ -149,48 +149,9 @@ void CG_BuyMenu (void) {
 	/*if(cg.snap->ps.weapon == WP_GATLING && cg.snap->ps.stats[STAT_GATLING_MODE])
 		return;*/ // weapon change isn't activated anymore when buying and having a gatling
 
-	// show the menu
-	if(menuBuy == NULL){
-		menuBuy = Menus_FindByName("buymenu");
-		save_menuBuy.x = menuBuy->window.rect.x;
-		save_menuBuy.y = menuBuy->window.rect.y;
-	}
-
-	if(menuItem == NULL){
-		menuItem = Menus_FindByName("buymenu_items");
-		save_menuItem.x = menuItem->window.rect.x;
-		save_menuItem.y = menuItem->window.rect.y;
-	}
-
-	cgs.cursorX = cgs.cursorY = 0;
-
-	cg.menu = MENU_BUY;
-	cg.menustat = 1;
-	cg.menumove = qtrue;
-	cg.menuitem = 0;
-	cg.oldbutton = qfalse;
-
-	CG_ClearFocusses();
-
-	if(cgs.gametype == GT_DUEL){
-		int i;
-		// set focus to 1st item
-		cg.menuitem = 1;
-
-		for(i=0;i< menuItem->itemCount; i++){
-			if(menuItem->items[i]->window.ownerDraw == CG_BUTTON1){
-				menuItem->items[i]->window.flags |= WINDOW_HASFOCUS;
-				break;
-			}
-		}
-	}
-
-	trap_Cvar_Set("cl_menu", "0");
-	CG_Key_SetCatcher(KEYCATCH_CGAME);
-
-	// Notify the server we open the buy menu.
-	// The "client" engine code will set BTN_BUYMENU to usercmd_t.buttons .
-	trap_SendConsoleCommand( "+button8" );
+	// The RmlUi store (sg_store.rml) replaces the 1.1 buy menu. It sends
+	// +button8 / -button8 (BTN_BUYMENU) itself when it opens and closes.
+	Rocket_DocumentAction( rocketInfo.menu[ ROCKETMENU_STORE ].id, "show" );
 }
 
 extern menuDef_t *menuScoreboard;
@@ -728,6 +689,10 @@ static consoleCommand_t	commands[] = {
 	{ "scoresUp", CG_scrollScoresUp_f },
 	//{ "+scope", CG_ScopeUp },
 	//{ "-scope", CG_ScopeDown },
+	// RmlUi menus (cgame/rocket)
+	{ "rocket", Rocket_Rocket_f },
+	{ "rocketDebug", Rocket_RocketDebug_f },
+	{ "luarocket", Rocket_Lua_f },
 	{ "-angle", CG_AngleDecrease_f },
 	{ "+angle", CG_AngleIncrease_f },
 	{ "coords", CG_ShowCoords_f },
