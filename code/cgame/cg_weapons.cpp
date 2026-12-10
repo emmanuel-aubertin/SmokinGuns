@@ -1213,7 +1213,7 @@ static void CG_DrawWeaponSelectFields( void ) {
 	singlepistolSelect = cg.weaponSelect != WP_AKIMBO
 		&& bg_weaponlist[ cg.weaponSelect ].wp_sort == WPS_PISTOL;
 
-	x = (wp_sort-1)*FIELD_WIDTH;
+	x = (CG_WeaponKeyForSlot(wp_sort)-1)*FIELD_WIDTH;
 	y = TOP_HEIGHT;
 
 	for ( i = WP_KNIFE ; i < WP_NUM_WEAPONS ; i++ ) {
@@ -1539,59 +1539,156 @@ static void CG_WeaponSelectRow( std::string &rml, bool marked, bool square, cons
 	rml += "</div>";
 }
 
-// The pistols slot's extra rows when two pistols are carried: the second of
-// two equal pistols, then both at once. Same choices as 1.1's "akimbo" part.
-static void CG_WeaponSelectAkimboRows( std::string &rml ) {
+/*
+===================
+Weapon slots and the list of choices
+
+cg_weaponSlots 1 (default) opens the main gun with key 1, the pistols with
+2, the knife with 3 and the explosives with 4; 0 keeps SG 1.1's order
+(knife, pistols, long guns, explosives). Only the keys and the selectors'
+order change: the slots themselves (wp_sort) are the game's.
+===================
+*/
+static const int weaponSlotsModern[ WPS_NUM_ITEMS ] = { WPS_NONE, WPS_GUN, WPS_PISTOL, WPS_MELEE, WPS_OTHER };
+
+int CG_WeaponSlotForKey( int key ) {
+	if ( key < 1 || key >= WPS_NUM_ITEMS ) {
+		return WPS_NONE;
+	}
+	return cg_weaponSlots.integer ? weaponSlotsModern[ key ] : key;
+}
+
+int CG_WeaponKeyForSlot( int sort ) {
+	for ( int key = 1; key < WPS_NUM_ITEMS; key++ ) {
+		if ( CG_WeaponSlotForKey( key ) == sort ) {
+			return key;
+		}
+	}
+	return sort;
+}
+
+enum wselKind_t { WSEL_WEAPON, WSEL_SECOND_PISTOL, WSEL_AKIMBO };
+
+struct wselEntry_t {
+	int sort;
+	wselKind_t kind;
+	int weapon;		// the weapon marked by this choice (WP_AKIMBO for both pistols)
+	int loaded;		// ammo[] index of the rounds in the gun
+	int left, right;	// both pistols' weapons, for WSEL_AKIMBO
+};
+
+// Every choice in the selectors' order: slots by key, then weapons by
+// number, the pistols followed by 1.1's extra choices for two pistols
+// (the second of two equal ones, then both at once).
+static void CG_WeaponSelectEntries( std::vector<wselEntry_t> &entries ) {
 	const playerState_t *ps = &cg.snap->ps;
-	int weapon1, weapon2, leftweapon, rightweapon;
-	qboolean singlepistolSelect = cg.weaponSelect != WP_AKIMBO
-		&& bg_weaponlist[ cg.weaponSelect ].wp_sort == WPS_PISTOL;
+	int bits = ps->stats[ STAT_WEAPONS ];
+	bool equalPistols = ( ps->stats[STAT_FLAGS] & SF_SEC_PISTOL ) != 0;
 
-	weapon1 = BG_SearchTypeWeapon(WPS_PISTOL, ps->stats[STAT_WEAPONS], 0);
-	if (weapon1 < WP_PEACEMAKER && cg.weaponSelect == WP_PEACEMAKER
-	                    && ps->stats[STAT_WEAPONS] & (1 << WP_PEACEMAKER))
-		weapon2 = WP_PEACEMAKER;
-	else if (weapon1 < WP_SCHOFIELD && cg.weaponSelect == WP_SCHOFIELD
-	                     && ps->stats[STAT_WEAPONS] & (1 << WP_SCHOFIELD))
-		weapon2 = WP_SCHOFIELD;
-	else
-		weapon2 = BG_SearchTypeWeapon(WPS_PISTOL, ps->stats[STAT_WEAPONS], weapon1);
+	entries.clear();
 
-	if (ps->stats[STAT_FLAGS] & SF_SEC_PISTOL) {
-		leftweapon = WP_AKIMBO;
-		rightweapon = weapon1;
-	} else if (cg.weaponSelect == weapon1) {
-		leftweapon = weapon2;
-		rightweapon = weapon1;
-	} else if (cg.weaponSelect == weapon2) {
-		leftweapon = weapon1;
-		rightweapon = weapon2;
-	} else if (cg.weaponSelect == WP_AKIMBO) {
-		leftweapon = ps->weapon;
-		rightweapon = ps->weapon2;
-	} else {
-		leftweapon = weapon1;
-		rightweapon = weapon2;
+	for ( int key = 1; key < WPS_NUM_ITEMS; key++ ) {
+		int sort = CG_WeaponSlotForKey( key );
+
+		for ( int i = WP_KNIFE ; i < WP_NUM_WEAPONS ; i++ ) {
+			if ( !( bits & ( 1 << i ) ) || bg_weaponlist[ i ].wp_sort != sort ) {
+				continue;
+			}
+			// The top one of two equal pistols is the left one
+			int loaded = ( bg_weaponlist[ i ].clip == WP_BULLETS_CLIP && equalPistols ) ? WP_AKIMBO : i;
+			entries.push_back( { sort, WSEL_WEAPON, i, loaded, 0, 0 } );
+		}
+
+		if ( sort != WPS_PISTOL
+			|| !( BG_CountTypeWeapons( WPS_PISTOL, bits ) >= 2 || equalPistols ) ) {
+			continue;
+		}
+
+		qboolean singlepistolSelect = cg.weaponSelect != WP_AKIMBO
+			&& bg_weaponlist[ cg.weaponSelect ].wp_sort == WPS_PISTOL;
+		int weapon1, weapon2, leftweapon, rightweapon;
+
+		weapon1 = BG_SearchTypeWeapon(WPS_PISTOL, bits, 0);
+		if (weapon1 < WP_PEACEMAKER && cg.weaponSelect == WP_PEACEMAKER && bits & (1 << WP_PEACEMAKER))
+			weapon2 = WP_PEACEMAKER;
+		else if (weapon1 < WP_SCHOFIELD && cg.weaponSelect == WP_SCHOFIELD && bits & (1 << WP_SCHOFIELD))
+			weapon2 = WP_SCHOFIELD;
+		else
+			weapon2 = BG_SearchTypeWeapon(WPS_PISTOL, bits, weapon1);
+
+		if (equalPistols) {
+			leftweapon = WP_AKIMBO;
+			rightweapon = weapon1;
+		} else if (cg.weaponSelect == weapon1) {
+			leftweapon = weapon2;
+			rightweapon = weapon1;
+		} else if (cg.weaponSelect == weapon2) {
+			leftweapon = weapon1;
+			rightweapon = weapon2;
+		} else if (cg.weaponSelect == WP_AKIMBO) {
+			leftweapon = ps->weapon;
+			rightweapon = ps->weapon2;
+		} else {
+			leftweapon = weapon1;
+			rightweapon = weapon2;
+		}
+
+		if ( equalPistols && !singlepistolSelect ) {
+			entries.push_back( { sort, WSEL_SECOND_PISTOL, weapon1, weapon1, 0, 0 } );
+		}
+		entries.push_back( { sort, WSEL_AKIMBO, WP_AKIMBO, 0, leftweapon, rightweapon } );
+	}
+}
+
+// The entry the selection is on (marked, or the weapon in hand), or -1.
+static int CG_WeaponSelectCurrent( const std::vector<wselEntry_t> &entries, int weapon, bool firstpistol ) {
+	bool equalPistols = ( cg.snap->ps.stats[STAT_FLAGS] & SF_SEC_PISTOL ) != 0;
+
+	for ( size_t n = 0; n < entries.size(); n++ ) {
+		const wselEntry_t &e = entries[ n ];
+
+		if ( e.weapon != weapon ) {
+			continue;
+		}
+		if ( e.kind == WSEL_SECOND_PISTOL && firstpistol ) {
+			continue;
+		}
+		// 1.1: of two equal pistols, the first row is marked only when the
+		// first pistol is
+		if ( e.kind == WSEL_WEAPON && e.sort == WPS_PISTOL && equalPistols && !firstpistol
+			&& n + 1 < entries.size() && entries[ n + 1 ].kind == WSEL_SECOND_PISTOL ) {
+			continue;
+		}
+		return n;
 	}
 
-	CG_RegisterWeapon( weapon1 );
-	if ( weapon2 > WP_NONE && weapon2 < WP_NUM_WEAPONS ) {
-		CG_RegisterWeapon( weapon2 );
+	return -1;
+}
+
+/*
+===================
+CG_WeaponSelectStep
+
+The mouse wheel with cg_weaponSlots 1: the next (+1) or previous (-1)
+choice in the selector's list, round from the end to the start.
+===================
+*/
+static void CG_WeaponSelectStep( int step ) {
+	std::vector<wselEntry_t> entries;
+	CG_WeaponSelectEntries( entries );
+
+	if ( entries.empty() ) {
+		return;
 	}
 
-	if ( ( ps->stats[STAT_FLAGS] & SF_SEC_PISTOL ) && !singlepistolSelect ) {
-		// The second of two equal pistols
-		CG_WeaponSelectRow( rml, weapon1 == cg.markedweapon && !cg.markedfirstpistol, false,
-			CG_WeaponSelectIcon( weapon1 ), "",
-			cg_weapons[ weapon1 ].item ? cg_weapons[ weapon1 ].item->pickup_name : "",
-			CG_WeaponSelectAmmo( weapon1, weapon1 ) );
-	}
+	int count = entries.size();
+	int current = cg.markedweapon
+		? CG_WeaponSelectCurrent( entries, cg.markedweapon, cg.markedfirstpistol )
+		: CG_WeaponSelectCurrent( entries, cg.weaponSelect, true );
+	int next = current < 0 ? ( step > 0 ? 0 : count - 1 ) : ( current + step + count ) % count;
 
-	int leftIcon = ( ps->stats[STAT_FLAGS] & SF_SEC_PISTOL ) ? weapon1 : leftweapon;
-	CG_WeaponSelectRow( rml, cg.markedweapon == WP_AKIMBO, false,
-		CG_WeaponSelectIcon( leftIcon ), CG_WeaponSelectIcon( rightweapon ), "Double Pistols",
-		Str::Format( "%d + %d<span class=\"wsel-reserve\"> / %d</span>", ps->ammo[ leftweapon ],
-			ps->ammo[ rightweapon ], ps->ammo[ bg_weaponlist[ weapon1 ].clip ] ) );
+	cg.markedweapon = entries[ next ].weapon;
+	cg.markedfirstpistol = entries[ next ].kind != WSEL_SECOND_PISTOL ? qtrue : qfalse;
 }
 
 /*
@@ -1607,63 +1704,53 @@ bool CG_WeaponSelectRml( std::string &rml ) {
 	}
 
 	const playerState_t *ps = &cg.snap->ps;
-	int bits = ps->stats[ STAT_WEAPONS ];
 	int markedSort = cg.markedweapon == WP_AKIMBO ? WPS_PISTOL : bg_weaponlist[ cg.markedweapon ].wp_sort;
+	std::vector<wselEntry_t> entries;
+
+	CG_WeaponSelectEntries( entries );
+	int marked = CG_WeaponSelectCurrent( entries, cg.markedweapon, cg.markedfirstpistol );
 
 	rml.clear();
 
-	for ( int sort = WPS_MELEE; sort < WPS_NUM_ITEMS; sort++ ) {
+	for ( size_t n = 0; n < entries.size(); ) {
+		int sort = entries[ n ].sort;
 		bool active = sort == markedSort;
 		std::string items;
-		int count = 0;
 
-		for ( int i = WP_KNIFE ; i < WP_NUM_WEAPONS ; i++ ) {
-			if ( !( bits & ( 1 << i ) ) || bg_weaponlist[ i ].wp_sort != sort ) {
+		for ( ; n < entries.size() && entries[ n ].sort == sort; n++ ) {
+			const wselEntry_t &e = entries[ n ];
+
+			if ( e.kind == WSEL_AKIMBO ) {
+				if ( active ) {
+					// 1.1's weapon1: the slot's first pistol
+					int weapon1 = BG_SearchTypeWeapon( WPS_PISTOL, ps->stats[ STAT_WEAPONS ], 0 );
+					int leftIcon = ( ps->stats[STAT_FLAGS] & SF_SEC_PISTOL ) ? weapon1 : e.left;
+
+					CG_WeaponSelectRow( items, (int) n == marked, false, CG_WeaponSelectIcon( leftIcon ),
+						CG_WeaponSelectIcon( e.right ), "Double Pistols",
+						Str::Format( "%d + %d<span class=\"wsel-reserve\"> / %d</span>", ps->ammo[ e.left ],
+							ps->ammo[ e.right ], ps->ammo[ bg_weaponlist[ weapon1 ].clip ] ) );
+				}
 				continue;
 			}
 
-			CG_RegisterWeapon( i );
-			count++;
+			CG_RegisterWeapon( e.weapon );
+			gitem_t *item = cg_weapons[ e.weapon ].item;
 
 			if ( !active ) {
-				items += Str::Format( "<img class=\"wsel-mini\" src=\"/%s\"/>", CG_WeaponSelectIcon( i ) );
+				if ( e.kind == WSEL_WEAPON ) {
+					items += Str::Format( "<img class=\"wsel-mini\" src=\"/%s\"/>", CG_WeaponSelectIcon( e.weapon ) );
+				}
 				continue;
 			}
 
-			gitem_t *item = cg_weapons[ i ].item;
-			bool square = item && item->xyrelation == 1;
-			bool marked;
-
-			if ( square ) {
-				marked = i == cg.markedweapon;
-			} else {
-				// 1.1: of two equal pistols, the first row is marked only
-				// when the first pistol is
-				marked = i == cg.markedweapon
-					&& ( sort != WPS_PISTOL
-						|| !( ps->stats[STAT_FLAGS] & SF_SEC_PISTOL )
-						|| cg.markedfirstpistol );
-			}
-
-			// The top one of two equal pistols is the left one
-			int loaded = ( bg_weaponlist[ i ].clip == WP_BULLETS_CLIP
-				&& ( ps->stats[STAT_FLAGS] & SF_SEC_PISTOL ) ) ? WP_AKIMBO : i;
-
-			CG_WeaponSelectRow( items, marked, square, CG_WeaponSelectIcon( i ), "",
-				item ? item->pickup_name : "", CG_WeaponSelectAmmo( i, loaded ) );
-		}
-
-		if ( !count ) {
-			continue;
-		}
-
-		if ( active && sort == WPS_PISTOL
-			&& ( BG_CountTypeWeapons( WPS_PISTOL, bits ) >= 2 || ( ps->stats[STAT_FLAGS] & SF_SEC_PISTOL ) ) ) {
-			CG_WeaponSelectAkimboRows( items );
+			CG_WeaponSelectRow( items, (int) n == marked, item && item->xyrelation == 1,
+				CG_WeaponSelectIcon( e.weapon ), "", item ? item->pickup_name : "",
+				CG_WeaponSelectAmmo( e.weapon, e.loaded ) );
 		}
 
 		rml += Str::Format( "<div class=\"wsel-slot%s\"><div class=\"wsel-key\">%d</div>"
-			"<div class=\"wsel-items\">%s</div></div>", active ? " active" : "", sort, items );
+			"<div class=\"wsel-items\">%s</div></div>", active ? " active" : "", CG_WeaponKeyForSlot( sort ), items );
 	}
 
 	return true;
@@ -1724,6 +1811,12 @@ void CG_NextWeapon_f( void ) {
 	if(first_time) { // signal BTN_CHOOSE_MODE to the server
 		// Tequila comment: By torhu, see http://www.quake3world.com/forum/viewtopic.php?f=16&t=17815
 		trap_SendConsoleCommand("+button14; delay 1f -button14");
+	}
+
+	// Slots in another order than 1.1's: follow the selector's list
+	if ( cg_weaponSlots.integer ) {
+		CG_WeaponSelectStep( 1 );
+		goto end;
 	}
 
 	if(!cg.markedweapon)
@@ -1856,6 +1949,12 @@ void CG_PrevWeapon_f( void ) {
 		trap_SendConsoleCommand("+button14; delay 1f -button14");
 	}
 
+	// Slots in another order than 1.1's: follow the selector's list
+	if ( cg_weaponSlots.integer ) {
+		CG_WeaponSelectStep( -1 );
+		goto end;
+	}
+
 	if(!cg.markedweapon)
 		startnum = cg.weaponSelect;
 	else
@@ -1975,9 +2074,10 @@ void CG_Weapon_f( void ) {
 	if(cg.snap->ps.stats[STAT_GATLING_MODE])
 		return;
 
-	num = atoi( CG_Argv( 1 ) );
+	// the key's slot (cg_weaponSlots)
+	num = CG_WeaponSlotForKey( atoi( CG_Argv( 1 ) ) );
 
-	if ( num < 1 || num > 4 ) {
+	if ( num == WPS_NONE ) {
 		return;
 	}
 

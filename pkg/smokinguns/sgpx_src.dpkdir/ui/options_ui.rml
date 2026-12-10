@@ -31,6 +31,14 @@
 					<p><translate>What the mouse wheel and the number keys open while you choose a weapon.</translate></p>
 				</row>
 				<row>
+					<h3><translate>Weapon keys</translate></h3>
+					<select name="cg_weaponSlots" cvar="cg_weaponSlots">
+						<option value="1"><translate>Gun, pistols, knife</translate></option>
+						<option value="0"><translate>Knife, pistols, gun (1.1)</translate></option>
+					</select>
+					<p><translate>Keys 1 to 3; 4 is always the explosives. The mouse wheel follows the same order.</translate></p>
+				</row>
+				<row>
 					<h3><translate>Game-time clock</translate></h3>
 					<input cvar="cg_drawTimer" type="checkbox" />
 					<p><translate>Show how long a match has lasted.</translate></p>

@@ -1335,6 +1335,9 @@ extern	vmCvar_t		cg_crosshairSize;
 extern	vmCvar_t		cg_crosshairHealth;
 extern	vmCvar_t		cg_crosshairStyle;
 extern	vmCvar_t		cg_weaponSelectStyle;
+extern	vmCvar_t		cg_weaponSlots;
+int CG_WeaponSlotForKey( int key );
+int CG_WeaponKeyForSlot( int sort );
 
 // cg_weaponSelectStyle
 #define WEAPONSELECT_CLASSIC	0	// SG 1.1's column of boxes

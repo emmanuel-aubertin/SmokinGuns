@@ -27,7 +27,9 @@ They come from the Smokin' Guns menus written on top of Unvanquished 0.56.2
   from the same choices as 1.1's selector; styles in `sg_ingame.rcss`. Its
   icons are the PNGs in `assets/sg/store/` (RmlUi doesn't draw the 1.1
   `hud/weapons/*` shaders), plus `sharps_scope.png` and `scope_sharps.png`
-  for the Sharps with a scope. The choice is in Options > User interface.
+  for the Sharps with a scope. The choice is in Options > User interface,
+  with `cg_weaponSlots` (keys 1-3: gun, pistols, knife by default; 0 is
+  1.1's knife, pistols, gun).
 - `options_graphics.rml`: "Stretch to fill the screen" (`r_stretch`, on by
   default) under Video. It needs the engine change on the Dæmon branch
   `sg/0.56.2-macos` (`5d8e95df`).
