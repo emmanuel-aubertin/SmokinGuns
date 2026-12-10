@@ -1,13 +1,12 @@
 <rml>
 	<head>
 		<link type="text/rcss" href="/ui/shared/basics.rcss" />
-		<link type="text/template" href="/ui/shared/window.rml" />
+		<link type="text/template" href="/ui/shared/settings.rml" />
 	</head>
 	<!-- Smokin' Guns key bindings: SG's own actions, one set of keys for
 	     both sides (CG_CurrentBindTeam is 0). The defaults are default.cfg's;
 	     the button below runs it again. -->
-	<body id="options_keys" template="window" class="window-options" style="width: 41em;">
-		<h1><translate>Key bindings</translate></h1>
+	<body id="options_keys" template="settings">
 
 		<p><translate>Press Escape to cancel changing a key binding.</translate></p>
 

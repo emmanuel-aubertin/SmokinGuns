@@ -151,7 +151,27 @@
 				<div class="sg-setting" onclick='Events.pushcmd("show options_player")'>
 					<div class="sg-setting-icon material-icon"></div>
 					<div class="sg-setting-name"><translate>Player</translate></div>
-					<div class="sg-setting-text"><translate>Name, language and identity.</translate></div>
+					<div class="sg-setting-text"><translate>Your name, as others see it.</translate></div>
+				</div>
+				<div class="sg-setting" onclick='Events.pushcmd("show options_ui")'>
+					<div class="sg-setting-icon material-icon"></div>
+					<div class="sg-setting-name"><translate>Interface</translate></div>
+					<div class="sg-setting-text"><translate>HUD, damage numbers and weapon selector.</translate></div>
+				</div>
+				<div class="sg-setting" onclick='Events.pushcmd("show options_crosshair")'>
+					<div class="sg-setting-icon material-icon"></div>
+					<div class="sg-setting-name"><translate>Crosshair</translate></div>
+					<div class="sg-setting-text"><translate>Style, size, gap, outline and colour.</translate></div>
+				</div>
+				<div class="sg-setting" onclick='Events.pushcmd("show options_keys")'>
+					<div class="sg-setting-icon material-icon"></div>
+					<div class="sg-setting-name"><translate>Controls</translate></div>
+					<div class="sg-setting-text"><translate>Movement, weapons and chat keys.</translate></div>
+				</div>
+				<div class="sg-setting" onclick='Events.pushcmd("show options_mouse")'>
+					<div class="sg-setting-icon material-icon"></div>
+					<div class="sg-setting-name"><translate>Mouse</translate></div>
+					<div class="sg-setting-text"><translate>Sensitivity, acceleration and field of view.</translate></div>
 				</div>
 				<div class="sg-setting" onclick='Events.pushcmd("show options_graphics")'>
 					<div class="sg-setting-icon material-icon"></div>
@@ -162,26 +182,6 @@
 					<div class="sg-setting-icon material-icon"></div>
 					<div class="sg-setting-name"><translate>Sound</translate></div>
 					<div class="sg-setting-text"><translate>Volume, music and voice.</translate></div>
-				</div>
-				<div class="sg-setting" onclick='Events.pushcmd("show options_keys")'>
-					<div class="sg-setting-icon material-icon"></div>
-					<div class="sg-setting-name"><translate>Key bindings</translate></div>
-					<div class="sg-setting-text"><translate>Movement, weapons and chat keys.</translate></div>
-				</div>
-				<div class="sg-setting" onclick='Events.pushcmd("show options_mouse")'>
-					<div class="sg-setting-icon material-icon"></div>
-					<div class="sg-setting-name"><translate>Mouse and aiming</translate></div>
-					<div class="sg-setting-text"><translate>Sensitivity, acceleration and field of view.</translate></div>
-				</div>
-				<div class="sg-setting" onclick='Events.pushcmd("show options_crosshair")'>
-					<div class="sg-setting-icon material-icon"></div>
-					<div class="sg-setting-name"><translate>Crosshair</translate></div>
-					<div class="sg-setting-text"><translate>Style, size, gap, outline and colour.</translate></div>
-				</div>
-				<div class="sg-setting" onclick='Events.pushcmd("show options_ui")'>
-					<div class="sg-setting-icon material-icon"></div>
-					<div class="sg-setting-name"><translate>User interface and HUD</translate></div>
-					<div class="sg-setting-text"><translate>Clock, HUD and chat.</translate></div>
 				</div>
 			</div></div>
 		</div>

@@ -1,7 +1,7 @@
 <rml>
 	<head>
 		<link type="text/rcss" href="/ui/shared/basics.rcss" />
-		<link type="text/template" href="/ui/shared/window.rml" />
+		<link type="text/template" href="/ui/shared/settings.rml" />
 		<style>
 			.xh-preview {
 				display: block;
@@ -18,9 +18,16 @@
 			/* the preview stays in view; the settings scroll under it */
 			.xh-settings {
 				display: block;
-				max-height: 58vh;
+				position: absolute;
+				left: 1.8em;
+				right: 1.8em;
+				top: 11.7em;
+				bottom: 1em;
 				overflow-y: auto;
 				padding-right: 0.8em;
+			}
+			body#options_crosshair .st-body {
+				overflow: hidden;
 			}
 			.xh-swatches { display: block; margin-top: 0.4em; }
 			.xh-swatch {
@@ -33,8 +40,7 @@
 			.xh-swatch:hover { border-color: #e0a33a; }
 		</style>
 	</head>
-	<body id="options_crosshair" template="window" class="window-options" style="margin-top: 4vh; width: 34em;">
-		<h1><translate>Crosshair</translate></h1>
+	<body id="options_crosshair" template="settings">
 
 		<div class="xh-preview"><crosshair_preview/></div>
 		<div class="xh-settings">

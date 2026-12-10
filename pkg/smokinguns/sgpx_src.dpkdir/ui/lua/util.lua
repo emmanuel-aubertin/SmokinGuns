@@ -139,3 +139,12 @@ function welcome()
 		Cvar.archive("cg_welcome")
 	end
 end
+
+-- Smokin' Guns: Settings tabs (shared/settings.rml). Show the chosen page,
+-- hide the open one; remember it for the next time Settings opens.
+function sgSettingsGo(document, page)
+	sgLastSettings = page
+	if document.id ~= page then
+		Events.pushcmd("show " .. page .. ";hide " .. document.id)
+	end
+end

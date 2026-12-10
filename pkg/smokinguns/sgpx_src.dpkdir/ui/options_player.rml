@@ -1,7 +1,7 @@
 <rml>
 	<head>
 		<link type="text/rcss" href="/ui/shared/basics.rcss" />
-		<link type="text/template" href="/ui/shared/window.rml" />
+		<link type="text/template" href="/ui/shared/settings.rml" />
 		<style>
 			in {
 				display: inline;
@@ -14,8 +14,7 @@
 			}
 		</style>
 	</head>
-	<body id="options_player" template="window" class="window-options" style="margin-top: 10%; width: 45em;">
-		<h1><translate>Player Setup</translate></h1>
+	<body id="options_player" template="settings">
 
 		<h2><translate>Personal</translate></h2>
 		<row>

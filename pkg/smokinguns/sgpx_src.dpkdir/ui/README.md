@@ -61,6 +61,13 @@ They come from the Smokin' Guns menus written on top of Unvanquished 0.56.2
   image's top-left corner, where the cgame puts the mouse position; the
   cgame draws it at 2.2% of the screen height (`CG_Rocket_LoadCursor`).
   Unvanquished's `assets/cursor.png` is no longer used.
+- One Settings screen (`shared/settings.rml`, `shared/settings.rcss`): every
+  `options_*.rml` page uses the `settings` template, so they share one frame
+  with a tab bar on top (Player, Interface, Crosshair, Controls, Mouse,
+  Graphics, Sound); a tab shows its page and hides the open one
+  (`sgSettingsGo` in `lua/util.lua`). A page's sections stay in the list on
+  its left. `options.rml` (the Escape menu's Options) is no longer a list of
+  windows: it opens Settings on the tab used last.
 - Settings pages keep only what Smokin' Guns or the engine supports.
   `options_keys.rml` lists SG's actions (default.cfg's bindings, one set of
   keys for both sides) with a button that runs default.cfg again; Unvanquished's

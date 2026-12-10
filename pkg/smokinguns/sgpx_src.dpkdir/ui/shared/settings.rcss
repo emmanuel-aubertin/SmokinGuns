@@ -1,0 +1,127 @@
+/* Smokin' Guns: the Settings screen (template shared/settings.rml).
+ * One fixed frame for every options page: title and tabs on top, the
+ * page below, scrolling on its own. Pages with sections keep them in
+ * the vertical list on the left (tabset). */
+
+body {
+	position: absolute;
+	left: 28%;
+	top: 9%;
+	width: 66%;
+	height: 86%;
+	margin: 0;
+}
+
+body window.st-window {
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	padding: 0;
+	overflow: hidden;
+}
+
+.st-head {
+	display: block;
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	height: 4.4em;
+	padding: 0 1.5em;
+	background-color: #0000004d;
+	border-bottom: 1dp #6b4a2a;
+}
+
+.st-title {
+	display: block;
+	float: left;
+	font-family: Rye;
+	font-size: 1.5em;
+	line-height: 2.9em;
+	color: #ffc766;
+	margin-right: 1.2em;
+}
+
+.st-tabs {
+	display: block;
+	float: left;
+	height: 4.4em;
+}
+
+.st-tab {
+	display: inline-block;
+	height: 4.4em;
+	line-height: 4.4em;
+	padding: 0 0.9em;
+	margin-right: 0.15em;
+	font-size: 1.05em;
+	font-weight: bold;
+	text-transform: uppercase;
+	color: #a8977c;
+	border-bottom: 3dp #00000000;
+	cursor: ui/assets/sg/cursor_hover;
+}
+
+.st-tab:hover {
+	color: #e9dcc4;
+	background-color: #d9862b1a;
+}
+
+/* the open page's tab */
+body#options_player .st-tab.player,
+body#options_ui .st-tab.ui,
+body#options_crosshair .st-tab.crosshair,
+body#options_keys .st-tab.keys,
+body#options_mouse .st-tab.mouse,
+body#options_graphics .st-tab.graphics,
+body#options_sound .st-tab.sound {
+	color: #ffc766;
+	border-bottom-color: #d9862b;
+	background-color: #d9862b14;
+}
+
+body .st-head closebutton {
+	top: 1.3em;
+	right: 1.2em;
+	width: 1.4em;
+	height: 1.4em;
+}
+
+.st-body {
+	display: block;
+	position: absolute;
+	left: 0;
+	top: 4.4em;
+	right: 0;
+	bottom: 0;
+	padding: 1.2em 1.8em 1.5em 1.8em;
+	overflow-y: auto;
+}
+
+/* Sections: a vertical list on the left, the section on the right */
+body .st-body tabs {
+	width: 18%;
+	margin-top: 0;
+	border-right: 1dp #6b4a2a;
+}
+
+body .st-body tab {
+	display: block;
+	float: none;
+	padding: 0.55em 0.8em;
+	margin-bottom: 0.1em;
+}
+
+body .st-body tab:hover {
+	background-color: #d9862b1a;
+}
+
+body .st-body tab:selected {
+	background-color: #d9862b1f;
+}
+
+body .st-body panel {
+	width: 78%;
+}

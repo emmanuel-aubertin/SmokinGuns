@@ -1,0 +1,31 @@
+<!-- Smokin' Guns: one Settings screen. Every options_*.rml page uses this
+     template, so they share the same frame, position and tab bar; a tab
+     shows its page and hides the current one (sgSettingsGo, util.lua). -->
+<template name="settings" content="content">
+<head>
+	<link type="text/rcss" href="/ui/shared/basics.rcss" />
+	<link type="text/rcss" href="/ui/shared/controls.rcss" />
+	<link type="text/rcss" href="/ui/shared/window.rcss" />
+	<link type="text/rcss" href="/ui/shared/sg_theme.rcss" />
+	<link type="text/rcss" href="/ui/shared/settings.rcss" />
+	<script src="../lua/util.lua" />
+</head>
+<body onkeydown="detectEscape(event, document)">
+	<window class="st-window">
+		<div class="st-head">
+			<div class="st-title"><translate>Settings</translate></div>
+			<div class="st-tabs">
+				<div class="st-tab player" onclick='sgSettingsGo(document, "options_player")'><translate>Player</translate></div>
+				<div class="st-tab ui" onclick='sgSettingsGo(document, "options_ui")'><translate>Interface</translate></div>
+				<div class="st-tab crosshair" onclick='sgSettingsGo(document, "options_crosshair")'><translate>Crosshair</translate></div>
+				<div class="st-tab keys" onclick='sgSettingsGo(document, "options_keys")'><translate>Controls</translate></div>
+				<div class="st-tab mouse" onclick='sgSettingsGo(document, "options_mouse")'><translate>Mouse</translate></div>
+				<div class="st-tab graphics" onclick='sgSettingsGo(document, "options_graphics")'><translate>Graphics</translate></div>
+				<div class="st-tab sound" onclick='sgSettingsGo(document, "options_sound")'><translate>Sound</translate></div>
+			</div>
+			<closebutton onclick="document:Hide()" />
+		</div>
+		<div id="content" class="st-body"></div>
+	</window>
+</body>
+</template>
