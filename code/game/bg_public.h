@@ -21,6 +21,8 @@ along with Smokin' Guns; if not, write to the Free Software
 Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 ===========================================================================
 */
+
+#pragma once // included by both cg_local.h and the RmlUi menu code
 //
 // bg_public.h -- definitions shared by both the server game and client game modules
 

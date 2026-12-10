@@ -21,6 +21,8 @@ along with Smokin' Guns; if not, write to the Free Software
 Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 ===========================================================================
 */
+
+#pragma once // included by both the cgame and the RmlUi menu code
 //
 #include "engine/qcommon/q_shared.h"
 #include "engine/renderer/tr_types.h"
@@ -2140,3 +2142,6 @@ int	trap_CM_BoxTrace_New( trace_t *results, const vec3_t start, const vec3_t end
 						  const vec3_t mins, const vec3_t maxs,
 						  clipHandle_t model, int brushmask );
 
+
+// Smokin' Guns menus on RmlUi (cg_rocket*.cpp, rocket/)
+#include "cg_rocket_local.h"

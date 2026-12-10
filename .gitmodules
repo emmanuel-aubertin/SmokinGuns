@@ -1,0 +1,6 @@
+[submodule "libs/RmlUi"]
+	path = libs/RmlUi
+	url = https://github.com/Unvanquished/RmlUi.git
+[submodule "libs/lua"]
+	path = libs/lua
+	url = https://github.com/Unvanquished/lua.git

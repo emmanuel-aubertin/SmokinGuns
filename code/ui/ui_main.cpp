@@ -35,6 +35,8 @@ USER INTERFACE MAIN
 
 #include "ui_local.h"
 
+int CG_Rocket_EngineCatchers(); // cgame/cg_rocket.cpp
+
 #define Com_Clamp(min, max, val) Math::Clamp<float>(val, min, max)
 
 void trap_R_RegisterFont(const char* fontName, int pointSize, fontInfo_t* font) {
@@ -56,9 +58,10 @@ void trap_R_RegisterFont(const char* fontName, int pointSize, fontInfo_t* font) 
 
 static int myCatchers;
 
-static void UpdateEngineCatchers()
+void UpdateEngineCatchers()
 {
-	if ( myCatchers ) {
+	// The RmlUi menus (cg_rocket.cpp) want the same engine bits
+	if ( myCatchers || CG_Rocket_EngineCatchers() ) {
 		trap_Key_SetCatcher( trap_Key_GetCatcher() | KEYCATCH_UI_KEY | KEYCATCH_UI_MOUSE );
 	} else {
 		trap_Key_SetCatcher( trap_Key_GetCatcher() & ~KEYCATCH_UI_KEY & ~KEYCATCH_UI_MOUSE );
@@ -752,7 +755,9 @@ void _UI_Refresh( int realtime, cgClientState_t cstate )
 	// DAEMON_TODO3 I added this but is it a good idea? unvanquished does the reverse updating from the engine state
 	UpdateEngineCatchers();
 
-	if ( trap_Key_GetCatcher() & KEYCATCH_CONSOLE ) {
+	// An open RmlUi menu sets the mouse mode itself (rocket.cpp)
+	if ( CG_Rocket_EngineCatchers() & KEYCATCH_UI_MOUSE ) {
+	} else if ( trap_Key_GetCatcher() & KEYCATCH_CONSOLE ) {
 		trap_SetMouseMode(MouseMode::SystemCursor);
 	} else if ( CG_Key_GetCatcher() ) {
 		trap_SetMouseMode(MouseMode::CustomCursor);
@@ -5963,10 +5968,9 @@ public:
 	ToggleMenuCmd() : StaticCmd("togglemenu", "open menu") {}
 
 	void Run(const Cmd::Args&) const override {
-		if ( uiInfo.cstate.connState == connstate_t::CA_ACTIVE ) {
-			// DAEMON_TODO3 not allow if demo
-			_UI_SetActiveMenu( UIMENU_INGAME );
-		}
+		// The Smokin' Guns menus run on RmlUi now (cgame/cg_rocket.cpp)
+		void CG_Rocket_ToggleInGameMenu();
+		CG_Rocket_ToggleInGameMenu();
 	}
 };
 static ToggleMenuCmd togglemenuRegistration;

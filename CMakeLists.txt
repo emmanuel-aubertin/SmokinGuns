@@ -11,6 +11,23 @@ include(DaemonGame)
 option(BUILD_CGAME "Build client-side gamelogic" 1)
 option(BUILD_SGAME "Build server-side gamelogic" 1)
 
+# Smokin' Guns menus use RmlUi (Dæmon's menu library) with Lua scripting,
+# built the way Unvanquished builds them (rmlui.cmake and lua.cmake come
+# from Unvanquished 0.56.2).
+set(LIB_DIR ${CMAKE_CURRENT_SOURCE_DIR}/libs)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/code)
+if (BUILD_CGAME AND (BUILD_GAME_NATIVE_DLL OR BUILD_GAME_NATIVE_EXE OR NACL))
+    prefer_package(Freetype ${DAEMON_DIR}/freetype.cmake)
+    include_directories(${FREETYPE_INCLUDE_DIRS})
+    if (NOT ZLIB_FOUND AND NOT "${FREETYPE_INTERNAL_ZLIB}")
+        find_package(ZLIB REQUIRED)
+        set(FREETYPE_LIBRARIES ${FREETYPE_LIBRARIES} ${ZLIB_LIBRARIES})
+    endif()
+    include(${CMAKE_CURRENT_SOURCE_DIR}/rmlui.cmake)
+    prefer_package(Lua ${CMAKE_CURRENT_SOURCE_DIR}/lua.cmake)
+    include_directories(${LUA_INCLUDE_DIR})
+endif()
+
 if (MSVC)
     set(WARNINGS
         /wd4127 # conditional expression is constant
@@ -202,6 +219,28 @@ if (BUILD_CGAME)
         code/cgame/cg_ui_shared.cpp
         code/cgame/cg_view.cpp
         code/cgame/cg_weapons.cpp
+        code/cgame/cg_key_name.cpp
+        code/cgame/cg_rocket.cpp
+        code/cgame/cg_rocket_dataformatter.cpp
+        code/cgame/cg_rocket_datasource.cpp
+        code/cgame/cg_rocket_draw.cpp
+        code/cgame/cg_rocket_events.cpp
+        code/cgame/cg_rocket_progressbar.cpp
+        code/cgame/rocket/rocket.cpp
+        code/cgame/rocket/rocket_dataformatter.cpp
+        code/cgame/rocket/rocket_datagrid.cpp
+        code/cgame/rocket/rocket_documents.cpp
+        code/cgame/rocket/rocket_element.cpp
+        code/cgame/rocket/rocket_events.cpp
+        code/cgame/rocket/rocket_hud.cpp
+        code/cgame/rocket/rocket_keys.cpp
+        code/cgame/rocket/lua/CDataSource.cpp
+        code/cgame/rocket/lua/Events.cpp
+        code/shared/bg_lua.cpp
+        code/shared/lua/Cmd.cpp
+        code/shared/lua/Cvar.cpp
+        code/shared/lua/Timer.cpp
+        code/shared/lua/Utils.cpp
         code/ui/ui_atoms.cpp
         code/ui/ui_gameinfo.cpp
         code/ui/ui_local.h
@@ -219,10 +258,15 @@ if (BUILD_CGAME)
         DEFINITIONS
             ${BGDEFS}
             CGAME=CGAME # avoid conflict in Daemon
+            RMLUI_STATIC_LIB
         FLAGS
             ${WARNINGS}
         FILES
             ${BGLIST}
             ${CGAMELIST}
+        LIBS
+            srclibs-rmlui
+            ${FREETYPE_LIBRARIES}
+            ${LUA_LIBRARY}
     )
 endif()
