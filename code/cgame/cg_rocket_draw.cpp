@@ -419,6 +419,29 @@ private:
 	qhandle_t images[ NUM_CROSSHAIRS ] = {};
 };
 
+// Smokin' Guns weapon selector (cg_weaponSelectStyle 1): the cgame writes
+// the RML (CG_WeaponSelectRml); this only swaps it in when it changes.
+class WeaponSelectElement : public HudElement
+{
+public:
+	WeaponSelectElement( const Rml::String& tag ) :
+			HudElement( tag, ELEMENT_GAME ) {}
+
+	void DoOnUpdate() override
+	{
+		std::string rml;
+
+		if ( CG_WeaponSelectRml( rml ) && rml != current )
+		{
+			current = rml;
+			SetInnerRML( rml );
+		}
+	}
+
+private:
+	std::string current;
+};
+
 class LevelshotElement : public HudElement
 {
 public:
@@ -936,6 +959,7 @@ void CG_Rocket_RegisterElements()
 	RegisterElement<LevelshotLoadingElement>( "levelshot_loading" );
 	RegisterElement<WebElement>( "web" );
 	RegisterElement<CrosshairPreviewElement>( "crosshair_preview" );
+	RegisterElement<WeaponSelectElement>( "sg_weaponselect" );
 	RegisterElement<TranslateElement>( "translate" );
 	RegisterElement<PlayerCountElement>( "playerCount" );
 }

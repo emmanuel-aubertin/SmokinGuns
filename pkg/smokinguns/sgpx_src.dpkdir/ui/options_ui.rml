@@ -23,6 +23,14 @@
 					<p><translate>Show the time in real-life.</translate></p>
 				</row>
 				<row>
+					<h3><translate>Weapon selector</translate></h3>
+					<select name="cg_weaponSelectStyle" cvar="cg_weaponSelectStyle">
+						<option value="1"><translate>Modern list</translate></option>
+						<option value="0"><translate>Classic Smokin' Guns 1.1</translate></option>
+					</select>
+					<p><translate>What the mouse wheel and the number keys open while you choose a weapon.</translate></p>
+				</row>
+				<row>
 					<h3><translate>Game-time clock</translate></h3>
 					<input cvar="cg_drawTimer" type="checkbox" />
 					<p><translate>Show how long a match has lasted.</translate></p>

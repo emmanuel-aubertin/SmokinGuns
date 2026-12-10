@@ -449,6 +449,18 @@ void CG_Rocket_Frame( cgClientState_t state )
 		trap_SendClientCommand( "score" );
 	}
 
+	// The weapon selector document follows the HUD's request of this frame
+	{
+		static bool weaponSelectShowing = false;
+		bool show = rocketInfo.cstate.connState == connstate_t::CA_ACTIVE && CG_WeaponSelectShown();
+
+		if ( show != weaponSelectShowing )
+		{
+			weaponSelectShowing = show;
+			Rocket_ShowScoreboard( "weaponselect", show );
+		}
+	}
+
 	CG_Rocket_ProcessEvents();
 	Rocket_Update();
 	Rocket_Render();

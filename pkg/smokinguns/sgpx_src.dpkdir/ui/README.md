@@ -21,6 +21,13 @@ They come from the Smokin' Guns menus written on top of Unvanquished 0.56.2
   replaces Unvanquished's crosshair tab in `options_ui.rml`, whose
   `cg_crosshairStyle` values meant something else, and the Settings tile
   that pointed at the missing `options_movements_cosmetic` page.
+- `hud_weaponselect.rml` (HUD unit, `rockethud.txt`): the modern weapon
+  selector, `cg_weaponSelectStyle 1` (the default; 0 is SG 1.1's). The
+  cgame writes its contents (`CG_WeaponSelectRml`, `code/cgame/cg_weapons.cpp`)
+  from the same choices as 1.1's selector; styles in `sg_ingame.rcss`. Its
+  icons are the PNGs in `assets/sg/store/` (RmlUi doesn't draw the 1.1
+  `hud/weapons/*` shaders), plus `sharps_scope.png` and `scope_sharps.png`
+  for the Sharps with a scope. The choice is in Options > User interface.
 - `options_graphics.rml`: "Stretch to fill the screen" (`r_stretch`, on by
   default) under Video. It needs the engine change on the Dæmon branch
   `sg/0.56.2-macos` (`5d8e95df`).

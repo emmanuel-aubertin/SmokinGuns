@@ -1334,6 +1334,14 @@ extern	vmCvar_t		cg_crosshairY;
 extern	vmCvar_t		cg_crosshairSize;
 extern	vmCvar_t		cg_crosshairHealth;
 extern	vmCvar_t		cg_crosshairStyle;
+extern	vmCvar_t		cg_weaponSelectStyle;
+
+// cg_weaponSelectStyle
+#define WEAPONSELECT_CLASSIC	0	// SG 1.1's column of boxes
+#define WEAPONSELECT_MODERN		1	// RmlUi list, ui/hud_weaponselect.rml
+
+bool CG_WeaponSelectShown( void );
+bool CG_WeaponSelectRml( std::string &rml );
 extern	vmCvar_t		cg_crosshairLength;
 extern	vmCvar_t		cg_crosshairThickness;
 extern	vmCvar_t		cg_crosshairGap;

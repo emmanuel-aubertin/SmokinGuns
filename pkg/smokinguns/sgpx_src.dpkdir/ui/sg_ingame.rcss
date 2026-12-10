@@ -451,3 +451,141 @@ body.sg-store {
 .sg-score .sg-specs datasource {
 	margin-left: 5dp;
 }
+
+/* ##### Weapon selector (hud_weaponselect.rml) ##### */
+
+body.sg-wsel {
+	width: 100%;
+	height: 100%;
+	font-family: Roboto Condensed;
+	font-size: 15dp;
+	color: #e9dcc4;
+	font-effect: none;
+}
+
+.sg-wsel sg_weaponselect {
+	display: block;
+	position: absolute;
+	right: 28dp;
+	top: 11%;
+	width: 330dp;
+}
+
+.wsel-slot {
+	display: block;
+	margin-bottom: 6dp;
+	opacity: 0.62;
+}
+
+.wsel-slot.active {
+	opacity: 1;
+}
+
+.wsel-key {
+	float: left;
+	width: 24dp;
+	height: 24dp;
+	line-height: 24dp;
+	margin-top: 4dp;
+	text-align: center;
+	font-weight: bold;
+	font-size: 14dp;
+	color: #e9dcc4;
+	background-color: #0b0704b3;
+	border: 1dp #a8977c80;
+}
+
+.wsel-slot.active .wsel-key {
+	color: #1a0f05;
+	background-color: #d9862b;
+	border-color: #ffc766;
+}
+
+.wsel-items {
+	display: block;
+	margin-left: 32dp;
+	padding: 3dp 6dp;
+	background-color: #0b0704a6;
+	border-left: 3dp #3a2a1a;
+}
+
+.wsel-slot.active .wsel-items {
+	padding: 0;
+	background-color: #00000000;
+	border-left-width: 0;
+}
+
+.wsel-mini {
+	width: 66dp;
+	height: 22dp;
+	margin-right: 6dp;
+}
+
+.wsel-row {
+	display: block;
+	height: 46dp;
+	margin-bottom: 3dp;
+	padding-right: 10dp;
+	background-color: #0b0704c7;
+	border-left: 3dp #3a2a1a;
+}
+
+.wsel-row.square {
+	height: 64dp;
+}
+
+.wsel-row.marked {
+	background-color: #d9862b47;
+	border-left-color: #d9862b;
+}
+
+.wsel-icons {
+	float: left;
+	width: 116dp;
+	height: 100%;
+	padding: 5dp 4dp;
+}
+
+.wsel-icon {
+	width: 104dp;
+	height: 36dp;
+}
+
+/* Two pistols: both icons, the right one turned round as in 1.1 */
+.wsel-icon.wsel-right {
+	position: absolute;
+	left: 30dp;
+	top: 12dp;
+	width: 84dp;
+	height: 29dp;
+	transform: rotate(180deg);
+}
+
+.wsel-row.square .wsel-icon {
+	width: 54dp;
+	height: 54dp;
+	margin-left: 25dp;
+}
+
+.wsel-name {
+	display: block;
+	padding-top: 6dp;
+	font-size: 16dp;
+	color: #e9dcc4;
+	white-space: nowrap;
+}
+
+.wsel-row.marked .wsel-name {
+	color: #ffc766;
+	font-weight: bold;
+}
+
+.wsel-ammo {
+	display: block;
+	font-size: 14dp;
+	color: #ffffff;
+}
+
+.wsel-reserve {
+	color: #a8977c;
+}

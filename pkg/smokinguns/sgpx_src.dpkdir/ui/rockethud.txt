@@ -1,6 +1,8 @@
-// Smokin' Guns draws its own in-game HUD. The only RmlUi HUD document is
-// the scoreboard, shown while +scores is held.
+// Smokin' Guns draws its own in-game HUD. The RmlUi HUD documents are the
+// scoreboard, shown while +scores is held, and the weapon selector
+// (cg_weaponSelectStyle 1), shown while a weapon is being chosen.
 units
 {
 	ui/ingame_scoreboard.rml
+	ui/hud_weaponselect.rml
 }

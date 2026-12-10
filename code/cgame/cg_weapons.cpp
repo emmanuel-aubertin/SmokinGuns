@@ -1110,7 +1110,58 @@ now drawn unstretched, centred, and a little smaller, so the tallest column
 #define WEAPONSELECT_SCALE	0.86f
 #define WEAPONSELECT_TOP	6.0f
 
+/*
+===================
+CG_WeaponSelectActive
+
+Whether a weapon is being chosen and may be shown. Also drops the choice
+when a menu opens or the marked weapon is gone, as 1.1 did while drawing.
+===================
+*/
+static qboolean CG_WeaponSelectActive( void ) {
+	// in duel mode don't let them choose the weapon before the intro ends
+	if(cgs.gametype == GT_DUEL && cg.introend && (cg.introend-DU_INTRO_DRAW) >= cg.time)
+		return qfalse;
+
+	// don't display if dead
+	if ( cg.predictedPlayerState.stats[STAT_HEALTH] <= 0 ) {
+		return qfalse;
+	}
+
+	if( !cg.markedweapon)
+		return qfalse;
+
+	// 1.1's menus set cg.menu; the RmlUi ones (Escape, store...) take the
+	// keys instead. Either way the choice is dropped, as in 1.1.
+	if( cg.menu || CG_Rocket_MenuWantsInput() ){
+		cg.markedweapon = 0;
+		return qfalse;
+	}
+
+	if( cg.markedweapon != WP_AKIMBO &&
+		!(cg.snap->ps.stats[STAT_WEAPONS] & (1 << cg.markedweapon))){
+		cg.markedweapon = 0;
+		return qfalse;
+	}
+
+	return qtrue;
+}
+
+// cg.clientFrame of the last frame the modern selector was due, so the
+// RmlUi document hides as soon as the HUD stops asking for it.
+static int weaponSelectShownFrame = -1;
+
 void CG_DrawWeaponSelect( void ) {
+	if ( !CG_WeaponSelectActive() ) {
+		return;
+	}
+
+	if ( cg_weaponSelectStyle.integer == WEAPONSELECT_MODERN ) {
+		// Drawn by the RmlUi document ui/hud_weaponselect.rml
+		weaponSelectShownFrame = cg.clientFrame;
+		return;
+	}
+
 	float scale = cgs.screenYScale * WEAPONSELECT_SCALE;
 	float width = ( WPS_NUM_ITEMS - 1 ) * FIELD_WIDTH * scale;
 
@@ -1137,29 +1188,6 @@ static void CG_DrawWeaponSelectFields( void ) {
 	int		ammo, weapon;
 	float	ammowidth;
 	qhandle_t	clip;
-
-	// in duel mode don't let them choose the weapon before the intro ends
-	if(cgs.gametype == GT_DUEL && cg.introend && (cg.introend-DU_INTRO_DRAW) >= cg.time)
-		return;
-
-	// don't display if dead
-	if ( cg.predictedPlayerState.stats[STAT_HEALTH] <= 0 ) {
-		return;
-	}
-
-	if( !cg.markedweapon)
-		return;
-
-	if( cg.menu ){
-		cg.markedweapon = 0;
-		return;
-	}
-
-	if( cg.markedweapon != WP_AKIMBO &&
-		!(cg.snap->ps.stats[STAT_WEAPONS] & (1 << cg.markedweapon))){
-		cg.markedweapon = 0;
-		return;
-	}
 
 	// count the number of weapons owned
 	bits = cg.snap->ps.stats[ STAT_WEAPONS ];
@@ -1441,6 +1469,205 @@ static void CG_DrawWeaponSelectFields( void ) {
 	}
 }
 
+
+/*
+==============================================================================
+
+MODERN WEAPON SELECTOR (cg_weaponSelectStyle 1)
+
+The same choices as the 1.1 selector above (same order, same marked row),
+written as RML for the HUD document ui/hud_weaponselect.rml: every slot
+you carry, the one being chosen opened up with names and ammo counts, the
+others as a row of small icons.
+
+==============================================================================
+*/
+
+bool CG_WeaponSelectShown( void ) {
+	return cg_weaponSelectStyle.integer == WEAPONSELECT_MODERN
+		&& weaponSelectShownFrame == cg.clientFrame && cg.snap;
+}
+
+// The icon as an RmlUi image path. RmlUi doesn't draw the 1.1 shaders
+// (hud/weapons/<name>), so it uses their PNG copies in ui/assets/sg/store/,
+// which the store shows too.
+static std::string CG_WeaponSelectIcon( int weapon ) {
+	const char *name;
+
+	if ( weapon == WP_SHARPS && cg.snap->ps.powerups[PW_SCOPE] == 2 ) {
+		name = "sharps_scope";
+	} else if ( weapon == WP_SHARPS && cg.snap->ps.powerups[PW_SCOPE] ) {
+		name = "scope_sharps";
+	} else {
+		gitem_t *item = BG_FindItemForWeapon( (weapon_t) weapon );
+		name = item && item->icon ? item->icon : "";
+		if ( const char *slash = strrchr( name, '/' ) ) {
+			name = slash + 1;
+		}
+	}
+
+	return Str::Format( "ui/assets/sg/store/%s.png", name );
+}
+
+// Rounds in the gun (ammo[loaded]) and the spare ones it reloads from.
+static std::string CG_WeaponSelectAmmo( int weapon, int loaded ) {
+	const playerState_t *ps = &cg.snap->ps;
+	int clip = bg_weaponlist[ weapon ].clip;
+
+	if ( clip ) {
+		return Str::Format( "%d<span class=\"wsel-reserve\"> / %d</span>", ps->ammo[ loaded ], ps->ammo[ clip ] );
+	}
+
+	if ( ( weapon == WP_KNIFE || weapon == WP_DYNAMITE || weapon == WP_MOLOTOV ) && ps->ammo[ weapon ] > 1 ) {
+		return Str::Format( "×%d", ps->ammo[ weapon ] );
+	}
+
+	return "";
+}
+
+static void CG_WeaponSelectRow( std::string &rml, bool marked, bool square, const std::string &icon,
+	const std::string &icon2, const char *name, const std::string &ammo ) {
+	rml += Str::Format( "<div class=\"wsel-row%s%s\">", marked ? " marked" : "", square ? " square" : "" );
+	rml += "<div class=\"wsel-icons\">";
+	rml += Str::Format( "<img class=\"wsel-icon\" src=\"/%s\"/>", icon );
+	if ( !icon2.empty() ) {
+		rml += Str::Format( "<img class=\"wsel-icon wsel-right\" src=\"/%s\"/>", icon2 );
+	}
+	rml += "</div>";
+	rml += Str::Format( "<div class=\"wsel-name\">%s</div>", name ? name : "" );
+	rml += Str::Format( "<div class=\"wsel-ammo\">%s</div>", ammo );
+	rml += "</div>";
+}
+
+// The pistols slot's extra rows when two pistols are carried: the second of
+// two equal pistols, then both at once. Same choices as 1.1's "akimbo" part.
+static void CG_WeaponSelectAkimboRows( std::string &rml ) {
+	const playerState_t *ps = &cg.snap->ps;
+	int weapon1, weapon2, leftweapon, rightweapon;
+	qboolean singlepistolSelect = cg.weaponSelect != WP_AKIMBO
+		&& bg_weaponlist[ cg.weaponSelect ].wp_sort == WPS_PISTOL;
+
+	weapon1 = BG_SearchTypeWeapon(WPS_PISTOL, ps->stats[STAT_WEAPONS], 0);
+	if (weapon1 < WP_PEACEMAKER && cg.weaponSelect == WP_PEACEMAKER
+	                    && ps->stats[STAT_WEAPONS] & (1 << WP_PEACEMAKER))
+		weapon2 = WP_PEACEMAKER;
+	else if (weapon1 < WP_SCHOFIELD && cg.weaponSelect == WP_SCHOFIELD
+	                     && ps->stats[STAT_WEAPONS] & (1 << WP_SCHOFIELD))
+		weapon2 = WP_SCHOFIELD;
+	else
+		weapon2 = BG_SearchTypeWeapon(WPS_PISTOL, ps->stats[STAT_WEAPONS], weapon1);
+
+	if (ps->stats[STAT_FLAGS] & SF_SEC_PISTOL) {
+		leftweapon = WP_AKIMBO;
+		rightweapon = weapon1;
+	} else if (cg.weaponSelect == weapon1) {
+		leftweapon = weapon2;
+		rightweapon = weapon1;
+	} else if (cg.weaponSelect == weapon2) {
+		leftweapon = weapon1;
+		rightweapon = weapon2;
+	} else if (cg.weaponSelect == WP_AKIMBO) {
+		leftweapon = ps->weapon;
+		rightweapon = ps->weapon2;
+	} else {
+		leftweapon = weapon1;
+		rightweapon = weapon2;
+	}
+
+	CG_RegisterWeapon( weapon1 );
+	if ( weapon2 > WP_NONE && weapon2 < WP_NUM_WEAPONS ) {
+		CG_RegisterWeapon( weapon2 );
+	}
+
+	if ( ( ps->stats[STAT_FLAGS] & SF_SEC_PISTOL ) && !singlepistolSelect ) {
+		// The second of two equal pistols
+		CG_WeaponSelectRow( rml, weapon1 == cg.markedweapon && !cg.markedfirstpistol, false,
+			CG_WeaponSelectIcon( weapon1 ), "",
+			cg_weapons[ weapon1 ].item ? cg_weapons[ weapon1 ].item->pickup_name : "",
+			CG_WeaponSelectAmmo( weapon1, weapon1 ) );
+	}
+
+	int leftIcon = ( ps->stats[STAT_FLAGS] & SF_SEC_PISTOL ) ? weapon1 : leftweapon;
+	CG_WeaponSelectRow( rml, cg.markedweapon == WP_AKIMBO, false,
+		CG_WeaponSelectIcon( leftIcon ), CG_WeaponSelectIcon( rightweapon ), "Double Pistols",
+		Str::Format( "%d + %d<span class=\"wsel-reserve\"> / %d</span>", ps->ammo[ leftweapon ],
+			ps->ammo[ rightweapon ], ps->ammo[ bg_weaponlist[ weapon1 ].clip ] ) );
+}
+
+/*
+===================
+CG_WeaponSelectRml
+
+The modern selector's RML, or false when it isn't shown.
+===================
+*/
+bool CG_WeaponSelectRml( std::string &rml ) {
+	if ( !CG_WeaponSelectShown() ) {
+		return false;
+	}
+
+	const playerState_t *ps = &cg.snap->ps;
+	int bits = ps->stats[ STAT_WEAPONS ];
+	int markedSort = cg.markedweapon == WP_AKIMBO ? WPS_PISTOL : bg_weaponlist[ cg.markedweapon ].wp_sort;
+
+	rml.clear();
+
+	for ( int sort = WPS_MELEE; sort < WPS_NUM_ITEMS; sort++ ) {
+		bool active = sort == markedSort;
+		std::string items;
+		int count = 0;
+
+		for ( int i = WP_KNIFE ; i < WP_NUM_WEAPONS ; i++ ) {
+			if ( !( bits & ( 1 << i ) ) || bg_weaponlist[ i ].wp_sort != sort ) {
+				continue;
+			}
+
+			CG_RegisterWeapon( i );
+			count++;
+
+			if ( !active ) {
+				items += Str::Format( "<img class=\"wsel-mini\" src=\"/%s\"/>", CG_WeaponSelectIcon( i ) );
+				continue;
+			}
+
+			gitem_t *item = cg_weapons[ i ].item;
+			bool square = item && item->xyrelation == 1;
+			bool marked;
+
+			if ( square ) {
+				marked = i == cg.markedweapon;
+			} else {
+				// 1.1: of two equal pistols, the first row is marked only
+				// when the first pistol is
+				marked = i == cg.markedweapon
+					&& ( sort != WPS_PISTOL
+						|| !( ps->stats[STAT_FLAGS] & SF_SEC_PISTOL )
+						|| cg.markedfirstpistol );
+			}
+
+			// The top one of two equal pistols is the left one
+			int loaded = ( bg_weaponlist[ i ].clip == WP_BULLETS_CLIP
+				&& ( ps->stats[STAT_FLAGS] & SF_SEC_PISTOL ) ) ? WP_AKIMBO : i;
+
+			CG_WeaponSelectRow( items, marked, square, CG_WeaponSelectIcon( i ), "",
+				item ? item->pickup_name : "", CG_WeaponSelectAmmo( i, loaded ) );
+		}
+
+		if ( !count ) {
+			continue;
+		}
+
+		if ( active && sort == WPS_PISTOL
+			&& ( BG_CountTypeWeapons( WPS_PISTOL, bits ) >= 2 || ( ps->stats[STAT_FLAGS] & SF_SEC_PISTOL ) ) ) {
+			CG_WeaponSelectAkimboRows( items );
+		}
+
+		rml += Str::Format( "<div class=\"wsel-slot%s\"><div class=\"wsel-key\">%d</div>"
+			"<div class=\"wsel-items\">%s</div></div>", active ? " active" : "", sort, items );
+	}
+
+	return true;
+}
 
 /*
 ===============

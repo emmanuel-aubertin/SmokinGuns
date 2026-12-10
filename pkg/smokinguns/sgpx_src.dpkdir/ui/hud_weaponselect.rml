@@ -1,0 +1,13 @@
+<rml>
+<head>
+	<link type="text/rcss" href="/ui/shared/basics.rcss" />
+	<link type="text/rcss" href="sg_ingame.rcss" />
+</head>
+
+<!-- Smokin' Guns weapon selector (cg_weaponSelectStyle 1). The cgame fills
+     <sg_weaponselect> with one block per slot you carry (CG_WeaponSelectRml
+     in code/cgame/cg_weapons.cpp). -->
+<body id="weaponselect" class="sg-wsel">
+	<sg_weaponselect />
+</body>
+</rml>
