@@ -195,6 +195,7 @@ endif()
 if (BUILD_CGAME)
     set(CGAMELIST
         code/cgame/cg_consolecmds.cpp
+        code/cgame/cg_crosshair.cpp
         code/cgame/cg_draw.cpp
         code/cgame/cg_drawtools.cpp
         code/cgame/cg_effects.cpp

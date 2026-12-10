@@ -378,6 +378,19 @@ vmCvar_t	cg_crosshairSize;
 vmCvar_t	cg_crosshairX;
 vmCvar_t	cg_crosshairY;
 vmCvar_t	cg_crosshairHealth;
+vmCvar_t	cg_crosshairStyle;
+vmCvar_t	cg_crosshairLength;
+vmCvar_t	cg_crosshairThickness;
+vmCvar_t	cg_crosshairGap;
+vmCvar_t	cg_crosshairDot;
+vmCvar_t	cg_crosshairT;
+vmCvar_t	cg_crosshairOutline;
+vmCvar_t	cg_crosshairOutlineThickness;
+vmCvar_t	cg_crosshairColor;
+vmCvar_t	cg_crosshairColorR;
+vmCvar_t	cg_crosshairColorG;
+vmCvar_t	cg_crosshairColorB;
+vmCvar_t	cg_crosshairAlpha;
 vmCvar_t	cg_draw2D;
 vmCvar_t	cg_drawStatus;
 vmCvar_t	cg_animSpeed;
@@ -566,6 +579,19 @@ static cvarTable_t		cvarTable[] = {
 	{ &cg_crosshairHealth, "cg_crosshairHealth", "1", CVAR_ARCHIVE },
 	{ &cg_crosshairX, "cg_crosshairX", "0", CVAR_ARCHIVE },
 	{ &cg_crosshairY, "cg_crosshairY", "0", CVAR_ARCHIVE },
+	{ &cg_crosshairStyle, "cg_crosshairStyle", "2", CVAR_ARCHIVE },
+	{ &cg_crosshairLength, "cg_crosshairLength", "8", CVAR_ARCHIVE },
+	{ &cg_crosshairThickness, "cg_crosshairThickness", "2", CVAR_ARCHIVE },
+	{ &cg_crosshairGap, "cg_crosshairGap", "4", CVAR_ARCHIVE },
+	{ &cg_crosshairDot, "cg_crosshairDot", "0", CVAR_ARCHIVE },
+	{ &cg_crosshairT, "cg_crosshairT", "0", CVAR_ARCHIVE },
+	{ &cg_crosshairOutline, "cg_crosshairOutline", "1", CVAR_ARCHIVE },
+	{ &cg_crosshairOutlineThickness, "cg_crosshairOutlineThickness", "1", CVAR_ARCHIVE },
+	{ &cg_crosshairColor, "cg_crosshairColor", "5", CVAR_ARCHIVE },
+	{ &cg_crosshairColorR, "cg_crosshairColorR", "255", CVAR_ARCHIVE },
+	{ &cg_crosshairColorG, "cg_crosshairColorG", "255", CVAR_ARCHIVE },
+	{ &cg_crosshairColorB, "cg_crosshairColorB", "255", CVAR_ARCHIVE },
+	{ &cg_crosshairAlpha, "cg_crosshairAlpha", "255", CVAR_ARCHIVE },
 	{ &cg_brassTime, "cg_brassTime", "2500", CVAR_ARCHIVE },
 	{ &cg_simpleItems, "cg_simpleItems", "0", CVAR_ARCHIVE },
 	{ &cg_addMarks, "cg_marks", "1", CVAR_ARCHIVE },

@@ -1787,6 +1787,31 @@ static void CG_DrawCrosshair( qboolean changeCrosshair, qboolean isPlayer)
 		return;
 	}
 
+	if ( cg_crosshairStyle.integer != CROSSHAIR_IMAGE ) {
+		vec4_t color;
+
+		CG_CrosshairColor( color );
+
+		if(cgs.gametype == GT_DUEL && cg.introend - DU_INTRO_DRAW <= cg.time
+			&& cg.introend + DU_CROSSHAIR_FADE >= cg.time){
+			// fade in at the start of a duel, as the image crosshair does
+			if(cg.introend + DU_CROSSHAIR_START <= cg.time){
+				color[3] *= (float)(cg.time - cg.introend - DU_CROSSHAIR_START)/DU_CROSSHAIR_FADE;
+			} else {
+				color[3] = 0.0f;
+			}
+		} else if( changeCrosshair ) {
+			// teammate in red, usable item in orange
+			VectorCopy( isPlayer ? colorRed : colorActivate, color );
+		}
+
+		CG_DrawLineCrosshair(
+			cg.refdef.x + cg.refdef.width * 0.5f + cg_crosshairX.integer * cgs.screenXScale,
+			cg.refdef.y + cg.refdef.height * 0.5f + cg_crosshairY.integer * cgs.screenYScale,
+			CG_CrosshairDynamicGap(), color );
+		return;
+	}
+
 	//if a pickable item is in front of the player
 	if(cgs.gametype == GT_DUEL && cg.introend - DU_INTRO_DRAW <= cg.time
 		&& cg.introend + DU_CROSSHAIR_FADE >= cg.time){

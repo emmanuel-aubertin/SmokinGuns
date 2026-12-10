@@ -1333,6 +1333,35 @@ extern	vmCvar_t		cg_crosshairX;
 extern	vmCvar_t		cg_crosshairY;
 extern	vmCvar_t		cg_crosshairSize;
 extern	vmCvar_t		cg_crosshairHealth;
+extern	vmCvar_t		cg_crosshairStyle;
+extern	vmCvar_t		cg_crosshairLength;
+extern	vmCvar_t		cg_crosshairThickness;
+extern	vmCvar_t		cg_crosshairGap;
+extern	vmCvar_t		cg_crosshairDot;
+extern	vmCvar_t		cg_crosshairT;
+extern	vmCvar_t		cg_crosshairOutline;
+extern	vmCvar_t		cg_crosshairOutlineThickness;
+extern	vmCvar_t		cg_crosshairColor;
+extern	vmCvar_t		cg_crosshairColorR;
+extern	vmCvar_t		cg_crosshairColorG;
+extern	vmCvar_t		cg_crosshairColorB;
+extern	vmCvar_t		cg_crosshairAlpha;
+
+// cg_crosshairStyle values
+enum {
+	CROSSHAIR_IMAGE,	// SG 1.1 image crosshairs (cg_drawCrosshair picks one)
+	CROSSHAIR_STATIC,	// lines, fixed gap
+	CROSSHAIR_DYNAMIC,	// lines, gap opens when moving or jumping
+	CROSSHAIR_SPREAD	// lines on the weapon's real spread
+};
+
+//
+// cg_crosshair.cpp
+//
+float CG_CrosshairPixelScale( void );
+void CG_CrosshairColor( vec4_t color );
+void CG_DrawLineCrosshair( float cx, float cy, float extraGap, const vec4_t color );
+float CG_CrosshairDynamicGap( void );
 extern	vmCvar_t		cg_drawStatus;
 extern	vmCvar_t		cg_draw2D;
 extern	vmCvar_t		cg_animSpeed;
