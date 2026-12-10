@@ -45,7 +45,7 @@ They come from the Smokin' Guns menus written on top of Unvanquished 0.56.2
   outline) over anything clickable (`[onclick]`, buttons, links, lists,
   checkboxes, sliders), so it shows on the amber buttons. Its tip is the
   image's top-left corner, where the cgame puts the mouse position; the
-  cgame draws it at 3.2% of the screen height (`CG_Rocket_LoadCursor`).
+  cgame draws it at 2.2% of the screen height (`CG_Rocket_LoadCursor`).
   Unvanquished's `assets/cursor.png` is no longer used.
 - `options_graphics.rml`: "Stretch to fill the screen" (`r_stretch`, on by
   default) under Video. It needs the engine change on the Dæmon branch
