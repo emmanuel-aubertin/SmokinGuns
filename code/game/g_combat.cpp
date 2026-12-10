@@ -939,6 +939,45 @@ dflags		these flags are used to control how T_Damage works
 ============
 */
 
+/*
+============
+G_DamageNumber
+
+Tell the shooter how much a hit did and where, for the HUD's damage numbers.
+Display only; hits on one target in the same frame (shotgun pellets) add up.
+============
+*/
+static void G_DamageNumber( gentity_t *targ, gentity_t *attacker, const vec3_t point, int damage, int flags ) {
+	gclient_t *cl = attacker->client;
+	gentity_t *tent = cl->dmgNumEnt;
+	vec3_t origin;
+
+	if ( tent && cl->dmgNumTime == level.time && cl->dmgNumTarget == targ->s.number &&
+		tent->inuse && tent->s.eType == ET_EVENTS + EV_DAMAGE_NUMBER ) {
+		tent->s.time2 += damage;
+		tent->s.generic1 |= flags;
+		return;
+	}
+
+	if ( point ) {
+		VectorCopy( point, origin );
+	} else {
+		VectorCopy( targ->r.currentOrigin, origin );
+		origin[ 2 ] += targ->r.maxs[ 2 ] * 0.7f;
+	}
+
+	tent = G_TempEntity( origin, EV_DAMAGE_NUMBER );
+	tent->s.otherEntityNum = targ->s.number;
+	tent->s.time2 = damage;
+	tent->s.generic1 = flags;
+	tent->r.svFlags |= SVF_SINGLECLIENT | SVF_BROADCAST;
+	tent->r.singleClient = attacker->s.number;
+
+	cl->dmgNumEnt = tent;
+	cl->dmgNumTime = level.time;
+	cl->dmgNumTarget = targ->s.number;
+}
+
 void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 			   vec3_t dir, vec3_t point, float damage, int dflags, int mod) {
 	gclient_t	*client;
@@ -947,6 +986,7 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 
 	int			knockback;
 	int			max;
+	int			dmgFlags = 0;
 
 	if (!targ->takedamage) {
 		return;
@@ -1083,7 +1123,13 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 			if(attacker->client->ps.weapon != WP_DYNAMITE &&
 				attacker->client->ps.weapon != WP_MOLOTOV &&
 				attacker->client->ps.weapon != WP_KNIFE){
+				int plate = targ->client->ps.stats[STAT_ARMOR];
+
 				take = G_LocationDamage(point, targ, attacker, take, &mod);
+				if ( targ->client->lasthurt_location == HIT_HEAD )
+					dmgFlags |= DMGNUM_HEAD;
+				if ( targ->client->ps.stats[STAT_ARMOR] < plate )
+					dmgFlags |= DMGNUM_PLATE;
 			}
 		} else
 			targ->client->lasthurt_part = PART_NONE;
@@ -1184,6 +1230,11 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 		}
 		if ( targ->client ) {
 			targ->client->ps.stats[STAT_HEALTH] = targ->health;
+		}
+
+		if ( targ->client && attacker && attacker->client && attacker != targ && (int)(take+.5) > 0 ) {
+			G_DamageNumber( targ, attacker, point, (int)(take+.5),
+				dmgFlags | ( targ->health <= 0 ? DMGNUM_KILL : 0 ) );
 		}
 
 		if ( targ->health <= 0 ) {

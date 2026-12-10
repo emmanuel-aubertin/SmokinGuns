@@ -685,9 +685,15 @@ typedef enum {
 	EV_TAUNT,
 	EV_DEBUG_BULLET,
 	EV_HIT_FAR,
+	EV_DAMAGE_NUMBER,	// Smokin' Guns Dæmon: damage you dealt, sent to you only
 	EV_NOTHING
 
 } entity_event_t;
+
+// EV_DAMAGE_NUMBER: otherEntityNum = target, time2 = damage, generic1 = flags
+#define DMGNUM_HEAD		1	// a head shot
+#define DMGNUM_PLATE	2	// the boiler plate took part of it
+#define DMGNUM_KILL		4	// the target died
 
 
 typedef enum {

@@ -47,6 +47,13 @@ They come from the Smokin' Guns menus written on top of Unvanquished 0.56.2
   ("-35%"), and the hits you take above the health panel. They replace
   1.1's top-right obituaries and its console hit lines (`CG_Obituary`,
   `CG_Hit_Message` in `cg_event.cpp`); the classic HUD keeps those.
+  Damage numbers (`cg_damageNumbers`, Apex style) replace your hit lines:
+  the server sends the shooter an `EV_DAMAGE_NUMBER` event per target and
+  frame (damage, head / boiler plate / kill flags, impact point; pellets of
+  one shot added up, `G_DamageNumber` in `g_combat.cpp`) and the number
+  floats up from that point: white, amber on the head, steel blue through
+  the plate, red on the kill. 1 shows each hit, 2 adds up hits on one
+  target, 0 brings back the hit lines and range warnings.
 - Mouse pointer (`shared/basics.rcss`): `assets/sg/cursor.png`, a cream
   arrow, and `cursor_hover.png`, the same arrow inverted (dark, cream
   outline) over anything clickable (`[onclick]`, buttons, links, lists,

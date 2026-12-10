@@ -1094,7 +1094,52 @@ body.sg-hud {
 .hm.d { left: 8dp; top: 5dp; transform: rotate(-45deg); }
 
 .hitmarker.head .hm {
-	background-color: #ff6a5c;
+	background-color: #ffc23d;
+}
+
+.hitmarker.kill .hm {
+	background-color: #ff4a3d;
+	height: 12dp;
+}
+
+/* Damage numbers: float up from where your hit landed (Apex style) */
+.dmgnum {
+	display: block;
+	position: absolute;
+	width: 160dp;
+	line-height: 30dp;
+	text-align: center;
+	font-size: 22dp;
+	font-weight: bold;
+	color: #ffffff;
+	font-effect: outline(2dp #000000c0);
+	white-space: nowrap;
+}
+
+.dmgnum.pop {
+	font-size: 28dp;
+}
+
+.dmgnum.plate {
+	color: #9fc8ea;
+}
+
+.dmgnum.head {
+	color: #ffc23d;
+	font-size: 26dp;
+}
+
+.dmgnum.head.pop {
+	font-size: 33dp;
+}
+
+.dmgnum.kill {
+	color: #ff4a3d;
+	font-size: 26dp;
+}
+
+.dmgnum.kill.pop {
+	font-size: 33dp;
 }
 
 .hits-dealt {

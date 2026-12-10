@@ -82,7 +82,10 @@ static void CG_Hit_Far_Message( float ratio, int otherEntityNum ) {
 		return;
 
 	if ( cg_hudStyle.integer == HUDSTYLE_MODERN ) {
-		CG_HudAddRange( ratio );
+		// with damage numbers the reduced damage shows in the number itself
+		if ( !cg_damageNumbers.integer ) {
+			CG_HudAddRange( ratio );
+		}
 		return;
 	}
 
@@ -108,6 +111,12 @@ static void CG_Hit_Message( entityState_t *ent ){
 	if(shooter != cg.snap->ps.clientNum &&
 		target != cg.snap->ps.clientNum)
 		return;
+
+	// modern HUD: your hits show as damage numbers (EV_DAMAGE_NUMBER) instead
+	if ( cg_hudStyle.integer == HUDSTYLE_MODERN && cg_damageNumbers.integer &&
+		target != cg.snap->ps.clientNum ) {
+		return;
+	}
 
 	// name must be the other player
 	if(target == cg.snap->ps.clientNum)
@@ -1381,6 +1390,13 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 	case EV_HIT_FAR:
 		DEBUGNAME("EV_HIT_FAR");
 		CG_Hit_Far_Message( es->angles2[0], es->otherEntityNum );
+		break;
+
+	case EV_DAMAGE_NUMBER:
+		DEBUGNAME("EV_DAMAGE_NUMBER");
+		if ( cg_hudStyle.integer == HUDSTYLE_MODERN && cg_damageNumbers.integer ) {
+			CG_HudAddDamage( es->otherEntityNum, position, es->time2, es->generic1 );
+		}
 		break;
 
 	case EV_NOTHING:

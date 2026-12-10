@@ -17,6 +17,15 @@
 					<p><translate>Health, money, ammo and score on screen during a game.</translate></p>
 				</row>
 				<row>
+					<h3><translate>Damage numbers</translate></h3>
+					<select name="cg_damageNumbers" cvar="cg_damageNumbers">
+						<option value="1"><translate>Each hit</translate></option>
+						<option value="2"><translate>Add up hits on a target</translate></option>
+						<option value="0"><translate>Off: hit messages instead</translate></option>
+					</select>
+					<p><translate>With the modern HUD, the damage of each of your hits floats up from where it landed.</translate></p>
+				</row>
+				<row>
 					<h3><translate>Weapon selector</translate></h3>
 					<select name="cg_weaponSelectStyle" cvar="cg_weaponSelectStyle">
 						<option value="1"><translate>Modern list</translate></option>

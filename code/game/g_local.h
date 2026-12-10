@@ -492,6 +492,11 @@ struct gclient_s {
 
 	// Tequila: Flag to avoid telefrag at respawn when not enough spawnpoint are available
 	qboolean		dontTelefrag;
+
+	// Damage numbers: the event sent this frame, so pellets of one shot add up
+	gentity_t		*dmgNumEnt;
+	int				dmgNumTime;
+	int				dmgNumTarget;
 };
 
 //movestates

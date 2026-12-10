@@ -500,7 +500,7 @@ struct hudHit_t {
 };
 
 static std::deque<hudHit_t> hudHits;
-static int hitMarkerTime, hitMarkerHead;
+static int hitMarkerTime, hitMarkerHead, hitMarkerKill;
 
 void CG_HudAddHit( bool taken, const char *name, const std::vector<std::string> &parts ) {
 	hudHit_t hit;
@@ -515,6 +515,7 @@ void CG_HudAddHit( bool taken, const char *name, const std::vector<std::string> 
 	if ( !taken ) {
 		hitMarkerTime = cg.time;
 		hitMarkerHead = std::find( parts.begin(), parts.end(), "head" ) != parts.end();
+		hitMarkerKill = 0;
 	}
 
 	// Several pellets of one shot arrive together: one line per shot
@@ -573,11 +574,114 @@ static void CG_HudHitLines( std::string &rml, bool taken ) {
 	}
 }
 
+/*
+===================
+Damage numbers, Apex style: the damage each of your hits did floats up from
+the point it landed, white on the body, amber on the head, steel blue when
+the boiler plate took part of it, red on the killing hit.
+cg_damageNumbers 1 shows each hit, 2 adds up hits on one target.
+===================
+*/
+
+#define DMGNUM_TIME			900		// ms a number stays
+#define DMGNUM_STACK_TIME	1300	// stacked: ms after the last hit
+#define DMGNUM_FADE			300
+#define DMGNUM_POP			120		// ms a fresh number is drawn bigger
+#define DMGNUM_RISE			34.f	// dp a number climbs over its life
+#define DMGNUM_MAX			12
+
+struct hudDamage_t {
+	int time, start;	// last hit, first hit
+	int target;
+	vec3_t origin;
+	int damage, flags;
+	int slot;			// sideways offset so close hits don't overlap
+};
+
+static std::deque<hudDamage_t> hudDamage;
+
+void CG_HudAddDamage( int target, const vec3_t origin, int damage, int flags ) {
+	hitMarkerTime = cg.time;
+	hitMarkerHead = ( flags & DMGNUM_HEAD ) != 0;
+	hitMarkerKill = ( flags & DMGNUM_KILL ) != 0;
+
+	if ( cg_damageNumbers.integer == 2 ) {
+		for ( hudDamage_t &d : hudDamage ) {
+			if ( d.target == target && cg.time - d.time < DMGNUM_STACK_TIME - DMGNUM_FADE ) {
+				d.damage += damage;
+				d.flags |= flags;
+				d.time = cg.time;
+				VectorCopy( origin, d.origin );
+				return;
+			}
+		}
+	}
+
+	static int slot;
+	hudDamage_t d;
+	d.time = d.start = cg.time;
+	d.target = target;
+	VectorCopy( origin, d.origin );
+	d.damage = damage;
+	d.flags = flags;
+	d.slot = slot++ % 3;
+	hudDamage.push_front( d );
+	if ( hudDamage.size() > DMGNUM_MAX ) {
+		hudDamage.pop_back();
+	}
+}
+
+// Where a world point lands on screen, as fractions of the screen
+static bool CG_HudProject( const vec3_t point, float *x, float *y ) {
+	vec3_t delta;
+	VectorSubtract( point, cg.refdef.vieworg, delta );
+
+	float depth = DotProduct( delta, cg.refdef.viewaxis[ 0 ] );
+	if ( depth < 8.f || !cg.refdef.width || !cg.refdef.height ) {
+		return false;
+	}
+	float sx = -DotProduct( delta, cg.refdef.viewaxis[ 1 ] ) / depth / tanf( DEG2RAD( cg.refdef.fov_x * 0.5f ) );
+	float sy = -DotProduct( delta, cg.refdef.viewaxis[ 2 ] ) / depth / tanf( DEG2RAD( cg.refdef.fov_y * 0.5f ) );
+	if ( fabsf( sx ) > 1.1f || fabsf( sy ) > 1.1f ) {
+		return false;
+	}
+	*x = ( cg.refdef.x + ( 0.5f + 0.5f * sx ) * cg.refdef.width ) / cgs.glconfig.vidWidth;
+	*y = ( cg.refdef.y + ( 0.5f + 0.5f * sy ) * cg.refdef.height ) / cgs.glconfig.vidHeight;
+	return true;
+}
+
+static void CG_HudDamageNumbers( std::string &rml ) {
+	int life = cg_damageNumbers.integer == 2 ? DMGNUM_STACK_TIME : DMGNUM_TIME;
+
+	for ( const hudDamage_t &d : hudDamage ) {
+		int age = cg.time - d.time, left = life - age;
+		float x, y;
+
+		if ( left <= 0 || age < 0 || !CG_HudProject( d.origin, &x, &y ) ) {
+			continue;
+		}
+
+		const char *kind = ( d.flags & DMGNUM_KILL ) ? " kill" : ( d.flags & DMGNUM_HEAD ) ? " head" :
+			( d.flags & DMGNUM_PLATE ) ? " plate" : "";
+		float alpha = left < DMGNUM_FADE ? left / (float) DMGNUM_FADE : 1.f;
+		float rise = DMGNUM_RISE * ( cg.time - d.start ) / (float) life;
+		if ( rise > DMGNUM_RISE ) {
+			rise = DMGNUM_RISE;
+		}
+
+		rml += Str::Format( "<div class=\"dmgnum%s%s\" style=\"left: %.1f%%; top: %.1f%%; "
+			"margin-left: %ddp; margin-top: %.0fdp; opacity: %.2f;\">%d</div>",
+			kind, age < DMGNUM_POP ? " pop" : "", x * 100.f, y * 100.f,
+			-80 + ( d.slot - 1 ) * 18, -30.f - rise, ceilf( alpha * 8.f ) / 8.f, d.damage );
+	}
+}
+
 bool CG_HudHitsRml( std::string &rml ) {
 	rml.clear();
 	if ( cg.time < hitMarkerTime ) {
 		hitMarkerTime = 0;
 		hudHits.clear();
+		hudDamage.clear();
 	}
 
 	std::string dealt, taken;
@@ -586,7 +690,11 @@ bool CG_HudHitsRml( std::string &rml ) {
 
 	if ( hitMarkerTime && cg.time - hitMarkerTime < HITMARKER_TIME && CG_HudPlaying() ) {
 		rml += Str::Format( "<div class=\"hitmarker%s\"><div class=\"hm a\"/><div class=\"hm b\"/>"
-			"<div class=\"hm c\"/><div class=\"hm d\"/></div>", hitMarkerHead ? " head" : "" );
+			"<div class=\"hm c\"/><div class=\"hm d\"/></div>",
+			hitMarkerKill ? " kill" : hitMarkerHead ? " head" : "" );
+	}
+	if ( CG_HudPlaying() ) {
+		CG_HudDamageNumbers( rml );
 	}
 	rml += "<div class=\"hits-dealt\">" + dealt + "</div>";
 	rml += "<div class=\"hits-taken\">" + taken + "</div>";
