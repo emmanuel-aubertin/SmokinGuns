@@ -23,6 +23,14 @@
 					<p><translate>Show the time in real-life.</translate></p>
 				</row>
 				<row>
+					<h3><translate>HUD</translate></h3>
+					<select name="cg_hudStyle" cvar="cg_hudStyle">
+						<option value="1"><translate>Modern</translate></option>
+						<option value="0"><translate>Classic Smokin' Guns 1.1</translate></option>
+					</select>
+					<p><translate>Health, money, ammo and score on screen during a game.</translate></p>
+				</row>
+				<row>
 					<h3><translate>Weapon selector</translate></h3>
 					<select name="cg_weaponSelectStyle" cvar="cg_weaponSelectStyle">
 						<option value="1"><translate>Modern list</translate></option>

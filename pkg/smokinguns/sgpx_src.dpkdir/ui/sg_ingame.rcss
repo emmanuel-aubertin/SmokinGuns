@@ -589,3 +589,408 @@ body.sg-wsel {
 .wsel-reserve {
 	color: #a8977c;
 }
+
+/* ##### Modern HUD (cg_hudStyle 1, hud_status.rml) #####
+ * Health, plate and money bottom left, ammo bottom right, score and time
+ * top centre: big white numbers on dark panels with amber accents, bars and
+ * round pips in the style of Apex Legends and Counter-Strike 2.
+ */
+
+body.sg-hud {
+	width: 100%;
+	height: 100%;
+	font-family: Roboto Condensed;
+	font-size: 15dp;
+	color: #e9dcc4;
+	font-effect: shadow( 1dp 1dp #000000cc );
+}
+
+.sg-hud sg_hudvitals,
+.sg-hud sg_hudammo {
+	display: block;
+	position: absolute;
+	bottom: 24dp;
+}
+
+.sg-hud sg_hudvitals {
+	left: 28dp;
+	width: 330dp;
+}
+
+.sg-hud sg_hudammo {
+	right: 28dp;
+	width: 400dp;
+	text-align: right;
+}
+
+.sg-hud .hud-panel {
+	display: block;
+	padding: 8dp 14dp 10dp 14dp;
+}
+
+.sg-hud sg_hudvitals .hud-panel {
+	border-left: 3dp #d9862b;
+	decorator: gradient( horizontal #0b0704c8 #0b070410 );
+}
+
+.sg-hud sg_hudammo .hud-panel {
+	border-right: 3dp #d9862b;
+	decorator: gradient( horizontal #0b070410 #0b0704c8 );
+}
+
+/* Bars: health, plate and the rounds of large magazines */
+.hud-bar,
+.hud-roundbar {
+	display: block;
+	position: absolute;
+	background-color: #00000099;
+	border: 1dp #ffffff2e;
+}
+
+.hud-bar-fill,
+.hud-bar-trail {
+	display: block;
+	position: absolute;
+	left: 0;
+	top: 0;
+	height: 100%;
+	background-color: #e9dcc4;
+}
+
+.hud-bar-trail {
+	background-color: #e0574b;
+}
+
+/* Health */
+.hud-health {
+	display: block;
+	position: relative;
+	height: 44dp;
+}
+
+.hud-hp {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 70dp;
+	line-height: 44dp;
+	font-size: 40dp;
+	font-weight: bold;
+	color: #ffffff;
+}
+
+.hud-health .hud-bar {
+	left: 76dp;
+	right: 0;
+	top: 16dp;
+	height: 13dp;
+}
+
+.hud-health.low .hud-bar-fill {
+	background-color: #ffb347;
+}
+
+.hud-health.critical .hud-hp {
+	color: #ff6a5c;
+}
+
+.hud-health.critical .hud-bar-fill {
+	background-color: #e0574b;
+}
+
+/* Boiler plate */
+.hud-plate {
+	display: block;
+	position: relative;
+	height: 16dp;
+}
+
+.hud-label {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 70dp;
+	line-height: 16dp;
+	font-size: 12dp;
+	font-weight: bold;
+	text-transform: uppercase;
+	color: #b4c3d1;
+}
+
+.hud-plate .hud-bar {
+	left: 76dp;
+	right: 0;
+	top: 4dp;
+	height: 7dp;
+}
+
+.hud-plate .hud-bar-fill {
+	background-color: #9fb7cf;
+}
+
+/* Money, its last change, items and the store key */
+.hud-money-row {
+	display: block;
+	position: relative;
+	height: 30dp;
+	margin-top: 6dp;
+}
+
+.hud-money {
+	line-height: 30dp;
+	font-size: 25dp;
+	font-weight: bold;
+	color: #e9dcc4;
+}
+
+.hud-money.can-buy {
+	color: #ffc766;
+}
+
+.hud-delta {
+	margin-left: 8dp;
+	font-size: 17dp;
+	font-weight: bold;
+}
+
+.hud-delta.gain {
+	color: #8fd16a;
+}
+
+.hud-delta.spend {
+	color: #ff6a5c;
+}
+
+.hud-items {
+	position: absolute;
+	right: 0;
+	top: 0;
+	height: 30dp;
+	text-align: right;
+}
+
+.hud-item {
+	width: 30dp;
+	height: 30dp;
+	margin-left: 4dp;
+}
+
+.hud-star {
+	font-family: FontAwesome;
+	font-size: 20dp;
+	line-height: 30dp;
+	margin-left: 3dp;
+	color: #ffc766;
+}
+
+.hud-buy {
+	display: inline-block;
+	margin-left: 8dp;
+	padding: 0 8dp 0 0;
+	line-height: 24dp;
+	margin-top: 3dp;
+	font-size: 13dp;
+	font-weight: bold;
+	text-transform: uppercase;
+	color: #1a0f05;
+	background-color: #d9862b;
+	font-effect: none;
+}
+
+.hud-key {
+	display: inline-block;
+	padding: 0 6dp;
+	margin-right: 6dp;
+	color: #ffc766;
+	background-color: #1a0f05;
+}
+
+/* Ammo */
+.hud-weapon {
+	display: block;
+	height: 20dp;
+	line-height: 20dp;
+	font-size: 15dp;
+	text-transform: uppercase;
+	color: #e9dcc4;
+	white-space: nowrap;
+}
+
+.hud-tag {
+	display: inline-block;
+	margin-right: 8dp;
+	padding: 0 6dp;
+	font-size: 13dp;
+	font-weight: bold;
+	color: #ffffff;
+	background-color: #c0392b;
+	font-effect: none;
+}
+
+.hud-count {
+	display: block;
+	height: 52dp;
+	line-height: 52dp;
+	white-space: nowrap;
+}
+
+.hud-gun {
+	width: 118dp;
+	height: 40dp;
+	margin-right: 14dp;
+	vertical-align: middle;
+}
+
+.hud-gun.square {
+	width: 44dp;
+	height: 44dp;
+}
+
+.hud-loaded {
+	font-size: 46dp;
+	font-weight: bold;
+	color: #ffffff;
+}
+
+.hud-loaded.low {
+	color: #ffb347;
+}
+
+.hud-loaded.empty {
+	color: #ff6a5c;
+}
+
+.hud-sep {
+	margin: 0 6dp;
+	font-size: 30dp;
+	color: #a8977c;
+}
+
+.hud-reserve {
+	font-size: 22dp;
+	color: #a8977c;
+}
+
+.hud-piprow {
+	display: block;
+	height: 14dp;
+	margin-top: 2dp;
+	white-space: nowrap;
+}
+
+.hud-pips {
+	display: inline-block;
+	height: 14dp;
+}
+
+.hud-pip {
+	display: inline-block;
+	width: 7dp;
+	height: 14dp;
+	margin-left: 3dp;
+	background-color: #ffc766;
+}
+
+.hud-pip.spent {
+	background-color: #ffffff26;
+}
+
+.hud-pipgap {
+	display: inline-block;
+	width: 14dp;
+	height: 14dp;
+}
+
+.hud-roundbar {
+	position: relative;
+	display: inline-block;
+	width: 170dp;
+	height: 7dp;
+	margin-top: 4dp;
+}
+
+.hud-roundbar .hud-bar-fill {
+	background-color: #ffc766;
+}
+
+/* Score and time, top centre */
+.sg-hud sg_hudscore {
+	display: block;
+	position: absolute;
+	top: 6dp;
+	left: 0;
+	width: 100%;
+	text-align: center;
+	white-space: nowrap;
+}
+
+.hud-team,
+.hud-clock {
+	display: inline-block;
+	vertical-align: top;
+	height: 32dp;
+	line-height: 32dp;
+	background-color: #0b0704c0;
+}
+
+.hud-team {
+	min-width: 116dp;
+	padding: 0 12dp;
+	border-bottom: 3dp #a8977c;
+}
+
+.hud-team.lawmen {
+	border-bottom-color: #b8322a;
+}
+
+.hud-team.outlaws {
+	border-bottom-color: #2f62b3;
+}
+
+.hud-team.you {
+	border-bottom-color: #d9862b;
+}
+
+.hud-team.mine {
+	background-color: #2a1b0ed9;
+}
+
+.hud-teamname {
+	margin: 0 8dp;
+	font-size: 13dp;
+	font-weight: bold;
+	text-transform: uppercase;
+	color: #e9dcc4;
+}
+
+.hud-team.lawmen .hud-teamname {
+	color: #e0574b;
+}
+
+.hud-team.outlaws .hud-teamname {
+	color: #6f9be6;
+}
+
+.hud-team.you .hud-teamname {
+	color: #ffc766;
+}
+
+.hud-score {
+	font-size: 25dp;
+	font-weight: bold;
+	color: #ffffff;
+}
+
+.hud-clock {
+	width: 78dp;
+	margin: 0 3dp;
+	font-size: 20dp;
+	font-weight: bold;
+	color: #e9dcc4;
+	background-color: #0b0704e6;
+	border-bottom: 3dp #0b0704e6;
+}
+
+.hud-clock.hurry {
+	color: #ff6a5c;
+}

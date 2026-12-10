@@ -1337,6 +1337,7 @@ extern	vmCvar_t		cg_crosshairStyle;
 extern	vmCvar_t		cg_weaponSelectStyle;
 extern	vmCvar_t		cg_weaponSlots;
 extern	vmCvar_t		cg_weaponQuickSwitch;
+extern	vmCvar_t		cg_hudStyle;
 void CG_WeaponSelectConfirm( void );
 void CG_WeaponSelectChooseEnded( void );
 void CG_WeaponSelectCheckAuto( void );
@@ -1349,6 +1350,16 @@ int CG_WeaponKeyForSlot( int sort );
 
 bool CG_WeaponSelectShown( void );
 bool CG_WeaponSelectRml( std::string &rml );
+std::string CG_WeaponSelectIcon( int weapon );
+
+// cg_hudStyle
+#define HUDSTYLE_CLASSIC	0	// SG 1.1's wooden status bar and ammo boxes (ui/hud.menu)
+#define HUDSTYLE_MODERN		1	// RmlUi HUD, ui/hud_status.rml (cg_hud.cpp)
+
+bool CG_ModernHudShown( void );
+bool CG_HudVitalsRml( std::string &rml );
+bool CG_HudAmmoRml( std::string &rml );
+bool CG_HudScoreRml( std::string &rml );
 extern	vmCvar_t		cg_crosshairLength;
 extern	vmCvar_t		cg_crosshairThickness;
 extern	vmCvar_t		cg_crosshairGap;

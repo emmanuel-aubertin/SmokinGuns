@@ -31,6 +31,15 @@ They come from the Smokin' Guns menus written on top of Unvanquished 0.56.2
   with `cg_weaponSlots` (keys 1-3: gun, pistols, knife by default; 0 is
   1.1's knife, pistols, gun) and `cg_weaponQuickSwitch` (1: switch without
   firing to confirm; 0: 1.1's fire to confirm).
+- `hud_status.rml` (HUD unit, `rockethud.txt`): the modern HUD,
+  `cg_hudStyle 1` (the default; 0 draws SG 1.1's wooden HUD, `hud.menu`).
+  Health with a damage trail, boiler plate, money with its last change,
+  the store key while you can buy, items and duel wins bottom left; the
+  weapon, rounds loaded / spare and a pip per round bottom right; team or
+  your score and the round or map time left top centre. The cgame writes
+  each part (`code/cgame/cg_hud.cpp`) from the same player state as the
+  1.1 HUD; styles in `sg_ingame.rcss`; `assets/sg/store/moneybag.png` is
+  the gold's icon. The choice is in Options > User interface.
 - `options_graphics.rml`: "Stretch to fill the screen" (`r_stretch`, on by
   default) under Video. It needs the engine change on the Dæmon branch
   `sg/0.56.2-macos` (`5d8e95df`).

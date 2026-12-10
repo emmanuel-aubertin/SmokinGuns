@@ -442,6 +442,30 @@ private:
 	std::string current;
 };
 
+// A part of the modern HUD (cg_hud.cpp): the cgame builds its RML each
+// frame and this swaps it in when it changes.
+template<bool ( *build )( std::string & )>
+class SgHudElement : public HudElement
+{
+public:
+	SgHudElement( const Rml::String& tag ) :
+			HudElement( tag, ELEMENT_GAME ) {}
+
+	void DoOnUpdate() override
+	{
+		std::string rml;
+
+		if ( build( rml ) && rml != current )
+		{
+			current = rml;
+			SetInnerRML( rml );
+		}
+	}
+
+private:
+	std::string current;
+};
+
 class LevelshotElement : public HudElement
 {
 public:
@@ -960,6 +984,9 @@ void CG_Rocket_RegisterElements()
 	RegisterElement<WebElement>( "web" );
 	RegisterElement<CrosshairPreviewElement>( "crosshair_preview" );
 	RegisterElement<WeaponSelectElement>( "sg_weaponselect" );
+	RegisterElement<SgHudElement<CG_HudVitalsRml>>( "sg_hudvitals" );
+	RegisterElement<SgHudElement<CG_HudAmmoRml>>( "sg_hudammo" );
+	RegisterElement<SgHudElement<CG_HudScoreRml>>( "sg_hudscore" );
 	RegisterElement<TranslateElement>( "translate" );
 	RegisterElement<PlayerCountElement>( "playerCount" );
 }

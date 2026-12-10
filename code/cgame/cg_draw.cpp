@@ -3006,7 +3006,9 @@ static void CG_Draw2D(stereoFrame_t stereoFrame)
 		}
 
 		if ( cg_drawStatus.integer ) {
-			Menu_PaintAll();
+			if ( cg_hudStyle.integer != HUDSTYLE_MODERN ) {
+				Menu_PaintAll();
+			}
 			CG_DrawTimedMenus();
 			// Added for Smokin' Guns
 			CG_DrawEscapeIndicators();

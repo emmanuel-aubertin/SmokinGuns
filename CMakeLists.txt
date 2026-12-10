@@ -219,6 +219,7 @@ if (BUILD_CGAME)
         code/cgame/cg_unlagged.cpp
         code/cgame/cg_ui_shared.cpp
         code/cgame/cg_view.cpp
+        code/cgame/cg_hud.cpp
         code/cgame/cg_weapons.cpp
         code/cgame/cg_key_name.cpp
         code/cgame/cg_rocket.cpp

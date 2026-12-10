@@ -461,6 +461,18 @@ void CG_Rocket_Frame( cgClientState_t state )
 		}
 	}
 
+	// The modern HUD document (cg_hudStyle 1)
+	{
+		static bool hudShowing = false;
+		bool show = rocketInfo.cstate.connState == connstate_t::CA_ACTIVE && CG_ModernHudShown();
+
+		if ( show != hudShowing )
+		{
+			hudShowing = show;
+			Rocket_ShowScoreboard( "sghud", show );
+		}
+	}
+
 	CG_Rocket_ProcessEvents();
 	Rocket_Update();
 	Rocket_Render();

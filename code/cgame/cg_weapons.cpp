@@ -1548,7 +1548,7 @@ bool CG_WeaponSelectShown( void ) {
 // The icon as an RmlUi image path. RmlUi doesn't draw the 1.1 shaders
 // (hud/weapons/<name>), so it uses their PNG copies in ui/assets/sg/store/,
 // which the store shows too.
-static std::string CG_WeaponSelectIcon( int weapon ) {
+std::string CG_WeaponSelectIcon( int weapon ) {
 	const char *name;
 
 	if ( weapon == WP_SHARPS && cg.snap->ps.powerups[PW_SCOPE] == 2 ) {
