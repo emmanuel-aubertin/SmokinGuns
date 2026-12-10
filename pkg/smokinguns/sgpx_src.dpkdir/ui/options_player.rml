@@ -64,18 +64,5 @@
 			<color style="color: #FFFF7F;">^O</color>
 		</p>
 		</row>
-		<row>
-			<h3><translate>Tutorial mode</translate></h3>
-			<input cvar="cg_tutorial" type="checkbox" />
-			<p><translate>Display hints for key bindings on-screen.</translate></p>
-		</row>
-		<row>
-			<input cvar="cg_teamChatsOnly" type="checkbox" />
-			<h3><translate>Show only team chat</translate></h3>
-		</row>
-		<row>
-			<input cvar="cg_showObituaries" type="checkbox" />
-			<h3><translate>Show obituaries</translate></h3>
-		</row>
 	</body>
 </rml>

@@ -47,6 +47,15 @@ They come from the Smokin' Guns menus written on top of Unvanquished 0.56.2
   image's top-left corner, where the cgame puts the mouse position; the
   cgame draws it at 2.2% of the screen height (`CG_Rocket_LoadCursor`).
   Unvanquished's `assets/cursor.png` is no longer used.
+- Settings pages keep only what Smokin' Guns or the engine supports.
+  `options_keys.rml` lists SG's actions (default.cfg's bindings, one set of
+  keys for both sides) with a button that runs default.cfg again; Unvanquished's
+  team-specific binds, input presets and menus (beacons, vsays, deconstruct...)
+  are gone. Removed settings with nothing behind them: particle bounce, model
+  quality, motion blur, building markers (graphics), tutorial, team chat only,
+  obituaries (player), real-time clock, chat auto-clear, language (ui), circle
+  menu mouse capture (mouse). `../presets/graphics/*.cfg` are Unvanquished's
+  graphics presets without those settings.
 - `options_graphics.rml`: "Stretch to fill the screen" (`r_stretch`, on by
   default) under Video. It needs the engine change on the Dæmon branch
   `sg/0.56.2-macos` (`5d8e95df`).
@@ -61,6 +70,7 @@ They come from the Smokin' Guns menus written on top of Unvanquished 0.56.2
 | `assets/icons/` | Unvanquished 0.56.2 | GPL (`assets/icons/LICENSE.md`) |
 | `assets/sg/logo.png`, `background.jpg`, `saloon.jpg`, `maps/`, `store/` | SG 1.1 game data (`sg_pak0.pk3`, `included_fanpak0.pk3`), converted or rendered from SG maps | SG game data; check before any store release |
 | `assets/sg/close.png`, `select_arrow*.png`, `wanted.png`, `cursor*.png` | Drawn for this port | Same as the port |
+| `../presets/graphics/` | Unvanquished 0.56.2, Unvanquished-only settings removed | CC BY-SA 2.5 |
 | `../scripts/ui-colors.shader` | Unvanquished 0.56.2 (`gfx/colors/white`, used by RmlUi) | CC BY-SA 2.5 |
 | `../fonts/Rye-Regular.ttf` | Google Fonts, Sorkin Type Co | SIL OFL 1.1 (`../fonts/Rye-OFL.txt`) |
 | `../fonts/Roboto*.ttf`, `MaterialIcons-Regular.ttf` | Google, via Unvanquished 0.56.2 | Apache 2.0 |

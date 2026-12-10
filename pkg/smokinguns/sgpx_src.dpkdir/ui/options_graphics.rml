@@ -44,7 +44,7 @@
 				</row>
 				<row>
 					<button onclick='Cmd.exec("preset presets/graphics/lowest.cfg")'><translate>Lowest</translate></button>
-					<span><translate>Ugly textures and geometry, no sky, no particle bounce…</translate><br/>
+					<span><translate>Ugly textures and geometry, no sky…</translate><br/>
 					<translate>Only meant for very slow devices, as a last resort.</translate></span>
 				</row>
 			</panel>
@@ -157,7 +157,7 @@
 				<row>
 					<h3><translate>Dynamic lights</translate></h3>
 					<input cvar="r_realtimeLighting" type="checkbox" />
-					<p><translate>Realtime dynamic lights emitted by moving objects like weapons and buildings.</translate></p>
+					<p><translate>Realtime dynamic lights emitted by moving objects like gunfire and explosions.</translate></p>
 				</row>
 				<row>
 					<h3><translate>Half Lambert lighting</translate></h3>
@@ -360,12 +360,7 @@
 				<row>
 					<h3><translate>Marks</translate></h3>
 					<input cvar="cg_marks" type="checkbox" />
-					<p><translate>Draw marks (such as bullet holes or creep) on surfaces</translate></p>
-				</row>
-				<row>
-					<h3><translate>Particle physics</translate></h3>
-					<input cvar="cg_bounceParticles" type="checkbox" />
-					<p><translate>Allow particles to bounce off surfaces.</translate></p>
+					<p><translate>Draw marks (such as bullet holes and blood) on surfaces</translate></p>
 				</row>
 				<buttonbar>
 					<button onclick='Cmd.exec("vid_restart")'><translate>Apply now</translate></button>
@@ -400,53 +395,6 @@
 				</buttonbar>
 			</panel>
 
-			<tab><translate>Gameplay</translate></tab>
-			<panel>
-				<h2><translate>Building markers</translate></h2>
-				<row>
-					<select cvar="cg_rangeMarkerBuildableTypes" style="width: 20em;">
-						<option value="none"><translate>None</translate>&nbsp;(<translate>disabled</translate>)</option>
-						<option value="all"><translate>All structures</translate></option>
-						<option value="support"><translate>Support structures</translate></option>
-						<option value="offensive"><translate>Offensive structures</translate></option>
-						<option value="alien"><translate>Alien structures</translate></option>
-						<option value="human"><translate>Human structures</translate></option>
-						<option value="aliensupport"><translate>Alien support structures</translate></option>
-						<option value="humansupport"><translate>Human support structures</translate></option>
-						<option value="alienoffensive"><translate>Offensive alien structures</translate></option>
-						<option value="humanoffensive"><translate>Offensive human structures</translate></option>
-					</select>
-					<h3><translate>Building ranges</translate></h3>
-				</row>
-				<h2><translate>Models</translate></h2>
-				<row>
-					<select cvar="cg_lowQualityModels">
-						<option value="off"><translate>High</translate></option>
-						<option value="on"><translate>Low</translate></option>
-					</select>
-					<h3><translate>Quality</translate></h3>
-				</row>
-				<h2><translate>Motion blur</translate></h2>
-				<row>
-					<select cvar="cg_motionblur">
-						<option value="0.10"><translate>High</translate>&nbsp;(0.10)</option>
-						<option value="0.05"><translate>Moderate</translate>&nbsp;(0.05)</option>
-						<option value="0.02"><translate>Low</translate>&nbsp;(0.02)</option>
-						<option value="0"><translate>Off</translate></option>
-					</select>
-					<h3><translate>Intensity</translate></h3>
-					<p><translate>Level of motion-blur.</translate></p>
-				</row>
-				<row>
-					<h3><translate>Minimum movement speed for motion-blur to activate</translate></h3>
-					<br/>
-					<input type="range" min="10" max="1500" step="10" cvar="cg_motionblurMinSpeed"/>
-					<p class="inline">
-						<translate>Current:</translate>&nbsp;<inlinecvar cvar="cg_motionblurMinSpeed" type="number" format="%.0f"/>
-						&nbsp;<ilink onclick='Cmd.exec("reset cg_motionblurMinSpeed")'>(<translate>reset</translate>)</ilink>
-					</p>
-				</row>
-			</panel>
 		</tabset>
 	</body>
 </rml>
