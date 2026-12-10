@@ -63,6 +63,11 @@
 					<input cvar="r_fullscreen" type="checkbox"/>
 					<h3><translate>Fullscreen</translate></h3>
 				</row>
+				<row>
+					<input cvar="r_stretch" type="checkbox"/>
+					<h3><translate>Stretch to fill the screen</translate></h3>
+					<p><translate>When the resolution has another shape than the screen, as 4:3 on a widescreen monitor. Off: black bars.</translate></p>
+				</row>
 
 				<row>
 					<select cvar="r_swapinterval">

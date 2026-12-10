@@ -21,6 +21,9 @@ They come from the Smokin' Guns menus written on top of Unvanquished 0.56.2
   replaces Unvanquished's crosshair tab in `options_ui.rml`, whose
   `cg_crosshairStyle` values meant something else, and the Settings tile
   that pointed at the missing `options_movements_cosmetic` page.
+- `options_graphics.rml`: "Stretch to fill the screen" (`r_stretch`, on by
+  default) under Video. It needs the engine change on the Dæmon branch
+  `sg/0.56.2-macos` (`5d8e95df`).
 
 ## Sources and licences
 
