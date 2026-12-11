@@ -189,7 +189,11 @@ by Spoon
 #define CS_LOCATIONS			(CS_PLAYERS+MAX_CLIENTS)
 #define CS_PARTICLES			(CS_LOCATIONS+MAX_LOCATIONS)
 
-#define CS_MAX					(CS_PARTICLES+MAX_LOCATIONS)
+// Smokin' Guns Dæmon: the server's item prices, an info string of
+// classname\price, so the client's store and checks use the server's
+#define CS_ITEM_PRICES			(CS_PARTICLES+MAX_LOCATIONS)
+
+#define CS_MAX					(CS_ITEM_PRICES+1)
 
 #if (CS_MAX) > MAX_CONFIGSTRINGS
 #error overflow: (CS_MAX) > MAX_CONFIGSTRINGS
@@ -1052,6 +1056,8 @@ typedef struct gitem_s {
 
 // included in both the game dll and the client
 extern	gitem_t	bg_itemlist[];
+void	BG_ItemPricesString( char *buf, int size );
+void	BG_ApplyItemPrices( const char *prices );
 extern	wpinfo_t bg_weaponlist[];
 extern	int		bg_numItems;
 

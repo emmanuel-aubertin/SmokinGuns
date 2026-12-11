@@ -24,6 +24,12 @@ They come from the Smokin' Guns menus written on top of Unvanquished 0.56.2
   Team modes add a Money column: the server sends money only for your own
   team (dead players waiting for the round count in it), so enemies' stay
   blank, as in CS2; spectators and free-for-all get none.
+- `sg_store.rml`: prices are `<itemprice item="classname"/>` elements
+  (`cg_rocket_draw.cpp`), the price in the client's item table, which the
+  cgame overwrites with the server's prices (configstring `CS_ITEM_PRICES`,
+  `BG_ItemPricesString` / `BG_ApplyItemPrices` in `bg_misc.cpp`). The store,
+  the client's "can't afford" checks and the 1.1 buy menu all charge what
+  the server charges; bots buy on the server with its own table.
 - `lua/sg_lobby.lua`: Play sets `g_gametype` and `bot_minplayers`.
 - `options_crosshair.rml`: SG's own page for the line crosshair
   (`code/cgame/cg_crosshair.cpp`), with a live `<crosshair_preview>`. It

@@ -2495,6 +2495,9 @@ void CG_Init( int serverMessageNum, int clientNum, const GameStateCSs &gamestate
 
 	CG_ParseServerinfo();
 
+	// Smokin' Guns Dæmon: charge what the server charges
+	BG_ApplyItemPrices( CG_ConfigString( CS_ITEM_PRICES ) );
+
 	// load the new map
 	CG_LoadingString( "collision map" );
 

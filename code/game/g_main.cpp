@@ -741,6 +741,13 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 
 	ClearRegisteredItems();
 
+	// Smokin' Guns Dæmon: tell the clients this server's item prices
+	{
+		char prices[ BIG_INFO_STRING ];
+		BG_ItemPricesString( prices, sizeof( prices ) );
+		trap_SetConfigstring( CS_ITEM_PRICES, prices );
+	}
+
 	// parse hit files for models
 	if(!G_LoadHitFiles(&hit_data)){
 		G_Error("Couldn't load hitfiles\n");

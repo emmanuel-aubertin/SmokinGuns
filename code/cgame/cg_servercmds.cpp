@@ -301,6 +301,8 @@ static void CG_ConfigStringModified( void ) {
 		CG_SelectMusic();
 	} else if ( num == CS_SERVERINFO ) {
 		CG_ParseServerinfo();
+	} else if ( num == CS_ITEM_PRICES ) {
+		BG_ApplyItemPrices( str );
 	} else if ( num == CS_WARMUP ) {
 		CG_ParseWarmup();
 	} else if ( num == CS_SCORES1 ) {

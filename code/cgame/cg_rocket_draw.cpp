@@ -466,6 +466,29 @@ private:
 	std::string current;
 };
 
+// Smokin' Guns: <itemprice item="classname"/>, the item's price as the
+// server sent it (CS_ITEM_PRICES), "$15"
+class ItemPriceElement : public HudElement
+{
+public:
+	ItemPriceElement( const Rml::String& tag ) : HudElement( tag, ELEMENT_ALL ) {}
+
+	void DoOnUpdate() override
+	{
+		const gitem_t *item = BG_FindItemForClassname( GetAttribute< Rml::String >( "item", "" ).c_str() );
+		int price = item ? item->prize : -1;
+
+		if ( price != shown )
+		{
+			shown = price;
+			SetInnerRML( price >= 0 ? va( "$%d", price ) : "" );
+		}
+	}
+
+private:
+	int shown = -2;
+};
+
 class LevelshotElement : public HudElement
 {
 public:
@@ -985,6 +1008,7 @@ void CG_Rocket_RegisterElements()
 	RegisterElement<CrosshairPreviewElement>( "crosshair_preview" );
 	RegisterElement<WeaponSelectElement>( "sg_weaponselect" );
 	RegisterElement<SgHudElement<CG_HudVitalsRml>>( "sg_hudvitals" );
+	RegisterElement<ItemPriceElement>( "itemprice" );
 	RegisterElement<SgHudElement<CG_HudAmmoRml>>( "sg_hudammo" );
 	RegisterElement<SgHudElement<CG_HudScoreRml>>( "sg_hudscore" );
 	RegisterElement<SgHudElement<CG_HudKillFeedRml>>( "sg_hudkills" );

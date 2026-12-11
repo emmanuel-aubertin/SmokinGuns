@@ -2185,6 +2185,37 @@ BG_FindItemForClassname
 by Spoon
 ===============
 */
+/*
+==============
+BG_ItemPricesString / BG_ApplyItemPrices
+
+Smokin' Guns Dæmon: the server sends its item prices to the clients
+(CS_ITEM_PRICES) as "\\classname\\price" pairs, every item with a
+classname, so the client's copy of bg_itemlist charges what the server
+charges, whatever either was built with. Items the server doesn't list
+keep the client's own price.
+==============
+*/
+void BG_ItemPricesString( char *buf, int size ) {
+	buf[ 0 ] = '\0';
+	for ( gitem_t *it = bg_itemlist + 1; it->classname; it++ ) {
+		Q_strcat( buf, size, va( "\\%s\\%i", it->classname, it->prize ) );
+	}
+}
+
+void BG_ApplyItemPrices( const char *prices ) {
+	if ( !prices || !*prices ) {
+		return;
+	}
+	for ( gitem_t *it = bg_itemlist + 1; it->classname; it++ ) {
+		const char *value = Info_ValueForKey( prices, it->classname );
+
+		if ( *value ) {
+			it->prize = atoi( value );
+		}
+	}
+}
+
 gitem_t	*BG_FindItemForClassname( const char *classname ) {
 	gitem_t	*it;
 
