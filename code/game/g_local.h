@@ -1067,6 +1067,19 @@ extern	vmCvar_t	m_teamlose;
 extern	vmCvar_t	g_lossBonus;
 extern	vmCvar_t	g_lossBonusStart;
 extern	vmCvar_t	g_lossBonusMax;
+extern	vmCvar_t	g_economy;
+extern	vmCvar_t	g_winMoney;
+extern	vmCvar_t	g_loseMoney;
+extern	vmCvar_t	g_robberyBonus;
+extern	vmCvar_t	g_killMoney;
+extern	vmCvar_t	g_knifeKillMoney;
+
+// Smokin' Guns Dæmon: the competitive economy (g_economy 1) is used in the
+// round modes (round teamplay, Bank Robbery); elsewhere, and with
+// g_economy 0, the economy is 1.1's
+qboolean G_CompetitiveEconomy( void );
+int G_RoundWinMoney( void );
+int G_RoundLoseMoney( void );
 extern  minilog_t	g_minilog;
 
 #if 0

@@ -611,6 +611,13 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 			// overall exponent is 3/4
 			amount = (int)f_amount;
 
+			// Smokin' Guns Dæmon: competitive economy, a flat kill reward
+			// (more for the knife, the riskiest kill) instead of a bounty on
+			// the victim's rank, so income follows play, not the scoreboard
+			if ( G_CompetitiveEconomy() ) {
+				amount = meansOfDeath == MOD_KNIFE ? g_knifeKillMoney.integer : g_killMoney.integer;
+			}
+
 			assaulter->client->ps.stats[STAT_MONEY] += amount;
 
 			if(assaulter->client->ps.stats[STAT_MONEY] > g_maxMoney.integer)
@@ -619,7 +626,9 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 
 		victim->client->deaths++;
 
-		if(victim->client->deaths >= SOCIAL_HELP_COUNT){
+		// Smokin' Guns Dæmon: no money for dying in the competitive economy;
+		// the loss bonus helps the losing team instead
+		if(victim->client->deaths >= SOCIAL_HELP_COUNT && !G_CompetitiveEconomy()){
 			victim ->client->deaths = 0;
 			victim->client->ps.stats[STAT_MONEY] += SOCIAL_MONEY;
 		}

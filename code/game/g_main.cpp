@@ -104,6 +104,12 @@ vmCvar_t	m_teamlose;
 vmCvar_t	g_lossBonus;
 vmCvar_t	g_lossBonusStart;
 vmCvar_t	g_lossBonusMax;
+vmCvar_t	g_economy;
+vmCvar_t	g_winMoney;
+vmCvar_t	g_loseMoney;
+vmCvar_t	g_robberyBonus;
+vmCvar_t	g_killMoney;
+vmCvar_t	g_knifeKillMoney;
 
 
 vmCvar_t	g_duellimit;
@@ -309,6 +315,13 @@ static cvarTable_t		gameCvarTable[] = {
 	{ &g_lossBonus, "g_lossBonus", "5", CVAR_ARCHIVE, 0, qtrue },
 	{ &g_lossBonusStart, "g_lossBonusStart", "3", CVAR_ARCHIVE, 0, qtrue },
 	{ &g_lossBonusMax, "g_lossBonusMax", "15", CVAR_ARCHIVE, 0, qtrue },
+	// Smokin' Guns Dæmon: competitive economy for the round modes
+	{ &g_economy, "g_economy", "1", CVAR_ARCHIVE | CVAR_SERVERINFO, 0, qtrue },
+	{ &g_winMoney, "g_winMoney", "35", CVAR_ARCHIVE, 0, qtrue },
+	{ &g_loseMoney, "g_loseMoney", "20", CVAR_ARCHIVE, 0, qtrue },
+	{ &g_robberyBonus, "g_robberyBonus", "10", CVAR_ARCHIVE, 0, qtrue },
+	{ &g_killMoney, "g_killMoney", "5", CVAR_ARCHIVE, 0, qtrue },
+	{ &g_knifeKillMoney, "g_knifeKillMoney", "10", CVAR_ARCHIVE, 0, qtrue },
 
 	{ &g_version, "sg_version", PRODUCT_VERSION " " PRODUCT_RELEASE, GAMELOGIC_CVAR_ROM | CVAR_SERVERINFO , 0, qtrue },
 	{ &g_checkClients, "g_checkClients", "1", CVAR_ARCHIVE, 0, qfalse  },
@@ -2089,13 +2102,35 @@ void Setup_NewRound(void){
 
 /*
 =================
+G_CompetitiveEconomy, G_RoundWinMoney, G_RoundLoseMoney
+
+Smokin' Guns Dæmon: in the round modes, g_economy 1 makes the round result
+worth playing for: a win pays g_winMoney ($35), a loss g_loseMoney ($20)
+plus the loss bonus, against a full buy of about $100. 1.1 paid $16 and
+$10 (m_teamwin, m_teamlose), which g_economy 0 brings back.
+=================
+*/
+qboolean G_CompetitiveEconomy( void ) {
+	return g_economy.integer && ( g_gametype.integer == GT_RTP || g_gametype.integer == GT_BR ) ? qtrue : qfalse;
+}
+
+int G_RoundWinMoney( void ) {
+	return G_CompetitiveEconomy() ? g_winMoney.integer : m_teamwin.integer;
+}
+
+int G_RoundLoseMoney( void ) {
+	return G_CompetitiveEconomy() ? g_loseMoney.integer : m_teamlose.integer;
+}
+
+/*
+=================
 G_RoundLossBonus
 
 Smokin' Guns Dæmon: a loss bonus, as in CS2, for a team that keeps losing
 rounds (Bank Robbery, round teamplay). Each team counts its losses; a win
 takes one off, so one lucky round doesn't wipe the help out. From the
 g_lossBonusStart-th loss, the losers get g_lossBonus more per loss on top
-of m_teamlose, up to g_lossBonusMax. Called once at the end of a round
+of the round-loss money (G_RoundLoseMoney), up to g_lossBonusMax. Called once at the end of a round
 that has a winner; returns the losers' bonus and tells them.
 =================
 */
@@ -2161,14 +2196,16 @@ static void BankRobbed( void ){
 		if(client->sess.sessionTeam == g_robteam ||
 			client->sess.sessionTeam == g_robteam+3){
 
-			client->ps.stats[STAT_MONEY] += m_teamwin.integer+25;
-			client->pers.savedMoney += m_teamwin.integer+25;
+			// the robbery itself pays: 1.1's +25, or g_robberyBonus
+			int robbery = G_CompetitiveEconomy() ? g_robberyBonus.integer : 25;
+			client->ps.stats[STAT_MONEY] += G_RoundWinMoney() + robbery;
+			client->pers.savedMoney += G_RoundWinMoney() + robbery;
 
 		} else if(client->sess.sessionTeam == g_defendteam ||
 			client->sess.sessionTeam == g_defendteam+3){
 
-			client->ps.stats[STAT_MONEY] += m_teamlose.integer + lossBonus;
-			client->pers.savedMoney += m_teamlose.integer + lossBonus;
+			client->ps.stats[STAT_MONEY] += G_RoundLoseMoney() + lossBonus;
+			client->pers.savedMoney += G_RoundLoseMoney() + lossBonus;
 		}
 
 		if(client->ps.stats[STAT_MONEY] > g_maxMoney.integer)
@@ -2390,14 +2427,14 @@ void CheckRound(void){
 					if(client->sess.sessionTeam == winner ||
 						client->sess.sessionTeam == winner+3){
 
-						client->ps.stats[STAT_MONEY] += m_teamwin.integer;
-						client->pers.savedMoney += m_teamwin.integer;
+						client->ps.stats[STAT_MONEY] += G_RoundWinMoney();
+						client->pers.savedMoney += G_RoundWinMoney();
 
 					} else if(client->sess.sessionTeam == loser ||
 						client->sess.sessionTeam == loser+3){
 
-						client->ps.stats[STAT_MONEY] += m_teamlose.integer + lossBonus;
-						client->pers.savedMoney += m_teamlose.integer + lossBonus;
+						client->ps.stats[STAT_MONEY] += G_RoundLoseMoney() + lossBonus;
+						client->pers.savedMoney += G_RoundLoseMoney() + lossBonus;
 
 					}
 
@@ -2426,8 +2463,8 @@ void CheckRound(void){
 
 					if(client->sess.sessionTeam != TEAM_SPECTATOR){
 
-						client->ps.stats[STAT_MONEY] += m_teamlose.integer;
-						client->pers.savedMoney += m_teamlose.integer;
+						client->ps.stats[STAT_MONEY] += G_RoundLoseMoney();
+						client->pers.savedMoney += G_RoundLoseMoney();
 					}
 
 					if(client->ps.stats[STAT_MONEY] > g_maxMoney.integer)
