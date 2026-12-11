@@ -650,6 +650,9 @@ typedef struct {
 	int			selectedScore;
 	int			teamScores[2];
 	score_t		scores[MAX_CLIENTS];
+
+	// Smokin' Guns Dæmon: kills, assists, deaths, damage ("sgstats")
+	struct { bool valid; int kills, assists, deaths, damage; } sgStats[MAX_CLIENTS];
 	qboolean	showScores;
 	qboolean	scoreBoardShowing;
 	int			scoreFadeTime;

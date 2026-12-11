@@ -34,6 +34,34 @@ CG_ParseScores
 
 =================
 */
+/*
+=================
+CG_ParseSgStats
+
+Smokin' Guns Dæmon: "sgstats n (client kills assists deaths damage)*n"
+=================
+*/
+static void CG_ParseSgStats( void ) {
+	int n = atoi( CG_Argv( 1 ) );
+
+	for ( auto &s : cg.sgStats ) {
+		s.valid = false;
+	}
+	for ( int i = 0; i < n && i < MAX_CLIENTS; i++ ) {
+		int client = atoi( CG_Argv( i * 5 + 2 ) );
+
+		if ( client < 0 || client >= MAX_CLIENTS ) {
+			continue;
+		}
+		cg.sgStats[ client ].valid = true;
+		cg.sgStats[ client ].kills = atoi( CG_Argv( i * 5 + 3 ) );
+		cg.sgStats[ client ].assists = atoi( CG_Argv( i * 5 + 4 ) );
+		cg.sgStats[ client ].deaths = atoi( CG_Argv( i * 5 + 5 ) );
+		cg.sgStats[ client ].damage = atoi( CG_Argv( i * 5 + 6 ) );
+	}
+	CG_Rocket_BuildPlayerList( nullptr );
+}
+
 static void CG_ParseScores( void ) {
 	int		i, powerups;
 
@@ -552,6 +580,11 @@ static void CG_ServerCommand( void ) {
 
 	if ( !strcmp( cmd, "scores" ) ) {
 		CG_ParseScores();
+		return;
+	}
+
+	if ( !strcmp( cmd, "sgstats" ) ) {
+		CG_ParseSgStats();
 		return;
 	}
 

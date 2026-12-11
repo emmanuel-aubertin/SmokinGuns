@@ -340,6 +340,9 @@ typedef struct {
 	int			teamkill;			// different from TeamKillsCount which can be reset
 	int			selfkill;
 	int			rob;
+// Smokin' Guns Dæmon: scoreboard stats (sent by "sgstats")
+	int			assist;
+	int			damageDealt;		// to enemies, capped at their health
 // Joe Kari: If a player is muted, it cannot chat anymore
 	int			muted;				// 1: muted
 // Tequila: Help to handle delayed renaming
@@ -497,6 +500,9 @@ struct gclient_s {
 	gentity_t		*dmgNumEnt;
 	int				dmgNumTime;
 	int				dmgNumTarget;
+
+	// Damage this life by each player, for assists (cleared at respawn)
+	int				dmgTaken[MAX_CLIENTS];
 };
 
 //movestates

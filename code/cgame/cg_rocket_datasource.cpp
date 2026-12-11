@@ -813,6 +813,11 @@ void CG_Rocket_BuildPlayerList( const char* )
 		Info_SetValueForKey( buf, "ping", va( "%d", score->ping ), false );
 		Info_SetValueForKey( buf, "time", va( "%d", score->time ), false );
 
+		// kills / assists / deaths and damage; "-" from servers that don't send them
+		const auto &st = cg.sgStats[ score->client ];
+		Info_SetValueForKey( buf, "kad", st.valid ? va( "%d / %d / %d", st.kills, st.assists, st.deaths ) : "-", false );
+		Info_SetValueForKey( buf, "damage", st.valid ? va( "%d", st.damage ) : "-", false );
+
 		const char *table;
 		switch ( score->team )
 		{

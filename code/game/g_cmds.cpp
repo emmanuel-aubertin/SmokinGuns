@@ -75,6 +75,22 @@ void DeathmatchScoreboardMessage( gentity_t *ent ) {
 	trap_SendServerCommand( ent-g_entities, va("scores %i %i %i%s", i,
 		level.teamScores[TEAM_RED], level.teamScores[TEAM_BLUE],
 		string ) );
+
+	// Smokin' Guns Dæmon: kills, assists, deaths and damage for the
+	// scoreboard; a separate command so clients that don't know it ignore it
+	string[0] = 0;
+	stringlength = 0;
+	for ( i = 0; i < numSorted; i++ ) {
+		cl = &level.clients[level.sortedClients[i]];
+		Com_sprintf( entry, sizeof(entry), " %i %i %i %i %i", level.sortedClients[i],
+			cl->pers.kill, cl->pers.assist, cl->pers.death, cl->pers.damageDealt );
+		j = strlen(entry);
+		if (stringlength + j >= sizeof(string))
+			break;
+		strcpy( string + stringlength, entry );
+		stringlength += j;
+	}
+	trap_SendServerCommand( ent-g_entities, va( "sgstats %i%s", i, string ) );
 }
 
 

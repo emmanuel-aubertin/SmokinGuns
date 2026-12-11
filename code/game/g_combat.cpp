@@ -316,6 +316,30 @@ CheckAlmostScored
 player_die
 ==================
 */
+/*
+==================
+G_CreditAssists
+
+Smokin' Guns Dæmon: an assist for every other enemy of the victim who did
+at least ASSIST_DAMAGE to it this life. Scoreboard only, no score.
+==================
+*/
+#define ASSIST_DAMAGE	30
+
+static void G_CreditAssists( gentity_t *victim, gentity_t *killer ) {
+	for ( int i = 0; i < level.maxclients; i++ ) {
+		gentity_t *other = &g_entities[ i ];
+
+		if ( other == victim || other == killer || !other->client ||
+			other->client->pers.connected != CON_CONNECTED ) {
+			continue;
+		}
+		if ( victim->client->dmgTaken[ i ] >= ASSIST_DAMAGE && !OnSameTeam( victim, other ) ) {
+			other->client->pers.assist++;
+		}
+	}
+}
+
 void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int damage, int meansOfDeath ) {
 	gentity_t	*ent;
 	int			anim;
@@ -397,6 +421,7 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 			attacker->client->pers.kill ++ ;
 			PushMinilogf( "KILL: %i => %i [%s]" , attacker->s.number , self->s.number , obit ) ;
 			AddScore( attacker, self->r.currentOrigin, 1 );
+			G_CreditAssists( self, attacker );
 		}
 
 	} else {
@@ -1199,6 +1224,18 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 			}
 		}
 		
+		// Smokin' Guns Dæmon: scoreboard damage and assists, enemies only
+		if ( targ->client && attacker && attacker->client && attacker != targ &&
+			!OnSameTeam( targ, attacker ) && targ->health > 0 ) {
+			int dealt = (int)(take+.5) < targ->health ? (int)(take+.5) : targ->health;
+
+			if ( dealt > 0 ) {
+				attacker->client->pers.damageDealt += dealt;
+				if ( attacker->s.number < MAX_CLIENTS )
+					targ->client->dmgTaken[ attacker->s.number ] += dealt;
+			}
+		}
+
 		// Tequila fix: take is a float in SG so round it with a cast to got a real damage
 		targ->health = targ->health - (int)(take+.5);
 		

@@ -15,6 +15,12 @@ They come from the Smokin' Guns menus written on top of Unvanquished 0.56.2
   opens and closes; items are bought with SG's `buy <classname>`.
 - `ingame_scoreboard.rml`: two team lists in team modes, one list in
   deathmatch and duel (`ui_teamgame`, set by the cgame).
+  Columns: score, K / A / D, damage, time, ping. Kills, assists, deaths
+  and damage come from the server's `sgstats` command, sent with `scores`
+  (`DeathmatchScoreboardMessage`, `g_cmds.cpp`): per map, damage to enemies
+  capped at their health, an assist for 30 damage or more to a player
+  someone else kills (`G_CreditAssists`, `g_combat.cpp`). A server that
+  doesn't send it shows "-".
 - `lua/sg_lobby.lua`: Play sets `g_gametype` and `bot_minplayers`.
 - `options_crosshair.rml`: SG's own page for the line crosshair
   (`code/cgame/cg_crosshair.cpp`), with a live `<crosshair_preview>`. It
