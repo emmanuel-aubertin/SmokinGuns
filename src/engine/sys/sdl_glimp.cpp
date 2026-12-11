@@ -1035,6 +1035,10 @@ static bool GLimp_RecreateWindowWhenChange( const bool fullscreen, const bool bo
 	return true;
 }
 
+// Smokin' Guns: the saved resolution didn't fit the display and the
+// display's own is used this time (GLimp_SetModeAndResolution)
+static bool modeFittedToDisplay = false;
+
 static rserr_t GLimp_SetModeAndResolution( const int mode )
 {
 	int numDisplays;
@@ -1093,6 +1097,22 @@ static rserr_t GLimp_SetModeAndResolution( const int mode )
 	{
 		logger.Notice("Invalid mode %d", mode );
 		return rserr_t::RSERR_INVALID_MODE;
+	}
+
+	// Smokin' Guns: a saved resolution bigger than this display, such as a
+	// big monitor's on a laptop's screen, only shows part of the picture:
+	// the window can't be that big. Use the display's own resolution this
+	// time, without changing the saved one, so the big monitor gets it back.
+	modeFittedToDisplay = false;
+	if ( mode != -2 && desktopMode && desktopMode->w > 0 && desktopMode->h > 0 &&
+		( windowConfig.vidWidth > desktopMode->w || windowConfig.vidHeight > desktopMode->h ) )
+	{
+		logger.Notice( "%d×%d is bigger than this %d×%d display: using %d×%d this time",
+			windowConfig.vidWidth, windowConfig.vidHeight, desktopMode->w, desktopMode->h,
+			desktopMode->w, desktopMode->h );
+		windowConfig.vidWidth = desktopMode->w;
+		windowConfig.vidHeight = desktopMode->h;
+		modeFittedToDisplay = true;
 	}
 
 	logger.Notice("...setting mode %d: %d×%d", mode, windowConfig.vidWidth, windowConfig.vidHeight );
@@ -1615,12 +1635,17 @@ static rserr_t GLimp_SetMode( const int mode, const bool fullscreen, const bool 
 	}
 
 	// HACK: We want to set the current value, not the latched value
-	Cvar::ClearFlags("r_customwidth", CVAR_LATCH);
-	Cvar::ClearFlags("r_customheight", CVAR_LATCH);
-	Cvar_Set( "r_customwidth", va("%d", windowConfig.vidWidth ) );
-	Cvar_Set( "r_customheight", va("%d", windowConfig.vidHeight ) );
-	Cvar::AddFlags("r_customwidth", CVAR_LATCH);
-	Cvar::AddFlags("r_customheight", CVAR_LATCH);
+	// (Smokin' Guns: but keep the saved resolution when it was fitted to
+	// a smaller display)
+	if ( !modeFittedToDisplay )
+	{
+		Cvar::ClearFlags("r_customwidth", CVAR_LATCH);
+		Cvar::ClearFlags("r_customheight", CVAR_LATCH);
+		Cvar_Set( "r_customwidth", va("%d", windowConfig.vidWidth ) );
+		Cvar_Set( "r_customheight", va("%d", windowConfig.vidHeight ) );
+		Cvar::AddFlags("r_customwidth", CVAR_LATCH);
+		Cvar::AddFlags("r_customheight", CVAR_LATCH);
+	}
 
 	// Reuse best configuration on vid_restart
 	// unless glExtendedValidation is modified.
