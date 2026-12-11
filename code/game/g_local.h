@@ -604,6 +604,9 @@ typedef struct {
 	// actual time this server frame started
 	int			frameStartTime;
 //unlagged - backward reconciliation #4
+	// Smokin' Guns Dæmon: round losses per team for the loss bonus
+	// (a loss adds one, a win takes one off)
+	int			lossStreak[ TEAM_NUM_TEAMS ];
 } level_locals_t;
 
 
@@ -1061,6 +1064,9 @@ extern	vmCvar_t	g_startingMoney;
 extern	vmCvar_t	m_maxreward;
 extern	vmCvar_t	m_teamwin;
 extern	vmCvar_t	m_teamlose;
+extern	vmCvar_t	g_lossBonus;
+extern	vmCvar_t	g_lossBonusStart;
+extern	vmCvar_t	g_lossBonusMax;
 extern  minilog_t	g_minilog;
 
 #if 0

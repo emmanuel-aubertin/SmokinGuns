@@ -101,6 +101,9 @@ vmCvar_t	g_startingMoney;
 vmCvar_t	m_maxreward;
 vmCvar_t	m_teamwin;
 vmCvar_t	m_teamlose;
+vmCvar_t	g_lossBonus;
+vmCvar_t	g_lossBonusStart;
+vmCvar_t	g_lossBonusMax;
 
 
 vmCvar_t	g_duellimit;
@@ -302,6 +305,10 @@ static cvarTable_t		gameCvarTable[] = {
 	{ &m_maxreward, "m_maxreward", MAX_REWARD, CVAR_CHEAT, 0, qtrue },
 	{ &m_teamwin, "m_teamwin", ROUND_WIN_MONEY, CVAR_CHEAT, 0, qtrue },
 	{ &m_teamlose, "m_teamlose", ROUND_LOSE_MONEY, CVAR_CHEAT, 0, qtrue },
+	// Smokin' Guns Dæmon: loss bonus in round modes, see G_RoundLossBonus
+	{ &g_lossBonus, "g_lossBonus", "5", CVAR_ARCHIVE, 0, qtrue },
+	{ &g_lossBonusStart, "g_lossBonusStart", "3", CVAR_ARCHIVE, 0, qtrue },
+	{ &g_lossBonusMax, "g_lossBonusMax", "15", CVAR_ARCHIVE, 0, qtrue },
 
 	{ &g_version, "sg_version", PRODUCT_VERSION " " PRODUCT_RELEASE, GAMELOGIC_CVAR_ROM | CVAR_SERVERINFO , 0, qtrue },
 	{ &g_checkClients, "g_checkClients", "1", CVAR_ARCHIVE, 0, qfalse  },
@@ -2080,8 +2087,55 @@ void Setup_NewRound(void){
 	te->r.svFlags |= SVF_BROADCAST;
 }
 
+/*
+=================
+G_RoundLossBonus
+
+Smokin' Guns Dæmon: a loss bonus, as in CS2, for a team that keeps losing
+rounds (Bank Robbery, round teamplay). Each team counts its losses; a win
+takes one off, so one lucky round doesn't wipe the help out. From the
+g_lossBonusStart-th loss, the losers get g_lossBonus more per loss on top
+of m_teamlose, up to g_lossBonusMax. Called once at the end of a round
+that has a winner; returns the losers' bonus and tells them.
+=================
+*/
+static int G_RoundLossBonus( int winner, int loser ) {
+	int bonus = 0;
+
+	if ( ( winner == TEAM_RED || winner == TEAM_BLUE ) && level.lossStreak[ winner ] > 0 ) {
+		level.lossStreak[ winner ]--;
+	}
+	if ( loser != TEAM_RED && loser != TEAM_BLUE ) {
+		return 0;
+	}
+	level.lossStreak[ loser ]++;
+
+	int steps = level.lossStreak[ loser ] - g_lossBonusStart.integer + 1;
+	if ( steps > 0 && g_lossBonus.integer > 0 ) {
+		bonus = steps * g_lossBonus.integer;
+		if ( g_lossBonusMax.integer > 0 && bonus > g_lossBonusMax.integer ) {
+			bonus = g_lossBonusMax.integer;
+		}
+	}
+
+	if ( bonus > 0 ) {
+		for ( int i = 0; i < level.maxclients; i++ ) {
+			gclient_t *client = &level.clients[ i ];
+
+			if ( client->pers.connected == CON_CONNECTED &&
+				( client->sess.sessionTeam == loser || client->sess.sessionTeam == loser + 3 ) ) {
+				trap_SendServerCommand( i, va( "print \"^3Loss bonus: +$%i^7 (%i rounds lost)\n\"",
+					bonus, level.lossStreak[ loser ] ) );
+			}
+		}
+	}
+	G_LogPrintf( "LossBonus: team %i streak %i bonus %i\n", loser, level.lossStreak[ loser ], bonus );
+	return bonus;
+}
+
 static void BankRobbed( void ){
 	int i;
+	int lossBonus = G_RoundLossBonus( g_robteam, g_defendteam );
 
 	//robbers robbed the bank
 	if(level.nextroundstart <= level.time) // only add score if round hasn't been already set up
@@ -2113,8 +2167,8 @@ static void BankRobbed( void ){
 		} else if(client->sess.sessionTeam == g_defendteam ||
 			client->sess.sessionTeam == g_defendteam+3){
 
-			client->ps.stats[STAT_MONEY] += m_teamlose.integer;
-			client->pers.savedMoney += m_teamlose.integer;
+			client->ps.stats[STAT_MONEY] += m_teamlose.integer + lossBonus;
+			client->pers.savedMoney += m_teamlose.integer + lossBonus;
 		}
 
 		if(client->ps.stats[STAT_MONEY] > g_maxMoney.integer)
@@ -2326,6 +2380,7 @@ void CheckRound(void){
 				}
 
 				//add won money
+				int lossBonus = G_RoundLossBonus( winner, loser );
 				for (i = 0; i < level.maxclients; i++){
 					gclient_t *client= &level.clients[i];
 
@@ -2341,8 +2396,8 @@ void CheckRound(void){
 					} else if(client->sess.sessionTeam == loser ||
 						client->sess.sessionTeam == loser+3){
 
-						client->ps.stats[STAT_MONEY] += m_teamlose.integer;
-						client->pers.savedMoney += m_teamlose.integer;
+						client->ps.stats[STAT_MONEY] += m_teamlose.integer + lossBonus;
+						client->pers.savedMoney += m_teamlose.integer + lossBonus;
 
 					}
 
