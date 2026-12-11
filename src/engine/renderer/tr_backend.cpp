@@ -231,6 +231,10 @@ void TransitionMainToMSAA( const GLbitfield mask ) {
 void TransitionMSAAToMain( const GLbitfield mask ) {
 	if ( glConfig.MSAA ) {
 		BlitMSAAToFBO( tr.mainFBO[backEnd.currentMainFBO], mask );
+
+		if ( mask & GL_DEPTH_BUFFER_BIT ) {
+			backEnd.msaaDepthStale = false;
+		}
 	}
 }
 
@@ -1278,6 +1282,38 @@ void RB_PrepareForSamplingDepthMap()
 	glTextureBarrier();
 
 	backEnd.dirtyDepthBuffer = false;
+}
+
+/*
+Smokin' Guns: with MSAA, a stage that samples the depth (depthFade) keeps
+drawing into the MSAA FBO and reads the depth from the main FBO, which is
+not attached to it. This only copies the MSAA depth into the main FBO when
+something wrote depth since the last copy: the translucent surfaces that
+use depthFade come after the resolve that follows the opaque ones, so
+normally nothing is copied at all.
+
+Before, every such draw copied the whole picture and depth out of the MSAA
+FBO and back in: two full screen copies per draw, and the copy back threw
+away the samples of everything drawn so far. A fire made of many soft
+sprites went from 160 to 50 fps.
+*/
+void RB_ResolveMSAADepth()
+{
+	if ( !glConfig.MSAA || !backEnd.msaaDepthStale )
+	{
+		return;
+	}
+
+	// a read-only depth copy is sampled instead: it was made after the depth pre-pass
+	if ( glConfig.usingReadonlyDepth )
+	{
+		return;
+	}
+
+	FBO_t *drawFBO = glState.currentFBO;
+
+	TransitionMSAAToMain( GL_DEPTH_BUFFER_BIT );
+	R_BindFBO( drawFBO );
 }
 
 static void RenderDepthTiles()
@@ -3535,6 +3571,7 @@ const RenderCommand *ClearBufferCommand::ExecuteSelf( ) const
 	backEnd.projection2D = false;
 
 	backEnd.dirtyDepthBuffer = false;
+	backEnd.msaaDepthStale = false;
 
 	// set the modelview matrix for the viewer
 	SetViewportAndScissor();

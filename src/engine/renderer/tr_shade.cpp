@@ -402,6 +402,7 @@ void Tess_DrawElements()
 	if ( glState.glStateBits & GLS_DEPTHMASK_TRUE )
 	{
 		backEnd.dirtyDepthBuffer = true;
+		backEnd.msaaDepthStale = true;
 	}
 }
 
@@ -718,7 +719,8 @@ void Render_generic3D( shaderStage_t *pStage )
 	{
 		RB_PrepareForSamplingDepthMap();
 
-		TransitionMSAAToMain( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
+		// Smokin' Guns: keep drawing into the MSAA FBO, see RB_ResolveMSAADepth
+		RB_ResolveMSAADepth();
 	}
 
 	// choose right shader program ----------------------------------
@@ -817,10 +819,6 @@ void Render_generic3D( shaderStage_t *pStage )
 	gl_genericShader->SetRequiredVertexPointers();
 
 	Tess_DrawElements();
-
-	if ( needDepthMap ) {
-		TransitionMainToMSAA( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
-	}
 
 	GL_CheckErrors();
 }

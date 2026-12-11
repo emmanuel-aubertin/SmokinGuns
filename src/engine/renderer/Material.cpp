@@ -1979,6 +1979,7 @@ void MaterialSystem::RenderMaterials( const shaderSort_t fromSort, const shaderS
 	// If we were to render depth fade or anything else sampling u_DepthMap with the material system,
 	// we would need to track this on a per-material basis.
 	backEnd.dirtyDepthBuffer = true;
+	backEnd.msaaDepthStale = true;
 
 	GL_BindVAO( backEnd.defaultVAO );
 

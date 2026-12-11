@@ -2203,6 +2203,9 @@ enum
 		bool          isHyperspace;
 		trRefEntity_t     *currentEntity;
 		bool dirtyDepthBuffer;
+		// Smokin' Guns: the MSAA depth has changed since it was last
+		// resolved into the main FBO's depth, see RB_ResolveMSAADepth
+		bool msaaDepthStale;
 		bool postDepthLightTileRendered = false;
 
 		bool          projection2D; // if true, drawstretchpic doesn't need to change modes
@@ -2959,6 +2962,7 @@ void GL_CompressedTexImage2D( GLenum target, GLint level, GLenum internalformat,
 void GL_CompressedTexSubImage3D( GLenum target, GLint level, GLint xOffset, GLint yOffset, GLint zOffset, GLsizei width, GLsizei height, GLsizei depth, GLenum internalFormat, GLsizei size, const void *data, bool isSRGB );
 	void R_ShutdownBackend();
 	void RB_PrepareForSamplingDepthMap();
+	void RB_ResolveMSAADepth();
 
 	/*
 	====================================================================
