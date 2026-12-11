@@ -31,6 +31,16 @@ DeathmatchScoreboardMessage
 
 ==================
 */
+// Smokin' Guns Dæmon: a player's side, counting the dead waiting for the
+// next round (TEAM_*_SPECTATOR) in their team
+static int G_ScoreSide( const gclient_t *cl ) {
+	switch ( cl->sess.sessionTeam ) {
+		case TEAM_RED_SPECTATOR: return TEAM_RED;
+		case TEAM_BLUE_SPECTATOR: return TEAM_BLUE;
+		default: return cl->sess.sessionTeam;
+	}
+}
+
 void DeathmatchScoreboardMessage( gentity_t *ent ) {
 	char		entry[1024];
 	char		string[1400];
@@ -76,14 +86,20 @@ void DeathmatchScoreboardMessage( gentity_t *ent ) {
 		level.teamScores[TEAM_RED], level.teamScores[TEAM_BLUE],
 		string ) );
 
-	// Smokin' Guns Dæmon: kills, assists, deaths and damage for the
-	// scoreboard; a separate command so clients that don't know it ignore it
+	// Smokin' Guns Dæmon: kills, assists, deaths, damage and money for the
+	// scoreboard; a separate command so clients that don't know it ignore it.
+	// Money only goes to teammates in team modes (-1 otherwise), as in CS2.
+	int mySide = ent->client ? G_ScoreSide( ent->client ) : TEAM_SPECTATOR;
+
 	string[0] = 0;
 	stringlength = 0;
 	for ( i = 0; i < numSorted; i++ ) {
 		cl = &level.clients[level.sortedClients[i]];
-		Com_sprintf( entry, sizeof(entry), " %i %i %i %i %i", level.sortedClients[i],
-			cl->pers.kill, cl->pers.assist, cl->pers.death, cl->pers.damageDealt );
+		int money = ( g_gametype.integer >= GT_TEAM && ( mySide == TEAM_RED || mySide == TEAM_BLUE ) &&
+			G_ScoreSide( cl ) == mySide ) ? cl->ps.stats[STAT_MONEY] : -1;
+
+		Com_sprintf( entry, sizeof(entry), " %i %i %i %i %i %i", level.sortedClients[i],
+			cl->pers.kill, cl->pers.assist, cl->pers.death, cl->pers.damageDealt, money );
 		j = strlen(entry);
 		if (stringlength + j >= sizeof(string))
 			break;

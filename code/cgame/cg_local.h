@@ -651,8 +651,9 @@ typedef struct {
 	int			teamScores[2];
 	score_t		scores[MAX_CLIENTS];
 
-	// Smokin' Guns Dæmon: kills, assists, deaths, damage ("sgstats")
-	struct { bool valid; int kills, assists, deaths, damage; } sgStats[MAX_CLIENTS];
+	// Smokin' Guns Dæmon: kills, assists, deaths, damage, money ("sgstats";
+	// money is -1 when the server doesn't share it: enemies, free-for-all)
+	struct { bool valid; int kills, assists, deaths, damage, money; } sgStats[MAX_CLIENTS];
 	qboolean	showScores;
 	qboolean	scoreBoardShowing;
 	int			scoreFadeTime;

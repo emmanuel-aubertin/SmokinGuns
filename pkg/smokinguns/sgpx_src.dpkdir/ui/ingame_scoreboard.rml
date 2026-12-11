@@ -15,24 +15,26 @@
 	<div class="sg-half sg-lawmen">
 		<div class="sg-teamhead"><translate>Lawmen</translate> <span class="sg-count">(<playerCount team="lawmen"/>)</span></div>
 		<datagrid source="playerList.lawmen" id="lawmen">
-			<col fields="num" formatter="PlayerName" width="36%"><translate>Name</translate></col>
-			<col fields="score" width="11%"><translate>Score</translate></col>
-			<col fields="kad" width="19%"><translate>K / A / D</translate></col>
-			<col fields="damage" width="12%"><translate>Damage</translate></col>
-			<col fields="time" width="11%"><translate>Time</translate></col>
-			<col fields="ping" width="11%"><translate>Ping</translate></col>
+			<col fields="num" formatter="PlayerName" width="31%"><translate>Name</translate></col>
+			<col fields="score" width="10%"><translate>Score</translate></col>
+			<col fields="kad" width="18%"><translate>K / A / D</translate></col>
+			<col fields="damage" width="11%"><translate>Damage</translate></col>
+			<col fields="money" width="12%"><translate>Money</translate></col>
+			<col fields="time" width="9%"><translate>Time</translate></col>
+			<col fields="ping" width="9%"><translate>Ping</translate></col>
 		</datagrid>
 	</div>
 
 	<div class="sg-half sg-outlaws">
 		<div class="sg-teamhead"><translate>Outlaws</translate> <span class="sg-count">(<playerCount team="outlaws"/>)</span></div>
 		<datagrid source="playerList.outlaws" id="outlaws">
-			<col fields="num" formatter="PlayerName" width="36%"><translate>Name</translate></col>
-			<col fields="score" width="11%"><translate>Score</translate></col>
-			<col fields="kad" width="19%"><translate>K / A / D</translate></col>
-			<col fields="damage" width="12%"><translate>Damage</translate></col>
-			<col fields="time" width="11%"><translate>Time</translate></col>
-			<col fields="ping" width="11%"><translate>Ping</translate></col>
+			<col fields="num" formatter="PlayerName" width="31%"><translate>Name</translate></col>
+			<col fields="score" width="10%"><translate>Score</translate></col>
+			<col fields="kad" width="18%"><translate>K / A / D</translate></col>
+			<col fields="damage" width="11%"><translate>Damage</translate></col>
+			<col fields="money" width="12%"><translate>Money</translate></col>
+			<col fields="time" width="9%"><translate>Time</translate></col>
+			<col fields="ping" width="9%"><translate>Ping</translate></col>
 		</datagrid>
 	</div>
 

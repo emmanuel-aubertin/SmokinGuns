@@ -38,7 +38,7 @@ CG_ParseScores
 =================
 CG_ParseSgStats
 
-Smokin' Guns Dæmon: "sgstats n (client kills assists deaths damage)*n"
+Smokin' Guns Dæmon: "sgstats n (client kills assists deaths damage money)*n"
 =================
 */
 static void CG_ParseSgStats( void ) {
@@ -48,16 +48,17 @@ static void CG_ParseSgStats( void ) {
 		s.valid = false;
 	}
 	for ( int i = 0; i < n && i < MAX_CLIENTS; i++ ) {
-		int client = atoi( CG_Argv( i * 5 + 2 ) );
+		int client = atoi( CG_Argv( i * 6 + 2 ) );
 
 		if ( client < 0 || client >= MAX_CLIENTS ) {
 			continue;
 		}
 		cg.sgStats[ client ].valid = true;
-		cg.sgStats[ client ].kills = atoi( CG_Argv( i * 5 + 3 ) );
-		cg.sgStats[ client ].assists = atoi( CG_Argv( i * 5 + 4 ) );
-		cg.sgStats[ client ].deaths = atoi( CG_Argv( i * 5 + 5 ) );
-		cg.sgStats[ client ].damage = atoi( CG_Argv( i * 5 + 6 ) );
+		cg.sgStats[ client ].kills = atoi( CG_Argv( i * 6 + 3 ) );
+		cg.sgStats[ client ].assists = atoi( CG_Argv( i * 6 + 4 ) );
+		cg.sgStats[ client ].deaths = atoi( CG_Argv( i * 6 + 5 ) );
+		cg.sgStats[ client ].damage = atoi( CG_Argv( i * 6 + 6 ) );
+		cg.sgStats[ client ].money = atoi( CG_Argv( i * 6 + 7 ) );
 	}
 	CG_Rocket_BuildPlayerList( nullptr );
 }

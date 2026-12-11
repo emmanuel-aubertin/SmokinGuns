@@ -21,6 +21,9 @@ They come from the Smokin' Guns menus written on top of Unvanquished 0.56.2
   capped at their health, an assist for 30 damage or more to a player
   someone else kills (`G_CreditAssists`, `g_combat.cpp`). A server that
   doesn't send it shows "-".
+  Team modes add a Money column: the server sends money only for your own
+  team (dead players waiting for the round count in it), so enemies' stay
+  blank, as in CS2; spectators and free-for-all get none.
 - `lua/sg_lobby.lua`: Play sets `g_gametype` and `bot_minplayers`.
 - `options_crosshair.rml`: SG's own page for the line crosshair
   (`code/cgame/cg_crosshair.cpp`), with a live `<crosshair_preview>`. It

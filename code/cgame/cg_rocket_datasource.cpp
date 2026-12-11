@@ -817,6 +817,8 @@ void CG_Rocket_BuildPlayerList( const char* )
 		const auto &st = cg.sgStats[ score->client ];
 		Info_SetValueForKey( buf, "kad", st.valid ? va( "%d / %d / %d", st.kills, st.assists, st.deaths ) : "-", false );
 		Info_SetValueForKey( buf, "damage", st.valid ? va( "%d", st.damage ) : "-", false );
+		// teammates' money only; blank for enemies
+		Info_SetValueForKey( buf, "money", st.valid && st.money >= 0 ? va( "$%d", st.money ) : "", false );
 
 		const char *table;
 		switch ( score->team )
