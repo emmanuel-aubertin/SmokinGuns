@@ -75,7 +75,6 @@ They come from the Smokin' Guns menus written on top of Unvanquished 0.56.2
   checkboxes, sliders), so it shows on the amber buttons. Its tip is the
   image's top-left corner, where the cgame puts the mouse position; the
   cgame draws it at 2.2% of the screen height (`CG_Rocket_LoadCursor`).
-  Unvanquished's `assets/cursor.png` is no longer used.
 - One Settings screen (`shared/settings.rml`, `shared/settings.rcss`): every
   `options_*.rml` page uses the `settings` template, so they share one frame
   with a tab bar on top (Player, Interface, Crosshair, Controls, Mouse,
@@ -102,7 +101,7 @@ They come from the Smokin' Guns menus written on top of Unvanquished 0.56.2
 |---|---|---|
 | `*.rml`, `*.rcss`, `shared/`, `lua/sg_lobby.lua` | Unvanquished 0.56.2's menus, reworked for SG | CC BY-SA 2.5 (`COPYING-Unvanquished.txt`) |
 | `lua/util.lua` | Unvanquished 0.56.2 | BSD (in the file) |
-| `assets/widgets/`, `assets/circlemenu/`, `assets/cursor.png` | Unvanquished 0.56.2 | CC BY-SA 2.5 |
+| `assets/widgets/` | Unvanquished 0.56.2 | CC BY-SA 2.5 |
 | `assets/icons/` | Unvanquished 0.56.2 | GPL (`assets/icons/LICENSE.md`) |
 | `assets/sg/logo.png`, `background.jpg`, `saloon.jpg`, `maps/`, `store/` | SG 1.1 game data (`sg_pak0.pk3`, `included_fanpak0.pk3`), converted or rendered from SG maps | SG game data; check before any store release |
 | `assets/sg/close.png`, `select_arrow*.png`, `wanted.png`, `cursor*.png` | Drawn for this port | Same as the port |

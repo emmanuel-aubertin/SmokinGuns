@@ -1,6 +1,6 @@
 /* Smokin' Guns theme.
  *
- * Linked by the window templates (window.rml, window_unmovable.rml), so
+ * Linked by the window template (window.rml), so
  * every window shares one look: dark wood panels, amber
  * accents, Rye titles and Roboto Condensed text.
  *
