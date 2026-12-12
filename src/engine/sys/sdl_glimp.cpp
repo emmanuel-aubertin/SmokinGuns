@@ -1482,10 +1482,43 @@ static void GLimp_RegisterConfiguration( const glConfiguration& highestConfigura
 	logger.Notice("OpenGL version: %s", glConfig.version_string );
 }
 
-static void GLimp_DrawWindow()
+static void GLimp_DrawWindow( const bool fullscreen )
 {
 	// Unhide the window.
 	SDL_ShowWindow( window );
+
+	/* Smokin' Guns: macOS enters fullscreen with an animation, after the
+	window is shown. Wait for it, and ask again if it didn't happen: right
+	after a vid_restart, the old window may still be leaving fullscreen
+	and the new one stays a window. */
+	if ( fullscreen )
+	{
+		SDL_SyncWindow( window );
+
+		if ( !( SDL_GetWindowFlags( window ) & SDL_WINDOW_FULLSCREEN ) )
+		{
+			logger.Notice( "The window didn't go fullscreen, trying again" );
+			SDL_SetWindowFullscreen( window, true );
+			SDL_SyncWindow( window );
+		}
+
+		/* Fullscreen may give a smaller area than the display mode, like
+		the part below the camera notch of a MacBook. Draw at that size:
+		a bigger picture would be cut off. */
+		int drawWidth, drawHeight;
+
+		if ( SDL_GetWindowSizeInPixels( window, &drawWidth, &drawHeight )
+			&& drawWidth > 0 && drawHeight > 0
+			&& ( drawWidth < windowConfig.vidWidth || drawHeight < windowConfig.vidHeight ) )
+		{
+			int width = std::min( drawWidth, windowConfig.vidWidth );
+			int height = std::min( drawHeight, windowConfig.vidHeight );
+			logger.Notice( "Fullscreen gives %d×%d instead of %d×%d: using %d×%d",
+				drawWidth, drawHeight, windowConfig.vidWidth, windowConfig.vidHeight, width, height );
+			windowConfig.vidWidth = width;
+			windowConfig.vidHeight = height;
+		}
+	}
 
 	// Fill window with a dark grey (#141414) background.
 	glClearColor( 0.08f, 0.08f, 0.08f, 1.0f );
@@ -1708,7 +1741,7 @@ static rserr_t GLimp_SetMode( const int mode, const bool fullscreen, const bool 
 		return rserr_t::RSERR_RESTART;
 	}
 
-	GLimp_DrawWindow();
+	GLimp_DrawWindow( fullscreen );
 
 	{
 		rserr_t err = GLimp_CheckOpenGLVersion( requestedConfiguration );
