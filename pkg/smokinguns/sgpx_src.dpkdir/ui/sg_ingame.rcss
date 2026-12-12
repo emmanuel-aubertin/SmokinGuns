@@ -140,19 +140,19 @@ body.sg-teams {
 }
 
 .sg-team.sg-lawmen {
-	border-top: 4dp #b8322a;
+	border-top: 4dp #2b8a7c;
 }
 
 .sg-team.sg-lawmen .sg-teamname {
-	color: #e0574b;
+	color: #4fc1b0;
 }
 
 .sg-team.sg-outlaws {
-	border-top: 4dp #2f62b3;
+	border-top: 4dp #7d4a8a;
 }
 
 .sg-team.sg-outlaws .sg-teamname {
-	color: #6f9be6;
+	color: #c78bd0;
 }
 
 .sg-team:hover {
@@ -261,13 +261,13 @@ body.sg-score {
 }
 
 .sg-score .sg-lawmen .sg-teamhead {
-	color: #e0574b;
-	border-top: 4dp #b8322a;
+	color: #4fc1b0;
+	border-top: 4dp #2b8a7c;
 }
 
 .sg-score .sg-outlaws .sg-teamhead {
-	color: #6f9be6;
-	border-top: 4dp #2f62b3;
+	color: #c78bd0;
+	border-top: 4dp #7d4a8a;
 }
 
 .sg-score datagrid {
@@ -658,7 +658,7 @@ body.sg-hud {
 }
 
 .hud-bar-trail {
-	background-color: #e0574b;
+	background-color: #4fc1b0;
 }
 
 /* Health */
@@ -695,7 +695,7 @@ body.sg-hud {
 }
 
 .hud-health.critical .hud-bar-fill {
-	background-color: #e0574b;
+	background-color: #4fc1b0;
 }
 
 /* Boiler plate */
@@ -940,11 +940,11 @@ body.sg-hud {
 }
 
 .hud-team.lawmen {
-	border-bottom-color: #b8322a;
+	border-bottom-color: #2b8a7c;
 }
 
 .hud-team.outlaws {
-	border-bottom-color: #2f62b3;
+	border-bottom-color: #7d4a8a;
 }
 
 .hud-team.you {
@@ -964,11 +964,11 @@ body.sg-hud {
 }
 
 .hud-team.lawmen .hud-teamname {
-	color: #e0574b;
+	color: #4fc1b0;
 }
 
 .hud-team.outlaws .hud-teamname {
-	color: #6f9be6;
+	color: #c78bd0;
 }
 
 .hud-team.you .hud-teamname {
@@ -1137,11 +1137,11 @@ body.sg-hud {
 }
 
 .kf-name.lawmen {
-	color: #e0574b;
+	color: #4fc1b0;
 }
 
 .kf-name.outlaws {
-	color: #6f9be6;
+	color: #c78bd0;
 }
 
 .kf-weapon {
@@ -1366,11 +1366,11 @@ body.sg-hud {
 }
 
 .chat-name.lawmen {
-	color: #e0574b;
+	color: #4fc1b0;
 }
 
 .chat-name.outlaws {
-	color: #6f9be6;
+	color: #c78bd0;
 }
 
 .chat-loc {
@@ -1545,11 +1545,11 @@ body.sg-hud {
 }
 
 .msg-follow-name.lawmen {
-	color: #e0574b;
+	color: #4fc1b0;
 }
 
 .msg-follow-name.outlaws {
-	color: #6f9be6;
+	color: #c78bd0;
 }
 
 .msg-follow-health {
@@ -1674,7 +1674,7 @@ body.sg-hud {
 }
 
 .msg-vote-row.no .hud-bar-fill {
-	background-color: #e0574b;
+	background-color: #4fc1b0;
 }
 
 /* The name under the crosshair */
@@ -1692,11 +1692,11 @@ body.sg-hud {
 }
 
 .msg-name.lawmen {
-	color: #ff7a6e;
+	color: #6fd8c6;
 }
 
 .msg-name.outlaws {
-	color: #8fb3f0;
+	color: #dba6e2;
 }
 
 /* Pickups, bottom centre */
