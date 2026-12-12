@@ -55,6 +55,11 @@ They come from the Smokin' Guns menus written on top of Unvanquished 0.56.2
   each part (`code/cgame/cg_hud.cpp`) from the same player state as the
   1.1 HUD; styles in `sg_ingame.rcss`; `assets/sg/store/moneybag.png` is
   the gold's icon. The choice is in Options > User interface.
+  Above the kill feed, a performance strip shows FPS, ping, packet loss,
+  movement speed, game time and the network graph, each number amber then
+  red when it gets poor; a lost connection shows under the score. The 1.1
+  settings choose what shows (`cg_drawFPS`, `cg_lagometer`, `cg_drawspeed`,
+  `cg_drawTimer`), plus `cg_drawPing` (2: only while the connection is poor).
   The same unit holds the kill feed (top right: killer, weapon icon,
   victim; your kills edged amber, your deaths in red, team kills with a red
   edge; 6 rows, 6 s, 9 s for your own) and the hits: a hit marker on the

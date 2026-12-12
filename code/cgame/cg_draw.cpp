@@ -1084,13 +1084,15 @@ static void CG_DrawUpperRight(stereoFrame_t stereoFrame)
 	if ( cg_drawSnapshot.integer ) {
 		y = CG_DrawSnapshot( y );
 	}
-	if (cg_drawFPS.integer && (stereoFrame == STEREO_CENTER || stereoFrame == STEREO_RIGHT)) {
+	// The modern HUD shows these on its performance strip (cg_hud.cpp)
+	bool classic = cg_hudStyle.integer != HUDSTYLE_MODERN;
+	if (classic && cg_drawFPS.integer && (stereoFrame == STEREO_CENTER || stereoFrame == STEREO_RIGHT)) {
 		y = CG_DrawFPS( y );
 	}
-	if ( cg_drawTimer.integer ) {
+	if ( classic && cg_drawTimer.integer ) {
 		y = CG_DrawTimer( y );
 	}
-	if ( cg_drawspeed.integer ) {
+	if ( classic && cg_drawspeed.integer ) {
 		y = CG_DrawSpeedMeter( y );
 	}
 	if ( cg_drawdebug.integer ) {
@@ -1473,6 +1475,43 @@ void CG_AddLagometerSnapshotInfo( snapshot_t *snap ) {
 
 /*
 ==============
+CG_LagometerSnapshot
+
+Smokin' Guns: one of the lagometer's snapshot samples, for the modern HUD's
+performance strip (cg_hud.cpp). back 0 is the latest; ping is -1 for a
+dropped snapshot. False past the samples recorded.
+==============
+*/
+bool CG_LagometerSnapshot( int back, int *ping, int *flags ) {
+	if ( back < 0 || back >= LAG_SAMPLES || back >= lagometer.snapshotCount ) {
+		return false;
+	}
+	int i = ( lagometer.snapshotCount - 1 - back ) & ( LAG_SAMPLES - 1 );
+	*ping = lagometer.snapshotSamples[ i ];
+	*flags = lagometer.snapshotFlags[ i ];
+	return true;
+}
+
+/*
+==============
+CG_ConnectionInterrupted
+
+We are completely past our buffers: no snapshot came for longer than the
+client keeps commands for
+==============
+*/
+bool CG_ConnectionInterrupted( void ) {
+	int			cmdNum;
+	usercmd_t	cmd;
+
+	cmdNum = trap_GetCurrentCmdNumber() - CMD_BACKUP + 1;
+	trap_GetUserCmd( cmdNum, &cmd );
+	return !( cmd.serverTime <= cg.snap->ps.commandTime
+		|| cmd.serverTime > cg.time );	// special check for map_restart
+}
+
+/*
+==============
 CG_DrawDisconnect
 
 Should we draw something differnet for long lag vs no packets?
@@ -1480,16 +1519,11 @@ Should we draw something differnet for long lag vs no packets?
 */
 static void CG_DrawDisconnect( void ) {
 	float		x, y;
-	int			cmdNum;
-	usercmd_t	cmd;
 	const char		*s;
 	int			w;
 
 	// draw the phone jack if we are completely past our buffers
-	cmdNum = trap_GetCurrentCmdNumber() - CMD_BACKUP + 1;
-	trap_GetUserCmd( cmdNum, &cmd );
-	if ( cmd.serverTime <= cg.snap->ps.commandTime
-		|| cmd.serverTime > cg.time ) {	// special check for map_restart
+	if ( !CG_ConnectionInterrupted() ) {
 		return;
 	}
 
@@ -1524,6 +1558,12 @@ static void CG_DrawLagometer( void ) {
 	float	ax, ay, aw, ah, mid, range;
 	int		color;
 	float	vscale;
+
+	// The modern HUD shows the graph and the interruption on its
+	// performance strip (cg_hud.cpp)
+	if ( cg_hudStyle.integer == HUDSTYLE_MODERN ) {
+		return;
+	}
 
 //unlagged - misc
 	if ( !cg_lagometer.integer ) {

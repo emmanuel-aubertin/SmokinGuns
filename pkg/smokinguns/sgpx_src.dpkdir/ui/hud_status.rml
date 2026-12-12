@@ -9,12 +9,15 @@
        sg_hudvitals  health, boiler plate, money, items      bottom left
        sg_hudammo    weapon, rounds loaded / spare, pips      bottom right
        sg_hudscore   team or your score and the time left    top centre
-       sg_hudkills   kill feed                               top right
+       sg_hudperf    FPS, ping, loss, speed, time, network
+                     graph; a lost connection under the score  top right
+       sg_hudkills   kill feed                               top right, below
        sg_hudhits    hit marker and your hits by the crosshair, hits you
                      take above your health
      cg_hudStyle 0 brings back the 1.1 wooden HUD (ui/hud.menu). -->
 <body id="sghud" class="sg-hud">
 	<sg_hudscore />
+	<sg_hudperf />
 	<sg_hudkills />
 	<sg_hudhits />
 	<sg_hudvitals />

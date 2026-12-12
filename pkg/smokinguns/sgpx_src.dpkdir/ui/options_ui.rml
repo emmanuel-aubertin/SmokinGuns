@@ -49,29 +49,9 @@
 					<p><translate>Automatic: a number key switches at once; the mouse wheel switches when you stop scrolling.</translate></p>
 				</row>
 				<row>
-					<h3><translate>Game-time clock</translate></h3>
-					<input cvar="cg_drawTimer" type="checkbox" />
-					<p><translate>Show how long a match has lasted.</translate></p>
-				</row>
-				<row>
 					<h3><translate>Console input persistence on map change</translate></h3>
 					<input cvar="con_persistOnMapChange " type="checkbox" />
 					<p><translate>Current console input will be restored the first time the console is opened after a new map is loaded.</translate></p>
-				</row>
-				<row>
-					<h3><translate>Network graph</translate></h3>
-					<input cvar="cg_lagometer" type="checkbox" />
-					<p><translate>Show the connection graph (lagometer) while the scores are open.</translate></p>
-				</row>
-				<row>
-					<h3><translate>Show movement speed</translate></h3>
-					<input cvar="cg_drawSpeed" type="checkbox" />
-					<p><translate>Your current speed, top right.</translate></p>
-				</row>
-				<row>
-					<h3><translate>Show FPS</translate></h3>
-					<input cvar="cg_drawFPS" type="checkbox" />
-					<p><translate>Frames per second.</translate></p>
 				</row>
 				<row>
 					<h3><translate>Console colors</translate>&nbsp;<ilink onclick='Cmd.exec("reset con_colorRed con_colorGreen con_colorBlue con_colorAlpha")'>(<translate>reset</translate>)</ilink></h3>
@@ -93,6 +73,40 @@
 							<translate>Alpha:</translate>&nbsp;<inlinecvar cvar="con_colorAlpha" type="number" format="%0.2f"/>
 						</row>
 					</p>
+				</row>
+				<h2><translate>Performance display</translate></h2>
+				<row>
+					<h3><translate>Show FPS</translate></h3>
+					<input cvar="cg_drawFPS" type="checkbox" />
+					<p><translate>Frames per second, top right: amber below 60, red below 30.</translate></p>
+				</row>
+				<row>
+					<h3><translate>Ping and packet loss</translate></h3>
+					<select name="cg_drawPing" cvar="cg_drawPing">
+						<option value="2"><translate>When poor</translate></option>
+						<option value="1"><translate>Always</translate></option>
+						<option value="0"><translate>Never</translate></option>
+					</select>
+					<p><translate>Your ping and the share of server updates lost over the last 3 seconds. Poor: a ping of 150 ms or more, or any loss.</translate></p>
+				</row>
+				<row>
+					<h3><translate>Network graph</translate></h3>
+					<select name="cg_lagometer" cvar="cg_lagometer">
+						<option value="1"><translate>While the scores are open</translate></option>
+						<option value="2"><translate>Always</translate></option>
+						<option value="0"><translate>Never</translate></option>
+					</select>
+					<p><translate>The ping of each server update: green, amber when slow, red when lost.</translate></p>
+				</row>
+				<row>
+					<h3><translate>Show movement speed</translate></h3>
+					<input cvar="cg_drawSpeed" type="checkbox" />
+					<p><translate>Your current speed, top right.</translate></p>
+				</row>
+				<row>
+					<h3><translate>Game-time clock</translate></h3>
+					<input cvar="cg_drawTimer" type="checkbox" />
+					<p><translate>How long the map has been running, top right.</translate></p>
 				</row>
 			</panel>
 		</tabset>

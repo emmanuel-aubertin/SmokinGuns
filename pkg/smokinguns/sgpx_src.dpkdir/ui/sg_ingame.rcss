@@ -995,6 +995,108 @@ body.sg-hud {
 	color: #ff6a5c;
 }
 
+/* Performance strip, top right above the kill feed: FPS, ping, loss,
+   speed, game time and the network graph, as Counter-Strike 2's telemetry.
+   A lost connection shows under the score. */
+.sg-hud sg_hudperf {
+	display: block;
+	position: absolute;
+	top: 6dp;
+	left: 0;
+	width: 100%;
+}
+
+.perf-strip {
+	float: right;
+	margin-right: 20dp;
+	height: 28dp;
+	line-height: 28dp;
+	padding: 0 4dp;
+	white-space: nowrap;
+	background-color: #0b0704c0;
+	border-bottom: 2dp #a8977c80;
+}
+
+.perf-item {
+	display: inline-block;
+	padding: 0 8dp;
+}
+
+.perf-value {
+	display: inline-block;
+	min-width: 24dp;
+	text-align: right;
+	font-size: 16dp;
+	font-weight: bold;
+	color: #e9dcc4;
+}
+
+.perf-unit {
+	margin-left: 3dp;
+	font-size: 11dp;
+	font-weight: bold;
+	text-transform: uppercase;
+	color: #a8977c;
+}
+
+.perf-item.warn .perf-value {
+	color: #ffc766;
+}
+
+.perf-item.bad .perf-value,
+.perf-item.bad .perf-unit {
+	color: #ff6a5c;
+}
+
+.perf-graph {
+	display: inline-block;
+	position: relative;
+	vertical-align: middle;
+	width: 96dp;
+	height: 20dp;
+	margin: 0 6dp;
+	background-color: #00000059;
+	border-bottom: 1dp #a8977c80;
+}
+
+.ng-col {
+	display: block;
+	position: absolute;
+	bottom: 0;
+	width: 2dp;
+	background-color: #7fbf6a;
+}
+
+.ng-col.warn {
+	background-color: #ffc766;
+}
+
+.ng-col.bad {
+	background-color: #ff6a5c;
+}
+
+.perf-alert {
+	position: absolute;
+	top: 40dp;
+	left: 0;
+	width: 100%;
+	text-align: center;
+}
+
+.perf-alert span {
+	padding: 4dp 16dp;
+	font-size: 15dp;
+	font-weight: bold;
+	text-transform: uppercase;
+	color: #ffffff;
+	background-color: #8b1d16e6;
+	border-bottom: 2dp #ff6a5c;
+}
+
+.perf-alert.dim span {
+	opacity: 0.55;
+}
+
 /* Kill feed, top right: killer, weapon, victim, as in Counter-Strike 2 */
 .sg-hud sg_hudkills {
 	display: block;

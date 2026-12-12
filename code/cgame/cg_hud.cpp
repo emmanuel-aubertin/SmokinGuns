@@ -876,3 +876,142 @@ bool CG_HudChatRml( std::string &rml ) {
 	rml += "</div>";
 	return true;
 }
+
+/*
+===================
+Performance strip, top right
+
+FPS, ping, packet loss, movement speed, game time and the network graph on
+one dark strip above the kill feed, each number turning amber, then red,
+when it gets poor, as Counter-Strike 2's telemetry and Apex Legends'
+performance display. A lost connection shows under the score. 1.1's
+settings choose what shows: cg_drawFPS, cg_lagometer (the graph: 1 with
+the scores, 2 always), cg_drawspeed, cg_drawTimer; and cg_drawPing, new:
+ping and loss always (1) or only while the connection is poor (2).
+===================
+*/
+
+#define PERF_REFRESH		100		// ms between rebuilds of the strip
+#define PERF_STATS			60		// snapshots ping and loss are taken over (3 s at 20 a second)
+#define PERF_GRAPH_COLS		48		// snapshots in the network graph
+#define PERF_GRAPH_MAX		300		// ms of ping at the graph's top
+#define PERF_GRAPH_HEIGHT	20.f	// dp
+#define PERF_FPS_WARN		60
+#define PERF_FPS_BAD		30
+#define PERF_PING_WARN		80
+#define PERF_PING_BAD		150
+#define PERF_LOSS_BAD		5.f		// % of snapshots lost
+
+// Ping (the average of the snapshots that came) and the share lost, over
+// the last PERF_STATS snapshots; false before any came
+static bool CG_HudNetStats( int *ping, float *loss ) {
+	int total = 0, got = 0, dropped = 0, value, flags;
+
+	for ( int back = 0; back < PERF_STATS && CG_LagometerSnapshot( back, &value, &flags ); back++ ) {
+		if ( value < 0 ) {
+			dropped++;
+		} else {
+			total += value;
+			got++;
+		}
+	}
+	if ( !got && !dropped ) {
+		return false;
+	}
+	*ping = got ? total / got : 999;
+	*loss = 100.f * dropped / ( got + dropped );
+	return true;
+}
+
+static const char *CG_HudPerfLevel( bool bad, bool warn ) {
+	return bad ? " bad" : warn ? " warn" : "";
+}
+
+// The ping of each of the latest snapshots, newest at the right: green,
+// amber when slow or held back by the rate setting, red when lost
+static std::string CG_HudNetGraph( void ) {
+	std::string rml = "<span class=\"perf-graph\">";
+	int value, flags;
+
+	for ( int back = 0; back < PERF_GRAPH_COLS && CG_LagometerSnapshot( back, &value, &flags ); back++ ) {
+		int left = ( PERF_GRAPH_COLS - 1 - back ) * 2;
+		const char *kind;
+		float height;
+
+		if ( value < 0 ) {
+			kind = "bad";
+			height = PERF_GRAPH_HEIGHT;
+		} else {
+			kind = value >= PERF_PING_BAD ? "bad"
+				: value >= PERF_PING_WARN || ( flags & SNAPFLAG_RATE_DELAYED ) ? "warn" : "ok";
+			height = std::max( 1.f, PERF_GRAPH_HEIGHT * std::min( value, PERF_GRAPH_MAX ) / PERF_GRAPH_MAX );
+		}
+		rml += Str::Format( "<span class=\"ng-col %s\" style=\"left: %ddp; height: %.1fdp;\"></span>",
+			kind, left, height );
+	}
+	return rml + "</span>";
+}
+
+static std::string CG_HudPerfItem( const std::string &value, const char *unit, const char *level ) {
+	return Str::Format( "<span class=\"perf-item%s\"><span class=\"perf-value\">%s</span>"
+		"<span class=\"perf-unit\">%s</span></span>", level, value, unit );
+}
+
+bool CG_HudPerfRml( std::string &rml ) {
+	static float fps;
+	static int previous, lastBuild;
+	static std::string built;
+
+	// Count every frame, as CG_DrawFPS: real time, not the server's,
+	// which drifts to correct for lag changes, timescales and the like
+	int now = trap_Milliseconds();
+	if ( previous ) {
+		Util::UpdateFPSCounter( 0.5f, now - previous, fps );
+	}
+	previous = now;
+
+	if ( lastBuild && now >= lastBuild && now - lastBuild < PERF_REFRESH ) {
+		rml = built;
+		return true;
+	}
+	lastBuild = now;
+
+	int ping = 0;
+	float loss = 0;
+	bool net = CG_HudNetStats( &ping, &loss );
+	bool interrupted = CG_ConnectionInterrupted();
+	bool poor = net && ( ping >= PERF_PING_BAD || loss > 0 );
+	bool graph = cg_lagometer.integer == 2 || ( cg_lagometer.integer == 1 && cg.showScores );
+	std::string items;
+
+	if ( graph ) {
+		items += CG_HudNetGraph();
+	}
+	if ( cg_drawFPS.integer ) {
+		items += CG_HudPerfItem( std::to_string( (int) ( fps + 0.5f ) ), "FPS",
+			CG_HudPerfLevel( fps < PERF_FPS_BAD, fps < PERF_FPS_WARN ) );
+	}
+	if ( net && ( graph || cg_drawPing.integer == 1 || ( cg_drawPing.integer == 2 && poor ) ) ) {
+		items += CG_HudPerfItem( std::to_string( ping ), "ms",
+			CG_HudPerfLevel( ping >= PERF_PING_BAD, ping >= PERF_PING_WARN ) );
+		items += CG_HudPerfItem( Str::Format( "%.0f%%", loss ), _( "loss" ),
+			CG_HudPerfLevel( loss >= PERF_LOSS_BAD, loss > 0 ) );
+	}
+	if ( cg_drawspeed.integer ) {
+		const float *vel = cg.snap->ps.velocity;
+		// ignore vertical component of velocity, as 1.1
+		int speed = (int) sqrtf( vel[ 0 ] * vel[ 0 ] + vel[ 1 ] * vel[ 1 ] );
+		items += CG_HudPerfItem( std::to_string( speed ), "u/s", "" );
+	}
+	if ( cg_drawTimer.integer ) {
+		items += CG_HudPerfItem( CG_HudClock( cg.time - cgs.levelStartTime ), "", "" );
+	}
+
+	rml = items.empty() ? "" : "<div class=\"perf-strip\">" + items + "</div>";
+	if ( interrupted ) {
+		rml += Str::Format( "<div class=\"perf-alert%s\"><span>%s</span></div>",
+			( now >> 9 ) & 1 ? " dim" : "", _( "Connection interrupted" ) );
+	}
+	built = rml;
+	return true;
+}
