@@ -700,3 +700,179 @@ bool CG_HudHitsRml( std::string &rml ) {
 	rml += "<div class=\"hits-taken\">" + taken + "</div>";
 	return true;
 }
+
+/*
+===================
+Chat: a box at the left, above the hits you take, as in Counter-Strike 2.
+Messages fade after a while; all of them come back while you type
+(messagemode, messagemode2), with the line being typed under them. With
+the classic HUD, chat stays as 1.1's console lines.
+===================
+*/
+
+#define CHAT_HISTORY		40
+#define CHAT_SHOWN			6		// lines shown while not typing
+#define CHAT_SHOWN_OPEN		12		// ... while typing
+#define CHAT_TIME			12000	// ms a message stays
+#define CHAT_FADE			800
+#define CHAT_CARET_BLINK	500		// ms
+
+struct hudChat_t {
+	int time;
+	int mode;			// SAY_ALL, SAY_TEAM, SAY_TELL; -1 for a server message
+	int team;
+	const char *tag;	// "Dead", "Spec" or nullptr
+	std::string name, location, text;
+};
+
+static std::deque<hudChat_t> hudChat;
+
+// The chat box is visible: like the rest of the modern HUD, but also at the
+// end of a map and while spectating
+bool CG_HudChatShown( void ) {
+	return cg_hudStyle.integer == HUDSTYLE_MODERN && cg.snap && !cg.levelShot
+		&& cg_draw2D.integer && !CG_Rocket_MenuWantsInput();
+}
+
+// A chat line from the server (G_Say): "[DEAD]" or "[SPEC]", then
+//   Name^7 EC ": "                     to everyone,
+//   EC "(Name^7" EC ")" EC ": "        to the team, ") (location)" when known,
+//   EC "[Name^7" EC "]" EC ": "        a private message,
+// then a colour code and the message. sender and mode come after the text
+// from servers that send them (-1 otherwise). Returns false with the classic
+// HUD, which keeps 1.1's chat.
+bool CG_HudAddChat( const char *line, int sender, int mode ) {
+	const char EC = '\x19';
+	std::string s = line;
+	hudChat_t chat;
+
+	if ( cg_hudStyle.integer != HUDSTYLE_MODERN ) {
+		return false;
+	}
+
+	chat.time = cg.time;
+	chat.mode = mode;
+	chat.team = TEAM_FREE;
+	chat.tag = nullptr;
+	if ( !s.compare( 0, 6, "[DEAD]" ) ) {
+		chat.tag = "Dead";
+		s.erase( 0, 6 );
+	} else if ( !s.compare( 0, 6, "[SPEC]" ) ) {
+		chat.tag = "Spec";
+		s.erase( 0, 6 );
+	}
+
+	size_t end = s.rfind( std::string( 1, EC ) + ": " );
+	if ( end == std::string::npos ) {
+		// Not a player's message ("say" from the server console...)
+		chat.mode = -1;
+		chat.text = Color::StripColors( s );
+	} else {
+		std::string who = s.substr( 0, end ), name = who;
+		std::string message = s.substr( end + 3 );
+
+		if ( message.size() >= 2 && Q_IsColorString( message.c_str() ) ) {
+			message.erase( 0, 2 );
+		}
+		if ( who.size() > 2 && who[ 0 ] == EC ) {
+			size_t close = who.find( EC, 1 );
+
+			name = who.substr( 2, close == std::string::npos ? std::string::npos : close - 2 );
+			if ( chat.mode < 0 ) {
+				chat.mode = who[ 1 ] == '[' ? SAY_TELL : SAY_TEAM;
+			}
+			if ( close != std::string::npos ) {
+				std::string rest = who.substr( close + 1 );
+				if ( rest.size() > 4 && !rest.compare( 0, 3, ") (" ) && rest.back() == ')' ) {
+					chat.location = Color::StripColors( rest.substr( 3, rest.size() - 4 ) );
+				}
+			}
+		} else if ( chat.mode < 0 ) {
+			chat.mode = SAY_ALL;
+		}
+		chat.name = Color::StripColors( name );
+		chat.text = Color::StripColors( message );
+
+		if ( sender >= 0 && sender < MAX_CLIENTS && cgs.clientinfo[ sender ].infoValid ) {
+			int team = cgs.clientinfo[ sender ].team;
+			chat.team = team == TEAM_RED_SPECTATOR ? TEAM_RED
+				: team == TEAM_BLUE_SPECTATOR ? TEAM_BLUE : team;
+		}
+	}
+
+	hudChat.push_back( chat );
+	if ( hudChat.size() > CHAT_HISTORY ) {
+		hudChat.pop_front();
+	}
+	return true;
+}
+
+static std::string CG_HudChatLine( const hudChat_t &chat, float alpha ) {
+	std::string rml = Str::Format( "<div class=\"chat-line%s\" style=\"opacity: %.1f;\">",
+		chat.mode == SAY_TEAM ? " team" : chat.mode == SAY_TELL ? " tell" : chat.mode < 0 ? " server" : "",
+		alpha );
+
+	if ( chat.mode < 0 ) {
+		return rml + "<span class=\"chat-text\">" + CG_EscapeHTMLText( chat.text ) + "</span></div>";
+	}
+	if ( chat.mode == SAY_TEAM ) {
+		rml += "<span class=\"chat-tag team\">Team</span>";
+	} else if ( chat.mode == SAY_TELL ) {
+		rml += "<span class=\"chat-tag tell\">Private</span>";
+	}
+	if ( chat.tag ) {
+		rml += Str::Format( "<span class=\"chat-tag dead\">%s</span>", chat.tag );
+	}
+	rml += Str::Format( "<span class=\"chat-name%s\">%s</span>", CG_HudTeamClass( chat.team ),
+		CG_EscapeHTMLText( chat.name ) );
+	if ( !chat.location.empty() ) {
+		rml += "<span class=\"chat-loc\"> @ " + CG_EscapeHTMLText( chat.location ) + "</span>";
+	}
+	return rml + "<span class=\"chat-text\">: " + CG_EscapeHTMLText( chat.text ) + "</span></div>";
+}
+
+bool CG_HudChatRml( std::string &rml ) {
+	std::string typed;
+	int cursor;
+	bool team;
+	bool open = CG_ChatInput( typed, cursor, team );
+
+	rml.clear();
+	for ( hudChat_t &chat : hudChat ) {
+		if ( chat.time > cg.time ) {
+			// From an earlier map: keep it for the history, but not on screen
+			chat.time = -CHAT_TIME;
+		}
+	}
+
+	std::string lines;
+	int shown = 0, max = open ? CHAT_SHOWN_OPEN : CHAT_SHOWN;
+	for ( auto it = hudChat.rbegin(); it != hudChat.rend() && shown < max; ++it ) {
+		int left = CHAT_TIME - ( cg.time - it->time );
+		float alpha = 1.f;
+
+		if ( !open ) {
+			if ( left <= 0 ) {
+				break;
+			}
+			// Fade out in steps, so the RML changes only a few times
+			alpha = left < CHAT_FADE ? ceilf( left * 5.f / CHAT_FADE ) / 5.f : 1.f;
+		}
+		lines = CG_HudChatLine( *it, alpha ) + lines;
+		shown++;
+	}
+
+	rml = Str::Format( "<div class=\"chat-box%s\">", open ? " open" : "" ) + lines;
+	if ( open ) {
+		cursor = std::min( std::max( cursor, 0 ), (int) typed.size() );
+		team = team && cgs.gametype >= GT_TEAM;
+		rml += Str::Format( "<div class=\"chat-input\"><span class=\"chat-mode%s\">%s</span>"
+			"<span class=\"chat-field\">%s<span class=\"chat-caret%s\"/>%s</span></div>",
+			team ? " team" : "", team ? "Team" : "All",
+			CG_EscapeHTMLText( typed.substr( 0, cursor ) ),
+			( trap_Milliseconds() / CHAT_CARET_BLINK ) & 1 ? " off" : "",
+			CG_EscapeHTMLText( typed.substr( cursor ) ) );
+	}
+	rml += "</div>";
+	return true;
+}

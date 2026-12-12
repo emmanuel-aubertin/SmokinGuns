@@ -557,6 +557,13 @@ static void CG_ServerCommand( void ) {
 		if ( cg_chatMode.integer < 2 ) {
 			CG_PlayTalkSound();
 			Q_strncpyz( text, CG_Argv(1), MAX_SAY_TEXT );
+			// Modern HUD: in the chat box, and the console only
+			if ( CG_HudAddChat( text, trap_Argc() > 2 ? atoi( CG_Argv( 2 ) ) : -1,
+					trap_Argc() > 3 ? atoi( CG_Argv( 3 ) ) : -1 ) ) {
+				CG_RemoveChatEscapeChar( text );
+				CG_Printf( "[skipnotify]%s\n", text );
+				return;
+			}
 			CG_RemoveChatEscapeChar( text );
 			if ( !cg_chatMode.integer ) {
 				CG_Printf( "%s\n", text );
@@ -571,6 +578,11 @@ static void CG_ServerCommand( void ) {
 	if ( !strcmp( cmd, "tchat" ) ) {
 		CG_PlayTalkSound();
 		Q_strncpyz( text, CG_Argv(1), MAX_SAY_TEXT );
+		if ( CG_HudAddChat( text, trap_Argc() > 2 ? atoi( CG_Argv( 2 ) ) : -1, SAY_TEAM ) ) {
+			CG_RemoveChatEscapeChar( text );
+			CG_Printf( "[skipnotify]%s\n", text );
+			return;
+		}
 		CG_RemoveChatEscapeChar( text );
 		if ( !cg_chatMode.integer ) {
 			CG_Printf( "%s\n", text );

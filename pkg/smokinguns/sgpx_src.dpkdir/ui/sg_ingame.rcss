@@ -1192,3 +1192,137 @@ body.sg-hud {
 	font-size: 12dp;
 	color: #a8977c;
 }
+
+/* Chat box (hud_chat.rml), left, above the hits you take, as in
+ * Counter-Strike 2: one dark strip per message, team-coloured names; while
+ * typing, a panel with the recent messages and the line being typed. */
+.sg-hud sg_hudchat {
+	display: block;
+	position: absolute;
+	left: 28dp;
+	bottom: 236dp;
+	width: 540dp;
+}
+
+.chat-box {
+	display: block;
+	padding: 6dp 0;
+	overflow: hidden;	/* holds the floating lines */
+}
+
+.chat-box.open {
+	padding: 8dp 10dp;
+	border-left: 3dp #d9862b;
+	decorator: gradient( horizontal #0b0704d8 #0b070440 );
+}
+
+.chat-line {
+	/* As wide as its text, up to the box's width */
+	float: left;
+	clear: left;
+	max-width: 100%;
+	margin-bottom: 3dp;
+	padding: 2dp 8dp;
+	line-height: 20dp;
+	font-size: 15dp;
+	background-color: #0b07049c;
+}
+
+.chat-box.open .chat-line {
+	width: 100%;
+	padding: 1dp 0;
+	background-color: #00000000;
+}
+
+.chat-tag {
+	padding: 0 5dp;
+	margin-right: 6dp;
+	font-size: 11dp;
+	font-weight: bold;
+	text-transform: uppercase;
+	color: #0b0704;
+	background-color: #e9dcc4;
+	font-effect: none;
+}
+
+.chat-tag.team {
+	background-color: #d9862b;
+}
+
+.chat-tag.tell {
+	background-color: #c792ea;
+}
+
+.chat-tag.dead {
+	color: #e9dcc4;
+	background-color: #5a140e;
+}
+
+.chat-name {
+	font-weight: bold;
+	color: #ffc766;
+}
+
+.chat-name.lawmen {
+	color: #e0574b;
+}
+
+.chat-name.outlaws {
+	color: #6f9be6;
+}
+
+.chat-loc {
+	color: #a8977c;
+}
+
+.chat-text {
+	color: #f4ecdc;
+}
+
+.chat-line.server .chat-text {
+	font-style: italic;
+	color: #ffc766;
+}
+
+.chat-input {
+	display: block;
+	clear: left;
+	margin-top: 6dp;
+	padding: 4dp 8dp;
+	line-height: 22dp;
+	font-size: 16dp;
+	background-color: #000000a0;
+	border: 1dp #d9862b80;
+}
+
+.chat-mode {
+	padding: 0 6dp;
+	margin-right: 8dp;
+	font-size: 12dp;
+	font-weight: bold;
+	text-transform: uppercase;
+	color: #0b0704;
+	background-color: #e9dcc4;
+	font-effect: none;
+}
+
+.chat-mode.team {
+	background-color: #d9862b;
+}
+
+.chat-field {
+	white-space: pre-wrap;
+	color: #ffffff;
+}
+
+.chat-caret {
+	display: inline-block;
+	width: 2dp;
+	height: 18dp;
+	margin: 0 1dp -3dp 1dp;
+	background-color: #ffc766;
+}
+
+.chat-caret.off {
+	background-color: #00000000;
+}

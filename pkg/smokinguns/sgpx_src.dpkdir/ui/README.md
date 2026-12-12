@@ -69,6 +69,17 @@ They come from the Smokin' Guns menus written on top of Unvanquished 0.56.2
   floats up from that point: white, amber on the head, steel blue through
   the plate, red on the kill. 1 shows each hit, 2 adds up hits on one
   target, 0 brings back the hit lines and range warnings.
+- Chat box (`hud_chat.rml`, a unit of its own so it stays at the end of a
+  map; `CG_HudChatRml` in `cg_hud.cpp`), left, above the hits you take, as
+  in Counter-Strike 2: the last 6 messages, each a dark strip that fades
+  after 12 s, names in team colours, Team / Private / Dead / Spec tags and
+  the team-chat location; while typing (`messagemode`, `messagemode2`) a
+  panel with the last 12 and the line being typed with an All or Team
+  label. Colour codes are stripped. The server sends the sender's client
+  number and the say mode after the text (`G_SayTo`); from a server that
+  doesn't, names show without team colours. Chat lines still go to the
+  console, but no longer to its top-left lines. The classic HUD keeps 1.1's
+  chat.
 - Mouse pointer (`shared/basics.rcss`): `assets/sg/cursor.png`, a cream
   arrow, and `cursor_hover.png`, the same arrow inverted (dark, cream
   outline) over anything clickable (`[onclick]`, buttons, links, lists,

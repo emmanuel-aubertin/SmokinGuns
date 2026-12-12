@@ -1,0 +1,15 @@
+<rml>
+<head>
+	<link type="text/rcss" href="/ui/shared/basics.rcss" />
+	<link type="text/rcss" href="sg_ingame.rcss" />
+</head>
+
+<!-- Smokin' Guns chat box (cg_hudStyle 1), at the left above the hits you
+     take. The cgame fills it (CG_HudChatRml in code/cgame/cg_hud.cpp): the
+     latest messages, which fade after a while, and while you type
+     (messagemode, messagemode2) the last 12 with the line being typed.
+     A document of its own so it stays at the end of a map. -->
+<body id="sgchat" class="sg-hud">
+	<sg_hudchat />
+</body>
+</rml>

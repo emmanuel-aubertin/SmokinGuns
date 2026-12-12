@@ -473,6 +473,19 @@ void CG_Rocket_Frame( cgClientState_t state )
 		}
 	}
 
+	// The modern HUD's chat box: its own document, so it stays at the end of
+	// a map, where the rest of the HUD hides
+	{
+		static bool chatShowing = false;
+		bool show = rocketInfo.cstate.connState == connstate_t::CA_ACTIVE && CG_HudChatShown();
+
+		if ( show != chatShowing )
+		{
+			chatShowing = show;
+			Rocket_ShowScoreboard( "sgchat", show );
+		}
+	}
+
 	CG_Rocket_ProcessEvents();
 	Rocket_Update();
 	Rocket_Render();

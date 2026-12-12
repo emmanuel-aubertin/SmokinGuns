@@ -1149,9 +1149,12 @@ static void G_SayTo( gentity_t *ent, gentity_t *other, int mode, int color, cons
 	}
 	// no chatting to players in tournements
 
-	trap_SendServerCommand( other-g_entities, va("%s \"%s%c%c%s\"",
+	// Smokin' Guns: the sender's client number and the mode (SAY_ALL,
+	// SAY_TEAM, SAY_TELL) follow the text, for the modern chat box; clients
+	// that don't know them read only the text, as before
+	trap_SendServerCommand( other-g_entities, va("%s \"%s%c%c%s\" %d %d",
 		mode == SAY_TEAM ? "tchat" : "chat",
-		name, Q_COLOR_ESCAPE, color, message));
+		name, Q_COLOR_ESCAPE, color, message, (int)( ent - g_entities ), mode));
 }
 
 #define EC		"\x19"

@@ -93,6 +93,17 @@ static MessageModeCmd messagemode2Registration("messagemode2", true);
 static MessageModeCmd messagemodePRegistration("message_public", false);
 static MessageModeCmd messagemodeTRegistration("message_team", true);
 
+// Smokin' Guns: the chat line being typed, for the modern chat box (cg_hud.cpp)
+bool CG_ChatInput( std::string &text, int &cursor, bool &team ) {
+	if ( !( CG_Key_GetCatcher() & KEYCATCH_MESSAGE ) || !messageEditItem.cvar ) {
+		return false;
+	}
+	text = Cvar::GetValue( messageEditItem.cvar );
+	cursor = messageEditItem.cursorPos;
+	team = messageEditCmd == "say_team";
+	return true;
+}
+
 static void RouteKeyEvent( int key, bool down ) {
 	if ( CG_Key_GetCatcher() & KEYCATCH_UI ) {
 		_UI_KeyEvent( key, down );
@@ -156,8 +167,8 @@ void Con_DrawNotify (void)
 
 	trap_R_SetColor( NULL );
 
-	// draw the chat line
-	if ( CG_Key_GetCatcher( ) & KEYCATCH_MESSAGE )
+	// draw the chat line (the modern HUD's chat box draws its own)
+	if ( ( CG_Key_GetCatcher( ) & KEYCATCH_MESSAGE ) && !CG_HudChatShown() )
 	{
 		std::string chat = Cvar::GetValue( messageEditItem.cvar );
 		bool blinkOn = ( Sys::Milliseconds() / BLINK_DIVISOR ) & 1;
