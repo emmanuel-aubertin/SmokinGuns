@@ -55,7 +55,6 @@ set(BGLIST
     code/botlib/l_precomp.h
     code/botlib/l_script.cpp
     code/botlib/l_script.h
-    code/game/bg_lib.h
     code/game/bg_local.h
     code/game/bg_misc.cpp
     code/game/bg_pmove.cpp
@@ -164,8 +163,6 @@ if (BUILD_SGAME)
         code/game/g_sg_utils.cpp
         code/game/g_spawn.cpp
         code/game/g_svcmds.cpp
-        # code/game/g_syscalls.asm
-        # code/game/g_syscalls.cpp
         code/game/g_target.cpp
         code/game/g_team.cpp
         code/game/g_team.h
@@ -210,12 +207,9 @@ if (BUILD_CGAME)
         code/cgame/cg_players.cpp
         code/cgame/cg_playerstate.cpp
         code/cgame/cg_predict.cpp
-        # code/cgame/cg_public.h
         code/cgame/cg_servercmds.cpp
         code/cgame/cg_sg_utils.cpp
         code/cgame/cg_snapshot.cpp
-        # code/cgame/cg_syscalls.asm
-        # code/cgame/cg_syscalls.cpp
         code/cgame/cg_unlagged.cpp
         code/cgame/cg_ui_shared.cpp
         code/cgame/cg_view.cpp
@@ -252,8 +246,6 @@ if (BUILD_CGAME)
         #code/ui/ui_shared.cpp
         code/ui/ui_shared.h
         code/ui/ui_ui_shared.cpp
-        # code/ui/ui_syscalls.asm
-        # code/ui/ui_syscalls.c
 
     )
     GAMEMODULE(NAME cgame
