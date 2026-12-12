@@ -361,7 +361,7 @@ static void CG_Obituary( entityState_t *ent ) {
 	if(mod ==MOD_TELEFRAG){
 		message = "tried to invade";
 		message2 = "'s personal space";
-		CG_Printf("%s %s %s%s.\n", attackerName, message, targetName, message2);
+		CG_Printf("%s%s %s %s%s.\n", CG_HudMessagesShown() ? "[skipnotify]" : "", attackerName, message, targetName, message2);
 		return;
 	}
 
@@ -387,10 +387,10 @@ static void CG_Obituary( entityState_t *ent ) {
 
 		if(weapon){
 			if ( ent->eFlags & EF_SAME_TEAM )
-				CG_Printf("%s ^1teamkilled^7 %s with %s.\n", attackerName, targetName, bg_weaponlist[weapon].name );
+				CG_Printf("%s%s ^1teamkilled^7 %s with %s.\n", CG_HudMessagesShown() ? "[skipnotify]" : "", attackerName, targetName, bg_weaponlist[weapon].name );
 			else if ( cg_killmsg.integer == 1 )
 				// TheDoctor: optionally disable kill messages in chat window. They're still shown in the top right corner.
-				CG_Printf("%s killed %s with %s.\n", attackerName, targetName, bg_weaponlist[weapon].name );
+				CG_Printf("%s%s killed %s with %s.\n", CG_HudMessagesShown() ? "[skipnotify]" : "", attackerName, targetName, bg_weaponlist[weapon].name );
 			return;
 		}
 	}

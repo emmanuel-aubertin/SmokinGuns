@@ -1015,6 +1015,7 @@ void CG_Rocket_RegisterElements()
 	RegisterElement<SgHudElement<CG_HudHitsRml>>( "sg_hudhits" );
 	RegisterElement<SgHudElement<CG_HudChatRml>>( "sg_hudchat" );
 	RegisterElement<SgHudElement<CG_HudPerfRml>>( "sg_hudperf" );
+	RegisterElement<SgHudElement<CG_HudMessagesRml>>( "sg_hudmsg" );
 	RegisterElement<TranslateElement>( "translate" );
 	RegisterElement<PlayerCountElement>( "playerCount" );
 }

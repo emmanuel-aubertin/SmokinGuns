@@ -1015,3 +1015,374 @@ bool CG_HudPerfRml( std::string &rml ) {
 	built = rml;
 	return true;
 }
+
+/*
+===================
+Messages
+
+What 1.1 still drew in its own style: the centre messages, the warmup
+countdown, who you spectate and the spectator keys, votes, the name under
+the crosshair, item pickups, the server's messages top left and, carrying
+the gold in Bank Robbery, the way to the escape point. Each is built from
+the state the 1.1 code (cg_draw.cpp) reads; that code keeps its sounds and
+timers and only stops drawing while the modern HUD shows them.
+===================
+*/
+
+#define MSG_CENTER_FADE		300
+#define MSG_CENTER_POP		150		// ms the centre message starts larger
+#define MSG_NOTIFY_MAX		5
+#define MSG_NOTIFY_TIME		6000
+#define MSG_NOTIFY_FADE		600
+#define MSG_PICKUP_TIME		3000	// as 1.1
+#define MSG_PICKUP_FADE		600
+#define MSG_NAME_GRACE		100		// ms the name under the crosshair waits for the next frame
+#define MSG_UNITS_PER_METRE	32.f	// a player is 64 units tall
+
+// FontAwesome 4 symbols, as UTF-8 (see CG_HudKillIcon)
+#define FA_MAP_MARKER		"\xef\x81\x81"	// f041
+#define FA_ARROW_RIGHT		"\xef\x81\xa1"	// f061
+
+// The modern HUD draws the messages instead of the 1.1 code
+bool CG_HudMessagesShown( void ) {
+	return cg_hudStyle.integer == HUDSTYLE_MODERN && cg_drawStatus.integer && cg_draw2D.integer;
+}
+
+// 1 fading to 0 over the last `fade` ms of `life`, in tenths so the
+// document isn't rebuilt every frame
+static float CG_HudFade( int age, int life, int fade ) {
+	int left = life - age;
+	float alpha = left < fade ? std::max( 0, left ) / (float) fade : 1.f;
+	return ceilf( alpha * 10.f ) / 10.f;
+}
+
+// The first key bound to a command, "MOUSE1", looked up once a second
+static std::string CG_HudKey( const std::string &cmd ) {
+	static std::unordered_map<std::string, std::pair<int, std::string>> keys;
+	std::pair<int, std::string> &entry = keys[ cmd ];
+
+	if ( cg.time >= entry.first || cg.time < entry.first - HUD_KEY_REFRESH ) {
+		std::vector<Keyboard::Key> found = trap_Key_GetKeysForBinds( CG_CurrentBindTeam(), { cmd } )[ 0 ];
+
+		entry.second = found.empty() ? "" : CG_KeyDisplayName( found[ 0 ] );
+		std::transform( entry.second.begin(), entry.second.end(), entry.second.begin(), ::toupper );
+		entry.first = cg.time + HUD_KEY_REFRESH;
+	}
+	return entry.second;
+}
+
+static std::string CG_HudKeyHint( const char *cmd, const char *text ) {
+	std::string key = CG_HudKey( cmd );
+	return Str::Format( "<span class=\"msg-hint\">%s%s</span>",
+		key.empty() ? "" : "<span class=\"msg-key\">" + CG_EscapeHTMLText( key ) + "</span>", text );
+}
+
+// Quake colour codes to RML, line breaks kept
+static std::string CG_HudColoured( const char *text ) {
+	std::string rml, line;
+	for ( const char *c = text; ; c++ ) {
+		if ( *c == '\n' || !*c ) {
+			if ( !rml.empty() ) {
+				rml += "<br />";
+			}
+			rml += Rocket_QuakeToRML( line, false );
+			line.clear();
+			if ( !*c ) {
+				break;
+			}
+		} else {
+			line += *c;
+		}
+	}
+	return rml;
+}
+
+static std::string CG_HudClientName( int client ) {
+	return CG_EscapeHTMLText( Color::StripColors( cgs.clientinfo[ client ].name ) );
+}
+
+// "Lawmen win the round", "You can't buy now": the server's and the game's
+// centre prints
+static void CG_HudCenterPrint( std::string &rml ) {
+	int life = (int) ( 1000 * cg_centertime.value ), age = cg.time - cg.centerPrintTime;
+
+	if ( !cg.centerPrintTime || age < 0 || age >= life || !cg.centerPrint[ 0 ] ) {
+		return;
+	}
+	rml += Str::Format( "<div class=\"msg-center%s\" style=\"opacity: %.1f;\"><span>%s</span></div>",
+		age < MSG_CENTER_POP ? " pop" : "", CG_HudFade( age, life, MSG_CENTER_FADE ),
+		CG_HudColoured( cg.centerPrint ) );
+}
+
+// Waiting for players, then the countdown to the start (cg.warmup, which
+// CG_DrawWarmup still counts down and sounds)
+static void CG_HudWarmup( std::string &rml ) {
+	if ( !cg.warmup || !cg_warmupmessage.integer || ( cg.snap->ps.pm_flags & PMF_FOLLOW ) ) {
+		return;
+	}
+	if ( cg.warmup < 0 ) {
+		rml += Str::Format( "<div class=\"msg-banner\"><span>%s</span></div>", _( "Waiting for players" ) );
+		return;
+	}
+
+	std::string title;
+	if ( cgs.gametype == GT_DUEL ) {
+		int duelists[ 2 ], found = 0;
+		for ( int i = 0; i < cgs.maxclients && found < 2; i++ ) {
+			if ( cgs.clientinfo[ i ].infoValid && cgs.clientinfo[ i ].team == TEAM_FREE ) {
+				duelists[ found++ ] = i;
+			}
+		}
+		if ( found == 2 ) {
+			title = Str::Format( "%s <span class=\"msg-vs\">%s</span> %s",
+				CG_HudClientName( duelists[ 0 ] ), _( "vs" ), CG_HudClientName( duelists[ 1 ] ) );
+		}
+	} else if ( cgs.gametype == GT_FFA ) {
+		title = _( "Deathmatch" );
+	} else if ( cgs.gametype == GT_TEAM ) {
+		title = _( "Team Deathmatch" );
+	}
+
+	int seconds = std::max( 0, ( cg.warmup - cg.time ) / 1000 ) + 1;
+	rml += Str::Format( "<div class=\"msg-countdown\">%s<div class=\"msg-starts\">%s</div>"
+		"<div class=\"msg-count\">%d</div></div>",
+		title.empty() ? "" : "<div class=\"msg-mode\">" + title + "</div>", _( "Starts in" ), seconds );
+}
+
+// Who you follow, with their health, and the spectator's keys
+static void CG_HudSpectating( std::string &rml ) {
+	const playerState_t *ps = &cg.snap->ps;
+	std::string hints;
+
+	if ( cg.scoreBoardShowing ) {
+		return;
+	}
+
+	if ( ps->pm_flags & PMF_FOLLOW ) {
+		int client = ps->pm_type == PM_CHASECAM ? ps->stats[ CHASECLIENT ] : ps->clientNum;
+		int health = std::max( 0, ps->stats[ STAT_HEALTH ] );
+
+		if ( client >= 0 && client < MAX_CLIENTS ) {
+			rml += Str::Format( "<div class=\"msg-follow\"><div class=\"msg-follow-label\">%s</div>"
+				"<div class=\"msg-follow-name%s\">%s</div>"
+				"<div class=\"msg-follow-health\"><span class=\"msg-follow-hp\">%d</span>%s</div></div>",
+				_( "Spectating" ), CG_HudTeamClass( cgs.clientinfo[ client ].team ),
+				CG_HudClientName( client ), health, CG_HudBar( "health", health, health, 100 ) );
+		}
+	}
+
+	// your own team: following copies the player's state, team included
+	if ( cgs.clientinfo[ cg.clientNum ].team >= TEAM_SPECTATOR ) {
+		bool duel = cgs.gametype == GT_DUEL;
+		bool freeCamera = ( ps->pm_flags & PMF_FOLLOW ) != 0;
+
+		if ( !duel ) {
+			const char *info = CG_ConfigString( CS_SERVERINFO );
+			// as 1.1: round modes may keep spectators on the players
+			if ( atoi( Info_ValueForKey( info, "g_chaseonly" ) ) && atoi( Info_ValueForKey( info, "g_gametype" ) ) >= GT_RTP ) {
+				freeCamera = false;
+			}
+		}
+		hints += CG_HudKeyHint( "+attack", duel ? _( "Next player in this part" ) : _( "Next player" ) );
+		hints += CG_HudKeyHint( "+attack2", duel ? _( "Next part of the map" ) : _( "Previous player" ) );
+		if ( freeCamera ) {
+			hints += CG_HudKeyHint( "+moveup", _( "Free camera" ) );
+		}
+	} else if ( cgs.gametype == GT_DUEL && !( ps->pm_flags & PMF_FOLLOW ) ) {
+		if ( cg.introend >= cg.time ) {
+			hints += CG_HudKeyHint( "wq_buy", _( "Buy new pistols" ) );
+		}
+		if ( ps->stats[ STAT_FLAGS ] & SF_DU_WON ) {
+			hints += CG_HudKeyHint( "+attack", _( "Watch the remaining duels" ) );
+		}
+	}
+
+	if ( !hints.empty() ) {
+		rml += "<div class=\"msg-hints\">" + hints + "</div>";
+	}
+}
+
+static std::string CG_HudVoteCard( const char *title, const char *text, int start, int yes, int no,
+	const char *yesCmd, const char *noCmd ) {
+	int seconds = std::max( 0, ( VOTE_TIME - ( cg.time - start ) ) / 1000 );
+	int total = std::max( 1, yes + no );
+
+	return Str::Format( "<div class=\"msg-vote\">"
+		"<div class=\"msg-vote-head\"><span class=\"msg-vote-time\">%ds</span><span class=\"msg-vote-title\">%s</span></div>"
+		"<div class=\"msg-vote-text\">%s</div>"
+		"<div class=\"msg-vote-row yes\">%s<span class=\"msg-vote-count\">%d</span>%s</div>"
+		"<div class=\"msg-vote-row no\">%s<span class=\"msg-vote-count\">%d</span>%s</div>"
+		"</div>",
+		seconds, title, CG_HudColoured( text ),
+		CG_HudKeyHint( yesCmd, _( "Yes" ) ), yes, CG_HudBar( "yes", yes, yes, total ),
+		CG_HudKeyHint( noCmd, _( "No" ) ), no, CG_HudBar( "no", no, no, total ) );
+}
+
+// The running vote, and your team's
+static void CG_HudVotes( std::string &rml ) {
+	std::string cards;
+
+	if ( cgs.voteTime ) {
+		cards += CG_HudVoteCard( _( "Vote" ), cgs.voteString, cgs.voteTime, cgs.voteYes, cgs.voteNo,
+			"vote yes", "vote no" );
+	}
+
+	int team = cgs.clientinfo[ cg.clientNum ].team;
+	int offset = team == TEAM_RED ? 0 : team == TEAM_BLUE ? 1 : -1;
+	if ( offset >= 0 && cgs.teamVoteTime[ offset ] ) {
+		cards += CG_HudVoteCard( _( "Team vote" ), cgs.teamVoteString[ offset ], cgs.teamVoteTime[ offset ],
+			cgs.teamVoteYes[ offset ], cgs.teamVoteNo[ offset ], "teamvote yes", "teamvote no" );
+	}
+
+	if ( !cards.empty() ) {
+		rml += "<div class=\"msg-votes\">" + cards + "</div>";
+	}
+}
+
+// The player under the crosshair, as CG_DrawCrosshairNames decides
+static int crosshairNameTime, crosshairNameClient;
+static float crosshairNameAlpha;
+
+void CG_HudSetCrosshairName( int client, float alpha ) {
+	crosshairNameTime = cg.time;
+	crosshairNameClient = client;
+	crosshairNameAlpha = alpha;
+}
+
+static void CG_HudCrosshairName( std::string &rml ) {
+	int age = cg.time - crosshairNameTime;
+
+	if ( !crosshairNameTime || age < 0 || age > MSG_NAME_GRACE ) {
+		return;
+	}
+	rml += Str::Format( "<div class=\"msg-name%s\" style=\"opacity: %.1f;\">%s</div>",
+		CG_HudTeamClass( cgs.clientinfo[ crosshairNameClient ].team ),
+		ceilf( crosshairNameAlpha * 10.f ) / 10.f, CG_HudClientName( crosshairNameClient ) );
+}
+
+// The item's PNG copy, if the store has one
+static std::string CG_HudPickupIcon( const gitem_t *item ) {
+	static std::unordered_map<std::string, bool> present;
+	std::string path = CG_HudItemIcon( item->pickup_name );
+	auto found = present.find( path );
+
+	if ( found == present.end() ) {
+		fileHandle_t f;
+		int length = trap_FS_FOpenFile( path.c_str() + 1, &f, fsMode_t::FS_READ );
+		if ( length >= 0 ) {
+			trap_FS_FCloseFile( f );
+		}
+		found = present.emplace( path, length > 0 ).first;
+	}
+	return found->second ? "<img class=\"msg-pickup-icon\" src=\"" + path + "\" />" : "";
+}
+
+// What you just picked up, bottom centre
+static void CG_HudPickup( std::string &rml ) {
+	int age = cg.time - cg.itemPickupTime;
+
+	if ( !cg.itemPickup || age < 0 || age >= MSG_PICKUP_TIME || cg.snap->ps.stats[ STAT_HEALTH ] <= 0 ) {
+		return;
+	}
+
+	const gitem_t *item = &bg_itemlist[ cg.itemPickup ];
+	std::string body;
+	if ( !Q_stricmp( item->classname, "pickup_money" ) ) {
+		body = Str::Format( "<span class=\"msg-pickup-money\">+$%d</span>", cg.itemPickupQuant );
+	} else {
+		body = CG_HudPickupIcon( item ) + "<span class=\"msg-pickup-name\">"
+			+ CG_EscapeHTMLText( item->pickup_name ? item->pickup_name : "" ) + "</span>";
+	}
+	rml += Str::Format( "<div class=\"msg-pickup\" style=\"opacity: %.1f;\"><span>%s</span></div>",
+		CG_HudFade( age, MSG_PICKUP_TIME, MSG_PICKUP_FADE ), body );
+}
+
+// The server's messages, top left: who joined, the store's answers...
+// Chat, hits and kills skip them ([skipnotify]): they have their own place.
+struct hudNotify_t {
+	int time;	// real time: lines also come while a map loads
+	std::string text;
+};
+
+static std::deque<hudNotify_t> hudNotify;
+
+void CG_HudAddNotify( const std::string &line ) {
+	std::string text = line;
+	while ( !text.empty() && ( text.back() == '\n' || text.back() == '\r' || text.back() == ' ' ) ) {
+		text.pop_back();
+	}
+	if ( Color::StripColors( text ).find_first_not_of( " \t" ) == std::string::npos ) {
+		return;
+	}
+	hudNotify.push_front( { trap_Milliseconds(), text } );
+	if ( hudNotify.size() > MSG_NOTIFY_MAX ) {
+		hudNotify.pop_back();
+	}
+}
+
+static void CG_HudNotifyLines( std::string &rml ) {
+	int now = trap_Milliseconds();
+	std::string lines;
+
+	for ( auto it = hudNotify.rbegin(); it != hudNotify.rend(); ++it ) {
+		int age = now - it->time;
+		if ( age < 0 || age >= MSG_NOTIFY_TIME ) {
+			continue;
+		}
+		lines += Str::Format( "<div class=\"msg-notify-line\" style=\"opacity: %.1f;\">%s</div>",
+			CG_HudFade( age, MSG_NOTIFY_TIME, MSG_NOTIFY_FADE ), Rocket_QuakeToRML( it->text, false ) );
+	}
+	if ( !lines.empty() ) {
+		rml += "<div class=\"msg-notify\">" + lines + "</div>";
+	}
+}
+
+// Carrying the gold in Bank Robbery: a marker on the escape point, or on
+// the screen's edge towards it (1.1's four arrows)
+static void CG_HudEscapeMarker( std::string &rml ) {
+	if ( !cg_showescape.integer || cgs.gametype != GT_BR || !cg.snap->ps.powerups[ PW_GOLD ] ) {
+		return;
+	}
+
+	vec3_t delta;
+	VectorSubtract( cg.escapePoint, cg.refdef.vieworg, delta );
+	std::string label = Str::Format( "<span class=\"msg-escape-label\">%s</span>"
+		"<span class=\"msg-escape-dist\">%.0f m</span>", _( "Escape" ), VectorLength( delta ) / MSG_UNITS_PER_METRE );
+
+	float x, y;
+	if ( CG_HudProject( cg.escapePoint, &x, &y ) && x > 0.06f && x < 0.94f && y > 0.1f && y < 0.9f ) {
+		rml += Str::Format( "<div class=\"msg-escape\" style=\"left: %.1f%%; top: %.1f%%;\">"
+			"<span class=\"msg-escape-icon\">" FA_MAP_MARKER "</span>%s</div>", x * 100.f, y * 100.f, label );
+		return;
+	}
+
+	// Off screen: towards it, on an ellipse inside the screen's edges
+	float right = -DotProduct( delta, cg.refdef.viewaxis[ 1 ] );
+	float down = -DotProduct( delta, cg.refdef.viewaxis[ 2 ] );
+	float length = sqrtf( right * right + down * down );
+	if ( length < 1.f ) {
+		right = 0.f;
+		down = 1.f;	// straight behind
+	} else {
+		right /= length;
+		down /= length;
+	}
+	x = 0.5f + 0.42f * right;
+	y = 0.5f + 0.38f * down;
+	rml += Str::Format( "<div class=\"msg-escape edge\" style=\"left: %.1f%%; top: %.1f%%;\">"
+		"<span class=\"msg-escape-arrow\" style=\"transform: rotate(%.0fdeg);\">" FA_ARROW_RIGHT "</span>%s</div>",
+		x * 100.f, y * 100.f, RAD2DEG( atan2f( down, right ) ), label );
+}
+
+bool CG_HudMessagesRml( std::string &rml ) {
+	rml.clear();
+	CG_HudEscapeMarker( rml );
+	CG_HudNotifyLines( rml );
+	CG_HudVotes( rml );
+	CG_HudWarmup( rml );
+	CG_HudCenterPrint( rml );
+	CG_HudCrosshairName( rml );
+	CG_HudPickup( rml );
+	CG_HudSpectating( rml );
+	return true;
+}

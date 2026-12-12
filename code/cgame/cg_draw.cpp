@@ -1208,6 +1208,11 @@ CG_DrawLowerLeft
 static void CG_DrawLowerLeft( void ) {
 	float	y;
 
+	// The modern HUD shows it (cg_hud.cpp)
+	if ( CG_HudMessagesShown() ) {
+		return;
+	}
+
 	y = 480 - ICON_SIZE;
 
 	y = CG_DrawPickupItem( y );
@@ -1362,6 +1367,12 @@ void CG_DrawEscapeIndicators(void){
 
 	if(!cg.snap->ps.powerups[PW_GOLD] || cgs.gametype != GT_BR)
 		return;
+
+	// The modern HUD shows it (cg_hud.cpp)
+	if ( CG_HudMessagesShown() ) {
+		return;
+	}
+
 
 	// angle to the escapepoint
 	VectorSubtract(cg.escapePoint, cg.refdef.vieworg, dir);
@@ -1731,6 +1742,11 @@ static void CG_DrawCenterString( void ) {
 		return;
 	}
 
+	// The modern HUD shows it (cg_hud.cpp)
+	if ( CG_HudMessagesShown() ) {
+		return;
+	}
+
 	color = CG_FadeColor( cg.centerPrintTime, 1000 * cg_centertime.value );
 	if ( !color ) {
 		return;
@@ -2086,6 +2102,13 @@ static void CG_DrawCrosshairNames(qboolean isPlayer) {
 		return;
 	}
 
+	// The modern HUD shows it (cg_hud.cpp)
+	if ( CG_HudMessagesShown() ) {
+		CG_HudSetCrosshairName( cg.crosshairClientNum, color[3] );
+		trap_R_SetColor( NULL );
+		return;
+	}
+
 	name = cgs.clientinfo[ cg.crosshairClientNum ].name;
 	color[3] *= 0.5f;
 	w = CG_Text_Width(name, 0.3f, 0);
@@ -2106,6 +2129,11 @@ static void CG_DrawSpectator(void) {
 
 	if(cg.scoreBoardShowing)
 		return;
+
+	// The modern HUD shows it (cg_hud.cpp)
+	if ( CG_HudMessagesShown() ) {
+		return;
+	}
 
 	info = CG_ConfigString( CS_SERVERINFO );
 
@@ -2153,6 +2181,11 @@ static void CG_DrawVote(void) {
 		CG_PlayTalkSound();
 	}
 
+	// The modern HUD shows it (cg_hud.cpp)
+	if ( CG_HudMessagesShown() ) {
+		return;
+	}
+
 	sec = ( VOTE_TIME - ( cg.time - cgs.voteTime ) ) / 1000;
 	if ( sec < 0 ) {
 		sec = 0;
@@ -2187,6 +2220,11 @@ static void CG_DrawTeamVote(void) {
 	if ( cgs.teamVoteModified[cs_offset] ) {
 		cgs.teamVoteModified[cs_offset] = qfalse;
 		CG_PlayTalkSound();
+	}
+
+	// The modern HUD shows it (cg_hud.cpp)
+	if ( CG_HudMessagesShown() ) {
+		return;
 	}
 
 	sec = ( VOTE_TIME - ( cg.time - cgs.teamVoteTime[cs_offset] ) ) / 1000;
@@ -2280,6 +2318,12 @@ static qboolean CG_DrawFollow( void ) {
 	if ( !(cg.snap->ps.pm_flags & PMF_FOLLOW) ) {
 		return qfalse;
 	}
+
+	// The modern HUD shows it (cg_hud.cpp)
+	if ( CG_HudMessagesShown() ) {
+		return qtrue;
+	}
+
 	color[0] = 1.0f;
 	color[1] = 1.0f;
 	color[2] = 1.0f;
@@ -2334,6 +2378,8 @@ static void CG_DrawWarmup( void ) {
 	clientInfo_t	*ci1, *ci2;
 	const char	*s;
 	vec4_t	color	= {0.85f, 0.69f, 0.04f, 1.0f};
+	// The modern HUD shows it (cg_hud.cpp); this keeps the count and sounds
+	bool	draw = !CG_HudMessagesShown();
 
 	sec = cg.warmup;
 	if ( !sec ) {
@@ -2343,7 +2389,7 @@ static void CG_DrawWarmup( void ) {
 	if ( sec < 0 ) {
 		s = "Waiting for players";
 		w = CG_DrawStrlen( s ) * 20*0.75f;
-		UI_DrawProportionalString2( 320 - w / 2, 24, s, color, 0.75f, cgs.media.charsetProp );
+		if ( draw ) UI_DrawProportionalString2( 320 - w / 2, 24, s, color, 0.75f, cgs.media.charsetProp );
 		cg.warmupCount = 0;
 		return;
 	}
@@ -2365,7 +2411,7 @@ static void CG_DrawWarmup( void ) {
 		if ( ci1 && ci2 ) {
 			s = va( "%s vs %s", ci1->name, ci2->name );
 			w = CG_Text_Width(s, 0.6f, 0);
-			CG_Text_Paint(320 - w / 2, 60, 0.6f, colorWhite, s, 0, 0, ITEM_TEXTSTYLE_SHADOWEDMORE);
+			if ( draw ) CG_Text_Paint(320 - w / 2, 60, 0.6f, colorWhite, s, 0, 0, ITEM_TEXTSTYLE_SHADOWEDMORE);
 		}
 	} else {
 		if ( cgs.gametype == GT_FFA ) {
@@ -2376,7 +2422,7 @@ static void CG_DrawWarmup( void ) {
 			s = "";
 		}
 		w = CG_Text_Width(s, 0.6f, 0);
-		CG_Text_Paint(320 - w / 2, 90, 0.6f, colorWhite, s, 0, 0, ITEM_TEXTSTYLE_SHADOWEDMORE);
+		if ( draw ) CG_Text_Paint(320 - w / 2, 90, 0.6f, colorWhite, s, 0, 0, ITEM_TEXTSTYLE_SHADOWEDMORE);
 	}
 
 	sec = ( sec - cg.time ) / 1000;
@@ -2406,7 +2452,7 @@ static void CG_DrawWarmup( void ) {
 	}
 
 	w = CG_Text_Width(s, scale, 0);
-	CG_Text_Paint(320 - w / 2, 125, scale, colorWhite, s, 0, 0, ITEM_TEXTSTYLE_SHADOWEDMORE);
+	if ( draw ) CG_Text_Paint(320 - w / 2, 125, scale, colorWhite, s, 0, 0, ITEM_TEXTSTYLE_SHADOWEDMORE);
 }
 
 //==================================================================================

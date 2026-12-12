@@ -14,12 +14,17 @@
        sg_hudkills   kill feed                               top right, below
        sg_hudhits    hit marker and your hits by the crosshair, hits you
                      take above your health
+       sg_hudmsg     centre messages, the countdown, who you spectate and
+                     the spectator keys, votes, the name under the
+                     crosshair, pickups, the server's messages top left
+                     and the way to the escape point
      cg_hudStyle 0 brings back the 1.1 wooden HUD (ui/hud.menu). -->
 <body id="sghud" class="sg-hud">
 	<sg_hudscore />
 	<sg_hudperf />
 	<sg_hudkills />
 	<sg_hudhits />
+	<sg_hudmsg />
 	<sg_hudvitals />
 	<sg_hudammo />
 </body>

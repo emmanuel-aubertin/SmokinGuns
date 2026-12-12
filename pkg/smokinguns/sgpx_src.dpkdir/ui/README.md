@@ -55,6 +55,11 @@ They come from the Smokin' Guns menus written on top of Unvanquished 0.56.2
   each part (`code/cgame/cg_hud.cpp`) from the same player state as the
   1.1 HUD; styles in `sg_ingame.rcss`; `assets/sg/store/moneybag.png` is
   the gold's icon. The choice is in Options > User interface.
+  The rest of what 1.1 drew in its own style is in the same unit too
+  (sg_hudmsg): centre messages, the warmup countdown, who you spectate
+  with their health and the spectator keys, votes with their keys and
+  counts, the name under the crosshair, pickups, the server's messages top
+  left and, carrying the gold in Bank Robbery, the way to the escape point.
   Above the kill feed, a performance strip shows FPS, ping, packet loss,
   movement speed, game time and the network graph, each number amber then
   red when it gets poor; a lost connection shows under the score. The 1.1

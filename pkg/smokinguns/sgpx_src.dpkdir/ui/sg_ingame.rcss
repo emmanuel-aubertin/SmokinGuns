@@ -1428,3 +1428,362 @@ body.sg-hud {
 .chat-caret.off {
 	background-color: #00000000;
 }
+
+/* Messages: centre prints, the countdown, spectating, votes, the name
+   under the crosshair, pickups, server messages, the escape marker */
+.sg-hud sg_hudmsg {
+	display: block;
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+}
+
+.msg-center,
+.msg-banner,
+.msg-countdown,
+.msg-pickup,
+.msg-hints {
+	position: absolute;
+	left: 0;
+	width: 100%;
+	text-align: center;
+}
+
+.msg-center {
+	top: 29%;
+}
+
+.msg-center span {
+	display: inline-block;
+	max-width: 900dp;
+	padding: 8dp 30dp;
+	font-family: Rye;
+	font-size: 28dp;
+	line-height: 38dp;
+	color: #ffd27a;
+	background-color: #0b0704b3;
+	border-top: 2dp #d9862b;
+	border-bottom: 2dp #d9862b;
+}
+
+.msg-center.pop span {
+	font-size: 33dp;
+}
+
+.msg-banner {
+	top: 84dp;
+}
+
+.msg-banner span {
+	padding: 5dp 18dp;
+	font-size: 15dp;
+	font-weight: bold;
+	text-transform: uppercase;
+	color: #e9dcc4;
+	background-color: #0b0704c0;
+	border-bottom: 2dp #a8977c;
+}
+
+.msg-countdown {
+	top: 15%;
+}
+
+.msg-mode {
+	font-family: Rye;
+	font-size: 26dp;
+	color: #ffffff;
+}
+
+.msg-vs {
+	font-family: Roboto Condensed;
+	font-size: 16dp;
+	color: #a8977c;
+	text-transform: uppercase;
+}
+
+.msg-starts {
+	margin-top: 6dp;
+	font-size: 14dp;
+	font-weight: bold;
+	text-transform: uppercase;
+	color: #e9dcc4;
+}
+
+.msg-count {
+	font-family: Rye;
+	font-size: 54dp;
+	line-height: 60dp;
+	color: #ffc766;
+}
+
+/* Spectating */
+.msg-follow {
+	position: absolute;
+	left: 50%;
+	bottom: 70dp;
+	width: 300dp;
+	margin-left: -150dp;
+	padding: 8dp 16dp 10dp 16dp;
+	text-align: center;
+	background-color: #0b0704c8;
+	border-bottom: 3dp #a8977c;
+}
+
+.msg-follow-label {
+	font-size: 11dp;
+	font-weight: bold;
+	text-transform: uppercase;
+	color: #a8977c;
+}
+
+.msg-follow-name {
+	font-size: 22dp;
+	font-weight: bold;
+	color: #ffc766;
+}
+
+.msg-follow-name.lawmen {
+	color: #e0574b;
+}
+
+.msg-follow-name.outlaws {
+	color: #6f9be6;
+}
+
+.msg-follow-health {
+	display: block;
+	position: relative;
+	height: 16dp;
+	margin-top: 4dp;
+}
+
+.msg-follow-hp {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 36dp;
+	text-align: left;
+	font-size: 14dp;
+	font-weight: bold;
+	line-height: 16dp;
+	color: #e9dcc4;
+}
+
+.msg-follow .hud-bar {
+	left: 40dp;
+	right: 0;
+	top: 5dp;
+	height: 6dp;
+}
+
+.msg-hints {
+	bottom: 30dp;
+}
+
+.msg-hint {
+	display: inline-block;
+	margin: 0 10dp;
+	padding: 4dp 10dp 4dp 4dp;
+	font-size: 14dp;
+	color: #e9dcc4;
+	background-color: #0b0704b3;
+}
+
+.msg-key {
+	display: inline-block;
+	min-width: 14dp;
+	margin-right: 8dp;
+	padding: 1dp 6dp;
+	font-size: 12dp;
+	font-weight: bold;
+	text-align: center;
+	color: #0b0704;
+	background-color: #e9dcc4;
+}
+
+/* Votes, left */
+.msg-votes {
+	position: absolute;
+	left: 20dp;
+	top: 30%;
+	width: 300dp;
+}
+
+.msg-vote {
+	display: block;
+	margin-bottom: 10dp;
+	padding: 8dp 12dp 10dp 12dp;
+	background-color: #0b0704d0;
+	border-left: 3dp #d9862b;
+}
+
+.msg-vote-head {
+	display: block;
+	height: 18dp;
+	font-size: 12dp;
+	font-weight: bold;
+	text-transform: uppercase;
+	color: #ffc766;
+}
+
+.msg-vote-time {
+	float: right;
+	color: #e9dcc4;
+}
+
+.msg-vote-text {
+	display: block;
+	margin: 2dp 0 6dp 0;
+	font-size: 16dp;
+	color: #ffffff;
+}
+
+.msg-vote-row {
+	display: block;
+	position: relative;
+	height: 24dp;
+	line-height: 24dp;
+}
+
+.msg-vote-row .msg-hint {
+	margin: 0;
+	padding: 0;
+	background-color: transparent;
+}
+
+.msg-vote-count {
+	position: absolute;
+	right: 0;
+	top: 0;
+	font-size: 15dp;
+	font-weight: bold;
+	color: #ffffff;
+}
+
+.msg-vote-row .hud-bar {
+	left: 110dp;
+	right: 30dp;
+	top: 9dp;
+	height: 6dp;
+}
+
+.msg-vote-row.yes .hud-bar-fill {
+	background-color: #7fbf6a;
+}
+
+.msg-vote-row.no .hud-bar-fill {
+	background-color: #e0574b;
+}
+
+/* The name under the crosshair */
+.msg-name {
+	position: absolute;
+	left: 0;
+	top: 50%;
+	width: 100%;
+	margin-top: -70dp;
+	text-align: center;
+	font-size: 16dp;
+	font-weight: bold;
+	color: #ffc766;
+	font-effect: shadow( 1dp 1dp #000000c0 );
+}
+
+.msg-name.lawmen {
+	color: #ff7a6e;
+}
+
+.msg-name.outlaws {
+	color: #8fb3f0;
+}
+
+/* Pickups, bottom centre */
+.msg-pickup {
+	bottom: 150dp;
+}
+
+.msg-pickup span {
+	display: inline-block;
+	vertical-align: middle;
+}
+
+.msg-pickup > span {
+	padding: 4dp 14dp;
+	background-color: #0b0704b3;
+	border-bottom: 2dp #a8977c;
+}
+
+.msg-pickup-icon {
+	display: inline-block;
+	vertical-align: middle;
+	height: 26dp;
+	margin-right: 8dp;
+}
+
+.msg-pickup-name {
+	font-size: 15dp;
+	font-weight: bold;
+	color: #e9dcc4;
+}
+
+.msg-pickup-money {
+	font-size: 18dp;
+	font-weight: bold;
+	color: #8fd16f;
+}
+
+/* Server messages, top left */
+.msg-notify {
+	position: absolute;
+	left: 20dp;
+	top: 10dp;
+	width: 560dp;
+}
+
+.msg-notify-line {
+	float: left;
+	clear: left;
+	max-width: 100%;
+	margin-bottom: 3dp;
+	padding: 2dp 8dp;
+	font-size: 13dp;
+	color: #e9dcc4;
+	background-color: #0b0704a6;
+}
+
+/* Bank Robbery: the way to the escape point */
+.msg-escape {
+	position: absolute;
+	width: 140dp;
+	margin-left: -70dp;
+	margin-top: -22dp;
+	text-align: center;
+	font-size: 13dp;
+	font-weight: bold;
+	color: #ffc766;
+	font-effect: shadow( 1dp 1dp #000000c0 );
+}
+
+.msg-escape-icon,
+.msg-escape-arrow {
+	display: block;
+	font-family: FontAwesome;
+	font-size: 22dp;
+	line-height: 24dp;
+}
+
+.msg-escape-arrow {
+	width: 24dp;
+	margin: 0 auto;
+}
+
+.msg-escape-label {
+	text-transform: uppercase;
+	margin-right: 5dp;
+}
+
+.msg-escape-dist {
+	color: #e9dcc4;
+}

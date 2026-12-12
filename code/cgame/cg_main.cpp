@@ -135,6 +135,9 @@ void Con_DrawNotify (void)
 	int realtime = Sys::Milliseconds();
 	for (unsigned i= current-NUM_CON_TIMES+1 ; i<=current ; i++)
 	{
+		// the modern HUD lists them (CG_HudNotifyLines)
+		if ( CG_HudMessagesShown() )
+			break;
 		const auto& log = conlog[i % NUM_CON_TIMES];
 		if (i < 0)
 			continue;
@@ -329,6 +332,7 @@ void VM::VMHandleSyscall(uint32_t id, Util::Reader reader) {
 
 			case CG_CONSOLE_LINE:
 				IPC::HandleMsg<CGameConsoleLineMsg>(VM::rootChannel, std::move(reader), [](std::string str) {
+					CG_HudAddNotify( str );
 					auto& log = conlog[++current % NUM_CON_TIMES];
 					log.text = std::move(str);
 					log.time = Sys::Milliseconds();
