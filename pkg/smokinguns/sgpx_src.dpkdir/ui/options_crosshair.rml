@@ -29,7 +29,7 @@
 			body#options_crosshair .st-body {
 				overflow: hidden;
 			}
-			.xh-swatches { display: block; margin-top: 0.4em; }
+			.xh-swatches { display: block; float: right; margin-top: 0.2em; }
 			.xh-swatch {
 				display: inline-block;
 				width: 1.6em;
@@ -120,27 +120,31 @@
 		</row>
 		<if cvar="cg_crosshairColor" condition="==" value="5">
 		<row>
-			<h3><translate>Custom colour</translate></h3>
-			<p>
-				<row>
-					<input type="range" min="0" max="255" step="1" cvar="cg_crosshairColorR"/>
-					<translate>Red:</translate>&nbsp;<inlinecvar cvar="cg_crosshairColorR" type="number" format="%.0f"/>
-				</row>
-				<row>
-					<input type="range" min="0" max="255" step="1" cvar="cg_crosshairColorG"/>
-					<translate>Green:</translate>&nbsp;<inlinecvar cvar="cg_crosshairColorG" type="number" format="%.0f"/>
-				</row>
-				<row>
-					<input type="range" min="0" max="255" step="1" cvar="cg_crosshairColorB"/>
-					<translate>Blue:</translate>&nbsp;<inlinecvar cvar="cg_crosshairColorB" type="number" format="%.0f"/>
-				</row>
-				<span class="xh-swatches">
-					<span class="xh-swatch" style="background-color: #ffffff;" onclick='Cmd.exec("set cg_crosshairColorR 255; set cg_crosshairColorG 255; set cg_crosshairColorB 255")'/>
-					<span class="xh-swatch" style="background-color: #e0a33a;" onclick='Cmd.exec("set cg_crosshairColorR 224; set cg_crosshairColorG 163; set cg_crosshairColorB 58")'/>
-					<span class="xh-swatch" style="background-color: #ff40ff;" onclick='Cmd.exec("set cg_crosshairColorR 255; set cg_crosshairColorG 64; set cg_crosshairColorB 255")'/>
-					<span class="xh-swatch" style="background-color: #40ff40;" onclick='Cmd.exec("set cg_crosshairColorR 64; set cg_crosshairColorG 255; set cg_crosshairColorB 64")'/>
-				</span>
-			</p>
+			<h3><translate>Red</translate></h3>
+			<input type="range" min="0" max="255" step="1" cvar="cg_crosshairColorR"/>
+			<p class="inline"><inlinecvar cvar="cg_crosshairColorR" type="number" format="%.0f"/>&nbsp;/ 255</p>
+		</row>
+		<row>
+			<h3><translate>Green</translate></h3>
+			<input type="range" min="0" max="255" step="1" cvar="cg_crosshairColorG"/>
+			<p class="inline"><inlinecvar cvar="cg_crosshairColorG" type="number" format="%.0f"/>&nbsp;/ 255</p>
+		</row>
+		<row>
+			<h3><translate>Blue</translate></h3>
+			<input type="range" min="0" max="255" step="1" cvar="cg_crosshairColorB"/>
+			<p class="inline"><inlinecvar cvar="cg_crosshairColorB" type="number" format="%.0f"/>&nbsp;/ 255</p>
+		</row>
+		<row>
+			<h3><translate>Quick colours</translate></h3>
+			<span class="xh-swatches">
+				<span class="xh-swatch" style="background-color: #ffffff;" onclick='Cmd.exec("set cg_crosshairColorR 255; set cg_crosshairColorG 255; set cg_crosshairColorB 255")'/>
+				<span class="xh-swatch" style="background-color: #e0a33a;" onclick='Cmd.exec("set cg_crosshairColorR 224; set cg_crosshairColorG 163; set cg_crosshairColorB 58")'/>
+				<span class="xh-swatch" style="background-color: #ff40ff;" onclick='Cmd.exec("set cg_crosshairColorR 255; set cg_crosshairColorG 64; set cg_crosshairColorB 255")'/>
+				<span class="xh-swatch" style="background-color: #40ff40;" onclick='Cmd.exec("set cg_crosshairColorR 64; set cg_crosshairColorG 255; set cg_crosshairColorB 64")'/>
+				<span class="xh-swatch" style="background-color: #40ffff;" onclick='Cmd.exec("set cg_crosshairColorR 64; set cg_crosshairColorG 255; set cg_crosshairColorB 255")'/>
+				<span class="xh-swatch" style="background-color: #ffff40;" onclick='Cmd.exec("set cg_crosshairColorR 255; set cg_crosshairColorG 255; set cg_crosshairColorB 64")'/>
+			</span>
+			<p><translate>Click one to start from it.</translate></p>
 		</row>
 		</if>
 		<row>
