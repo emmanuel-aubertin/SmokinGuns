@@ -180,17 +180,24 @@ void CG_DrawLineCrosshair( float cx, float cy, float extraGap, const vec4_t colo
 	cy = floorf( cy );
 	float half = floorf( thick * 0.5f );
 
-	if ( len > 0 ) {
-		// right, left, bottom, top
-		rects[n][0] = cx + gap;         rects[n][1] = cy - half;        rects[n][2] = len;   rects[n][3] = thick; n++;
-		rects[n][0] = cx - gap - len;   rects[n][1] = cy - half;        rects[n][2] = len;   rects[n][3] = thick; n++;
-		rects[n][0] = cx - half;        rects[n][1] = cy + gap;         rects[n][2] = thick; rects[n][3] = len;   n++;
-		if ( !cg_crosshairT.integer ) {
-			rects[n][0] = cx - half;    rects[n][1] = cy - gap - len;   rects[n][2] = thick; rects[n][3] = len;   n++;
+	if ( cg_crosshairStyle.integer == CROSSHAIR_DOT ) {
+		// a square dot, centred like the lines' centre dot
+		float size = std::max( 1.0f, roundf( cg_crosshairDotSize.value * s ) );
+		float dhalf = floorf( size * 0.5f );
+		rects[n][0] = cx - dhalf;       rects[n][1] = cy - dhalf;       rects[n][2] = size;  rects[n][3] = size;  n++;
+	} else {
+		if ( len > 0 ) {
+			// right, left, bottom, top
+			rects[n][0] = cx + gap;         rects[n][1] = cy - half;        rects[n][2] = len;   rects[n][3] = thick; n++;
+			rects[n][0] = cx - gap - len;   rects[n][1] = cy - half;        rects[n][2] = len;   rects[n][3] = thick; n++;
+			rects[n][0] = cx - half;        rects[n][1] = cy + gap;         rects[n][2] = thick; rects[n][3] = len;   n++;
+			if ( !cg_crosshairT.integer ) {
+				rects[n][0] = cx - half;    rects[n][1] = cy - gap - len;   rects[n][2] = thick; rects[n][3] = len;   n++;
+			}
 		}
-	}
-	if ( cg_crosshairDot.integer ) {
-		rects[n][0] = cx - half;        rects[n][1] = cy - half;        rects[n][2] = thick; rects[n][3] = thick; n++;
+		if ( cg_crosshairDot.integer ) {
+			rects[n][0] = cx - half;        rects[n][1] = cy - half;        rects[n][2] = thick; rects[n][3] = thick; n++;
+		}
 	}
 
 	if ( outline > 0 ) {

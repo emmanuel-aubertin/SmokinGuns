@@ -404,6 +404,7 @@ vmCvar_t	cg_crosshairLength;
 vmCvar_t	cg_crosshairThickness;
 vmCvar_t	cg_crosshairGap;
 vmCvar_t	cg_crosshairDot;
+vmCvar_t	cg_crosshairDotSize;
 vmCvar_t	cg_crosshairT;
 vmCvar_t	cg_crosshairOutline;
 vmCvar_t	cg_crosshairOutlineThickness;
@@ -613,6 +614,7 @@ static cvarTable_t		cvarTable[] = {
 	{ &cg_crosshairThickness, "cg_crosshairThickness", "2", CVAR_ARCHIVE },
 	{ &cg_crosshairGap, "cg_crosshairGap", "4", CVAR_ARCHIVE },
 	{ &cg_crosshairDot, "cg_crosshairDot", "0", CVAR_ARCHIVE },
+	{ &cg_crosshairDotSize, "cg_crosshairDotSize", "4", CVAR_ARCHIVE },
 	{ &cg_crosshairT, "cg_crosshairT", "0", CVAR_ARCHIVE },
 	{ &cg_crosshairOutline, "cg_crosshairOutline", "1", CVAR_ARCHIVE },
 	{ &cg_crosshairOutlineThickness, "cg_crosshairOutlineThickness", "1", CVAR_ARCHIVE },

@@ -52,6 +52,7 @@
 				<option value="1"><translate>Lines, static</translate></option>
 				<option value="2"><translate>Lines, dynamic</translate></option>
 				<option value="3"><translate>Lines, true spread</translate></option>
+				<option value="4"><translate>Dot</translate></option>
 			</select>
 			<p><translate>Dynamic opens as you move or jump. True spread shows where your shots can land.</translate></p>
 		</row>
@@ -69,6 +70,14 @@
 		</row>
 
 		<if cvar="cg_crosshairStyle" condition="!=" value="0">
+		<if cvar="cg_crosshairStyle" condition="==" value="4">
+		<row>
+			<h3><translate>Dot size</translate></h3>
+			<input type="range" min="1" max="12" step="1" cvar="cg_crosshairDotSize"/>
+			<p class="inline"><inlinecvar cvar="cg_crosshairDotSize" type="number" format="%.0f"/>&nbsp;px</p>
+		</row>
+		</if>
+		<if cvar="cg_crosshairStyle" condition="!=" value="4">
 		<row>
 			<h3><translate>Length</translate></h3>
 			<input type="range" min="0" max="30" step="1" cvar="cg_crosshairLength"/>
@@ -94,6 +103,7 @@
 			<input type="checkbox" cvar="cg_crosshairT"/>
 			<p><translate>Leave out the top line.</translate></p>
 		</row>
+		</if>
 		<row>
 			<h3><translate>Outline</translate></h3>
 			<input type="checkbox" cvar="cg_crosshairOutline"/>
@@ -156,7 +166,7 @@
 
 		<row>
 			<h3></h3>
-			<button onclick='Cmd.exec("reset cg_crosshairStyle; reset cg_drawCrosshair; reset cg_crosshairLength; reset cg_crosshairThickness; reset cg_crosshairGap; reset cg_crosshairDot; reset cg_crosshairT; reset cg_crosshairOutline; reset cg_crosshairOutlineThickness; reset cg_crosshairColor; reset cg_crosshairColorR; reset cg_crosshairColorG; reset cg_crosshairColorB; reset cg_crosshairAlpha")'><translate>Reset to defaults</translate></button>
+			<button onclick='Cmd.exec("reset cg_crosshairStyle; reset cg_drawCrosshair; reset cg_crosshairLength; reset cg_crosshairThickness; reset cg_crosshairGap; reset cg_crosshairDot; reset cg_crosshairDotSize; reset cg_crosshairT; reset cg_crosshairOutline; reset cg_crosshairOutlineThickness; reset cg_crosshairColor; reset cg_crosshairColorR; reset cg_crosshairColorG; reset cg_crosshairColorB; reset cg_crosshairAlpha")'><translate>Reset to defaults</translate></button>
 			<p></p>
 		</row>
 		</div>

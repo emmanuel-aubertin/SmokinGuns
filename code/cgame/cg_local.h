@@ -1387,6 +1387,7 @@ extern	vmCvar_t		cg_crosshairLength;
 extern	vmCvar_t		cg_crosshairThickness;
 extern	vmCvar_t		cg_crosshairGap;
 extern	vmCvar_t		cg_crosshairDot;
+extern	vmCvar_t		cg_crosshairDotSize;
 extern	vmCvar_t		cg_crosshairT;
 extern	vmCvar_t		cg_crosshairOutline;
 extern	vmCvar_t		cg_crosshairOutlineThickness;
@@ -1401,7 +1402,8 @@ enum {
 	CROSSHAIR_IMAGE,	// SG 1.1 image crosshairs (cg_drawCrosshair picks one)
 	CROSSHAIR_STATIC,	// lines, fixed gap
 	CROSSHAIR_DYNAMIC,	// lines, gap opens when moving or jumping
-	CROSSHAIR_SPREAD	// lines on the weapon's real spread
+	CROSSHAIR_SPREAD,	// lines on the weapon's real spread
+	CROSSHAIR_DOT		// a dot only (cg_crosshairDotSize)
 };
 
 //
