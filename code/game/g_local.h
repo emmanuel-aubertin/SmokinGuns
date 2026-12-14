@@ -360,6 +360,10 @@ typedef struct {
 // the size of history we'll keep
 #define NUM_CLIENT_HISTORY 17
 
+// the range the server accepts for a client's cg_cmdTimeNudge, as the
+// cgame clamps it
+#define MAX_CMD_TIME_NUDGE 999
+
 // everything we need to know to backward reconcile
 typedef struct {
 	vec3_t		mins, maxs;
@@ -963,6 +967,7 @@ extern	vmCvar_t	pmove_msec;
 //unlagged - server options
 // some new server-side variables
 extern	vmCvar_t	g_delagHitscan;
+extern	vmCvar_t	g_delagMaxTime;
 extern	vmCvar_t	g_truePing;
 // this is for convenience - using "sv_fps.integer" is nice :)
 extern	vmCvar_t	sv_fps;

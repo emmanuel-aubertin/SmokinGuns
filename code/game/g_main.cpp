@@ -167,6 +167,7 @@ vmCvar_t	g_forcebreakrespawn;
 
 //unlagged - server options
 vmCvar_t	g_delagHitscan;
+vmCvar_t	g_delagMaxTime;
 vmCvar_t	g_truePing;
 vmCvar_t	sv_fps;
 //unlagged - server options
@@ -286,6 +287,8 @@ static cvarTable_t		gameCvarTable[] = {
 	{ &pmove_msec, "pmove_msec", "8", 0, 0, qfalse},
 //unlagged - server options
 	{ &g_delagHitscan, "g_delagHitscan", "1", CVAR_ARCHIVE | CVAR_SERVERINFO, 0, qtrue },
+	// the most lag, in milliseconds, a shot is compensated for
+	{ &g_delagMaxTime, "g_delagMaxTime", "200", CVAR_ARCHIVE, 0, qtrue },
 	{ &g_truePing, "g_truePing", "1", CVAR_ARCHIVE, 0, qtrue },
 	// it's CVAR_SYSTEMINFO so the client's sv_fps will be automagically set to its value
 	{ &sv_fps, "sv_fps", "20", CVAR_ARCHIVE, 0, qfalse },

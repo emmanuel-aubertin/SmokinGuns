@@ -343,21 +343,37 @@ Decide what time to shift everyone back to, and do it
 void G_DoTimeShiftFor( gentity_t *ent ) {
 	int wpflags[WP_NUM_WEAPONS] = { 0, 0, 2, 4, 0, 0, 8, 16, 0, 0, 0, 32, 0, 64 };
 	int wpflag = wpflags[ent->client->ps.weapon];
-	int time;
+	int time, now, maxTime;
 
 	// don't time shift for mistakes or bots
 	if ( !ent->inuse || !ent->client || (ent->r.svFlags & SVF_BOT) ) {
 		return;
 	}
 
+	// the time a client without lag sees: one server frame back (what it
+	// interpolates from), plus how far into this frame the command came
+	now = level.previousTime + ent->client->frameOffset;
+
 	// if it's enabled server-side and the client wants it or wants it for this weapon
 	if ( g_delagHitscan.integer && ( ent->client->pers.delag & 1 || ent->client->pers.delag & wpflag ) ) {
 		// do the full lag compensation, except what the client nudges
 		time = ent->client->attackTime + ent->client->pers.cmdTimeNudge;
+
+		// but no further back than g_delagMaxTime. attackTime is the
+		// client's own command time: without this limit a slow or
+		// modified client could hit players where they were up to a
+		// second ago, long after they took cover
+		maxTime = g_delagMaxTime.integer;
+		if ( maxTime < 0 ) {
+			maxTime = 0;
+		}
+		if ( time < now - maxTime ) {
+			time = now - maxTime;
+		}
 	}
 	else {
-		// do just 50ms
-		time = level.previousTime + ent->client->frameOffset;
+		// do just one server frame
+		time = now;
 	}
 
 	G_TimeShiftAllClients( time, ent );

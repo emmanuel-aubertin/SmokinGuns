@@ -1088,8 +1088,16 @@ void ClientUserinfoChanged( int clientNum ) {
 	}
 
 	// see if the player is nudging his shots
+	// the cgame keeps this between 0 and MAX_CMD_TIME_NUDGE, but the value
+	// comes from the client: a negative nudge would let a modified client
+	// shoot players where they were long before
 	s = Info_ValueForKey( userinfo, "cg_cmdTimeNudge" );
 	client->pers.cmdTimeNudge = atoi( s );
+	if ( client->pers.cmdTimeNudge < 0 ) {
+		client->pers.cmdTimeNudge = 0;
+	} else if ( client->pers.cmdTimeNudge > MAX_CMD_TIME_NUDGE ) {
+		client->pers.cmdTimeNudge = MAX_CMD_TIME_NUDGE;
+	}
 
 	// see if the player wants to debug the backward reconciliation
 	s = Info_ValueForKey( userinfo, "cg_debugDelag" );
