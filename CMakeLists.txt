@@ -2,7 +2,15 @@
 cmake_minimum_required(VERSION 3.12)
 project(smokinguns C CXX)
 
-set(DAEMON_DIR "" CACHE STRING "Daemon engine source dir")
+# The engine: the daemon submodule (Dæmon 0.56.2 with the Smokin' Guns
+# patches, branch engine/daemon-0.56.2) unless another tree is given.
+set(DAEMON_DIR "" CACHE STRING "Daemon engine source dir (default: the daemon submodule)")
+if (NOT DAEMON_DIR)
+    set(DAEMON_DIR "${CMAKE_CURRENT_SOURCE_DIR}/daemon")
+endif()
+if (NOT EXISTS "${DAEMON_DIR}/CMakeLists.txt")
+    message(FATAL_ERROR "No Dæmon engine in ${DAEMON_DIR}: run git submodule update --init --recursive, or set DAEMON_DIR")
+endif()
 
 set(Daemon_OUT ${CMAKE_CURRENT_BINARY_DIR})
 add_subdirectory("${DAEMON_DIR}" daemon_build)

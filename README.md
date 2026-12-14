@@ -17,29 +17,57 @@ Dæmon tree, and the 1.1 game data (`sg_pak0.pk3` and others) is not included.
 | `pkg/smokinguns/sgpx_src.dpkdir` | The port's own data: menus, fonts, shaders, configs |
 | `misc/` | Icons, SG's `.hit` file tool (`win32/hitfilemaker`), a duel log script |
 
-## Build (macOS)
+## Get the code
 
 ```sh
-git submodule update --init
-cmake -S . -B build -DDAEMON_DIR=/path/to/daemon -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+git clone --recursive -b daemon/port https://github.com/emmanuel-aubertin/SmokinGuns.git
+```
+
+`--recursive` also fetches the engine: the `daemon` submodule is Dæmon 0.56.2
+with the Smokin' Guns patches (branch `engine/daemon-0.56.2` of the same
+repository). In an existing clone, run
+`git submodule update --init --recursive`.
+
+The engine patches, on top of Dæmon 0.56.2:
+
+| Patch | Why |
+|---|---|
+| Nettle 4 build fix (from upstream) | Builds with current Nettle |
+| Game name `smokinguns`, no Unvanquished master servers | The server list showed Unvanquished servers |
+| VMs can list maps inside legacy `.pk3` files | SG 1.1 maps in the map lists |
+| A resolution of another shape is stretched to fill the window | 4:3 showed black bars |
+| A saved resolution bigger than the display falls back to the display's | Half the picture showed on a smaller screen |
+| `depthFade` sprites read the frame's depth instead of copying the MSAA screen | Molotov fire dropped to ~45 fps with MSAA |
+| Fullscreen waits for macOS, retries, and draws at the size it gets | Black screen after `vid_restart`; the notch cut the top |
+| `sv_fps` and `snaps` default to 60 | SG's server rate |
+
+## Build on macOS
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo \
       -DBUILD_GAME_NATIVE_DLL=ON -DBUILD_GAME_NACL=OFF
 cmake --build build -j
 ```
 
-`DAEMON_DIR` is a Dæmon 0.56.2 tree with the Smokin' Guns engine patches.
+`DAEMON_DIR=/path/to/daemon` builds against another engine tree instead of
+the submodule. On Apple Silicon, Dæmon's libraries (SDL3, GLEW, OpenAL,
+Nettle, GMP, Opus, Vorbis…) come from Homebrew.
 
 ## Game data and running
 
 The 1.1 paks are loaded as legacy paks, under Dæmon package names:
 
 ```
-~/Games/SmokinGuns/daemon-pkg/smokinguns/
-    sg-pak0_1.1.dpk           -> sg_pak0.pk3
-    included-fanpak0_1.1.dpk  -> included_fanpak0.pk3
-    baseq3.pak0_1.1.dpk       -> baseq3/pak0.pk3
+<data folder>/smokinguns/
+    sg-pak0_1.1.dpk           = sg_pak0.pk3
+    included-fanpak0_1.1.dpk  = included_fanpak0.pk3
+    baseq3.pak0_1.1.dpk       = baseq3/pak0.pk3
 ```
 
-Then run `./run-macos.sh` (see the script for `SG_DATA` and `SG_HOME`).
+Links in `~/Games/SmokinGuns/daemon-pkg/smokinguns/`, then
+  `./run-macos.sh` (see the script for `SG_DATA` and `SG_HOME`).
+Map packages under work (`sg-maps-dev-<map>.pk3`) go in the same
+`smokinguns` folder; start them with `devmap br_<map>_dev`.
 
 ## Licences
 

@@ -4,3 +4,7 @@
 [submodule "libs/lua"]
 	path = libs/lua
 	url = https://github.com/Unvanquished/lua.git
+[submodule "daemon"]
+	path = daemon
+	url = https://github.com/emmanuel-aubertin/SmokinGuns.git
+	branch = engine/daemon-0.56.2
