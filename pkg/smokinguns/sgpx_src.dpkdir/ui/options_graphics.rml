@@ -103,6 +103,17 @@
 					<p><translate>Smooth the edges using a fast but cheap filter, can blur some details.</translate></p>
 				</row>
 
+				<row>
+					<h3><translate>Field of view</translate></h3>
+					<p><translate>Horizontal angle on a 4:3 screen. Wider screens keep the same height of view and see more to the sides.</translate><br/>
+					<translate>Servers limit it, to 90–110 by default.</translate></p>
+					<input type="range" min="90" max="110" step="1" cvar="cg_fov"/>
+					<p class="inline">
+						<translate>Current:</translate>&nbsp;<inlinecvar cvar="cg_fov" type="number" format="%.0f"/>
+						&nbsp;<ilink onclick='Cmd.exec("reset cg_fov")'>(<translate>reset</translate>)</ilink>
+					</p>
+				</row>
+
 				<buttonbar>
 					<button onclick='Cmd.exec("vid_restart")'><translate>Apply now</translate></button>
 				</buttonbar>

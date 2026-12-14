@@ -644,21 +644,36 @@ static int CG_CalcFov( void ) {
 	float	zoomFov;
 	float	f;
 	int		inwater;
+	float	fovMin, fovMax;
 
 	if ( cg.predictedPlayerState.pm_type == PM_INTERMISSION ) {
 		// if in intermission, use a fixed value
 		fov_x = 90;
 	} else {
 		// user selectable
-		if ( (cgs.dmflags & DF_FIXED_FOV) || !cg_cheats) {
+		if ( cgs.dmflags & DF_FIXED_FOV ) {
 			// dmflag to prevent wide fov for all clients
 			fov_x = 90;
 		} else {
 			fov_x = cg_fov.value;
-			if ( fov_x < 1 ) {
-				fov_x = 1;
-			} else if ( fov_x > 160 ) {
-				fov_x = 160;
+
+			// the server's range is applied here on every frame as well:
+			// the periodic check of cg_cvarrange.cpp alone would give a
+			// bind that narrows cg_fov a moment of zoom
+			if ( !CG_CvarRangeLimits( "cg_fov", &fovMin, &fovMax ) ) {
+				// a server without a list
+				if ( cg_cheats ) {
+					fovMin = 1;
+					fovMax = 160;
+				} else {
+					fovMin = 60;
+					fovMax = 130;
+				}
+			}
+			if ( fov_x < fovMin ) {
+				fov_x = fovMin;
+			} else if ( fov_x > fovMax ) {
+				fov_x = fovMax;
 			}
 		}
 
@@ -687,6 +702,15 @@ static int CG_CalcFov( void ) {
 				fov_x = zoomFov + f * ( fov_x - zoomFov );
 			}
 		}
+	}
+
+	// Hor+: fov_x is the horizontal angle of a 4:3 view. Every screen gets
+	// the vertical angle of that view, and a wider one sees more to the
+	// sides instead of losing the top and bottom. This goes for the
+	// scope too, so its magnification is the same on every screen.
+	// (LordHavoc's formula for Darkplaces, as in ioquake3's baseq3)
+	if ( cg.refdef.height > 0 ) {
+		fov_x = atan2( tan( fov_x * M_PI / 360.0f ) * 0.75f * cg.refdef.width / cg.refdef.height, 1 ) * 360.0f / M_PI;
 	}
 
 	x = cg.refdef.width / tan( fov_x / 360 * M_PI );

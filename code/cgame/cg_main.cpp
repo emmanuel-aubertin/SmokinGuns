@@ -581,7 +581,9 @@ typedef struct {
 static cvarTable_t		cvarTable[] = {
 	{ &cg_ignore, "cg_ignore", "0", 0 },	// used for debugging
 	{ &cg_drawGun, "cg_drawGun", "1", CVAR_ARCHIVE },
-	{ &cg_fov, "cg_fov", "90", CVAR_CHEAT },
+	// the horizontal angle of a 4:3 view: wider screens see more to the
+	// sides (CG_CalcFov). Servers limit it with a cvar range
+	{ &cg_fov, "cg_fov", "90", CVAR_ARCHIVE },
 	{ &cg_viewsize, "cg_viewsize", "100", CVAR_ARCHIVE },
 	//{ &cg_shadows, "cg_shadows", "1", CVAR_ARCHIVE  },
 	{ &cg_gibs, "cg_gibs", "1", CVAR_ARCHIVE  },
@@ -874,9 +876,6 @@ void CG_UpdateCvars( void ) {
 //unlagged - client options
 		trap_Cvar_Update( cv->vmCvar );
 	}
-
-	if(!cg_cheats)
-		cg_fov.integer = 90;
 
 	// check for modications here
 
