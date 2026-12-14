@@ -1014,9 +1014,9 @@ void ClientThink_real( gentity_t *ent ) {
 	// if the client is adding latency to received snapshots (server-to-client latency)
 	if ( client->pers.latentSnaps ) {
 		// adjust the real ping
-		client->pers.realPing += client->pers.latentSnaps * (1000 / sv_fps.integer);
+		client->pers.realPing += client->pers.latentSnaps * level.frameMsec;
 		// adjust the attack time so backward reconciliation will work
-		client->attackTime -= client->pers.latentSnaps * (1000 / sv_fps.integer);
+		client->attackTime -= client->pers.latentSnaps * level.frameMsec;
 	}
 //unlagged - lag simulation #1
 
@@ -1579,7 +1579,7 @@ void ClientEndFrame( gentity_t *ent ) {
 	// did the client miss any frames?
 	if ( frames > 0 && g_smoothClients.integer ) {
 		// yep, missed one or more, so extrapolate the player's movement
-		G_PredictPlayerMove( ent, (float)frames / sv_fps.integer );
+		G_PredictPlayerMove( ent, frames * level.frameMsec * 0.001f );
 		// save network bandwidth
 		SnapVector( ent->s.pos.trBase );
 	}

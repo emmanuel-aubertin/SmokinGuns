@@ -249,3 +249,37 @@ qboolean CG_CvarRangeLimits( const char *name, float *min, float *max ) {
 	}
 	return qfalse;
 }
+
+/*
+============
+CG_ParseServerSettings
+
+CS_SERVERSETTINGS: how the server moves players and how long its frames
+are. A server that does not send it is taken to be an older build:
+movement tied to the client's frame rate, and Dæmon's 40 frames a second.
+============
+*/
+void CG_ParseServerSettings( void ) {
+	const char	*info;
+	const char	*s;
+
+	info = CG_ConfigString( CS_SERVERSETTINGS );
+
+	cgs.pmoveFixed = atoi( Info_ValueForKey( info, "pmove_fixed" ) ) ? qtrue : qfalse;
+
+	s = Info_ValueForKey( info, "pmove_msec" );
+	cgs.pmoveMsec = s[0] ? atoi( s ) : 8;
+	if ( cgs.pmoveMsec < 8 ) {
+		cgs.pmoveMsec = 8;
+	} else if ( cgs.pmoveMsec > 33 ) {
+		cgs.pmoveMsec = 33;
+	}
+
+	s = Info_ValueForKey( info, "frame_msec" );
+	cgs.serverFrameMsec = s[0] ? atoi( s ) : 25;
+	if ( cgs.serverFrameMsec < 1 ) {
+		cgs.serverFrameMsec = 1;
+	} else if ( cgs.serverFrameMsec > 200 ) {
+		cgs.serverFrameMsec = 200;
+	}
+}

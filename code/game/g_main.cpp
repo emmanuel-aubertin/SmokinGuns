@@ -169,7 +169,6 @@ vmCvar_t	g_forcebreakrespawn;
 vmCvar_t	g_delagHitscan;
 vmCvar_t	g_delagMaxTime;
 vmCvar_t	g_truePing;
-vmCvar_t	sv_fps;
 vmCvar_t	g_cvarRanges;
 vmCvar_t	g_cvarRangeFile;
 vmCvar_t	g_cvarRangeKick;
@@ -286,15 +285,15 @@ static cvarTable_t		gameCvarTable[] = {
 	{ &g_blueteam, "g_blueteam", DEFAULT_BLUETEAM_NAME, CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_USERINFO , 0, qtrue, qtrue  },
 
 	{ &g_smoothClients, "g_smoothClients", "1", 0, 0, qfalse},
-	{ &pmove_fixed, "pmove_fixed", "0", 0, 0, qfalse},
+	// every client moves in pmove_msec steps, so movement does not depend
+	// on a client's frame rate. Clients get both in CS_SERVERSETTINGS
+	{ &pmove_fixed, "pmove_fixed", "1", 0, 0, qfalse},
 	{ &pmove_msec, "pmove_msec", "8", 0, 0, qfalse},
 //unlagged - server options
 	{ &g_delagHitscan, "g_delagHitscan", "1", CVAR_ARCHIVE | CVAR_SERVERINFO, 0, qtrue },
 	// the most lag, in milliseconds, a shot is compensated for
 	{ &g_delagMaxTime, "g_delagMaxTime", "200", CVAR_ARCHIVE, 0, qtrue },
 	{ &g_truePing, "g_truePing", "1", CVAR_ARCHIVE, 0, qtrue },
-	// it's CVAR_SYSTEMINFO so the client's sv_fps will be automagically set to its value
-	{ &sv_fps, "sv_fps", "20", CVAR_ARCHIVE, 0, qfalse },
 	// 0: clients may use any setting, 1: the ranges of g_cvarrange.cpp apply
 	{ &g_cvarRanges, "g_cvarRanges", "1", CVAR_ARCHIVE, 0, qfalse },
 	// entries that replace or remove the built-in ones, in <homepath>/game/
@@ -751,6 +750,14 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 
 	// the settings clients must keep in range
 	G_InitCvarRanges();
+
+	// sv_fps is the engine's: a vmCvar_t of that name never gets its value
+	level.frameMsec = trap_Cvar_VariableIntegerValue( "sv_fps" );
+	level.frameMsec = ( level.frameMsec > 0 ) ? 1000 / level.frameMsec : 25;
+	if ( level.frameMsec < 1 ) {
+		level.frameMsec = 1;
+	}
+	G_UpdateServerSettings( qtrue );
 
 	// set client fields on player ents
 	for ( i=0 ; i<level.maxclients ; i++ ) {
@@ -3674,6 +3681,36 @@ static void G_UpdateTeamCount(void){
 
 /*
 ================
+G_UpdateServerSettings
+
+Publishes what the client's prediction has to know about the server
+================
+*/
+void G_UpdateServerSettings( qboolean force ) {
+	static char	last[MAX_INFO_STRING];
+	char		settings[MAX_INFO_STRING];
+	int			msec;
+
+	// as ClientThink_real clamps it
+	msec = pmove_msec.integer;
+	if ( msec < 8 ) {
+		msec = 8;
+	} else if ( msec > 33 ) {
+		msec = 33;
+	}
+
+	Com_sprintf( settings, sizeof( settings ), "\\pmove_fixed\\%i\\pmove_msec\\%i\\frame_msec\\%i",
+		pmove_fixed.integer ? 1 : 0, msec, level.frameMsec );
+
+	if ( !force && !strcmp( settings, last ) ) {
+		return;
+	}
+	Q_strncpyz( last, settings, sizeof( last ) );
+	trap_SetConfigstring( CS_SERVERSETTINGS, settings );
+}
+
+/*
+================
 G_RunFrame
 
 Advances the non-player objects in the world
@@ -3694,8 +3731,15 @@ void G_RunFrame( int levelTime ) {
 	level.previousTime = level.time;
 	level.time = levelTime;
 
+	// the real length of a frame, once two frames have run
+	if ( level.framenum > 1 && level.time > level.previousTime && level.time - level.previousTime <= 200 ) {
+		level.frameMsec = level.time - level.previousTime;
+	}
+
 	// get any cvar changes
 	G_UpdateCvars();
+
+	G_UpdateServerSettings( qfalse );
 
 	// update teamcount
 	G_UpdateTeamCount();

@@ -183,6 +183,10 @@ by Spoon
 
 #define	CS_MAPCYCLES			29		// for the map cycle vote menu
 #define	CS_CVARRANGES			30		// "cvar min max ..." the server allows for client settings
+// \pmove_fixed\1\pmove_msec\8\frame_msec\16: what the client's prediction
+// has to know about the server. Dæmon does not copy the game module's
+// cvars to the clients as ioquake3's CVAR_SYSTEMINFO did.
+#define	CS_SERVERSETTINGS		31
 
 #define	CS_MODELS				32
 #define	CS_SOUNDS				(CS_MODELS+MAX_MODELS)

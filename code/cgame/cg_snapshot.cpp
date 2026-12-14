@@ -282,7 +282,7 @@ static snapshot_t *CG_ReadNextSnapshot( void ) {
 			int i = 0, time = dest->serverTime;
 
 			// keep grabbing one snapshot earlier until we get to the right time
-			while ( dest->serverTime > time - cg_latentSnaps.integer * (1000 / sv_fps.integer) ) {
+			while ( dest->serverTime > time - cg_latentSnaps.integer * cgs.serverFrameMsec ) {
 				if ( !(r = trap_GetSnapshot( cgs.processedSnapshotNum - i, dest )) ) {
 					// the snapshot is not valid, so stop here
 					break;

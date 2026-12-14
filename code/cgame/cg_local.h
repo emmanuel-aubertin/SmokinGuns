@@ -1245,6 +1245,11 @@ typedef struct {
 
 	int				levelStartTime;
 
+	// CS_SERVERSETTINGS: how the server moves players, for the prediction
+	qboolean		pmoveFixed;
+	int				pmoveMsec;
+	int				serverFrameMsec;	// length of a server frame
+
 	int				scores1, scores2;		// from configstrings
 	int				redflag, blueflag;		// flag status from configstrings
 	int				flagStatus;
@@ -1460,8 +1465,6 @@ extern	vmCvar_t		cg_blood;
 extern	vmCvar_t		cg_predictItems;
 extern	vmCvar_t		cg_deferPlayers;
 extern	vmCvar_t		cg_drawFriend;
-extern	vmCvar_t		pmove_fixed;
-extern	vmCvar_t		pmove_msec;
 //extern	vmCvar_t		cg_pmove_fixed;
 extern	vmCvar_t		cg_cameraOrbit;
 extern	vmCvar_t		cg_cameraOrbitDelay;
@@ -1489,7 +1492,6 @@ extern	vmCvar_t		cg_delag;
 extern	vmCvar_t		cg_debugDelag;
 extern	vmCvar_t		cg_drawBBox;
 extern	vmCvar_t		cg_cmdTimeNudge;
-extern	vmCvar_t		sv_fps;
 extern	vmCvar_t		cg_projectileNudge;
 extern	vmCvar_t		cg_optimizePrediction;
 extern	vmCvar_t		cl_timeNudge;
@@ -1582,6 +1584,7 @@ qboolean CG_Cvar_ClampInt( const char *name, vmCvar_t *vmCvar, int min, int max 
 void CG_ParseCvarRanges( void );
 void CG_CheckCvarRanges( void );
 qboolean CG_CvarRangeLimits( const char *name, float *min, float *max );
+void CG_ParseServerSettings( void );
 //unlagged - cg_unlagged.c
 
 //

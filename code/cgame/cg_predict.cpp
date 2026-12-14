@@ -986,15 +986,10 @@ void CG_PredictPlayerState( void ) {
 		cg.physicsTime = cg.snap->serverTime;
 	}
 
-	if ( pmove_msec.integer < 8 ) {
-		trap_Cvar_Set("pmove_msec", "8");
-	}
-	else if (pmove_msec.integer > 33) {
-		trap_Cvar_Set("pmove_msec", "33");
-	}
-
-	cg_pmove.pmove_fixed = pmove_fixed.integer;// | cg_pmove_fixed.integer;
-	cg_pmove.pmove_msec = pmove_msec.integer;
+	// the server's settings (CS_SERVERSETTINGS), so the prediction moves
+	// the player in the same steps as the server
+	cg_pmove.pmove_fixed = cgs.pmoveFixed;
+	cg_pmove.pmove_msec = cgs.pmoveMsec;
 
 //unlagged - optimized prediction
 	// Like the comments described above, a player's state is entirely
@@ -1174,7 +1169,7 @@ void CG_PredictPlayerState( void ) {
 		cg_pmove.gauntletHit = qfalse;
 
 		if ( cg_pmove.pmove_fixed ) {
-			cg_pmove.cmd.serverTime = ((cg_pmove.cmd.serverTime + pmove_msec.integer-1) / pmove_msec.integer) * pmove_msec.integer;
+			cg_pmove.cmd.serverTime = ((cg_pmove.cmd.serverTime + cgs.pmoveMsec-1) / cgs.pmoveMsec) * cgs.pmoveMsec;
 		}
 
 		if(cg.introend >= cg.time && cgs.gametype == GT_DUEL &&

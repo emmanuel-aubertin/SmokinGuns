@@ -957,7 +957,7 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 
 //unlagged - lag simulation #1
 	// adjust the clock to reflect latent snaps
-	cg.time -= cg_latentSnaps.integer * (1000 / sv_fps.integer);
+	cg.time -= cg_latentSnaps.integer * cgs.serverFrameMsec;
 //unlagged - lag simulation #1
 
 	cg.demoPlayback = demoPlayback;

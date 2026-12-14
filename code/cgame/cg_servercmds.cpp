@@ -237,6 +237,7 @@ void CG_SetConfigValues( void ) {
 	cgs.scores2 = atoi( CG_ConfigString( CS_SCORES2 ) );
 	cgs.levelStartTime = atoi( CG_ConfigString( CS_LEVEL_START_TIME ) );
 	cg.warmup = atoi( CG_ConfigString( CS_WARMUP ) );
+	CG_ParseServerSettings();
 	CG_ParseCvarRanges();
 }
 
@@ -304,6 +305,8 @@ static void CG_ConfigStringModified( void ) {
 		CG_ParseServerinfo();
 	} else if ( num == CS_ITEM_PRICES ) {
 		BG_ApplyItemPrices( str );
+	} else if ( num == CS_SERVERSETTINGS ) {
+		CG_ParseServerSettings();
 	} else if ( num == CS_CVARRANGES ) {
 		CG_ParseCvarRanges();
 	} else if ( num == CS_WARMUP ) {

@@ -30,11 +30,18 @@ Clear out the given client's history (should be called when the teleport bit is 
 ============
 */
 void G_ResetHistory( gentity_t *ent ) {
-	int		i, time;
+	int		i, time, frameMsec;
+
+	// the entries are one server frame apart. Two entries must never have
+	// the same time: G_TimeShiftClient divides by the difference
+	frameMsec = level.frameMsec;
+	if ( frameMsec < 1 ) {
+		frameMsec = 1;
+	}
 
 	// fill up the history with data (assume the current position)
 	ent->client->historyHead = NUM_CLIENT_HISTORY - 1;
-	for ( i = ent->client->historyHead, time = level.time; i >= 0; i--, time -= 50 ) {
+	for ( i = ent->client->historyHead, time = level.time; i >= 0; i--, time -= frameMsec ) {
 		VectorCopy( ent->r.mins, ent->client->history[i].mins );
 		VectorCopy( ent->r.maxs, ent->client->history[i].maxs );
 		VectorCopy( ent->r.currentOrigin, ent->client->history[i].currentOrigin );

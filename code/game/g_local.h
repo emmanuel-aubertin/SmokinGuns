@@ -360,7 +360,11 @@ typedef struct {
 
 //unlagged - backward reconciliation #1
 // the size of history we'll keep
-#define NUM_CLIENT_HISTORY 17
+// one entry is stored per server frame, so the time the history covers
+// depends on sv_fps. 64 entries hold 3 seconds at sv_fps 20, 1 second at
+// 60 and half a second at 125, which leaves room for g_delagMaxTime at
+// any of these rates
+#define NUM_CLIENT_HISTORY 64
 
 // the range the server accepts for a client's cg_cmdTimeNudge, as the
 // cgame clamps it
@@ -544,6 +548,8 @@ typedef struct {
 	int			framenum;
 	int			time;					// in msec
 	int			previousTime;			// so movers can back up when blocked
+	int			frameMsec;				// length of a server frame. The sv_fps cvar belongs to
+										// the engine and cannot be read as a vmCvar_t here
 
 	int			startTime;				// level.time the map was started
 
@@ -773,6 +779,9 @@ void G_InitCvarRanges( void );
 void G_CheckClientCvarRanges( gentity_t *ent, const char *userinfo );
 void G_CheckCvarRanges( void );
 void Svcmd_CvarRanges_f( void );
+
+// g_main.cpp
+void G_UpdateServerSettings( qboolean force );
 void G_StoreHistory( gentity_t *ent );
 void G_TimeShiftAllClients( int time, gentity_t *skip );
 void G_UnTimeShiftAllClients( gentity_t *skip );
@@ -982,8 +991,6 @@ extern	vmCvar_t	g_cvarRanges;
 extern	vmCvar_t	g_cvarRangeFile;
 extern	vmCvar_t	g_cvarRangeKick;
 extern	vmCvar_t	g_truePing;
-// this is for convenience - using "sv_fps.integer" is nice :)
-extern	vmCvar_t	sv_fps;
 //unlagged - server options
 
 // duel cvars
