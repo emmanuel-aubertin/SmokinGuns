@@ -199,6 +199,7 @@ if (BUILD_CGAME)
         code/cgame/cg_effects.cpp
         code/cgame/cg_ents.cpp
         code/cgame/cg_event.cpp
+        code/cgame/cg_fx.cpp
         code/cgame/cg_info.cpp
         code/cgame/cg_local.h
         code/cgame/cg_localents.cpp

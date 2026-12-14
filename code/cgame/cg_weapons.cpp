@@ -867,6 +867,21 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 		}
 	}
 
+	// remember where the first person muzzles are: tracers leave from there
+	if ( ps && render ) {
+		refEntity_t	tag{};
+
+		AxisClear( tag.axis );
+		CG_PositionRotatedEntityOnTag( &tag, &gun, gun.hModel, "tag_flash" );
+		CG_FX_SetViewMuzzle( 0, tag.origin );
+
+		if ( weapon2Num ) {
+			AxisClear( tag.axis );
+			CG_PositionRotatedEntityOnTag( &tag, &gun2, gun2.hModel, "tag_flash" );
+			CG_FX_SetViewMuzzle( 1, tag.origin );
+		}
+	}
+
 	if(weaponNum == WP_GATLING)
 		return;
 
@@ -932,62 +947,41 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 
 muzzle:
 
-	// add the flash
-	if ( (cg.time - cent->muzzleFlashTime > MUZZLE_FLASH_TIME) &&
-		(cg.time - cent->muzzleFlashTime2 > MUZZLE_FLASH_TIME)) {
+	// add the flash of each weapon that just fired. 0 is the main weapon,
+	// 1 the second pistol
+	if ( !render ) {
+		return;		// looking through the scope: no weapon, no flash
+	}
+
+	// our own body is in the scene too, for mirrors, with its weapon below
+	// the camera. In first person only the view weapon flashes
+	if ( !ps && !cg.renderingThirdPerson &&
+			cent->currentState.number == cg.predictedPlayerState.clientNum ) {
 		return;
 	}
 
-	// decide which weapon to add the flash
-	for(i = 0; i < 2; i++){
+	for ( i = 0; i < 2; i++ ) {
+		int				shotTime = i ? cent->muzzleFlashTime2 : cent->muzzleFlashTime;
+		refEntity_t		*flashGun = i ? &gun2 : &gun;
+		weaponInfo_t	*flashWeapon = i ? weapon2 : weapon;
+
+		if ( !shotTime || cg.time - shotTime >= FX_FLASH_MS || cg.time < shotTime ) {
+			continue;
+		}
+		if ( i && !weapon2Num ) {
+			continue;
+		}
+		// weapons without a flash model never had a flash: the knife
+		if ( !flashWeapon || !flashWeapon->flashModel ) {
+			continue;
+		}
+
 		flash = {};
-		flash.shadowPlane = parent->shadowPlane;
-		flash.renderfx = parent->renderfx;
+		AxisClear( flash.axis );
+		CG_PositionRotatedEntityOnTag( &flash, flashGun, flashGun->hModel, "tag_flash" );
 
-		if((!(cg.time - cent->muzzleFlashTime > MUZZLE_FLASH_TIME)) && !i){
-
-			flash.hModel = weapon->flashModel;
-
-		} else if(!(cg.time - cent->muzzleFlashTime2 > MUZZLE_FLASH_TIME) && cent->currentState.frame){
-
-			flash.hModel = weapon2->flashModel;
-			i = 2;
-		}
-		if (!flash.hModel) {
-			if(!i)
-				return;
-			else
-				break;
-		}
-
-		angles[YAW] = 0;
-		angles[PITCH] = 0;
-		angles[ROLL] = crandom() * 10;
-		AnglesToAxis( angles, flash.axis );
-
-		if(i == 2){
-			CG_PositionRotatedEntityOnTag( &flash, &gun2, gun2.hModel, "tag_flash");
-		} else {
-			CG_PositionRotatedEntityOnTag( &flash, &gun, gun.hModel, "tag_flash");
-		}
-		trap_R_AddRefEntityToScene( &flash );
-
-		if ( ps || cg.renderingThirdPerson ||
-			cent->currentState.number != cg.predictedPlayerState.clientNum ) {
-
-			if(i == 2){
-				if ( weapon2->flashDlightColor[0] || weapon2->flashDlightColor[1] || weapon2->flashDlightColor[2] ) {
-					trap_R_AddLightToScene( flash.origin, 100 + (rand()&31), weapon2->flashDlightColor[0],
-						weapon2->flashDlightColor[1], weapon2->flashDlightColor[2] );
-				}
-
-			} else {
-				if ( weapon->flashDlightColor[0] || weapon->flashDlightColor[1] || weapon->flashDlightColor[2] ) {
-					trap_R_AddLightToScene( flash.origin, 100 + (rand()&31), weapon->flashDlightColor[0],
-						weapon->flashDlightColor[1], weapon->flashDlightColor[2] );
-				}
-			}
-		}
+		CG_FX_MuzzleFlash( cent, i, i ? weapon2Num : weaponNum, flash.origin, flash.axis,
+			parent->renderfx, ps ? qtrue : qfalse, shotTime );
 	}
 }
 
@@ -2505,6 +2499,7 @@ void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir,
 	localEntity_t	*le;
 	qboolean		alphaFade;
 	qboolean		isSprite;
+	qboolean		isBullet = qfalse;
 	int				duration;
 	int				i;
 
@@ -2527,14 +2522,10 @@ void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir,
 		sfx = cgs.media.knifehit2;
 		break;
 	case WP_DYNAMITE:
-		mod = cgs.media.dishFlashModel;
-		shader = cgs.media.dynamiteExplosionShader;
+		// the explosion itself is drawn by CG_FX_DynamiteExplosion
 		sfx = cgs.media.sfx_rockexp;
 		mark = cgs.media.burnMarkShader;
-		duration = 1000;
-		radius_mrk = radius_exp = 64*2.5 + rand()%30; //old 64
-		light = 150;//300
-		isSprite = qtrue;
+		radius_mrk = 64*2.5 + rand()%30; //old 64
 		break;
 	case WP_MOLOTOV:
 		//mod = cgs.media.dishFlashModel;
@@ -2556,8 +2547,8 @@ void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir,
 	case WP_REM58:
 	case WP_SCHOFIELD:
 	case WP_GATLING:
-		shader = cgs.media.bulletPuffShader;
-		isSprite = qtrue;
+		// the dust is thrown up by CG_FX_BulletImpact
+		isBullet = qtrue;
 
 		if(weapon == WP_GATLING){
 			if(!(rand()%4))
@@ -2643,9 +2634,21 @@ void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir,
 		CG_LaunchImpactParticle( origin, dir, surfaceFlags, shaderNum, weapon, qfalse);
 	}
 
+	if ( isBullet ) {
+		// shotgun pellets come many at a time: less dust for each
+		qboolean	small = ( weapon == WP_REMINGTON_GAUGE || weapon == WP_SAWEDOFF
+			|| weapon == WP_WINCH97 ) ? qtrue : qfalse;
+
+		CG_FX_BulletImpact( origin, dir, surfaceFlags,
+			shaderNum > -1 ? shaderInfo[shaderNum].color : NULL, small );
+	} else if ( weapon == WP_DYNAMITE ) {
+		CG_FX_DynamiteExplosion( origin, dir );
+	}
+
 	// break the bottle
 	if(weapon == WP_MOLOTOV){
 		CG_BottleBreak(origin, dir, fire, bottledirs);
+		CG_FX_MolotovBurst( origin, dir, fire );
 	}
 }
 
@@ -2725,6 +2728,11 @@ cg_shotgunfire:
 
 			shaderNum = CG_Trace_New( &tr, tr.endpos, NULL, NULL, end, tr.entityNum, MASK_SHOT );
 		}
+	}
+
+	// a thin tracer for each pellet, on its way to the first thing it hits
+	if ( !shootcount && cg_tracerChance.value > 0 ) {
+		CG_FX_Tracer( start, tr.endpos, skipNum, 1.2f );
 	}
 
 	sourceContentType = trap_CM_PointContents( tr_start, 0 );
@@ -2967,23 +2975,7 @@ CG_ShotgunFire
 ==============
 */
 void CG_ShotgunFire( entityState_t *es ) {
-	vec3_t	v;
-	int		contents;
-
-	VectorSubtract( es->origin2, es->pos.trBase, v );
-	VectorNormalize( v );
-	VectorScale( v, 32, v );
-	VectorAdd( es->pos.trBase, v, v );
-	{
-		vec3_t			up;
-
-		contents = CG_PointContents( es->pos.trBase, 0 );
-		if ( !( contents & CONTENTS_WATER ) && (cg.snap->ps.clientNum != es->otherEntityNum ||
-			cg.renderingThirdPerson || !cg_gunsmoke.integer)) {
-			VectorSet( up, 0, 0, 8 );
-			CG_SmokePuff( v, up, 32, 1, 1, 1, 0.33f, 900, cg.time, 0, LEF_PUFF_DONT_SCALE, cgs.media.shotgunSmokePuffShader );
-		}
-	}
+	// the smoke of the shot comes with the muzzle flash (CG_FX_MuzzleFlash)
 	CG_ShotgunPattern( es->pos.trBase, es->origin2, es->otherEntityNum, es );
 }
 
@@ -2994,87 +2986,6 @@ BULLETS
 
 ============================================================================
 */
-
-
-/*
-===============
-CG_Tracer
-===============
-*/
-void CG_Tracer( vec3_t source, vec3_t dest ) {
-	vec3_t		forward, right;
-	polyVert_t	verts[4];
-	vec3_t		line;
-	float		len, begin, end;
-	vec3_t		start, finish;
-	vec3_t		midpoint;
-
-	// tracer
-	VectorSubtract( dest, source, forward );
-	len = VectorNormalize( forward );
-
-	// start at least a little ways from the muzzle
-	if ( len < 100 ) {
-		return;
-	}
-	begin = 50 + random() * (len - 60);
-	end = begin + cg_tracerLength.value;
-	if ( end > len ) {
-		end = len;
-	}
-	VectorMA( source, begin, forward, start );
-	VectorMA( source, end, forward, finish );
-
-	line[0] = DotProduct( forward, cg.refdef.viewaxis[1] );
-	line[1] = DotProduct( forward, cg.refdef.viewaxis[2] );
-
-	VectorScale( cg.refdef.viewaxis[1], line[1], right );
-	VectorMA( right, -line[0], cg.refdef.viewaxis[2], right );
-	VectorNormalize( right );
-
-	VectorMA( finish, cg_tracerWidth.value, right, verts[0].xyz );
-	verts[0].st[0] = 0;
-	verts[0].st[1] = 1;
-	verts[0].modulate[0] = 255;
-	verts[0].modulate[1] = 255;
-	verts[0].modulate[2] = 255;
-	verts[0].modulate[3] = 255;
-
-	VectorMA( finish, -cg_tracerWidth.value, right, verts[1].xyz );
-	verts[1].st[0] = 1;
-	verts[1].st[1] = 0;
-	verts[1].modulate[0] = 255;
-	verts[1].modulate[1] = 255;
-	verts[1].modulate[2] = 255;
-	verts[1].modulate[3] = 255;
-
-	VectorMA( start, -cg_tracerWidth.value, right, verts[2].xyz );
-	verts[2].st[0] = 1;
-	verts[2].st[1] = 1;
-	verts[2].modulate[0] = 255;
-	verts[2].modulate[1] = 255;
-	verts[2].modulate[2] = 255;
-	verts[2].modulate[3] = 255;
-
-	VectorMA( start, cg_tracerWidth.value, right, verts[3].xyz );
-	verts[3].st[0] = 0;
-	verts[3].st[1] = 0;
-	verts[3].modulate[0] = 255;
-	verts[3].modulate[1] = 255;
-	verts[3].modulate[2] = 255;
-	verts[3].modulate[3] = 255;
-
-	trap_R_AddPolyToScene( cgs.media.tracerShader, 4, verts );
-
-	midpoint[0] = ( start[0] + finish[0] ) * 0.5;
-	midpoint[1] = ( start[1] + finish[1] ) * 0.5;
-	midpoint[2] = ( start[2] + finish[2] ) * 0.5;
-
-	// add the tracer sound
-	if ( random()*2 < cg_tracerChance.value )
-		trap_S_StartSound( midpoint, ENTITYNUM_WORLD, soundChannel_t::CHAN_AUTO, cgs.media.tracerSound );
-
-}
 
 
 /*
@@ -3155,7 +3066,16 @@ void CG_Bullet( vec3_t end, int sourceEntityNum, vec3_t normal, qboolean flesh, 
 
 			// draw a tracer
 			if ( random() < cg_tracerChance.value ) {
-				CG_Tracer( start, end );
+				CG_FX_Tracer( start, end, sourceEntityNum, 2.4f );
+
+				// and now and then the sound of a bullet passing
+				if ( random() * 2 < cg_tracerChance.value ) {
+					vec3_t	midpoint;
+
+					VectorAdd( start, end, midpoint );
+					VectorScale( midpoint, 0.5f, midpoint );
+					trap_S_StartSound( midpoint, ENTITYNUM_WORLD, soundChannel_t::CHAN_AUTO, cgs.media.tracerSound );
+				}
 			}
 		}
 	}

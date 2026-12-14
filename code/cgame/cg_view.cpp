@@ -1044,6 +1044,11 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 
 	CG_AddViewWeapon( &cg.predictedPlayerState );
 
+	// after the entities and the view weapon: both start effects
+	if ( !cg.hyperspace ) {
+		CG_FX_AddToScene();
+	}
+
 	// add buffered sounds
 	CG_PlayBufferedSounds();
 

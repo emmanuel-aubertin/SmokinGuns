@@ -56,6 +56,9 @@ using namespace CGAME_NS;
 #define	ZOOM_TIME			150
 #define	ITEM_BLOB_TIME		200
 #define	MUZZLE_FLASH_TIME	20
+// how long the new muzzle flash stays on screen (cg_fx.cpp). At 20 ms the
+// old flash model showed for one frame at 60 frames a second, or for none
+#define	FX_FLASH_MS			60
 #define	SINK_TIME			1000		// time for fragments to sink into ground before going away
 #define	ATTACKER_HEAD_TIME	10000
 #define	REWARD_TIME			3000
@@ -215,6 +218,7 @@ typedef struct centity_s {
 
 	int				muzzleFlashTime;	// move to playerEntity?
 	int				muzzleFlashTime2;	// 2nd weapon
+	int				fxBurstTime[2];		// the shot whose smoke and sparks were already thrown out (cg_fx.cpp)
 	int				previousEvent;
 	int				teleportFlag;
 
@@ -1812,6 +1816,25 @@ void	CG_ImpactMark( qhandle_t markShader,
 // cg_localents.c
 //
 void	CG_InitLocalEntities( void );
+
+//
+// cg_fx.cpp
+//
+void	CG_FX_Init( void );
+void	CG_FX_Clear( void );
+void	CG_FX_AddToScene( void );
+void	CG_FX_MuzzleFlash( centity_t *cent, int hand, int weapon, const vec3_t origin,
+			vec3_t axis[3], int renderfx, qboolean firstPerson, int shotTime );
+void	CG_FX_SetViewMuzzle( int hand, const vec3_t origin );
+void	CG_FX_Tracer( const vec3_t source, const vec3_t dest, int sourceEntityNum, float width );
+void	CG_FX_BulletImpact( const vec3_t origin, const vec3_t normal, int surfaceFlags,
+			const float *tint, qboolean small );
+void	CG_FX_DynamiteExplosion( const vec3_t origin, const vec3_t surfaceDir );
+void	CG_FX_MolotovBurst( const vec3_t origin, const vec3_t surfaceDir, qboolean fire );
+void	CG_FX_FireDrop( const vec3_t origin, int seed );
+void	CG_FX_FirePool( const vec3_t origin, float radius, float strength, int seed );
+void	CG_FX_Test_f( void );
+
 localEntity_t	*CG_AllocLocalEntity( void );
 void	CG_AddLocalEntities( void );
 void	CG_CreateFire(vec3_t origin, vec3_t normal);

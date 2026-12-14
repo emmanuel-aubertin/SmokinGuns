@@ -646,7 +646,7 @@ static cvarTable_t		cvarTable[] = {
 	{ &cg_noPlayerAnims, "cg_noplayeranims", "0", CVAR_CHEAT },
 	{ &cg_showmiss, "cg_showmiss", "0", 0 },
 	{ &cg_footsteps, "cg_footsteps", "1", CVAR_CHEAT },
-	{ &cg_tracerChance, "cg_tracerchance", "0.8", CVAR_CHEAT },
+	{ &cg_tracerChance, "cg_tracerchance", "1", CVAR_CHEAT },
 	{ &cg_tracerWidth, "cg_tracerwidth", "7", CVAR_CHEAT },
 	{ &cg_tracerLength, "cg_tracerlength", "500", CVAR_CHEAT },
 	{ &cg_thirdPersonRange, "cg_thirdPersonRange", "40", CVAR_CHEAT },
@@ -1382,6 +1382,9 @@ static void CG_RegisterGraphics( void ) {
 
 	// smoke effects
 	cgs.media.pistol_smoke = trap_R_RegisterShaderNoMip("wqfx/pistol_smoke.tga");
+
+	// the new weapon effects; this replaces pistol_smoke
+	CG_FX_Init();
 	cgs.media.ent_smoke = trap_R_RegisterShaderNoMip("wqfx/smoke.tga");
 
 	// additional weapon icons

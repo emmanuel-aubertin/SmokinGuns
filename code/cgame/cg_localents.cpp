@@ -61,6 +61,7 @@ void	CG_InitLocalEntities( void ) {
 
 	for (auto& e : cg_localEntities)
 		e = {};
+	CG_FX_Clear();
 	cg_activeLocalEntities.next = &cg_activeLocalEntities;
 	cg_activeLocalEntities.prev = &cg_activeLocalEntities;
 	cg_freeLocalEntities = cg_localEntities;
@@ -415,46 +416,25 @@ void CG_AddFragment( localEntity_t *le ) {
 	// make it burning on the floor
 	if((le->leFlags & LEF_WHISKEY) && (le->leFlags & LEF_FIRE) &&
 		le->lightColor[0] == 2){
-		refEntity_t		fire{};
-		//vec3_t			origin;
+		float	strength = 1.0f;
 
-		fire.reType = refEntityType_t::RT_SPRITE;
-		fire.customShader = cgs.media.wqfx_fire;
-		fire.rotation = le->refEntity.rotation;
-		fire.radius = le->refEntity.radius;
-		fire.renderfx = 0;
-		fire.shaderTime = le->startTime / 1000.0f;
-
-		AnglesToAxis( vec3_origin, fire.axis );
-		VectorCopy(le->refEntity.origin, fire.origin);
-
-		// get bigger the 1st quarter second
+		// the fire grows in the first quarter second
 		if(le->startTime + 250 > cg.time){
 			float t = (float)(cg.time - le->startTime);
 
-			fire.radius = sqrt(t/250)*le->refEntity.radius;
-			fire.origin[2] -= sqrt((250-t)/250)*5;
+			strength = sqrt(t/250);
 
-		// get smaller in the last 5 seconds
+		// and dies down in the last 5 seconds
 		} else if(le->endTime - cg.time <= 5000){
 			float t = (float)(le->endTime - cg.time);
 
-			fire.radius = sqrt(t/5000)*le->refEntity.radius;
-			fire.origin[2] -= sqrt((5000-t)/5000)*5;
+			strength = sqrt(t/5000);
 		}
-		VectorCopy(fire.origin, fire.oldorigin);
 
-		trap_R_AddRefEntityToScene( &fire );
+		CG_FX_FirePool( le->refEntity.origin, le->refEntity.radius, strength,
+			(int)( le - cg_localEntities ) );
 
-		/*VectorCopy(fire.origin, origin);
-
-		origin[2] += 20;
-		trap_R_AddLightToScene(origin, 20,
-			cg_weapons[WP_MOLOTOV].missileDlightColor[0],
-			cg_weapons[WP_MOLOTOV].missileDlightColor[1],
-			cg_weapons[WP_MOLOTOV].missileDlightColor[2] );*/
-
-		trap_S_AddLoopingSound( ENTITYNUM_NONE, fire.origin, vec3_origin,
+		trap_S_AddLoopingSound( ENTITYNUM_NONE, le->refEntity.origin, vec3_origin,
 				cgs.media.firesound );
 		return;
 	}
@@ -573,22 +553,12 @@ void CG_AddFragment( localEntity_t *le ) {
 
 		// make it burning
 		if (le->leFlags & LEF_FIRE){
-			refEntity_t		fire{};
 			vec3_t			origin;
 
-			fire.reType = refEntityType_t::RT_SPRITE;
-			fire.customShader = cgs.media.wqfx_firedrop;
-			fire.radius = 3;
-			fire.renderfx = 0;
-
-			AnglesToAxis( vec3_origin, fire.axis );
-			VectorCopy(le->refEntity.origin, fire.origin);
-			VectorCopy(fire.origin, fire.oldorigin);
-
-			trap_R_AddRefEntityToScene( &fire );
+			CG_FX_FireDrop( le->refEntity.origin, (int)( le - cg_localEntities ) );
 
 			if(le->lightColor[0] == 1){
-				VectorCopy(fire.origin, origin);
+				VectorCopy(le->refEntity.origin, origin);
 
 				origin[2] += 20;
 				trap_R_AddLightToScene(origin, 50,
