@@ -53,6 +53,24 @@ cmake --build build -j
 the submodule. On Apple Silicon, Dæmon's libraries (SDL3, GLEW, OpenAL,
 Nettle, GMP, Opus, Vorbis…) come from Homebrew.
 
+## Build on Windows
+
+Needs Visual Studio 2022 with "Desktop development with C++" (it includes
+CMake) and Git for Windows. In a "x64 Native Tools Command Prompt":
+
+```bat
+git clone --recursive -b daemon/port https://github.com/emmanuel-aubertin/SmokinGuns.git
+cd SmokinGuns
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64 ^
+      -DBUILD_GAME_NATIVE_DLL=ON -DBUILD_GAME_NACL=OFF
+cmake --build build --config RelWithDebInfo --parallel
+```
+
+The first configure downloads Dæmon's prebuilt libraries (SDL, OpenAL,
+GLEW…) into `daemon/external_deps`. The programs land in `build\RelWithDebInfo\`
+or `build\Release\` depending on the configuration; `run-windows.bat` looks
+in `build\` and `build\Release\`, so build `--config Release` to use it as is.
+
 ## Game data and running
 
 The 1.1 paks are loaded as legacy paks, under Dæmon package names:
@@ -64,8 +82,12 @@ The 1.1 paks are loaded as legacy paks, under Dæmon package names:
     baseq3.pak0_1.1.dpk       = baseq3/pak0.pk3
 ```
 
-Links in `~/Games/SmokinGuns/daemon-pkg/smokinguns/`, then
+- **macOS:** links in `~/Games/SmokinGuns/daemon-pkg/smokinguns/`, then
   `./run-macos.sh` (see the script for `SG_DATA` and `SG_HOME`).
+- **Windows:** copies (renamed as above) in
+  `%USERPROFILE%\Games\SmokinGuns\daemon-pkg\smokinguns\`, then
+  `run-windows.bat`. Settings go to `%APPDATA%\SmokinGuns-Daemon`.
+
 Map packages under work (`sg-maps-dev-<map>.pk3`) go in the same
 `smokinguns` folder; start them with `devmap br_<map>_dev`.
 
