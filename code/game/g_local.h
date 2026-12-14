@@ -302,6 +302,8 @@ typedef struct {
 	qboolean	initialSpawn;		// the first spawn should be at a cool location
 	qboolean	predictItemPickup;	// based on cg_predictItems userinfo
 	qboolean	pmoveFixed;			//
+	int			cvarRangeSeconds;	// seconds played with a userinfo setting out of range, 0 if none is
+	char		cvarRangeName[32];	// that setting
 	char		netname[MAX_NETNAME];
 	int			maxHealth;			// for handicapping
 	int			enterTime;			// level.time the client entered the game
@@ -763,6 +765,14 @@ qboolean CheckKnifeAttack( gentity_t *ent );
 
 //unlagged - g_unlagged.c
 void G_ResetHistory( gentity_t *ent );
+
+//
+// g_cvarrange.cpp
+//
+void G_InitCvarRanges( void );
+void G_CheckClientCvarRanges( gentity_t *ent, const char *userinfo );
+void G_CheckCvarRanges( void );
+void Svcmd_CvarRanges_f( void );
 void G_StoreHistory( gentity_t *ent );
 void G_TimeShiftAllClients( int time, gentity_t *skip );
 void G_UnTimeShiftAllClients( gentity_t *skip );
@@ -968,6 +978,9 @@ extern	vmCvar_t	pmove_msec;
 // some new server-side variables
 extern	vmCvar_t	g_delagHitscan;
 extern	vmCvar_t	g_delagMaxTime;
+extern	vmCvar_t	g_cvarRanges;
+extern	vmCvar_t	g_cvarRangeFile;
+extern	vmCvar_t	g_cvarRangeKick;
 extern	vmCvar_t	g_truePing;
 // this is for convenience - using "sv_fps.integer" is nice :)
 extern	vmCvar_t	sv_fps;

@@ -938,6 +938,9 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 
 	cg.demoPlayback = demoPlayback;
 
+	// keep the settings the server limits in range
+	CG_CheckCvarRanges();
+
 	// update cvars
 	//CG_UpdateCvars();
 

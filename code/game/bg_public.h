@@ -182,6 +182,7 @@ by Spoon
 #define	CS_ITEMS				27		// string of 0's and 1's that tell which items are present
 
 #define	CS_MAPCYCLES			29		// for the map cycle vote menu
+#define	CS_CVARRANGES			30		// "cvar min max ..." the server allows for client settings
 
 #define	CS_MODELS				32
 #define	CS_SOUNDS				(CS_MODELS+MAX_MODELS)
@@ -1315,6 +1316,12 @@ void BG_EntityStateToDirs(entityState_t *es, vec3_t bottledirs[ALC_COUNT]);
 
 qboolean CheckPistols(playerState_t *ps, int *weapon);
 int BG_MapPrefix(char *map, int gametype);
+
+// the ranges a server allows for client settings (CS_CVARRANGES)
+#define MAX_CVAR_RANGES			48
+#define MAX_CVAR_RANGE_NAME		32
+const char *BG_CvarRangeNumber( float value );
+qboolean BG_CvarRangeNameIsValid( const char *name );
 
 extern vec3_t	playerMins;
 extern vec3_t	playerMaxs;

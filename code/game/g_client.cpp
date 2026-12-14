@@ -1100,6 +1100,8 @@ void ClientUserinfoChanged( int clientNum ) {
 	}
 
 	// see if the player wants to debug the backward reconciliation
+	G_CheckClientCvarRanges( ent, userinfo );
+
 	s = Info_ValueForKey( userinfo, "cg_debugDelag" );
 	if ( !atoi( s ) || !g_cheats.integer ) {
 		client->pers.debugDelag = qfalse;

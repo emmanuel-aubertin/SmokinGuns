@@ -168,6 +168,7 @@ if (BUILD_SGAME)
         code/game/g_team.h
         code/game/g_trigger.cpp
         code/game/g_unlagged.cpp
+        code/game/g_cvarrange.cpp
         code/game/g_utils.cpp
         code/game/g_weapon.cpp
         code/game/inv.h
@@ -211,6 +212,7 @@ if (BUILD_CGAME)
         code/cgame/cg_sg_utils.cpp
         code/cgame/cg_snapshot.cpp
         code/cgame/cg_unlagged.cpp
+        code/cgame/cg_cvarrange.cpp
         code/cgame/cg_ui_shared.cpp
         code/cgame/cg_view.cpp
         code/cgame/cg_hud.cpp

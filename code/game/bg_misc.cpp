@@ -2899,6 +2899,99 @@ void BG_PlayerStateToEntityStateExtraPolate( playerState_t *ps, entityState_t *s
 }
 
 /*
+============
+BG_CvarRangeNumber
+
+Shortest text for a bound of a cvar range, with up to three decimals:
+"90", "1.5", "-0.25".
+
+Same code as the ioquake3 branch, where it has to avoid printf float
+formats and casts that round in the QVM.
+============
+*/
+const char *BG_CvarRangeNumber( float value ) {
+	static char	text[4][32];
+	static int	index;
+	char		*s;
+	qboolean	negative;
+	float		scaled;
+	int			whole, thousandths;
+
+	s = text[index & 3];
+	index++;
+
+	negative = ( value < 0 );
+	if ( negative ) {
+		value = -value;
+	}
+	if ( value > 1000000 ) {
+		value = 1000000;
+	}
+
+	// floor
+	whole = (int)value;
+	if ( whole > value ) {
+		whole--;
+	}
+
+	// the fraction to the nearest thousandth
+	scaled = ( value - whole ) * 1000;
+	thousandths = (int)scaled;
+	if ( thousandths > scaled ) {
+		thousandths--;
+	}
+	if ( scaled - thousandths >= 0.5f ) {
+		thousandths++;
+	}
+	if ( thousandths >= 1000 ) {
+		whole++;
+		thousandths = 0;
+	}
+
+	if ( !whole && !thousandths ) {
+		negative = qfalse;
+	}
+
+	if ( !thousandths ) {
+		Com_sprintf( s, sizeof( text[0] ), "%s%i", negative ? "-" : "", whole );
+	} else if ( thousandths % 100 == 0 ) {
+		Com_sprintf( s, sizeof( text[0] ), "%s%i.%i", negative ? "-" : "", whole, thousandths / 100 );
+	} else if ( thousandths % 10 == 0 ) {
+		Com_sprintf( s, sizeof( text[0] ), "%s%i.%i%i", negative ? "-" : "", whole,
+			thousandths / 100, thousandths / 10 % 10 );
+	} else {
+		Com_sprintf( s, sizeof( text[0] ), "%s%i.%i%i%i", negative ? "-" : "", whole,
+			thousandths / 100, thousandths / 10 % 10, thousandths % 10 );
+	}
+	return s;
+}
+
+/*
+============
+BG_CvarRangeNameIsValid
+
+A name of a cvar range goes into a space separated configstring, into
+the console and into trap_Cvar_Set, so only plain cvar names pass
+============
+*/
+qboolean BG_CvarRangeNameIsValid( const char *name ) {
+	int		i;
+
+	if ( !name[0] ) {
+		return qfalse;
+	}
+	for ( i = 0; name[i]; i++ ) {
+		if ( i >= MAX_CVAR_RANGE_NAME - 1 ) {
+			return qfalse;
+		}
+		if ( !Str::cisalnum( name[i] ) && name[i] != '_' && name[i] != '.' ) {
+			return qfalse;
+		}
+	}
+	return qtrue;
+}
+
+/*
 ==========================
 BG_AnimLength
 by Spoon

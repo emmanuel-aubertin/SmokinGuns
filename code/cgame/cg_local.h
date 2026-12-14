@@ -1575,6 +1575,13 @@ extern	int				sa_engine_inuse;
 void CG_PredictWeaponEffects( centity_t *cent );
 void CG_AddBoundingBox( centity_t *cent );
 qboolean CG_Cvar_ClampInt( const char *name, vmCvar_t *vmCvar, int min, int max );
+
+//
+// cg_cvarrange.cpp
+//
+void CG_ParseCvarRanges( void );
+void CG_CheckCvarRanges( void );
+qboolean CG_CvarRangeLimits( const char *name, float *min, float *max );
 //unlagged - cg_unlagged.c
 
 //

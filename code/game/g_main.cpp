@@ -170,6 +170,9 @@ vmCvar_t	g_delagHitscan;
 vmCvar_t	g_delagMaxTime;
 vmCvar_t	g_truePing;
 vmCvar_t	sv_fps;
+vmCvar_t	g_cvarRanges;
+vmCvar_t	g_cvarRangeFile;
+vmCvar_t	g_cvarRangeKick;
 //unlagged - server options
 
 vmCvar_t	g_redteam;
@@ -292,6 +295,12 @@ static cvarTable_t		gameCvarTable[] = {
 	{ &g_truePing, "g_truePing", "1", CVAR_ARCHIVE, 0, qtrue },
 	// it's CVAR_SYSTEMINFO so the client's sv_fps will be automagically set to its value
 	{ &sv_fps, "sv_fps", "20", CVAR_ARCHIVE, 0, qfalse },
+	// 0: clients may use any setting, 1: the ranges of g_cvarrange.cpp apply
+	{ &g_cvarRanges, "g_cvarRanges", "1", CVAR_ARCHIVE, 0, qfalse },
+	// entries that replace or remove the built-in ones, in <homepath>/game/
+	{ &g_cvarRangeFile, "g_cvarRangeFile", "cvarranges.cfg", CVAR_ARCHIVE, 0, qfalse },
+	// drop a client whose userinfo stays out of range
+	{ &g_cvarRangeKick, "g_cvarRangeKick", "1", CVAR_ARCHIVE, 0, qfalse },
 //unlagged - server options
 		//Spoon
 	{ &g_roundtime, "g_roundtime", "4", CVAR_ARCHIVE|CVAR_SERVERINFO, 0, qtrue },
@@ -739,6 +748,9 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	level.maxclients = g_maxclients.integer;
 	memset( g_clients, 0, MAX_CLIENTS * sizeof(g_clients[0]) );
 	level.clients = g_clients;
+
+	// the settings clients must keep in range
+	G_InitCvarRanges();
 
 	// set client fields on player ents
 	for ( i=0 ; i<level.maxclients ; i++ ) {
@@ -3796,6 +3808,9 @@ void G_RunFrame( int levelTime ) {
 			ClientEndFrame( ent );
 		}
 	}
+
+	// drop the clients that keep a setting out of the server's range
+	G_CheckCvarRanges();
 
 	// see if the round is finished
 	CheckRound();

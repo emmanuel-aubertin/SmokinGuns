@@ -1082,6 +1082,11 @@ bool	ConsoleCommand( void ) {
 		return qtrue;
 	}
 
+	if ( Q_stricmp (cmd, "cvarranges") == 0 ) {
+		Svcmd_CvarRanges_f();
+		return qtrue;
+	}
+
 	// Joe Kari: give some money to a client
 	if ( Q_stricmp (cmd, "givemoney") == 0 ) {
 		Svcmd_GiveMoney_f();
@@ -1160,6 +1165,7 @@ void G_RegisterCommands()
 	trap_AddCommand("poplog");
 	trap_AddCommand("mute");
 	trap_AddCommand("unmute");
+	trap_AddCommand("cvarranges");
 	trap_AddCommand("givemoney");
 	trap_AddCommand("giveitem");
 	trap_AddCommand("forceteamnum");
