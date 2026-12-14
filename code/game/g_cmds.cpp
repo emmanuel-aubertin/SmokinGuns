@@ -1486,11 +1486,33 @@ static Cvar::Cvar<std::string> g_disabledVotes("g_disabledVotes", "disabled vote
 
 /*
 ==================
+G_VoteTextIsSafe
+
+A vote that passes is run on the server console. Text taken from the
+caller must not hold anything the console reads as a command separator,
+a quote or an escape, or the caller could add commands of their own.
+==================
+*/
+static qboolean G_VoteTextIsSafe( const char *text ) {
+	for ( ; *text; text++ ) {
+		switch ( *text ) {
+			case '\n':
+			case '\r':
+			case ';':
+			case '"':
+			case '\\':
+				return qfalse;
+		}
+	}
+	return qtrue;
+}
+
+/*
+==================
 Cmd_CallVote_f
 ==================
 */
 void Cmd_CallVote_f( gentity_t *ent ) {
-	char*	c;
 	int	i;
 	char	arg1[MAX_STRING_TOKENS];
 	char	arg2[MAX_STRING_TOKENS];
@@ -1558,16 +1580,12 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 		}
 	}
 
-	// check for command separators in arg2
-	for( c = arg2; *c; ++c) {
-		switch(*c) {
-			case '\n':
-			case '\r':
-			case ';':
-				trap_SendServerCommand( ent-g_entities, va("print \"Invalid vote string argument: %s\n\"",arg2) );
-				return;
-			break;
-		}
+	// check every argument, not just the second: some votes (the kicknum
+	// reason) put the arguments after it into the vote string too
+	if ( !G_VoteTextIsSafe( ConcatArgs( 1 ) ) ) {
+		trap_SendServerCommand( ent-g_entities, "print \"Invalid vote string: semicolons, quotes and backslashes are not allowed.\n\"" );
+		G_LogPrintf( "Invalid callvote: %s: unsafe vote string\n", ent->client->pers.netname );
+		return;
 	}
 
 	// Validate argument, it can be an integer
@@ -1680,9 +1698,16 @@ void Cmd_CallVote_f( gentity_t *ent ) {
 		Com_sprintf( level.voteString, sizeof( level.voteString ), "kicknum %i \"Kicked by vote.\"", clientnum );
 		Com_sprintf( level.voteDisplayString, sizeof( level.voteString ), "kick \"%s\"", arg_str );
 	} else if ( !Q_stricmp( arg1, "kicknum" ) ) {
+		// the client number was checked above to be a plain integer; the
+		// reason goes in quotes so it stays one argument of kicknum
 		arg_str = ConcatArgs(3) ;
-		Com_sprintf( level.voteString, sizeof( level.voteString ), "kicknum %s %s", arg2, arg_str );
-		Com_sprintf( level.voteDisplayString, sizeof( level.voteString ), "kicknum %s %s", arg2 , arg_str );
+		clientnum = atoi( arg2 );
+		if ( arg_str[0] ) {
+			Com_sprintf( level.voteString, sizeof( level.voteString ), "kicknum %i \"%s\"", clientnum, arg_str );
+		} else {
+			Com_sprintf( level.voteString, sizeof( level.voteString ), "kicknum %i", clientnum );
+		}
+		Com_sprintf( level.voteDisplayString, sizeof( level.voteDisplayString ), "kicknum %i %s", clientnum, arg_str );
 	} else if ( !Q_stricmp( arg1, "mute" ) ) {
 		arg_str = ConcatArgs(2) ;
 		clientnum = ClientNumberFromCleanName( arg_str );
