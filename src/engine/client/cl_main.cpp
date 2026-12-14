@@ -2275,7 +2275,8 @@ CL_Init
 ====================
 */
 static Cvar::Cvar<int> cvar_snaps(
-	"snaps", "snapshots per second that the client wants from the server", Cvar::USERINFO, 40);
+	// Smokin' Guns: 60, the default sv_fps (upstream: 40)
+	"snaps", "snapshots per second that the client wants from the server", Cvar::USERINFO, 60);
 static Cvar::Cvar<std::string> cvar_password(
 	"password", "client's password to get into the server", Cvar::USERINFO, "");
 static Cvar::Cvar<std::string> cvar_name(

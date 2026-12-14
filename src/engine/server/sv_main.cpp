@@ -56,7 +56,8 @@ GameVM         gvm; // game virtual machine
 // timescale 5, the number of gamelogic frames per wall second will be 200.
 // For the dedicated server this also controls the engine frame rate. The engine framerate
 // is based on real time, disregarding timescale.
-Cvar::Range<Cvar::Cvar<int>> sv_fps("sv_fps", "sgame and dedicated server frame rate", Cvar::NONE, 40, 1, 1000);
+// Smokin' Guns: 60 (upstream: 40).
+Cvar::Range<Cvar::Cvar<int>> sv_fps("sv_fps", "sgame and dedicated server frame rate", Cvar::NONE, 60, 1, 1000);
 
 Cvar::Cvar<int> sv_timeout("sv_timeout", "seconds without connectivity after which to drop a client", Cvar::NONE, 240);
 Cvar::Cvar<int> sv_zombietime("sv_zombietime", "seconds without messages after which to recycle client slot", Cvar::NONE, 2);
