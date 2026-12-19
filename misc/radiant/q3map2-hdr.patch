@@ -1,0 +1,320 @@
+diff --git a/tools/quake3/q3map2/help.cpp b/tools/quake3/q3map2/help.cpp
+index 9cbdf7a..2e97cb6 100644
+--- a/tools/quake3/q3map2/help.cpp
++++ b/tools/quake3/q3map2/help.cpp
+@@ -205,6 +205,7 @@ static void HelpLight()
+ 		{ "-extradist <F>", "Extra distance for lights in map units" },
+ 		{ "-extravisnudge", "Broken feature to nudge the luxel origin to a better vis cluster" },
+ 		{ "-fastbounce", "Use `-fast` style lighting for radiosity" },
++		{ "-hdr", "Write an unclamped Radiance `.hdr` copy of each external lightmap next to its `.tga` (linear values, 1 is the brightest value of the `.tga`); needs external lightmaps" },
+ 		{ "-faster", "Use a faster falloff curve for lighting; also implies `-fast`" },
+ 		{ "-fastgrid", "Use `-fast` style lighting for the light grid" },
+ 		{ "-fast", "Ignore tiny light contributions" },
+diff --git a/tools/quake3/q3map2/light.cpp b/tools/quake3/q3map2/light.cpp
+index cffe36c..039476c 100644
+--- a/tools/quake3/q3map2/light.cpp
++++ b/tools/quake3/q3map2/light.cpp
+@@ -2523,6 +2523,10 @@ int LightMain( Args& args ){
+ 			externalLightmaps = true;
+ 			Sys_Printf( "Storing all lightmaps externally\n" );
+ 		}
++		while ( args.takeArg( "-hdr" ) ) {
++			hdrLightmaps = true;
++			Sys_Printf( "Writing an unclamped .hdr copy of each external lightmap\n" );
++		}
+ 
+ 		bool extlmhack = false;
+ 		while ( args.takeArg( "-lightmapsize" )
+diff --git a/tools/quake3/q3map2/light_ydnar.cpp b/tools/quake3/q3map2/light_ydnar.cpp
+index 20d22f1..eab7efc 100644
+--- a/tools/quake3/q3map2/light_ydnar.cpp
++++ b/tools/quake3/q3map2/light_ydnar.cpp
+@@ -59,7 +59,7 @@ static void color_saturate( Vector3& color, float saturation ){
+ 	lightmapExposure is something special here, doing clamp/bump, god knows what's proper order for it
+ 	lmscale, lightmapCompensate are applied last, since they try to emulate engine effects (bitshift, clamp)
+ */
+-Vector3b ColorToBytes( const Vector3& color, float scale/* = 1*/, float lmscale/* = 1*/ ){
++static Vector3 ColorToUnclampedBytes( const Vector3& color, float scale, float lmscale ){
+ 	/* user inputs are not range checked, sanitize here... */
+ 	if ( scale <= 0 ) scale = 1;
+ 	if ( lmscale <= 0 ) lmscale = 1;
+@@ -102,6 +102,12 @@ Vector3b ColorToBytes( const Vector3& color, float scale/* = 1*/, float lmscale/
+ 	/* compensate for ingame overbrighting/bitshifting */
+ 	sample *= ( lmscale / lightmapCompensate );
+ 
++	return sample;
++}
++
++Vector3b ColorToBytes( const Vector3& color, float scale/* = 1*/, float lmscale/* = 1*/ ){
++	Vector3 sample = ColorToUnclampedBytes( color, scale, lmscale );
++
+ 	/* clamp with color normalization */
+ 	if ( const float max = vector3_max_component( sample ); max > maxLight )
+ 		sample *= ( maxLight / max );
+@@ -117,6 +123,14 @@ Vector3b ColorToBytes( const Vector3& color, float scale/* = 1*/, float lmscale/
+ 	return sample;
+ }
+ 
++/*
++   ColorToFloats()
++   the color ColorToBytes() makes, before it is clamped: linear, and 1 is the brightest value a byte holds
++ */
++Vector3 ColorToFloats( const Vector3& color, float scale/* = 1*/, float lmscale/* = 1*/ ){
++	return ColorToUnclampedBytes( color, scale, lmscale ) * ( 1.0f / 255.0f );
++}
++
+ 
+ 
+ /* -------------------------------------------------------------------------------
+diff --git a/tools/quake3/q3map2/lightmaps_ydnar.cpp b/tools/quake3/q3map2/lightmaps_ydnar.cpp
+index 1342892..6b1e650 100644
+--- a/tools/quake3/q3map2/lightmaps_ydnar.cpp
++++ b/tools/quake3/q3map2/lightmaps_ydnar.cpp
+@@ -103,6 +103,48 @@ static void WriteTGA24( char *filename, byte *data, int width, int height, bool
+ 
+ 
+ 
++/*
++   WriteHDR()
++   writes a Radiance RGBE picture, flat scanlines
++   the first row of data is the top one, which is what WriteTGA24() does when told to flip
++ */
++
++static void WriteHDR( const char *filename, const Vector3 *data, int width, int height ){
++	FILE *file = SafeOpenWrite( filename );
++	fprintf( file, "#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y %d +X %d\n", height, width );
++
++	std::vector<byte> row( width * 4 );
++	for ( int y = 0; y < height; ++y )
++	{
++		const Vector3 *in = data + y * width;
++		for ( int x = 0; x < width; ++x )
++		{
++			byte *out = &row[ x * 4 ];
++			const Vector3& c = in[ x ];
++			const float max = vector3_max_component( c );
++			if ( !( max > 1e-32f ) ) { /* black, negative or NaN */
++				out[ 0 ] = out[ 1 ] = out[ 2 ] = out[ 3 ] = 0;
++				continue;
++			}
++			int e;
++			float scale = std::frexp( max, &e ) * 256.0f / max;
++			/* rounding the largest component must not reach 256 */
++			if ( max * scale + 0.5f >= 256.0f ) {
++				scale *= 0.5f;
++				++e;
++			}
++			for ( int i = 0; i < 3; ++i )
++				out[ i ] = std::clamp( int( c[ i ] * scale + 0.5f ), 0, 255 );
++			out[ 3 ] = std::clamp( e + 128, 0, 255 );
++		}
++		fwrite( row.data(), 1, row.size(), file );
++	}
++
++	fclose( file );
++}
++
++
++
+ /*
+    ExportLightmaps()
+    exports the lightmaps as a list of numbered tga images
+@@ -1770,6 +1812,10 @@ static void SetupOutLightmap( rawLightmap_t *lm, outLightmap_t *olm ){
+ 	if ( deluxemap ) {
+ 		olm->bspDirBytes = safe_calloc( olm->customWidth * olm->customHeight * sizeof( *olm->bspDirBytes ) );
+ 	}
++	olm->bspLightFloats = nullptr;
++	if ( hdrLightmaps ) {
++		olm->bspLightFloats = safe_calloc( olm->customWidth * olm->customHeight * sizeof( *olm->bspLightFloats ) );
++	}
+ }
+ 
+ 
+@@ -2071,6 +2117,9 @@ static void FindOutLightmaps( rawLightmap_t *lm, bool fastAllocate ){
+ 
+ 				/* store color */
+ 				olm->bspLightBytes[ oy * olm->customWidth + ox] = ColorToBytes( color, 1, lm->brightness );
++				if ( hdrLightmaps ) {
++					olm->bspLightFloats[ oy * olm->customWidth + ox ] = ColorToFloats( color, 1, lm->brightness );
++				}
+ 
+ 				/* store direction */
+ 				if ( deluxemap ) {
+@@ -2141,13 +2190,18 @@ static void FillOutLightmap( outLightmap_t *olm ){
+ 	byte *lightBitsNew = nullptr;
+ 	Vector3b *lightBytesNew = nullptr;
+ 	Vector3b *dirBytesNew = nullptr;
++	Vector3 *lightFloatsNew = nullptr;
+ 	const size_t size = olm->customWidth * olm->customHeight * sizeof( Vector3b );
++	const size_t floatSize = olm->customWidth * olm->customHeight * sizeof( Vector3 );
+ 
+ 	lightBitsNew = safe_malloc( ( olm->customWidth * olm->customHeight + 8 ) / 8 );
+ 	lightBytesNew = safe_malloc( size );
+ 	if ( deluxemap ) {
+ 		dirBytesNew = safe_malloc( size );
+ 	}
++	if ( hdrLightmaps ) {
++		lightFloatsNew = safe_malloc( floatSize );
++	}
+ 
+ 	/*
+ 	   memset( olm->lightBits, 0, ( olm->customWidth * olm->customHeight + 8 ) / 8 );
+@@ -2163,6 +2217,9 @@ static void FillOutLightmap( outLightmap_t *olm ){
+ 	if ( deluxemap ) {
+ 		memcpy( dirBytesNew, olm->bspDirBytes, size );
+ 	}
++	if ( hdrLightmaps ) {
++		memcpy( lightFloatsNew, olm->bspLightFloats, floatSize );
++	}
+ 
+ 	for (;; )
+ 	{
+@@ -2176,13 +2233,16 @@ static void FillOutLightmap( outLightmap_t *olm ){
+ 					continue;
+ 				}
+ 				cnt = 0;
+-				Vector3 dir_sum( 0 ), light_sum( 0 );
++				Vector3 dir_sum( 0 ), light_sum( 0 ), float_sum( 0 );
+ 
+ 				/* try all four neighbors */
+ 				ofs = ( ( y + olm->customHeight - 1 ) % olm->customHeight ) * olm->customWidth + x;
+ 				if ( bit_is_enabled( olm->lightBits, ofs ) ) { /* already filled */
+ 					++cnt;
+ 					light_sum += olm->bspLightBytes[ofs];
++					if ( hdrLightmaps ) {
++						float_sum += olm->bspLightFloats[ofs];
++					}
+ 					if ( deluxemap ) {
+ 						dir_sum += olm->bspDirBytes[ofs];
+ 					}
+@@ -2192,6 +2252,9 @@ static void FillOutLightmap( outLightmap_t *olm ){
+ 				if ( bit_is_enabled( olm->lightBits, ofs ) ) { /* already filled */
+ 					++cnt;
+ 					light_sum += olm->bspLightBytes[ofs];
++					if ( hdrLightmaps ) {
++						float_sum += olm->bspLightFloats[ofs];
++					}
+ 					if ( deluxemap ) {
+ 						dir_sum += olm->bspDirBytes[ofs];
+ 					}
+@@ -2201,6 +2264,9 @@ static void FillOutLightmap( outLightmap_t *olm ){
+ 				if ( bit_is_enabled( olm->lightBits, ofs ) ) { /* already filled */
+ 					++cnt;
+ 					light_sum += olm->bspLightBytes[ofs];
++					if ( hdrLightmaps ) {
++						float_sum += olm->bspLightFloats[ofs];
++					}
+ 					if ( deluxemap ) {
+ 						dir_sum += olm->bspDirBytes[ofs];
+ 					}
+@@ -2210,6 +2276,9 @@ static void FillOutLightmap( outLightmap_t *olm ){
+ 				if ( bit_is_enabled( olm->lightBits, ofs ) ) { /* already filled */
+ 					++cnt;
+ 					light_sum += olm->bspLightBytes[ofs];
++					if ( hdrLightmaps ) {
++						float_sum += olm->bspLightFloats[ofs];
++					}
+ 					if ( deluxemap ) {
+ 						dir_sum += olm->bspDirBytes[ofs];
+ 					}
+@@ -2220,6 +2289,9 @@ static void FillOutLightmap( outLightmap_t *olm ){
+ 					ofs = y * olm->customWidth + x;
+ 					bit_enable( lightBitsNew, ofs );
+ 					lightBytesNew[ofs] = light_sum * ( 1.0 / cnt );
++					if ( hdrLightmaps ) {
++						lightFloatsNew[ofs] = float_sum * ( 1.0 / cnt );
++					}
+ 					if ( deluxemap ) {
+ 						dirBytesNew[ofs] = dir_sum * ( 1.0 / cnt );
+ 					}
+@@ -2236,10 +2308,14 @@ static void FillOutLightmap( outLightmap_t *olm ){
+ 		if ( deluxemap ) {
+ 			memcpy( olm->bspDirBytes, dirBytesNew, size );
+ 		}
++		if ( hdrLightmaps ) {
++			memcpy( olm->bspLightFloats, lightFloatsNew, floatSize );
++		}
+ 	}
+ 
+ 	free( lightBitsNew );
+ 	free( lightBytesNew );
++	free( lightFloatsNew );
+ 	if ( deluxemap ) {
+ 		free( dirBytesNew );
+ 	}
+@@ -2833,6 +2909,7 @@ void StoreSurfaceLightmaps( bool fastAllocate, bool storeForReal ){
+ 			{
+ 				free( outLightmaps[ i ].lightBits );
+ 				free( outLightmaps[ i ].bspLightBytes );
++				free( outLightmaps[ i ].bspLightFloats );
+ 			}
+ 			free( outLightmaps );
+ 			outLightmaps = nullptr;
+@@ -2910,6 +2987,9 @@ void StoreSurfaceLightmaps( bool fastAllocate, bool storeForReal ){
+ 				for ( x = 0; x < olm->customHeight * olm->customWidth; ++x ){
+ 					if ( !bit_is_enabled( olm->lightBits, x ) ) { /* not filled */
+ 						olm->bspLightBytes[x] = { 255, 0, 255 };
++						if ( hdrLightmaps ) {
++							olm->bspLightFloats[x] = { 1, 0, 1 };
++						}
+ 					}
+ 				}
+ 			}
+@@ -2939,6 +3019,13 @@ void StoreSurfaceLightmaps( bool fastAllocate, bool storeForReal ){
+ 				sprintf( filename, "%s/" EXTERNAL_LIGHTMAP, dirname, numExtLightmaps );
+ 				Sys_FPrintf( SYS_VRB, "\nwriting %s", filename );
+ 				WriteTGA24( filename, olm->bspLightBytes->data(), olm->customWidth, olm->customHeight, true );
++
++				/* write the same lightmap unclamped, next to it under the same number */
++				if ( hdrLightmaps ) {
++					sprintf( filename, "%s/" EXTERNAL_HDR_LIGHTMAP, dirname, numExtLightmaps );
++					Sys_FPrintf( SYS_VRB, "\nwriting %s", filename );
++					WriteHDR( filename, olm->bspLightFloats, olm->customWidth, olm->customHeight );
++				}
+ 				numExtLightmaps++;
+ 
+ 				/* write deluxemap */
+diff --git a/tools/quake3/q3map2/q3map2.h b/tools/quake3/q3map2/q3map2.h
+index 2dce542..4a74233 100644
+--- a/tools/quake3/q3map2/q3map2.h
++++ b/tools/quake3/q3map2/q3map2.h
+@@ -72,6 +72,7 @@
+ #include "unsortedset.h"
+ 
+ #include <cstddef>
++#include <cstdint>
+ #include <cstdlib>
+ 
+ #include "maxworld.h"
+@@ -185,6 +186,7 @@ enum class EBrushType
+    ------------------------------------------------------------------------------- */
+ 
+ #define EXTERNAL_LIGHTMAP       "lm_%04d.tga"
++#define EXTERNAL_HDR_LIGHTMAP   "lm_%04d.hdr"
+ 
+ #define MAX_LIGHTMAPS           4           /* RBSP */
+ #define LIGHTMAP_BY_VERTEX      -3
+@@ -1257,6 +1259,7 @@ struct outLightmap_t
+ 	byte                *lightBits;
+ 	Vector3b            *bspLightBytes;
+ 	Vector3b            *bspDirBytes;
++	Vector3             *bspLightFloats;       /* -hdr: bspLightBytes before the clamp, 1 = the brightest byte */
+ };
+ 
+ struct SuperLuxel{
+@@ -1811,6 +1814,7 @@ void                        RadCreateDiffuseLights();
+ 
+ /* light_ydnar.c */
+ Vector3b                    ColorToBytes( const Vector3& color, float scale = 1, float lmscale = 1 );
++Vector3                     ColorToFloats( const Vector3& color, float scale = 1, float lmscale = 1 );
+ void                        SmoothNormals();
+ 
+ void                        MapRawLightmap( int num );
+@@ -2139,6 +2143,7 @@ inline bool lightmapTriangleCheck;
+ inline bool lightmapExtraVisClusterNudge;
+ inline bool lightmapFill;
+ inline bool lightmapPink;
++inline bool hdrLightmaps;
+ 
+ inline bool dirty;
+ inline bool dirtDebug;

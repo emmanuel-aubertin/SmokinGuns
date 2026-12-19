@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<!--
+  Smokin' Guns for NetRadiant-custom (installed by misc/radiant/install-radiant.ps1).
+  The engine path is the Daemon port's data folder: Radiant reads the 1.1
+  paks there (.dpk) and the maps under work (.pk3dir folders).
+-->
+<game
+  type="q3"
+  index="1"
+  name="Smokin' Guns"
+  enginepath_win32="@SG_DATA@/"
+  enginepath_linux="~/Games/SmokinGuns/daemon-pkg/"
+  enginepath_macos="~/Games/SmokinGuns/daemon-pkg/"
+  engine_win32="daemon.exe"
+  engine_linux="daemon"
+  engine_macos="daemon"
+  prefix=".smokinguns"
+  basegame="smokinguns"
+  basegamename="Smokin' Guns"
+  unknowngamename="Custom Smokin' Guns modification"
+  shaderpath="scripts"
+  archivetypes="pk3 dpk"
+  texturetypes="tga jpg png"
+  modeltypes="*"
+  soundtypes="wav ogg"
+  maptypes="mapq3"
+  shaders="quake3"
+  entityclass="quake3"
+  entityclasstype="def xml"
+  entities="quake3"
+  brushtypes="quake3"
+  patchtypes="quake3"
+  default_scale="0.5"
+  q3map2_type="quake3"
+  no_patch="0"
+  common_shaders_name="Common"
+  common_shaders_dir="common/"
+  no_bsp_monitor="0"
+  shader_trigger="textures/common/trigger"
+/>

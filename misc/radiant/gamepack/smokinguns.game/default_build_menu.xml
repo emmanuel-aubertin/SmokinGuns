@@ -1,0 +1,69 @@
+<?xml version="1.0"?>
+<!--
+Smokin' Guns build menu (installed by misc/radiant/install-radiant.ps1).
+
+q3map2 reads the 1.1 textures from the Smokin' Guns 1.1 install (q3map2's
+Quake 3 mode can't open the Daemon port's .dpk files) and the maps under
+work, with their own textures, from [EnginePath]smokinguns/*.pk3dir.
+
+Every entry ends with sg-texfile.py, which writes maps/<map>.tex and numbers
+the BSP's shaders, as SG 1.1's own q3map2 did: the game needs both.
+The "+ bots" entries also build maps/<map>.aas with mbspc.
+
+The "HDR" entries light with q3map2-hdr (q3map2 with q3map2-hdr.patch, see
+build-q3map2.sh; the install script copies it when it is built): external
+1024 px lightmaps in maps/<map>/, with deluxe maps, in linear space (-sRGB),
+each with an unclamped .hdr copy that the engine prefers (r_hdrLightmaps).
+The maps/<map>/ folder ships with the map.
+-->
+<project version="2.0">
+<var name="q3map2">"[RadiantPath]q3map2.[ExecutableType]" -v<cond value="[MonitorAddress]"> -connect [MonitorAddress]</cond> -game quake3 -fs_basepath "@SG11@/" -fs_basepath "[EnginePath]" -fs_game smokinguns</var>
+<var name="q3map2hdr">"[RadiantPath]q3map2-hdr.[ExecutableType]" -v<cond value="[MonitorAddress]"> -connect [MonitorAddress]</cond> -game quake3 -fs_basepath "@SG11@/" -fs_basepath "[EnginePath]" -fs_game smokinguns</var>
+<var name="sgtex">"@PYTHON@" "[RadiantPath]sg-texfile.py"</var>
+<var name="mbspc">"[RadiantPath]mbspc.[ExecutableType]"</var>
+
+<build name="SG: (test) BSP -meta, -vis -fast, -light -fast -filter">
+<command>[q3map2] -meta -custinfoparms "[MapFile]"</command>
+<command>[q3map2] -vis -saveprt -fast "[MapFile]"</command>
+<command>[q3map2] -light -fast -filter "[MapFile]"</command>
+<command>[sgtex] "[MapFile]"</command>
+</build>
+<build name="SG: (test) BSP -meta, -vis -fast, -light -fast -filter + bots">
+<command>[q3map2] -meta -custinfoparms "[MapFile]"</command>
+<command>[q3map2] -vis -saveprt -fast "[MapFile]"</command>
+<command>[q3map2] -light -fast -filter "[MapFile]"</command>
+<command>[sgtex] "[MapFile]" --aas [mbspc]</command>
+</build>
+<build name="SG: (final) BSP -meta, -vis, -light -fast -filter -super 2 -bounce 4 + bots">
+<command>[q3map2] -meta -custinfoparms "[MapFile]"</command>
+<command>[q3map2] -vis -saveprt "[MapFile]"</command>
+<command>[q3map2] -light -fast -filter -super 2 -bounce 4 "[MapFile]"</command>
+<command>[sgtex] "[MapFile]" --aas [mbspc]</command>
+</build>
+<build name="SG: (final HDR) BSP -meta, -vis, -light -fast -filter -super 2 -bounce 4 -deluxe -sRGB -external -hdr + bots">
+<command>[q3map2] -meta -custinfoparms "[MapFile]"</command>
+<command>[q3map2] -vis -saveprt "[MapFile]"</command>
+<command>[q3map2hdr] -light -fast -filter -super 2 -bounce 4 -deluxe -sRGB -external -lightmapsize 1024 -hdr "[MapFile]"</command>
+<command>[sgtex] "[MapFile]" --aas [mbspc]</command>
+</build>
+<build name="SG: (single) BSP -meta">
+<command>[q3map2] -meta -custinfoparms "[MapFile]"</command>
+<command>[sgtex] "[MapFile]"</command>
+</build>
+<build name="SG: (single) -vis">
+<command>[q3map2] -vis -saveprt "[MapFile]"</command>
+<command>[sgtex] "[MapFile]"</command>
+</build>
+<build name="SG: (single) -light -fast -filter">
+<command>[q3map2] -light -fast -filter "[MapFile]"</command>
+<command>[sgtex] "[MapFile]"</command>
+</build>
+<build name="SG: (single) -light -fast -filter -super 2 -bounce 4">
+<command>[q3map2] -light -fast -filter -super 2 -bounce 4 "[MapFile]"</command>
+<command>[sgtex] "[MapFile]"</command>
+</build>
+<build name="SG: (single) -light -fast -filter -super 2 -bounce 4 -deluxe -sRGB -external -hdr">
+<command>[q3map2hdr] -light -fast -filter -super 2 -bounce 4 -deluxe -sRGB -external -lightmapsize 1024 -hdr "[MapFile]"</command>
+<command>[sgtex] "[MapFile]"</command>
+</build>
+</project>

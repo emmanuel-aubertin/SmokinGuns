@@ -40,6 +40,7 @@ The engine patches, on top of Dæmon 0.56.2:
 | `depthFade` sprites read the frame's depth instead of copying the MSAA screen | Molotov fire dropped to ~45 fps with MSAA |
 | Fullscreen waits for macOS, retries, and draws at the size it gets | Black screen after `vid_restart`; the notch cut the top |
 | `sv_fps` and `snaps` default to 60 | SG's server rate |
+| A lightmap's unclamped `.hdr` copy is loaded when the map has one (`r_hdrLightmaps`) | Bright light kept its range (`misc/radiant/q3map2-hdr.patch` writes it) |
 
 ## Build on macOS
 
@@ -90,6 +91,54 @@ The 1.1 paks are loaded as legacy paks, under Dæmon package names:
 
 Map packages under work (`sg-maps-dev-<map>.pk3`) go in the same
 `smokinguns` folder; start them with `devmap br_<map>_dev`.
+
+## Mapping (Windows)
+
+[NetRadiant-custom](https://github.com/Garux/netradiant-custom/releases)
+with the Smokin' Guns gamepack from `misc/radiant/`. Needs the Smokin' Guns
+1.1 install (q3map2 reads its `.pk3` textures), the data folder above, and
+Python with Pillow (`python -m pip install pillow`).
+
+```bat
+rem NetRadiant-custom unzipped in %LOCALAPPDATA%\Programs\netradiant-custom
+powershell -ExecutionPolicy Bypass -File misc\radiant\install-radiant.ps1
+```
+
+A map under work is a legacy pak folder in the data folder, which Radiant,
+q3map2 and the game all read as is:
+
+```
+<data folder>/smokinguns/sg-maps-dev-<name>.pk3dir/
+    maps/br_<name>_dev.map     (and the .bsp, .tex, .aas, .ai beside it)
+    textures/, scripts/        the map's own textures and shaders, if any
+```
+
+- `python misc\radiant\sg-devmap.py new br_<name>` makes the folder for a
+  new map; `python misc\radiant\sg-devmap.py from br_durango` decompiles a
+  1.1 map into `br_durango_dev.map` to edit it. The models baked into the
+  BSP (barrels, plants…) come back as `misc_model` entities with `.obj`
+  files in `models/br_durango_dev/` (`misc/radiant/sg-models.py`).
+- In Radiant, pick the game "Smokin' Guns" and compile from the Build menu's
+  `SG:` entries (`+ bots` also builds the `.aas`), then in the game
+  `/devmap br_<name>_dev`.
+- Every `SG:` entry ends with `sg-texfile.py`, which writes the map's `.tex`
+  and numbers the BSP's shaders, as SG 1.1's own q3map2 did: the game reads
+  the surface materials (bullet impacts, sounds, penetration) from it. The
+  material comes from the texture's name: `wood_…`, `metal_…`, `stone_…`
+  (see the script). A map takes at most 200 shaders.
+- New textures and skies go in `sg2`, a pak folder shared by all maps
+  (`<data folder>/smokinguns/sg2.pk3dir`, the "sg2" folder in Radiant's
+  texture browser); the 1.1 textures are kept only for the old maps.
+  `python misc\radiant\sg2-add.py texture <folder> wood_<name>` adds a PBR
+  texture set (Poly Haven, ambientCG: colour, DirectX normal, `_arm`),
+  `python misc\radiant\sg2-add.py sky <panorama.jpg> sky_<name>` a sky made
+  from a tonemapped panorama (`--yaw` turns it, the sun follows).
+  `devmap` only loads the map's own pak, so `run-windows.bat` loads `sg2`
+  with `fs_extrapaks` when the folder exists; a server that runs maps
+  using it needs `-set fs_extrapaks smokinguns/sg2` too.
+- The entity list comes from the `QUAKED` comments in `code/game`
+  (`misc/radiant/gen-entities.py`); run the install script again after
+  changing them.
 
 ## Licences
 

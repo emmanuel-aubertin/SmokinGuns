@@ -22,8 +22,14 @@ if not exist "%EXE%" (
 	exit /b 1
 )
 
+rem sg2, the new textures and skies (misc\radiant\sg2-add.py): loaded with
+rem every map, devmap only loads the map's own pak and the maps/ of the others
+set "EXTRA="
+if exist "%SG_DATA%\smokinguns\sg2.pk3dir" set "EXTRA=smokinguns/sg2"
+
 "%EXE%" -homepath "%SG_HOME%" ^
 	-pakpath pkg -pakpath "%SG_DATA%" ^
 	-set fs_basepak smokinguns/sgpx -set fs_legacypaks 1 ^
+	-set fs_extrapaks "%EXTRA%" ^
 	-set vm.sgame.type 3 -set vm.cgame.type 3 ^
 	%*
