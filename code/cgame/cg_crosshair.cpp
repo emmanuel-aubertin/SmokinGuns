@@ -164,7 +164,7 @@ extraGap is added to the configured gap, in screen pixels.
 void CG_DrawLineCrosshair( float cx, float cy, float extraGap, const vec4_t color ) {
 	float s = CG_CrosshairPixelScale();
 	float len = roundf( cg_crosshairLength.value * s );
-	float thick = std::max( 1.0f, roundf( cg_crosshairThickness.value * s ) );
+	float thick = std::max<float>( 1.0f, roundf( cg_crosshairThickness.value * s ) );
 	float gap = roundf( cg_crosshairGap.value * s + extraGap );
 	float outline = 0.0f;
 	float rects[5][4];
@@ -173,7 +173,7 @@ void CG_DrawLineCrosshair( float cx, float cy, float extraGap, const vec4_t colo
 	qhandle_t white = CG_CrosshairWhite();
 
 	if ( cg_crosshairOutline.integer ) {
-		outline = std::max( 1.0f, roundf( cg_crosshairOutlineThickness.value * s ) );
+		outline = std::max<float>( 1.0f, roundf( cg_crosshairOutlineThickness.value * s ) );
 	}
 
 	cx = floorf( cx );
@@ -182,7 +182,7 @@ void CG_DrawLineCrosshair( float cx, float cy, float extraGap, const vec4_t colo
 
 	if ( cg_crosshairStyle.integer == CROSSHAIR_DOT ) {
 		// a square dot, centred like the lines' centre dot
-		float size = std::max( 1.0f, roundf( cg_crosshairDotSize.value * s ) );
+		float size = std::max<float>( 1.0f, roundf( cg_crosshairDotSize.value * s ) );
 		float dhalf = floorf( size * 0.5f );
 		rects[n][0] = cx - dhalf;       rects[n][1] = cy - dhalf;       rects[n][2] = size;  rects[n][3] = size;  n++;
 	} else {
