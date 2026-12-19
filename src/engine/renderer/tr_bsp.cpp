@@ -443,6 +443,233 @@ static void LoadRGBEToBytes( const char *name, byte **ldrImage, int *width, int 
 	Z_Free( hdrImage );
 }
 
+/* Reads a Radiance picture (.hdr) as RGB floats, top row first.
+
+Unlike LoadRGBEToFloats() above, which reads what XMap2 wrote under that name,
+this reads the real format: flat scanlines and the run-length encoded ones. */
+static bool LoadRadianceToFloats( const char *name, std::vector<float> &pic, int &width, int &height )
+{
+	std::error_code err;
+	std::string buffer = FS::PakPath::ReadFile( name, err );
+
+	if ( err )
+	{
+		return false;
+	}
+
+	const byte *p = reinterpret_cast<const byte*>( buffer.data() );
+	const byte *end = p + buffer.size();
+
+	// The header is made of text lines and ends with an empty one.
+	bool formatFound = false;
+
+	while ( true )
+	{
+		const byte *eol = static_cast<const byte*>( memchr( p, '\n', end - p ) );
+
+		if ( !eol )
+		{
+			Log::Warn( "Radiance image '%s' has no end of header", name );
+			return false;
+		}
+
+		std::string line( reinterpret_cast<const char*>( p ), eol - p );
+		p = eol + 1;
+
+		if ( line.empty() )
+		{
+			break;
+		}
+
+		if ( line == "FORMAT=32-bit_rle_rgbe" )
+		{
+			formatFound = true;
+		}
+	}
+
+	if ( !formatFound )
+	{
+		Log::Warn( "Radiance image '%s' is not in the 32-bit_rle_rgbe format", name );
+		return false;
+	}
+
+	// Then the size, we only read the usual orientation.
+	const byte *eol = static_cast<const byte*>( memchr( p, '\n', end - p ) );
+	std::string size( reinterpret_cast<const char*>( p ), eol ? eol - p : 0 );
+
+	if ( !eol || sscanf( size.c_str(), "-Y %d +X %d", &height, &width ) != 2
+		|| width < 1 || height < 1 || width > 16384 || height > 16384 )
+	{
+		Log::Warn( "Radiance image '%s' has an unsupported size or orientation: '%s'", name, size );
+		return false;
+	}
+
+	p = eol + 1;
+
+	std::vector<byte> row( width * 4 );
+	pic.resize( size_t( width ) * height * 3 );
+	float *out = pic.data();
+
+	for ( int y = 0; y < height; y++ )
+	{
+		if ( end - p < 4 )
+		{
+			Log::Warn( "Radiance image '%s' is truncated", name );
+			return false;
+		}
+
+		if ( width >= 8 && width < 32768 && p[ 0 ] == 2 && p[ 1 ] == 2 && ( ( p[ 2 ] << 8 ) | p[ 3 ] ) == width )
+		{
+			// Run-length encoded: the four components one after the other.
+			p += 4;
+
+			for ( int c = 0; c < 4; c++ )
+			{
+				for ( int x = 0; x < width; )
+				{
+					if ( end - p < 2 )
+					{
+						Log::Warn( "Radiance image '%s' is truncated", name );
+						return false;
+					}
+
+					int count = *p++;
+
+					if ( count > 128 )
+					{
+						count -= 128;
+
+						if ( x + count > width )
+						{
+							Log::Warn( "Radiance image '%s' has a bad scanline", name );
+							return false;
+						}
+
+						byte value = *p++;
+
+						while ( count-- )
+						{
+							row[ x++ * 4 + c ] = value;
+						}
+					}
+					else
+					{
+						if ( !count || x + count > width || end - p < count )
+						{
+							Log::Warn( "Radiance image '%s' has a bad scanline", name );
+							return false;
+						}
+
+						while ( count-- )
+						{
+							row[ x++ * 4 + c ] = *p++;
+						}
+					}
+				}
+			}
+		}
+		else
+		{
+			if ( end - p < width * 4 )
+			{
+				Log::Warn( "Radiance image '%s' is truncated", name );
+				return false;
+			}
+
+			memcpy( row.data(), p, width * 4 );
+			p += width * 4;
+		}
+
+		for ( int x = 0; x < width; x++ )
+		{
+			const byte *rgbe = &row[ x * 4 ];
+			float scale = rgbe[ 3 ] ? ldexpf( 1.0f, rgbe[ 3 ] - ( 128 + 8 ) ) : 0.0f;
+
+			*out++ = rgbe[ 0 ] * scale;
+			*out++ = rgbe[ 1 ] * scale;
+			*out++ = rgbe[ 2 ] * scale;
+		}
+	}
+
+	return true;
+}
+
+/* A map compiler can write, next to an external lightmap, the same lightmap
+before it was clamped to what a byte holds: same name, .hdr extension, linear
+values, 1.0 being the brightest value of the 8-bit file.
+
+Returns nullptr when there is no such file or when it cannot be used, the
+caller then loads the 8-bit lightmap. */
+static image_t *R_LoadHDRLightmap( const char *mapName, const std::string &lightmapFile )
+{
+	if ( !r_hdrLightmaps.Get() || !glConfig.textureFloatAvailable )
+	{
+		return nullptr;
+	}
+
+	/* The 8-bit lightmap is used as it is stored when the map is not blended
+	in linear space. The floats are linear, so they only stand for the same
+	light when both the lightmaps and the blending are linear, or neither. */
+	if ( tr.worldLinearizeLightMap != tr.worldLinearizeTexture )
+	{
+		return nullptr;
+	}
+
+	std::string name = Str::Format( "%s/%s.hdr", mapName, FS::Path::StripExtension( lightmapFile ) );
+
+	std::vector<float> pic;
+	int width, height;
+
+	if ( !LoadRadianceToFloats( name.c_str(), pic, width, height ) )
+	{
+		return nullptr;
+	}
+
+	if ( width > glConfig.maxTextureSize || height > glConfig.maxTextureSize )
+	{
+		return nullptr;
+	}
+
+	/* What R_ProcessLightmap() does to the bytes when the light factor is lower
+	than what the map was made for, without the clamp. */
+	float scale = 1.0f;
+
+	if ( !cannotColorShiftLighting() )
+	{
+		scale = float( 1 << ( tr.mapOverBrightBits - tr.overbrightBits ) );
+	}
+
+	// The largest value of a half float.
+	const float maxValue = 65504.0f;
+
+	for ( float &value : pic )
+	{
+		value = std::min( value * scale, maxValue );
+	}
+
+	Log::Debug( "...loading external HDR lightmap '%s'", name );
+
+	imageParams_t imageParams = {};
+	imageParams.bits = IF_LIGHTMAP | IF_NOPICMIP | IF_RGBA16F;
+	imageParams.filterType = filterType_t::FT_LINEAR;
+	imageParams.wrapType = wrapTypeEnum_t::WT_CLAMP;
+
+	image_t *image = R_CreateImage( name.c_str(), nullptr, width, height, 1, imageParams );
+
+	if ( !image )
+	{
+		return nullptr;
+	}
+
+	// R_UploadImage() only takes bytes.
+	GL_Bind( image );
+	glTexSubImage2D( GL_TEXTURE_2D, 0, 0, 0, width, height, GL_RGB, GL_FLOAT, pic.data() );
+	GL_CheckErrors();
+	GL_Unbind( image );
+
+	return image;
+}
+
 static std::vector<std::string> R_LoadExternalLightmaps( const char *mapName )
 {
 	const char *const extensions[] {".png", ".tga", ".webp", ".crn", ".jpg", ".jpeg"};
@@ -584,16 +811,28 @@ static void R_LoadLightmaps( lump_t *l, const char *bspName )
 			// we are about to upload textures
 			R_SyncRenderThread();
 
+			int numHDRLightmaps = 0;
+
 			for (size_t i = 0; i < lightmapFiles.size(); i++) {
 				Log::Debug("...loading external lightmap '%s/%s'", mapName, lightmapFiles[i]);
 
 				if (!tr.worldDeluxeMapping || i % 2 == 0) {
-					imageParams_t imageParams = {};
-					imageParams.bits = lightMapBits;
-					imageParams.filterType = filterType_t::FT_LINEAR;
-					imageParams.wrapType = wrapTypeEnum_t::WT_CLAMP;
+					image_t *image = R_LoadHDRLightmap( mapName, lightmapFiles[i] );
 
-					auto image = R_FindImageFile(va("%s/%s", mapName, lightmapFiles[i].c_str()), imageParams);
+					if ( image )
+					{
+						numHDRLightmaps++;
+					}
+					else
+					{
+						imageParams_t imageParams = {};
+						imageParams.bits = lightMapBits;
+						imageParams.filterType = filterType_t::FT_LINEAR;
+						imageParams.wrapType = wrapTypeEnum_t::WT_CLAMP;
+
+						image = R_FindImageFile(va("%s/%s", mapName, lightmapFiles[i].c_str()), imageParams);
+					}
+
 					tr.lightmaps.push_back(image);
 				}
 				else if (tr.worldDeluxeMapping)
@@ -606,6 +845,11 @@ static void R_LoadLightmaps( lump_t *l, const char *bspName )
 					auto image = R_FindImageFile(va("%s/%s", mapName, lightmapFiles[i].c_str()), imageParams);
 					tr.deluxemaps.push_back( image );
 				}
+			}
+
+			if ( numHDRLightmaps )
+			{
+				Log::Debug( "...%i lightmaps loaded from their HDR copy", numHDRLightmaps );
 			}
 		}
 	} else {

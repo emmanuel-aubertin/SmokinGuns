@@ -97,6 +97,8 @@ Cvar::Cvar<int> r_rendererAPI( "r_rendererAPI", "Renderer API: 0: OpenGL, 1: Vul
 	// also set r_highPrecisionRendering 0 for an even more authentic q3 experience
 	Cvar::Cvar<bool> r_overbrightQ3("r_overbrightQ3", "brighten entire color buffer like Quake 3 (incompatible with newer assets)", Cvar::NONE, false);
 
+	Cvar::Cvar<bool> r_hdrLightmaps("r_hdrLightmaps", "use the unclamped .hdr copy of an external lightmap when the map ships one", Cvar::NONE, true);
+
 	Cvar::Cvar<bool> r_overbrightIgnoreMapSettings("r_overbrightIgnoreMapSettings", "force usage of r_overbrightDefaultClamp / r_overbrightDefaultExponent, ignoring worldspawn", Cvar::NONE, false);
 
 	// If you use this to compare results in different blend regimes you should disable tonemapping
@@ -1182,6 +1184,7 @@ ScreenshotCmd screenshotPNGRegistration("screenshotPNG", ssFormat_t::SSF_PNG, "p
 		Cvar::Latch( r_overbrightBits );
 		Cvar::Latch( r_overbrightQ3 );
 		Cvar::Latch( r_overbrightIgnoreMapSettings );
+		Cvar::Latch( r_hdrLightmaps );
 		Cvar::Latch( r_lightMode );
 		Cvar::Latch( r_colorGrading );
 		Cvar::Latch( r_drawSky );
